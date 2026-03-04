@@ -55,6 +55,10 @@ ExportedObj/
 *.opendb
 *.VC.db
 
+# ParrelSync
+*_clone/
+*_clone_*/
+
 # Unity3D generated meta files
 *.pidb.meta
 *.pdb.meta
