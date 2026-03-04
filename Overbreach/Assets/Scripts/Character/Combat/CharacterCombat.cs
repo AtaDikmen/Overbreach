@@ -14,7 +14,7 @@ namespace Character.Combat
 
         protected virtual void Awake()
         {
-            _animator       = GetComponent<Animator>();
+            _animator       = GetComponentInChildren<Animator>();
             _movementSystem = GetComponent<CharacterStateMachine>();
         }
 

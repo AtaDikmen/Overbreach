@@ -12,8 +12,8 @@ namespace Character.StateMachine
         }
 
         // İhtiyaç duyulan State'leri burada tanımlıyoruz
-        public CharacterState Idle()     { return new GroundedState(_context, this); }
         public CharacterState Grounded() { return new GroundedState(_context, this); }
         public CharacterState Jump()     { return new JumpState(_context, this); }
+        public CharacterState Air()      { return new States.AirState(_context, this); }
     }
 }

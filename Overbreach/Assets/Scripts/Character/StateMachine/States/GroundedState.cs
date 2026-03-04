@@ -4,9 +4,10 @@ namespace Character.StateMachine.States
 {
     public class GroundedState : CharacterState
     {
-        // Hareket yumuşatma değişkenleri
-        private float _currentSpeedValues; // BlendTree'ye giden ham değer (0 ile 2 arası)
-        private float _velocitySmoothing; // SmoothDamp için ref değişkeni
+        private float _currentSpeedValues;
+        private float _velocitySmoothing;
+        private float _fallTimeout = 0.15f;
+        private float _fallTimeoutDelta;
 
         public GroundedState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
@@ -16,110 +17,126 @@ namespace Character.StateMachine.States
         {
             _ctx.Animator.SetBool(_ctx.AnimIDIsGrounded, true);
             _ctx.Animator.SetBool(_ctx.AnimIDJump, false);
+
+            _ctx.CurrentMovement = new Vector3(_ctx.CurrentMovement.x, -2f, _ctx.CurrentMovement.z);
+            _fallTimeoutDelta    = _fallTimeout;
         }
 
         public override void UpdateState()
         {
-            CheckSwitchStates();
+            HandleGravity();
             HandleLocomotion();
+            CheckSwitchStates();
         }
 
-        public override void ExitState() { }
+        public override void ExitState()
+        {
+        }
 
         public override void CheckSwitchStates()
         {
-            if (_ctx.IsJumpPressed && _ctx.Controller.isGrounded)
+            if(_ctx.IsJumpPressed && _ctx.Controller.isGrounded)
             {
                 SwitchState(_factory.Jump());
+                return;
             }
 
-            if (!_ctx.Controller.isGrounded)
+            if(_ctx.Controller.isGrounded)
             {
-                SwitchState(_factory.Jump());
+                _fallTimeoutDelta = _fallTimeout;
             }
+            else
+            {
+                if(_fallTimeoutDelta >= 0.0f)
+                    _fallTimeoutDelta -= Time.deltaTime;
+                else
+                    SwitchState(_factory.Air());
+            }
+        }
+
+        private void HandleGravity()
+        {
+            if(_ctx.CurrentMovement.y > -2.0f)
+                _ctx.CurrentMovement = new Vector3(_ctx.CurrentMovement.x, -2f, _ctx.CurrentMovement.z);
         }
 
         private void HandleLocomotion()
         {
-            // 1. INPUT HESAPLAMA
-            // ---------------------------------------------------------
-            // Kameraya göre yön bul
-            Vector3 viewDir = Camera.main.transform.forward; viewDir.y = 0; viewDir.Normalize();
-            Vector3 rightDir = Camera.main.transform.right; rightDir.y = 0; rightDir.Normalize();
+            // Eğer kamera yoksa (Hata koruması)
+            if(_ctx.MainCameraTransform == null) return;
 
-            Vector3 targetMoveDirection = (viewDir * _ctx.CurrentMovementInput.y + rightDir * _ctx.CurrentMovementInput.x).normalized;
+            // 1. INPUT OKUMA
+            float h = _ctx.CurrentMovementInput.x;
+            float v = _ctx.CurrentMovementInput.y;
 
-            // 2. HIZ HESAPLAMA (Walk -> Run -> Sprint)
-            // ---------------------------------------------------------
-            // Hedef Hız Değeri (Animator Blend Tree için):
-            // 0 = Idle, 0.5 = Walk, 1.0 = Run, 2.0 = Sprint
-            float targetBlendValue = 0f;
-            float targetMoveSpeed = 0f;
+            // 2. KAMERA YÖNÜNÜ AL (Y eksenini sıfırla)
+            Vector3 cameraForward = _ctx.MainCameraTransform.forward;
+            Vector3 cameraRight   = _ctx.MainCameraTransform.right;
 
-            if (_ctx.CurrentMovementInput.magnitude > 0.05f) // Eğer tuşa basılıyorsa
+            cameraForward.y = 0f;
+            cameraRight.y   = 0f;
+            cameraForward.Normalize();
+            cameraRight.Normalize();
+
+            // 3. KARAKTER ROTASYONU (Strafing Mantığı)
+            // Karakteri DAİMA kameranın baktığı yere döndürüyoruz.
+            // NOT: Eğer Cinemachine "World Space" modunda değilse ve karakterin çocuğuyşsa, 
+            // burada da dönme sorunu olabilir. Cinemachine ayarlarını kontrol etmelisin.
+
+            if(cameraForward != Vector3.zero)
             {
-                if (_ctx.IsSprintPressed)
+                Quaternion targetRotation = Quaternion.LookRotation(cameraForward);
+                _ctx.transform.rotation = Quaternion.Slerp(
+                    _ctx.transform.rotation,
+                    targetRotation,
+                    _ctx.RotationSpeed * Time.deltaTime
+                );
+            }
+
+            // 4. HIZ VE BLEND TREE HESABI
+            float targetSpeed     = _ctx.RunSpeed;
+            float blendTreeTarget = 0f;
+
+            // Input var mı?
+            if(_ctx.CurrentMovementInput.sqrMagnitude > 0.01f)
+            {
+                if(_ctx.IsSprintPressed)
                 {
-                    targetBlendValue = 2.0f; // Sprint Katmanı
-                    targetMoveSpeed = _ctx.SprintSpeed;
+                    targetSpeed     = _ctx.SprintSpeed;
+                    blendTreeTarget = 2.0f; // Sprint
                 }
                 else
                 {
-                    targetBlendValue = 1.0f; // Run Katmanı (Varsayılan)
-                    targetMoveSpeed = _ctx.RunSpeed;
+                    targetSpeed     = _ctx.RunSpeed;
+                    blendTreeTarget = 1.0f; // Run
                 }
             }
-            
-            // Eğer Walk için ayrı bir tuşun yoksa ve WASD ile yavaşça hızlansın istiyorsan
-            // SmoothTime'ı artırarak Walk -> Run geçişini hissedebilirsin.
-            float smoothTime = 0.15f; 
-            _currentSpeedValues = Mathf.SmoothDamp(_currentSpeedValues, targetBlendValue, ref _velocitySmoothing, smoothTime);
-
-
-            // 3. ROTASYON VE HAREKET
-            // ---------------------------------------------------------
-            if (targetMoveDirection != Vector3.zero)
+            else
             {
-                // Karakteri hareket yönüne döndür
-                Quaternion targetRotation = Quaternion.LookRotation(targetMoveDirection);
-                _ctx.transform.rotation = Quaternion.Slerp(_ctx.transform.rotation, targetRotation, _ctx.RotationSpeed * Time.deltaTime);
+                targetSpeed     = 0f;
+                blendTreeTarget = 0f;
             }
 
-            // Hareketi uygula (Yerçekimi CharacterStateMachine Update içinde uygulanıyor olabilir ama Y eksenini korumalıyız)
-            float finalSpeed = (_currentSpeedValues / 1.0f) * _ctx.RunSpeed; // Basit bir oran orantı ile hızı uygula
-            
-            // Daha hassas hız kontrolü:
-            if (_currentSpeedValues > 1.1f) finalSpeed = Mathf.Lerp(_ctx.RunSpeed, _ctx.SprintSpeed, (_currentSpeedValues - 1f));
-            else finalSpeed = Mathf.Lerp(0, _ctx.RunSpeed, _currentSpeedValues);
+            // Smooth geçiş
+            _currentSpeedValues = Mathf.SmoothDamp(_currentSpeedValues, blendTreeTarget, ref _velocitySmoothing, 0.1f);
 
-            _ctx.CurrentMovement = new Vector3(targetMoveDirection.x * finalSpeed, _ctx.CurrentMovement.y, targetMoveDirection.z * finalSpeed);
+            // 5. HAREKET YÖNÜ HESABI
+            // Kamera yönüne göre hareket vektörünü oluşturuyoruz
+            Vector3 moveDir = (cameraForward * v + cameraRight * h).normalized;
+
+            // Gerçek hareket hızı
+            float currentRealSpeed = (_currentSpeedValues > 1.1f)
+                ? Mathf.Lerp(_ctx.RunSpeed, _ctx.SprintSpeed, (_currentSpeedValues - 1f))
+                : Mathf.Lerp(0, _ctx.RunSpeed, _currentSpeedValues);
+
+            Vector3 finalMovement = moveDir * currentRealSpeed;
+
+            // Character Controller'a uygula
+            _ctx.CurrentMovement = new Vector3(finalMovement.x, _ctx.CurrentMovement.y, finalMovement.z);
             _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
 
-
-            // 4. ANIMATOR GÜNCELLEME (6 YÖNLÜ DESTEK)
-            // ---------------------------------------------------------
-            // Input değerlerini karakterin yerel eksenine çeviriyoruz ki yan koşma animasyonları çalışsın.
-            // Karakter döndüğü için, ileri tuşuna basmak her zaman karakterin yerel Z eksenidir.
-            // Bu yüzden 6 yönlü animasyonlar sadece STRAFE modunda veya ani dönüşlerde görünür.
-            
-            // Buradaki matematik: Karakterin Input vektörünü, Karakterin baktığı yöne göre local vektöre çevir
-            // Örnek: Karakter Kuzeye bakıyor, biz Doğuya basıyoruz -> Local (1, 0) -> Run Right oynar.
-            // Ama yukarıda karakteri zaten Doğuya döndürdüğümüz için Local (0, 1) olur -> Run Fwd oynar.
-            
-            // EĞER 6 Yönlü animasyonları görmek istiyorsan, Rotation hızını düşür veya Strafe modu ekle.
-            // Mevcut Adventure modunda (Gittiği yere dönen), animatöre sadece Forward hızını göndermek daha temizdir:
-            
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputZ, _currentSpeedValues); // Sadece İleri hızını kullan
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputX, 0); // Dönüşü kod yapıyor
-            
-            // NOT: Eğer "Strafe" (Kameraya bakarak yürüme) istiyorsan, yukarıdaki Rotation kodunu
-            // sadece sağ tık basılıyken çalışacak şekilde if içine almalısın.
-            // O zaman burayı şöyle açmalısın:
-            /*
-            Vector3 localInput = _ctx.transform.InverseTransformDirection(targetMoveDirection);
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputX, localInput.x * _currentSpeedValues);
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputZ, localInput.z * _currentSpeedValues);
-            */
+            _ctx.Animator.SetFloat(_ctx.AnimIDInputX, h * _currentSpeedValues, 0.1f, Time.deltaTime);
+            _ctx.Animator.SetFloat(_ctx.AnimIDInputZ, v * _currentSpeedValues, 0.1f, Time.deltaTime);
         }
     }
 }
