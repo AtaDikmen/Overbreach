@@ -1,3 +1,4 @@
+using Character.Combat;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace Character.StateMachine
         private RealtimeView        _realtimeView;
         private RealtimeTransform   _realtimeTransform;
         private bool                _isInitialized = false;
+        private CharacterCombat     _combatSystem;
 
         [Header("Movement Speeds")]
         [SerializeField] private float _walkSpeed = 2.0f;
@@ -40,18 +42,19 @@ namespace Character.StateMachine
         // Input Değişkenleri (Global erişim için)
         public bool IsJumpPressed   { get; private set; }
         public bool IsSprintPressed { get; private set; }
-        public bool IsAttackPressed { get; private set; }
 
         // Getterlar (State'lerin erişmesi için)
-        public Animator            Animator      => _animator;
-        public CharacterController Controller    => _characterController;
-        public float               WalkSpeed     => _walkSpeed;
-        public float               RunSpeed      => _runSpeed;
-        public float               SprintSpeed   => _sprintSpeed;
-        public float               RotationSpeed => _rotationSpeed;
-        public float               Gravity       => _gravity;
-        public float               JumpHeight    => _jumpHeight;
-        public RealtimeView        RealtimeView  => _realtimeView;
+        public Animator            Animator   => _animator;
+        public CharacterController Controller => _characterController;
+
+        public float WalkSpeed   => _walkSpeed * _speedModifier;
+        public float RunSpeed    => _runSpeed * _speedModifier;
+        public float SprintSpeed => _sprintSpeed * _speedModifier;
+
+        public float RotationSpeed => _rotationSpeed;
+        public float Gravity       => _gravity;
+        public float JumpHeight    => _jumpHeight;
+        public float SpeedModifier => _speedModifier;
 
         public int AnimIDInputX           { get; private set; }
         public int AnimIDInputZ           { get; private set; }
@@ -66,6 +69,7 @@ namespace Character.StateMachine
             _characterController = GetComponent<CharacterController>();
             _realtimeView        = GetComponent<RealtimeView>();
             _realtimeTransform   = GetComponent<RealtimeTransform>();
+            _combatSystem        = GetComponent<CharacterCombat>();
 
             AssignAnimationIDs();
 
@@ -84,7 +88,6 @@ namespace Character.StateMachine
         {
             if(_isInitialized) return;
 
-            // Otorite kontrolü
             if(_realtimeView.isOwnedLocallySelf)
             {
                 Debug.Log("Local Player Initialized");
@@ -131,10 +134,21 @@ namespace Character.StateMachine
         private void HandleInput()
         {
             CurrentMovementInput = _inputActions.Player.Move.ReadValue<Vector2>();
+            IsJumpPressed        = _inputActions.Player.Jump.WasPressedThisFrame();
+            IsSprintPressed      = _inputActions.Player.Sprint.IsPressed();
 
-            IsJumpPressed   = _inputActions.Player.Jump.WasPressedThisFrame();
-            IsSprintPressed = _inputActions.Player.Sprint.IsPressed(); // Sprint basılı tutularak yapılır
-            IsAttackPressed = _inputActions.Player.Attack.WasPressedThisFrame();
+            // --- COMBAT INTEGRATION ---
+            if(_combatSystem != null)
+            {
+                if(_inputActions.Player.Attack.WasPressedThisFrame())
+                    _combatSystem.OnMainAttack();
+
+                if(_inputActions.Player.SecondaryAttack.WasPressedThisFrame())
+                    _combatSystem.OnSecondaryAttack();
+
+                if(_inputActions.Player.Ultimate.WasPressedThisFrame())
+                    _combatSystem.OnUltimate();
+            }
         }
 
         // State Değiştirme Metodu

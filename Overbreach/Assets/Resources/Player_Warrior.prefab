@@ -2569,7 +2569,7 @@ GameObject:
   - component: {fileID: 8817746964495285280}
   - component: {fileID: 5039166970514508601}
   m_Layer: 0
-  m_Name: Player
+  m_Name: Player_Warrior
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2649,7 +2649,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d759d621bd504d45a969b8bf14fcce53, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackCooldown: 1
+  _secondaryCooldown: 5
+  _ultimateCooldown: 60
+  _attackRadius: 2
+  _coneAngle: 45
+  _spinDuration: 4
 --- !u!114 &8817746964495285280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4127,7 +4131,7 @@ Animator:
   m_GameObject: {fileID: 3802416833611115378}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: d49c65de9fce66146b5d0e164b1f9d2d, type: 3}
-  m_Controller: {fileID: 22100000, guid: c343e538938748749b3e12959940ac30, type: 2}
+  m_Controller: {fileID: 9100000, guid: f65fc7c2deda22b46b64d765a0873419, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0

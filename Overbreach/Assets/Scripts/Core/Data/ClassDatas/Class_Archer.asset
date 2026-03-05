@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac4a81a05f441aabca650474e5143f2, type: 3}
+  m_Name: Class_Archer
+  m_EditorClassIdentifier: 
+  ClassName: Archer
+  ClassID: Archer
+  Prefab: {fileID: 4242575372229342102, guid: 215dade3b0c39414eba00f5da488d85d, type: 3}
+  MaxHealth: 100
+  MoveSpeedMultiplier: 1
+  ClassIcon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  Description: Uzak menzil

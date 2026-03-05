@@ -1,6 +1,7 @@
+using System.Collections.Generic;
+using Core.Data;
 using UnityEngine;
 using Normal.Realtime;
-using UnityEngine.Serialization;
 
 namespace Core.Managers
 {
@@ -9,18 +10,25 @@ namespace Core.Managers
         [Header("Normcore References")]
         [SerializeField] private Realtime _realtime;
 
-        [FormerlySerializedAs("_playerPrefabName")]
-        [Header("Player Settings")]
-        [Tooltip("Resources klasöründe veya Normcore listesinde tanımlı Prefab")]
-        [SerializeField] private GameObject _playerPrefab;
+        [Header("Class Configuration")]
+        [Tooltip("Tüm karakter sınıflarını buraya sürükle")]
+        [SerializeField] private List<CharacterClassData> _availableClasses;
 
         [Header("Spawn Settings")]
         [SerializeField] private Transform _spawnPoint;
+
+        [Header("UI References")]
+        [SerializeField] private GameObject _classSelectionPanel;
+
+        private bool _isConnected = false;
 
         private void Awake()
         {
             if(_realtime == null)
                 _realtime = FindAnyObjectByType<Realtime>();
+
+            if(_classSelectionPanel != null)
+                _classSelectionPanel.SetActive(false);
         }
 
         private void OnEnable()
@@ -36,10 +44,35 @@ namespace Core.Managers
 
         private void OnDidConnectToRoom(Realtime realtime)
         {
-            SpawnPlayer();
+            _isConnected = true;
+            Debug.Log("<color=green>Connected to Room.</color> Waiting for class selection...");
+
+            if(_classSelectionPanel != null)
+                _classSelectionPanel.SetActive(true);
         }
 
-        private void SpawnPlayer()
+        public void SpawnPlayer(int classIndex)
+        {
+            if(!_isConnected)
+            {
+                Debug.LogError("Cannot spawn player: Not connected to room yet!");
+                return;
+            }
+
+            if(classIndex < 0 || classIndex >= _availableClasses.Count)
+            {
+                Debug.LogError("Invalid class index selected!");
+                return;
+            }
+
+            CharacterClassData selectedClass = _availableClasses[classIndex];
+            InstantiateCharacter(selectedClass);
+
+            if(_classSelectionPanel != null)
+                _classSelectionPanel.SetActive(false);
+        }
+
+        private void InstantiateCharacter(CharacterClassData classData)
         {
             var options = new Realtime.InstantiateOptions
                           {
@@ -51,13 +84,13 @@ namespace Core.Managers
             Quaternion rotation = _spawnPoint != null ? _spawnPoint.rotation : Quaternion.identity;
 
             GameObject playerObj = Realtime.Instantiate(
-                _playerPrefab.name,
+                classData.Prefab.name,
                 position,
                 rotation,
                 options
             );
 
-            Debug.Log($"<color=green>Player Spawned:</color> {playerObj.name}");
+            Debug.Log($"<color=cyan>Class Spawned:</color> {classData.ClassName} ({playerObj.name})");
         }
     }
 }
