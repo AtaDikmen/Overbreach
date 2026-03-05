@@ -16,8 +16,9 @@ namespace Character.StateMachine
         private CharacterController _characterController;
         private RealtimeView        _realtimeView;
         private RealtimeTransform   _realtimeTransform;
-        private bool                _isInitialized = false;
         private CharacterCombat     _combatSystem;
+        
+        private bool                _isInitialized = false;
 
         [Header("Movement Speeds")]
         [SerializeField] private float _walkSpeed = 2.0f;

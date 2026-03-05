@@ -2649,11 +2649,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d759d621bd504d45a969b8bf14fcce53, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _mainAttackCooldown: 0.5
   _secondaryCooldown: 5
   _ultimateCooldown: 60
-  _attackRadius: 2
-  _coneAngle: 45
+  _isAutoAttackEnabled: 0
+  _attackRadius: 1.5
+  _attackRange: 1.5
   _spinDuration: 4
+  _spinDamage: 10
 --- !u!114 &8817746964495285280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4096,6 +4099,8 @@ GameObject:
   - component: {fileID: 7311274795002260183}
   - component: {fileID: 5230170735664711871}
   - component: {fileID: 2213686258582843454}
+  - component: {fileID: 1279110114906817792}
+  - component: {fileID: 530391136158401907}
   m_Layer: 0
   m_Name: M_Fighter
   m_TagString: Untagged
@@ -4164,6 +4169,9 @@ MonoBehaviour:
   - componentID: 1
     component: {fileID: 2213686258582843454}
     isDeprecated: 0
+  - componentID: 2
+    component: {fileID: 1279110114906817792}
+    isDeprecated: 0
   _childViews: []
 --- !u!114 &2213686258582843454
 MonoBehaviour:
@@ -4179,6 +4187,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _autoRequestOwnership: 0
   _disableRootMotionWhenOwnedRemotely: 1
+--- !u!114 &1279110114906817792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3802416833611115378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 277b1726930447e3ab89ee96706c190b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _spineBone: {fileID: 8597959658007598833}
+  _lookWeight: 1
+  _bodyWeight: 0.3
+  _headWeight: 0.8
+  _clampWeight: 0.5
+  _minPitch: -60
+  _maxPitch: 60
+--- !u!114 &530391136158401907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3802416833611115378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebddec61e6fb4700b969b38420f90df0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3899294324756792964
 GameObject:
   m_ObjectHideFlags: 0

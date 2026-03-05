@@ -9,6 +9,11 @@ namespace Character.StateMachine.States
         private float _fallTimeout = 0.15f;
         private float _fallTimeoutDelta;
 
+        private float _currentSpeedValuesX; // Strafe X (Sağ/Sol) için smooth değer
+        private float _currentSpeedValuesY; // Strafe Y (İleri/Geri) için smooth değer
+        private float _velocitySmoothingX;
+        private float _velocitySmoothingY;
+
         public GroundedState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
         }
@@ -25,6 +30,7 @@ namespace Character.StateMachine.States
         public override void UpdateState()
         {
             HandleGravity();
+            HandleRotation();
             HandleLocomotion();
             CheckSwitchStates();
         }
@@ -60,83 +66,62 @@ namespace Character.StateMachine.States
                 _ctx.CurrentMovement = new Vector3(_ctx.CurrentMovement.x, -2f, _ctx.CurrentMovement.z);
         }
 
-        private void HandleLocomotion()
+        private void HandleRotation()
         {
-            // Eğer kamera yoksa (Hata koruması)
             if(_ctx.MainCameraTransform == null) return;
 
-            // 1. INPUT OKUMA
-            float h = _ctx.CurrentMovementInput.x;
-            float v = _ctx.CurrentMovementInput.y;
-
-            // 2. KAMERA YÖNÜNÜ AL (Y eksenini sıfırla)
+            // SADECE Y EKSENİNDE DÖN (Gövdeyi kameraya kilitle)
             Vector3 cameraForward = _ctx.MainCameraTransform.forward;
-            Vector3 cameraRight   = _ctx.MainCameraTransform.right;
+            cameraForward.y = 0f; // Yere paralel olsun
 
-            cameraForward.y = 0f;
-            cameraRight.y   = 0f;
-            cameraForward.Normalize();
-            cameraRight.Normalize();
-
-            // 3. KARAKTER ROTASYONU (Strafing Mantığı)
-            // Karakteri DAİMA kameranın baktığı yere döndürüyoruz.
-            // NOT: Eğer Cinemachine "World Space" modunda değilse ve karakterin çocuğuyşsa, 
-            // burada da dönme sorunu olabilir. Cinemachine ayarlarını kontrol etmelisin.
-
-            if(cameraForward != Vector3.zero)
+            if(cameraForward.sqrMagnitude > 0.001f)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(cameraForward);
+                // Çok hızlı dönmeli çünkü aim alıyoruz
                 _ctx.transform.rotation = Quaternion.Slerp(
                     _ctx.transform.rotation,
                     targetRotation,
-                    _ctx.RotationSpeed * Time.deltaTime
+                    20f * Time.deltaTime // Dönüş hızını artırdık
                 );
             }
+        }
 
-            // 4. HIZ VE BLEND TREE HESABI
-            float targetSpeed     = _ctx.RunSpeed;
-            float blendTreeTarget = 0f;
+        private void HandleLocomotion()
+        {
+            // Inputlar
+            float inputX = _ctx.CurrentMovementInput.x; // A - D
+            float inputY = _ctx.CurrentMovementInput.y; // W - S
 
-            // Input var mı?
-            if(_ctx.CurrentMovementInput.sqrMagnitude > 0.01f)
-            {
-                if(_ctx.IsSprintPressed)
-                {
-                    targetSpeed     = _ctx.SprintSpeed;
-                    blendTreeTarget = 2.0f; // Sprint
-                }
-                else
-                {
-                    targetSpeed     = _ctx.RunSpeed;
-                    blendTreeTarget = 1.0f; // Run
-                }
-            }
-            else
-            {
-                targetSpeed     = 0f;
-                blendTreeTarget = 0f;
-            }
+            // HIZ AYARI
+            float targetSpeed                          = _ctx.RunSpeed;
+            if(_ctx.IsSprintPressed) targetSpeed       = _ctx.SprintSpeed;
+            if(inputX == 0 && inputY == 0) targetSpeed = 0f;
 
-            // Smooth geçiş
-            _currentSpeedValues = Mathf.SmoothDamp(_currentSpeedValues, blendTreeTarget, ref _velocitySmoothing, 0.1f);
+            // ANIMATOR DEĞERLERİ (STRAFE İÇİN)
+            // Inputları direkt blend tree'ye vermiyoruz, smooth ediyoruz
+            // Blend Tree'de X: Horizontal, Y: Vertical olmalı.
 
-            // 5. HAREKET YÖNÜ HESABI
-            // Kamera yönüne göre hareket vektörünü oluşturuyoruz
-            Vector3 moveDir = (cameraForward * v + cameraRight * h).normalized;
+            _currentSpeedValuesX = Mathf.SmoothDamp(_currentSpeedValuesX, inputX, ref _velocitySmoothingX, 0.1f);
+            _currentSpeedValuesY = Mathf.SmoothDamp(_currentSpeedValuesY, inputY, ref _velocitySmoothingY, 0.1f);
 
-            // Gerçek hareket hızı
-            float currentRealSpeed = (_currentSpeedValues > 1.1f)
-                ? Mathf.Lerp(_ctx.RunSpeed, _ctx.SprintSpeed, (_currentSpeedValues - 1f))
-                : Mathf.Lerp(0, _ctx.RunSpeed, _currentSpeedValues);
+            // KARAKTERİ HAREKET ETTİR
+            // Karakter zaten kameraya dönük olduğu için, 
+            // transform.forward = İleri, transform.right = Sağ demektir.
 
-            Vector3 finalMovement = moveDir * currentRealSpeed;
+            Vector3 moveDir = (_ctx.transform.forward * inputY) + (_ctx.transform.right * inputX);
+            moveDir.Normalize(); // Çapraz gidince hızlanmasın
 
-            // Character Controller'a uygula
+            // Hızı uygula
+            Vector3 finalMovement = moveDir * targetSpeed;
+
+            // Y eksenini koru (Gravity)
             _ctx.CurrentMovement = new Vector3(finalMovement.x, _ctx.CurrentMovement.y, finalMovement.z);
             _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
 
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputX, h * _currentSpeedValues, 0.1f, Time.deltaTime);
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputZ, v * _currentSpeedValues, 0.1f, Time.deltaTime);
+            // ANIMATOR GÜNCELLE
+            // Blend Tree'nin -1 ile 1 arasında değer aldığını varsayıyoruz
+            _ctx.Animator.SetFloat(_ctx.AnimIDInputX, _currentSpeedValuesX);
+            _ctx.Animator.SetFloat(_ctx.AnimIDInputZ, _currentSpeedValuesY);
         }
     }
 }

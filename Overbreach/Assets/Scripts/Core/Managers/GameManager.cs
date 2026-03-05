@@ -89,6 +89,8 @@ namespace Core.Managers
                 rotation,
                 options
             );
+            
+            Cursor.lockState = CursorLockMode.Locked;
 
             Debug.Log($"<color=cyan>Class Spawned:</color> {classData.ClassName} ({playerObj.name})");
         }

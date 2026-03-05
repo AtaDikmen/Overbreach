@@ -5090,6 +5090,8 @@ GameObject:
   - component: {fileID: 3200746474427204910}
   - component: {fileID: 8763941706326297477}
   - component: {fileID: 2016908072699502928}
+  - component: {fileID: 1986827173069969515}
+  - component: {fileID: 2474866322474568045}
   m_Layer: 0
   m_Name: M_Archer
   m_TagString: Untagged
@@ -5158,6 +5160,12 @@ MonoBehaviour:
   - componentID: 1
     component: {fileID: 2016908072699502928}
     isDeprecated: 0
+  - componentID: 2
+    component: {fileID: 0}
+    isDeprecated: 1
+  - componentID: 3
+    component: {fileID: 1986827173069969515}
+    isDeprecated: 0
   _childViews: []
 --- !u!114 &2016908072699502928
 MonoBehaviour:
@@ -5173,6 +5181,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _autoRequestOwnership: 0
   _disableRootMotionWhenOwnedRemotely: 1
+--- !u!114 &1986827173069969515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108700353349217045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 277b1726930447e3ab89ee96706c190b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _spineBone: {fileID: 124242056603088974}
+  _lookWeight: 1
+  _bodyWeight: 0.3
+  _headWeight: 0.8
+  _clampWeight: 0.5
+  _minPitch: -60
+  _maxPitch: 60
+--- !u!114 &2474866322474568045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108700353349217045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebddec61e6fb4700b969b38420f90df0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2111315618069362377
 GameObject:
   m_ObjectHideFlags: 0
@@ -8581,12 +8620,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8040f29568bf492b85b429a7d533c8c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _mainAttackCooldown: 0.5
   _secondaryCooldown: 5
   _ultimateCooldown: 60
-  _normalArrowPrefab: {fileID: 0}
-  _ricochetArrowPrefab: {fileID: 0}
-  _piercingArrowPrefab: {fileID: 0}
-  _firePoint: {fileID: 0}
+  _isAutoAttackEnabled: 1
+  _normalArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
+  _ricochetArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
+  _piercingArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
+  _firePoint: {fileID: 3034452149745850330}
 --- !u!114 &2913020411338416217
 MonoBehaviour:
   m_ObjectHideFlags: 0

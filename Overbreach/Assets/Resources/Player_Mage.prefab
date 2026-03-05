@@ -3144,6 +3144,8 @@ GameObject:
   - component: {fileID: 8359766728158388735}
   - component: {fileID: 3784657503528580084}
   - component: {fileID: 7233632064030268963}
+  - component: {fileID: 722236219150775916}
+  - component: {fileID: 156819166164955316}
   m_Layer: 0
   m_Name: M_Mage
   m_TagString: Untagged
@@ -3212,6 +3214,9 @@ MonoBehaviour:
   - componentID: 1
     component: {fileID: 7233632064030268963}
     isDeprecated: 0
+  - componentID: 2
+    component: {fileID: 722236219150775916}
+    isDeprecated: 0
   _childViews: []
 --- !u!114 &7233632064030268963
 MonoBehaviour:
@@ -3227,6 +3232,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _autoRequestOwnership: 0
   _disableRootMotionWhenOwnedRemotely: 1
+--- !u!114 &722236219150775916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048494653502354559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 277b1726930447e3ab89ee96706c190b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _spineBone: {fileID: 4316261262566346877}
+  _lookWeight: 1
+  _bodyWeight: 0.3
+  _headWeight: 0.8
+  _clampWeight: 0.5
+  _minPitch: -60
+  _maxPitch: 60
+--- !u!114 &156819166164955316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048494653502354559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebddec61e6fb4700b969b38420f90df0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2183781724288084316
 GameObject:
   m_ObjectHideFlags: 0
@@ -12414,6 +12450,7 @@ GameObject:
   - component: {fileID: 2233653538659828263}
   - component: {fileID: 4073433914590272450}
   - component: {fileID: 6157496941347143275}
+  - component: {fileID: 2392894641044698167}
   - component: {fileID: 2592585833647818786}
   - component: {fileID: 3163554306504388432}
   m_Layer: 0
@@ -12485,6 +12522,26 @@ MonoBehaviour:
   _rotationSpeed: 50
   _gravity: -9.81
   _jumpHeight: 2.5
+--- !u!114 &2392894641044698167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d459420f6a847519b62cc18c86a3609, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _mainAttackCooldown: 0.5
+  _secondaryCooldown: 5
+  _ultimateCooldown: 60
+  _isAutoAttackEnabled: 1
+  _magicOrbPrefab: {fileID: 0}
+  _meteorPrefab: {fileID: 0}
+  _firePoint: {fileID: 0}
+  _meteorDuration: 3
 --- !u!114 &2592585833647818786
 MonoBehaviour:
   m_ObjectHideFlags: 0
