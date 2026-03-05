@@ -135,19 +135,18 @@ namespace Character.StateMachine
         {
             CurrentMovementInput = _inputActions.Player.Move.ReadValue<Vector2>();
             IsJumpPressed        = _inputActions.Player.Jump.WasPressedThisFrame();
-            IsSprintPressed      = _inputActions.Player.Sprint.IsPressed();
+            IsSprintPressed      = _inputActions.Player.Sprint.IsPressed(); 
 
-            // --- COMBAT INTEGRATION ---
-            if(_combatSystem != null)
+            if (_combatSystem != null)
             {
-                if(_inputActions.Player.Attack.WasPressedThisFrame())
-                    _combatSystem.OnMainAttack();
+                bool isMainAttackPressed = _inputActions.Player.Attack.IsPressed();
+                _combatSystem.SetMainAttackInput(isMainAttackPressed);
 
-                if(_inputActions.Player.SecondaryAttack.WasPressedThisFrame())
-                    _combatSystem.OnSecondaryAttack();
+                bool isSecondaryPressed = _inputActions.Player.SecondaryAttack.IsPressed();
+                _combatSystem.OnSecondaryAttackInput(isSecondaryPressed);
 
-                if(_inputActions.Player.Ultimate.WasPressedThisFrame())
-                    _combatSystem.OnUltimate();
+                if (_inputActions.Player.Ultimate.WasPressedThisFrame())
+                    _combatSystem.OnUltimateInput();
             }
         }
 

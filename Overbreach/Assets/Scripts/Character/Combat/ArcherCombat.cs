@@ -6,18 +6,24 @@ namespace Character.Combat
 {
     public class ArcherCombat : CharacterCombat
     {
-        [Header("Prefabs (Must be in Normcore Resources)")]
+        [Header("Prefabs")]
         [SerializeField] private GameObject _normalArrowPrefab;
         [SerializeField] private GameObject _ricochetArrowPrefab;
         [SerializeField] private GameObject _piercingArrowPrefab;
+        [SerializeField] private Transform  _firePoint;
 
-        [Header("Spawn Points")]
-        [SerializeField] private Transform _firePoint;
+        protected override void Awake()
+        {
+            base.Awake();
+            // Okçu basılı tutunca saydırır
+            _isAutoAttackEnabled = true; 
+        }
 
         protected override void ExecuteBasicAttack()
         {
+            // Sadece Trigger çekiyoruz. Animator transition ayarı sayesinde
+            // Hızlı basılırsa animasyon baştan başlar veya hızlanır.
             _animator.SetTrigger("Attack");
-            // Animasyon Event'i ile spawn etmek daha görsel doğruluğu sağlar
             SpawnProjectile(_normalArrowPrefab);
         }
 
@@ -25,41 +31,32 @@ namespace Character.Combat
         {
             _animator.SetTrigger("SecondaryAttack");
             SpawnProjectile(_ricochetArrowPrefab);
-            Debug.Log("Fired Ricochet Arrow!");
         }
 
         protected override void ExecuteUltimate()
         {
-            // Ulti biraz bekleyip ateşleniyor (Wind-up time)
             StartCoroutine(FireUltimateRoutine());
         }
 
         private IEnumerator FireUltimateRoutine()
         {
-            // Hareket kısıtlanabilir
             _stateMachine.SetSpeedModifier(0.2f);
+            _animator.SetTrigger("Ultimate");
             
-            _animator.SetTrigger("Ultimate"); // Yay germe animasyonu
-            
-            // Animasyon süresi kadar bekle (Örn: 1 saniye)
             yield return new WaitForSeconds(1.0f);
 
             SpawnProjectile(_piercingArrowPrefab);
-            Debug.Log("Fired GIANT PIERCING ARROW!");
-
             _stateMachine.SetSpeedModifier(1.0f);
         }
 
         private void SpawnProjectile(GameObject prefab)
         {
             if(prefab == null) return;
-
             Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
-            {
-                ownedByClient = true,
-                useInstance = _realtimeView.realtime
-            };
-
+                                                  {
+                                                      ownedByClient = true,
+                                                      useInstance   = _realtimeView.realtime
+                                                  };
             Realtime.Instantiate(prefab.name, _firePoint.position, _firePoint.rotation, options);
         }
     }
