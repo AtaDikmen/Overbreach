@@ -12534,13 +12534,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d459420f6a847519b62cc18c86a3609, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _baseAttackSpeed: 1
   _mainAttackCooldown: 0.5
   _secondaryCooldown: 5
   _ultimateCooldown: 60
   _isAutoAttackEnabled: 1
   _magicOrbPrefab: {fileID: 0}
   _meteorPrefab: {fileID: 0}
-  _firePoint: {fileID: 0}
+  _firePoint: {fileID: 7851467525868046626}
   _meteorDuration: 3
 --- !u!114 &2592585833647818786
 MonoBehaviour:
