@@ -13,6 +13,6 @@ namespace Character.StateMachine
 
         public CharacterState Grounded() { return new GroundedState(_context, this); }
         public CharacterState Jump()     { return new JumpState(_context, this); }
-        public CharacterState Air()      { return new States.AirState(_context, this); }
+        public CharacterState Air()      { return new AirState(_context, this); }
     }
 }

@@ -40,7 +40,7 @@ namespace Character.Combat
 
         // --- AŞAMA 2: Gerçek Spawn İşlemi (Animation Event Çağırır) ---
         
-        protected override void SpawnBasicAttack()
+        protected override void SpawnBasicAttack(int side)
         {
             SpawnProjectile(_normalArrowPrefab);
         }

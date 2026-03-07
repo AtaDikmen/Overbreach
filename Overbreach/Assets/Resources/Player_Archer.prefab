@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3795674211654843428}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Back_coatTail3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -41,7 +41,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 399552390827240932}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_coatTail_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -73,7 +73,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1959847397872930076}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_coatTail_joint4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -104,7 +104,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3204188487270184487}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_toe_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -135,7 +135,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5425825861514146016}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Front_coatTail1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -168,7 +168,7 @@ GameObject:
   m_Component:
   - component: {fileID: 734656536486180930}
   - component: {fileID: 4938706460905869052}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -353,7 +353,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3142084623642606254}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_pinkyFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -385,7 +385,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4889155580595669761}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_midFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -417,7 +417,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 825588148653986255}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_shoulder_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -449,7 +449,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4795521103208307811}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_ringFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -481,7 +481,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2746358593351197639}
   - component: {fileID: 8242494835961245507}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -667,7 +667,7 @@ GameObject:
   m_Component:
   - component: {fileID: 834764198525782741}
   - component: {fileID: 993548558462546864}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_9b_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -853,7 +853,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1075085744667007772}
   - component: {fileID: 1817490202269428632}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyebrows0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1039,7 +1039,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5891432445259556558}
   - component: {fileID: 6539281491616000614}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1224,7 +1224,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3035269759705157631}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Front_oatTail4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1255,7 +1255,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8895492464594066278}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: head_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1292,7 +1292,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4392222811372084341}
   - component: {fileID: 7531955273097827748}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyes0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1477,7 +1477,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3151257693823317285}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: cape_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1509,7 +1509,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1559991745433894223}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: cape_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1542,7 +1542,7 @@ GameObject:
   m_Component:
   - component: {fileID: 888141730078532698}
   - component: {fileID: 3297175804931312705}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1727,7 +1727,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8403906030573857234}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_coatTail_joint4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1758,7 +1758,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1048138639755116441}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: mouth_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1789,7 +1789,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7719528339178351049}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_Pigtail_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1821,7 +1821,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1226425244788662796}
   - component: {fileID: 1969361906630479218}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_mouth0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2006,7 +2006,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3354865590163224271}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_midFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2039,7 +2039,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2271040799931572962}
   - component: {fileID: 5579669314452100364}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2225,7 +2225,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6338966278237630405}
   - component: {fileID: 1922649557029200750}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyes2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2410,7 +2410,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8555509275710895152}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: rootSkeleton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2433,246 +2433,6 @@ Transform:
   - {fileID: 2101836523442991503}
   m_Father: {fileID: 2851287458383345260}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1184884538603316856
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6900584481931827224}
-  - component: {fileID: 1730137106855404950}
-  - component: {fileID: 8303781429596290320}
-  - component: {fileID: 1038612994580552522}
-  - component: {fileID: 2095794584410871389}
-  - component: {fileID: 5512356617898184621}
-  m_Layer: 0
-  m_Name: TPS Camera
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6900584481931827224
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1184884538603316856}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.1784248, y: 0, z: 0, w: 0.98395354}
-  m_LocalPosition: {x: 0, y: 1.5, z: -4}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 5669436502724241131}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1730137106855404950
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1184884538603316856}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Priority:
-    Enabled: 0
-    m_Value: 0
-  OutputChannel: 1
-  StandbyUpdate: 2
-  m_StreamingVersion: 20241001
-  m_LegacyPriority: 0
-  Target:
-    TrackingTarget: {fileID: 5669436502724241131}
-    LookAtTarget: {fileID: 0}
-    CustomLookAtTarget: 0
-  Lens:
-    FieldOfView: 90
-    OrthographicSize: 5
-    NearClipPlane: 0.3
-    FarClipPlane: 1000
-    Dutch: 0
-    ModeOverride: 0
-    PhysicalProperties:
-      GateFit: 2
-      SensorSize: {x: 21.946, y: 16.002}
-      LensShift: {x: 0, y: 0}
-      FocusDistance: 10
-      Iso: 200
-      ShutterSpeed: 0.005
-      Aperture: 16
-      BladeCount: 5
-      Curvature: {x: 2, y: 11}
-      BarrelClipping: 0.25
-      Anamorphism: 0
-  BlendHint: 0
---- !u!114 &8303781429596290320
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1184884538603316856}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b5d7c088409d9a40b7b09aa707777f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  TargetOffset: {x: 0, y: 0, z: 0}
-  TrackerSettings:
-    BindingMode: 4
-    PositionDamping: {x: 1, y: 1, z: 1}
-    AngularDampingMode: 0
-    RotationDamping: {x: 1, y: 1, z: 1}
-    QuaternionDamping: 1
-  OrbitStyle: 1
-  Radius: 5
-  Orbits:
-    Top:
-      Radius: 3
-      Height: 3
-    Center:
-      Radius: 4
-      Height: 1.5
-    Bottom:
-      Radius: 3
-      Height: 0.1
-    SplineCurvature: 0.5
-  RecenteringTarget: 2
-  HorizontalAxis:
-    Value: 0
-    Center: 0
-    Range: {x: -180, y: 180}
-    Wrap: 1
-    Recentering:
-      Enabled: 0
-      Wait: 1
-      Time: 2
-    Restrictions: 0
-  VerticalAxis:
-    Value: 17.5
-    Center: 17.5
-    Range: {x: -10, y: 45}
-    Wrap: 0
-    Recentering:
-      Enabled: 0
-      Wait: 1
-      Time: 2
-    Restrictions: 0
-  RadialAxis:
-    Value: 1
-    Center: 1
-    Range: {x: 1, y: 1}
-    Wrap: 0
-    Recentering:
-      Enabled: 0
-      Wait: 1
-      Time: 2
-    Restrictions: 0
---- !u!114 &1038612994580552522
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1184884538603316856}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f38bda98361e1de48a4ca2bd86ea3c17, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Composition:
-    ScreenPosition: {x: 0, y: 0}
-    DeadZone:
-      Enabled: 0
-      Size: {x: 0.2, y: 0.2}
-    HardLimits:
-      Enabled: 0
-      Size: {x: 0.8, y: 0.8}
-      Offset: {x: 0, y: 0}
-  CenterOnActivate: 1
-  TargetOffset: {x: 0, y: 0, z: 0}
-  Damping: {x: 0.5, y: 0.5}
-  Lookahead:
-    Enabled: 0
-    Time: 0
-    Smoothing: 0
-    IgnoreY: 0
---- !u!114 &2095794584410871389
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1184884538603316856}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a076c17fe76165e4f8ed21498b877bf9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Easing: 0
-  Modifiers: []
-  references:
-    version: 2
-    RefIds: []
---- !u!114 &5512356617898184621
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1184884538603316856}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89875cdc57c54474a8a74efd9b2a3b5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ScanRecursively: 1
-  SuppressInputWhileBlending: 1
-  IgnoreTimeScale: 0
-  m_ControllerManager:
-    Controllers:
-    - Name: Look Orbit X
-      Owner: {fileID: 8303781429596290320}
-      Enabled: 1
-      Input:
-        InputAction: {fileID: -5630151704836100654, guid: 1d6e640e716dc4ff6989b73d02023f2b, type: 3}
-        Gain: 1
-        CancelDeltaTime: 0
-      InputValue: 0
-      Driver:
-        AccelTime: 0.2
-        DecelTime: 0.2
-    - Name: Look Orbit Y
-      Owner: {fileID: 8303781429596290320}
-      Enabled: 1
-      Input:
-        InputAction: {fileID: -5630151704836100654, guid: 1d6e640e716dc4ff6989b73d02023f2b, type: 3}
-        Gain: -1
-        CancelDeltaTime: 0
-      InputValue: 0
-      Driver:
-        AccelTime: 0.2
-        DecelTime: 0.2
-    - Name: Orbit Scale
-      Owner: {fileID: 8303781429596290320}
-      Enabled: 1
-      Input:
-        InputAction: {fileID: 5082991133974614888, guid: 1d6e640e716dc4ff6989b73d02023f2b, type: 3}
-        Gain: -1
-        CancelDeltaTime: 0
-      InputValue: 0
-      Driver:
-        AccelTime: 0
-        DecelTime: 0
-  PlayerIndex: -1
-  AutoEnableInputs: 1
 --- !u!1 &1193914592136090766
 GameObject:
   m_ObjectHideFlags: 0
@@ -2682,7 +2442,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 756168364727075705}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_Pigtail_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2715,7 +2475,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4481730977415802113}
   - component: {fileID: 3881476101113515374}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyebrows2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2901,7 +2661,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5101733038764462748}
   - component: {fileID: 2191587748982154491}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyebrows4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3086,7 +2846,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6860543635055615832}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_elbow_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3119,7 +2879,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2937305150926086423}
   - component: {fileID: 5606931792934737410}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3305,7 +3065,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9218472262887900720}
   - component: {fileID: 4593843773200962437}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3491,7 +3251,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8183380757253800656}
   - component: {fileID: 1356928865888008716}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_2b_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3677,7 +3437,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6226612721426157521}
   - component: {fileID: 4459983203824834835}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_2b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3864,7 +3624,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2376131530251208789}
   - component: {fileID: 6622566578400179361}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_14b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4049,7 +3809,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3189116368150572555}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: hair_joint0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4084,7 +3844,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6680185134336043273}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_shoulder_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4117,7 +3877,7 @@ GameObject:
   m_Component:
   - component: {fileID: 192161515270540468}
   - component: {fileID: 5889421740481690132}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_11b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4303,7 +4063,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2375961599595118646}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_coatTail_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4335,7 +4095,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3701152309767864530}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_eyebrow_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4366,7 +4126,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7251326110914370232}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_midFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4399,7 +4159,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1513028195852401054}
   - component: {fileID: 2152943200141533793}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4585,7 +4345,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8161263910932301586}
   - component: {fileID: 2161740163295976966}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_mouth2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4770,7 +4530,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 124242056603088974}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: waist_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4802,7 +4562,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 979030166637056458}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Eyes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4838,7 +4598,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6102590329898206762}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: topPonytail_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4870,7 +4630,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5323289453439908396}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: stringJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4902,7 +4662,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3057679806565361501}
   - component: {fileID: 9166061523029952833}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_TopBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5092,7 +4852,7 @@ GameObject:
   - component: {fileID: 2016908072699502928}
   - component: {fileID: 1986827173069969515}
   - component: {fileID: 2474866322474568045}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5221,7 +4981,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 916848248739363086}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_toe_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5253,7 +5013,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8731083884478264895}
   - component: {fileID: 1947777602498808740}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_8b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5439,7 +5199,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8689510897950611448}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Mouths
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5476,7 +5236,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7186134154926601189}
   - component: {fileID: 9032816858422417391}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_10b_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5662,7 +5422,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4223422816060473917}
   - component: {fileID: 9112529592181363163}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_7b_Bangs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5847,7 +5607,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8591799108615046150}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: hair_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5880,7 +5640,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5581353547297265977}
   - component: {fileID: 8359994233315889218}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_7b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6067,7 +5827,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2498512438939297881}
   - component: {fileID: 350306122626759228}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer_Cape
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6252,7 +6012,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3880793505759654290}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_coatTail_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6285,7 +6045,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7505463553774250659}
   - component: {fileID: 7916586772826695259}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer_Arrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6470,7 +6230,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5287482874466890412}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: BowRig
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6502,7 +6262,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5822982827141529745}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: cape_joint6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6533,7 +6293,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4827598583687473878}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_midFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6564,7 +6324,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3039425760026166797}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_Pigtail_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6596,7 +6356,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3111311000460707490}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_indexFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6628,7 +6388,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6954799474223556692}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_midFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6660,7 +6420,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 330153572987737253}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_indexFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6692,7 +6452,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9049213173431616430}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_coatTail_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6724,7 +6484,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4163808642882348072}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_pinkyFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6757,7 +6517,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5807286146634181944}
   - component: {fileID: 4657463194562042791}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyes1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6942,7 +6702,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8991352330733346942}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: FacialHair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6981,7 +6741,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4077504429299374323}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: eyes_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7012,7 +6772,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3843369238262478317}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: hair_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7045,7 +6805,7 @@ GameObject:
   m_Component:
   - component: {fileID: 652390550855741945}
   - component: {fileID: 2299964348065741577}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_12b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7230,7 +6990,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8005744595801014666}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_equip_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7261,7 +7021,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8629831740571825581}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_thigh_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7293,7 +7053,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4622615404119059319}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Back_coatTail2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7326,7 +7086,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5153663548184032869}
   - component: {fileID: 6967594856478209141}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_4b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7512,7 +7272,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8844088008286969506}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_ringFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7545,7 +7305,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3257623044753059483}
   - component: {fileID: 1096176259413679136}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer_TyroleanHat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7731,7 +7491,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7567296691585082121}
   - component: {fileID: 6954462665558649028}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7916,7 +7676,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 635841117419890393}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Hair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7961,7 +7721,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2235809268509790505}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_ringFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7994,7 +7754,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8280338532668315951}
   - component: {fileID: 71411013700551858}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8179,7 +7939,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5385344994270884494}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: neck_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8211,7 +7971,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 238943917738675543}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_wrist_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8248,7 +8008,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 357497121110471521}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_ball_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8281,7 +8041,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4465739455679975688}
   - component: {fileID: 2860955743533209725}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_BottomBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8466,7 +8226,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7771584648955873392}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_thumbFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8498,7 +8258,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4335948985739679760}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Eyebrows
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8539,9 +8299,9 @@ GameObject:
   - component: {fileID: 8550738878898129189}
   - component: {fileID: 2913020411338416217}
   - component: {fileID: 9068612716631605448}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player_Archer
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -8560,7 +8320,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2851287458383345260}
-  - {fileID: 6900584481931827224}
+  - {fileID: 1695763238548927510}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &3054300085870287655
@@ -8601,7 +8361,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _animator: {fileID: 3200746474427204910}
-  _cameraRoot: {fileID: 1184884538603316856}
+  _cameraRoot: {fileID: 6058432990699402499}
   _walkSpeed: 2
   _runSpeed: 5
   _sprintSpeed: 8
@@ -8620,6 +8380,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8040f29568bf492b85b429a7d533c8c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _baseAttackSpeed: 1
   _mainAttackCooldown: 0.5
   _secondaryCooldown: 5
   _ultimateCooldown: 60
@@ -8684,7 +8445,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3508990309468635799}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_clavicle_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8717,7 +8478,7 @@ GameObject:
   m_Component:
   - component: {fileID: 461748093579337622}
   - component: {fileID: 8506654127741137993}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyes4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8903,7 +8664,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8197559527554580639}
   - component: {fileID: 5459229077042909967}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_3b_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9088,7 +8849,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5265505499551523986}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_ringFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9121,7 +8882,7 @@ GameObject:
   m_Component:
   - component: {fileID: 909092257477278498}
   - component: {fileID: 5835213260642997925}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9306,7 +9067,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8623032875003656020}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_ankle_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9338,7 +9099,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4779581093352848639}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_thumbFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9371,7 +9132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2121508359920556604}
   - component: {fileID: 6825067681357336719}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_11b_Bangs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9557,7 +9318,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5647276350545690607}
   - component: {fileID: 2206050375185103836}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_8b_Bangs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9743,7 +9504,7 @@ GameObject:
   m_Component:
   - component: {fileID: 225213647144976108}
   - component: {fileID: 8019955618550895561}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_3b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9929,7 +9690,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9193584123670563126}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: cape_joint5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9961,7 +9722,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1353010930458379341}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Front_coatTail2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9994,7 +9755,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2029585013868340988}
   - component: {fileID: 6749639845741547100}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_mouth3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10179,7 +9940,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8156517087203182157}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_clavicle_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10211,7 +9972,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2414806521065930109}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: BaseMale
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10247,7 +10008,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5296079443105011494}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: cape_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10279,7 +10040,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1174486771524931487}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: BodySegments
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10313,7 +10074,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6591556047039601600}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Hair_forHeadwear
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10358,7 +10119,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5843523463859492022}
   - component: {fileID: 7414269211418564488}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer_Bow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10543,7 +10304,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6146501052382994730}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_thumbFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10575,7 +10336,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3339732855582019326}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_Pigtail_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10608,7 +10369,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3435971242101007836}
   - component: {fileID: 5869320512605210771}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_13b_Bun
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10793,7 +10554,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6653277311150517709}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_wrist_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10831,7 +10592,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2829844044316570603}
   - component: {fileID: 8053689610577963343}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_4b_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11017,7 +10778,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7093926387952665167}
   - component: {fileID: 8070132156584472492}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11203,7 +10964,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4776031168537046118}
   - component: {fileID: 8539723015951510197}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11389,7 +11150,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1366618692823973030}
   - component: {fileID: 596085457371921848}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11575,7 +11336,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7244090791254984168}
   - component: {fileID: 4622120713705662376}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_6b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11761,7 +11522,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3288971205903207782}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_ringFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11793,7 +11554,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1889882464008301006}
   - component: {fileID: 8497633223641851135}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11978,7 +11739,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1173240530841462062}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_ringFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12011,7 +11772,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2922828292982968846}
   - component: {fileID: 519126055317678176}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_5b_Bangs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12196,7 +11957,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2101836523442991503}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: pelvis_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12234,7 +11995,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8657998646629445224}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_ball_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12266,7 +12027,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3450420118593339535}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_midFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12288,6 +12049,189 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7251326110914370232}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6058432990699402499
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1695763238548927510}
+  - component: {fileID: 1946303778263407543}
+  - component: {fileID: 2576657029042151616}
+  - component: {fileID: 203342590409054195}
+  - component: {fileID: 2056152486782721135}
+  m_Layer: 0
+  m_Name: Third Person Aim Camera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1695763238548927510
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6058432990699402499}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.79999995, y: 1.2, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5669436502724241131}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1946303778263407543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6058432990699402499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Priority:
+    Enabled: 0
+    m_Value: 0
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 20241001
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 5669436502724241131}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 64.84681
+    OrthographicSize: 5
+    NearClipPlane: 0.3
+    FarClipPlane: 1000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
+--- !u!114 &2576657029042151616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6058432990699402499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 625c14eee3ad46c99df7c7c891ef668a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Damping: {x: 0.1, y: 0.5, z: 0.3}
+  ShoulderOffset: {x: 0.8, y: 0, z: 0}
+  VerticalArmLength: 1.2
+  CameraSide: 1
+  CameraDistance: 4
+  AvoidObstacles:
+    Enabled: 0
+    CollisionFilter:
+      serializedVersion: 2
+      m_Bits: 1
+    IgnoreTag: 
+    CameraRadius: 0.2
+    DampingIntoCollision: 0
+    DampingFromCollision: 0.5
+--- !u!114 &203342590409054195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6058432990699402499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62d54399b04b4fa48a73e121d4937dd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ReferenceFrame: 1
+  RecenterTarget: 0
+  PanAxis:
+    Value: 0
+    Center: 0
+    Range: {x: -180, y: 180}
+    Wrap: 1
+    Recentering:
+      Enabled: 0
+      Wait: 1
+      Time: 2
+    Restrictions: 0
+  TiltAxis:
+    Value: 0
+    Center: 0
+    Range: {x: -40, y: 30}
+    Wrap: 0
+    Recentering:
+      Enabled: 0
+      Wait: 1
+      Time: 2
+    Restrictions: 0
+--- !u!114 &2056152486782721135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6058432990699402499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89875cdc57c54474a8a74efd9b2a3b5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ScanRecursively: 1
+  SuppressInputWhileBlending: 1
+  IgnoreTimeScale: 0
+  m_ControllerManager:
+    Controllers:
+    - Name: Look X (Pan)
+      Owner: {fileID: 203342590409054195}
+      Enabled: 1
+      Input:
+        InputAction: {fileID: -5630151704836100654, guid: 1d6e640e716dc4ff6989b73d02023f2b, type: 3}
+        Gain: 1
+        LegacyInput: 
+        LegacyGain: 1
+        CancelDeltaTime: 0
+      InputValue: 0
+      Driver:
+        AccelTime: 0.2
+        DecelTime: 0.2
+    - Name: Look Y (Tilt)
+      Owner: {fileID: 203342590409054195}
+      Enabled: 1
+      Input:
+        InputAction: {fileID: -5630151704836100654, guid: 1d6e640e716dc4ff6989b73d02023f2b, type: 3}
+        Gain: -1
+        LegacyInput: 
+        LegacyGain: 1
+        CancelDeltaTime: 0
+      InputValue: 0
+      Driver:
+        AccelTime: 0.2
+        DecelTime: 0.2
+  PlayerIndex: -1
+  AutoEnableInputs: 1
 --- !u!1 &6084714543505046943
 GameObject:
   m_ObjectHideFlags: 0
@@ -12297,7 +12241,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1210400375606870994}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_thigh_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12329,7 +12273,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1358414528318049738}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_knee_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12361,7 +12305,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2471232407649492687}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_Pigtail_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12393,7 +12337,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4993905808168064496}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: chest_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12430,7 +12374,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2877406210133498961}
   - component: {fileID: 8913012113866135697}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12615,7 +12559,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5812282386033004153}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: bosom_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12647,7 +12591,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2536638902810180636}
   - component: {fileID: 6662493128411277335}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_5b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12833,7 +12777,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 606195204429184404}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: cape_joint4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12865,7 +12809,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1782068089080176271}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_pinkyFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12897,7 +12841,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4910203558609025202}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_pinkyFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12929,7 +12873,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1965187691281407801}
   - component: {fileID: 3716612520820584240}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13114,7 +13058,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5372042761379642484}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_equip_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13147,7 +13091,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9142436109175908092}
   - component: {fileID: 523496445795374037}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyebrows3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13332,7 +13276,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5934087844045912527}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: hair_joint4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13364,7 +13308,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6076264940248989110}
   - component: {fileID: 4981476088237478500}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13549,7 +13493,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 67614703054965529}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_indexFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13581,7 +13525,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4685374154950518214}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: topPonytail_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13612,7 +13556,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2451332475197262494}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_thumbFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13644,7 +13588,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4468815943771948455}
   - component: {fileID: 1405377995780278394}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13829,7 +13773,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5634951270825037281}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_indexFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13860,7 +13804,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1377244374755228261}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_knee_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13892,7 +13836,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9213853799980881739}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_coatTail_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13924,7 +13868,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1406158646908649671}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Front_coatTail3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13957,7 +13901,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7780103949641844759}
   - component: {fileID: 3857146317993300419}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_13b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14143,7 +14087,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1503683052688247024}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_eyebrow_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14174,7 +14118,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2749906798236317893}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_coatTail_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14207,7 +14151,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4056007053036016672}
   - component: {fileID: 1065808234408680071}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14392,7 +14336,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8388293758594841905}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Back_coatTail1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14424,7 +14368,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5431083832366825012}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_pinkyFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14456,7 +14400,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8342204738942073031}
   - component: {fileID: 3945722098573777913}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyes3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14641,7 +14585,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6321353975048415422}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_thumbFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14673,7 +14617,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8488650009945967811}
   - component: {fileID: 3673616250902298562}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_6b_Bangs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14859,7 +14803,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8704127193696860282}
   - component: {fileID: 7883730446288510135}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_eyebrows1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15044,7 +14988,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 441411260807627963}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_pinkyFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15076,7 +15020,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7482791356499249691}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_ankle_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15109,7 +15053,7 @@ GameObject:
   m_Component:
   - component: {fileID: 50166457025036947}
   - component: {fileID: 5526191270246053291}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer_ArrowQuiver
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15294,7 +15238,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7499049128408586161}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_Pigtail_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15326,7 +15270,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8291610317255600746}
   - component: {fileID: 8240035440756775959}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_mouth1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15512,7 +15456,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4009845393226834513}
   - component: {fileID: 3817750818237026211}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer_Bottom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15698,7 +15642,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6869211527553565331}
   - component: {fileID: 3912960342667695745}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15884,7 +15828,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4985421941080773460}
   - component: {fileID: 5400648459184131700}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16070,7 +16014,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2437942227016873840}
   - component: {fileID: 8820746942636939101}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_10b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16256,7 +16200,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6297659749629652583}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_elbow_joint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16288,7 +16232,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2902673829723131463}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_indexFinger_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16320,7 +16264,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2571512787334571209}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: hair_joint1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16352,7 +16296,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3034452149745850330}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: bowJoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16385,7 +16329,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4583044935473553641}
   - component: {fileID: 989347960590094704}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16570,7 +16514,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3181993127311594363}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_Archer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16608,7 +16552,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2242410053921817449}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: L_indexFinger_joint3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16639,7 +16583,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 304685382257755138}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Back_coatTail4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16670,7 +16614,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8380443773595747463}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: R_thumbFinger_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16703,7 +16647,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8520639385847048672}
   - component: {fileID: 8778289412295656241}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_hair_9b
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16889,7 +16833,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8371731675678336355}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: topPonytail_joint2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16922,7 +16866,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9142243509265185313}
   - component: {fileID: 1531769592592300313}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: M_mouth4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -17107,7 +17051,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7301232379257648192}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Face
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -17142,7 +17086,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2329204272333487431}
   - component: {fileID: 9007379038816391659}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: facialHair_2
   m_TagString: Untagged
   m_Icon: {fileID: 0}

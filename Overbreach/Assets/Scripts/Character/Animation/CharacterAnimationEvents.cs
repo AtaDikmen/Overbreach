@@ -20,10 +20,10 @@ namespace Character.Animation
         // ----------------------------------------------------------------
 
         // Basic Attack (Sol Tık) animasyonunun tam "vuruş/ateş" anında çağrılmalı.
-        public void OnAttackTrigger()
+        public void OnAttackTrigger(int side)
         {
-            if(_combatSystem != null)
-                _combatSystem.PerformAttackLogic();
+            if (_combatSystem != null) 
+                _combatSystem.PerformAttackLogic(side);
         }
 
         // Secondary Attack (Sağ Tık / Skill 1) için

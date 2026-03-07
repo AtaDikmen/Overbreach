@@ -121,14 +121,10 @@ namespace Character.Combat
         // ----------------------------------------------------------------------
         
         // Bu metot CharacterAnimationEvents tarafından çağrılır.
-        public void PerformAttackLogic()
+        public void PerformAttackLogic(int side = 0)
         {
-            // ÖNEMLİ: Animasyon Event'i her client'ta çalışır (Animator senkronize olduğu için).
-            // Ancak biz mermiyi sadece Sahibi (Owner) spawn etsin istiyoruz.
-            // Normcore zaten spawn edilen objeyi diğerlerine dağıtacaktır.
-            if (!_realtimeView.isOwnedLocallySelf) return;
-
-            SpawnBasicAttack();
+            if(!_realtimeView.isOwnedLocallySelf) return;
+            SpawnBasicAttack(side);
         }
 
         public void PerformSecondaryLogic()
@@ -143,7 +139,7 @@ namespace Character.Combat
             SpawnUltimate();
         }
 
-        protected abstract void SpawnBasicAttack();
+        protected abstract void SpawnBasicAttack(int side);
         protected abstract void SpawnSecondaryAttack();
         protected abstract void SpawnUltimate();
         

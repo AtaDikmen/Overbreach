@@ -55,7 +55,7 @@ namespace Character.Combat
         // ----------------------------------------------------------------
         
         // Event: Kılıç tam savrulduğunda çalışır
-        protected override void SpawnBasicAttack()
+        protected override void SpawnBasicAttack(int side)
         {
             // Melee Hit Logic
             Vector3 hitPoint = transform.position + (transform.forward * _attackRange);

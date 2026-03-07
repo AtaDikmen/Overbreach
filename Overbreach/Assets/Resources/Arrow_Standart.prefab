@@ -129,8 +129,8 @@ MonoBehaviour:
   _syncRotation: 1
   _syncScale: 0
   _syncVelocity: 1
-  _maintainOwnershipWhileSleeping: 0
-  _autoRequestOwnership: 1
+  _maintainOwnershipWhileSleeping: 1
+  _autoRequestOwnership: 0
 --- !u!54 &4493286974732790479
 Rigidbody:
   m_ObjectHideFlags: 0

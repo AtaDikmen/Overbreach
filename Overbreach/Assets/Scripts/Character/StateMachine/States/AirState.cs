@@ -4,8 +4,18 @@ namespace Character.StateMachine.States
 {
     public class AirState : CharacterState
     {
+        // Cache
+        private Transform _camTransform;
+
+        // Rotasyon (Grounded ile aynı hissiyat için)
+        private       float _targetRotationY;
+        private       float _rotationVelocity;
+        private const float ROTATION_SMOOTH_TIME = 0.05f;
+
         public AirState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
+            if(Camera.main != null)
+                _camTransform = Camera.main.transform;
         }
 
         public override void EnterState()
@@ -16,7 +26,9 @@ namespace Character.StateMachine.States
         public override void UpdateState()
         {
             CheckSwitchStates();
+
             ApplyGravity();
+            HandleRotation();
             HandleAirMovement();
             UpdateAnimator();
         }
@@ -29,52 +41,66 @@ namespace Character.StateMachine.States
         public override void CheckSwitchStates()
         {
             if(_ctx.Controller.isGrounded && _ctx.CurrentMovement.y < 0.1f)
-            {
                 SwitchState(_factory.Grounded());
-            }
         }
 
         private void ApplyGravity()
         {
             float previousY = _ctx.CurrentMovement.y;
-            float newY      = previousY + (_ctx.Gravity * 2.0f * Time.deltaTime);
+            float newY      = previousY + (_ctx.Gravity * 2.5f * Time.deltaTime);
             newY = Mathf.Clamp(newY, -50f, 50f);
 
             _ctx.CurrentMovement = new Vector3(_ctx.CurrentMovement.x, newY, _ctx.CurrentMovement.z);
-            _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
+        }
+
+        private void HandleRotation()
+        {
+            if(_camTransform == null) return;
+
+            float cameraYaw = _camTransform.eulerAngles.y;
+            _targetRotationY = cameraYaw;
+
+            float smoothRotation = Mathf.SmoothDampAngle(
+                _ctx.transform.eulerAngles.y,
+                _targetRotationY,
+                ref _rotationVelocity,
+                ROTATION_SMOOTH_TIME
+            );
+
+            _ctx.transform.rotation = Quaternion.Euler(0.0f, smoothRotation, 0.0f);
         }
 
         private void HandleAirMovement()
         {
-            float airControl = 0.5f;
+            float airControl = 0.6f;
 
-            Vector3 viewDir = Camera.main.transform.forward;
-            viewDir.y = 0;
-            viewDir.Normalize();
-            Vector3 rightDir = Camera.main.transform.right;
-            rightDir.y = 0;
-            rightDir.Normalize();
-            Vector3 targetMove = (viewDir * _ctx.CurrentMovementInput.y + rightDir * _ctx.CurrentMovementInput.x).normalized;
+            float inputX = _ctx.CurrentMovementInput.x;
+            float inputY = _ctx.CurrentMovementInput.y;
 
-            if(targetMove != Vector3.zero)
-            {
-                Quaternion targetRotation = Quaternion.LookRotation(targetMove);
-                _ctx.transform.rotation = Quaternion.Slerp(_ctx.transform.rotation, targetRotation, _ctx.RotationSpeed * airControl * Time.deltaTime);
+            float targetSpeed                    = _ctx.RunSpeed;
+            if(_ctx.IsSprintPressed) targetSpeed = _ctx.SprintSpeed;
 
-                float speed = _ctx.RunSpeed * airControl;
+            Vector3 moveDir = (_ctx.transform.forward * inputY) + (_ctx.transform.right * inputX);
 
-                // Y değerini koruyarak sadece X ve Z'ye müdahale et (MoveTowards ile yumuşakça)
-                Vector3 currentHorizontal = new Vector3(_ctx.CurrentMovement.x, 0, _ctx.CurrentMovement.z);
-                Vector3 targetHorizontal  = new Vector3(targetMove.x * speed, 0, targetMove.z * speed);
-                Vector3 newHorizontal     = Vector3.MoveTowards(currentHorizontal, targetHorizontal, 10f * Time.deltaTime);
+            if(moveDir.sqrMagnitude > 1f) moveDir.Normalize();
 
-                _ctx.CurrentMovement = new Vector3(newHorizontal.x, _ctx.CurrentMovement.y, newHorizontal.z);
-            }
+            Vector3 currentHorizontal = new Vector3(_ctx.CurrentMovement.x, 0, _ctx.CurrentMovement.z);
+
+            Vector3 targetHorizontal = moveDir * (targetSpeed * airControl);
+
+            Vector3 newHorizontal = Vector3.MoveTowards(currentHorizontal, targetHorizontal, 15f * Time.deltaTime);
+
+            _ctx.CurrentMovement = new Vector3(newHorizontal.x, _ctx.CurrentMovement.y, newHorizontal.z);
+
+            _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
         }
 
         private void UpdateAnimator()
         {
             _ctx.Animator.SetFloat(_ctx.AnimIDVerticalVelocity, _ctx.CurrentMovement.y);
+
+            // Havada strafe animasyonu yoksa (blend tree) buraları güncellemek gerekmeyebilir
+            // ama iniş anında ayakların doğru durması için inputları besleyebiliriz.
         }
     }
 }
