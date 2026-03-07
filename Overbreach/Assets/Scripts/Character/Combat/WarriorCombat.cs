@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using Interfaces;
 
 namespace Character.Combat
 {
@@ -8,6 +9,7 @@ namespace Character.Combat
         [Header("Warrior Specifics")]
         [SerializeField] private float _attackRadius = 2.0f;
         [SerializeField] private float _attackRange  = 1.5f;
+        [SerializeField] private float _damageAmount = 25f;
         [SerializeField] private float _spinDuration = 4.0f;
         [SerializeField] private int   _spinDamage   = 10;
 
@@ -19,21 +21,15 @@ namespace Character.Combat
         protected override void Awake()
         {
             base.Awake();
-            _isAutoAttackEnabled = false; // Tıklama ile çalışır
+            _isAutoAttackEnabled = false;
         }
 
-        // ----------------------------------------------------------------
-        // AŞAMA 1: ANİMASYON BAŞLATMA (Input Anı)
-        // ----------------------------------------------------------------
         protected override void StartAttackAnimation()
         {
-            // Kombo zamanlaması kontrolü
-            if (Time.time - _lastComboTime > _comboResetTime)
-            {
+            if(Time.time - _lastComboTime > _comboResetTime)
                 _comboStep = 0;
-            }
 
-            _comboStep = (_comboStep % 3) + 1;
+            _comboStep     = (_comboStep % 3) + 1;
             _lastComboTime = Time.time;
 
             _animator.SetInteger("ComboStep", _comboStep);
@@ -50,29 +46,21 @@ namespace Character.Combat
             _animator.SetTrigger("Ultimate");
         }
 
-        // ----------------------------------------------------------------
-        // AŞAMA 2: EYLEM (Animation Event Anı)
-        // ----------------------------------------------------------------
-        
-        // Event: Kılıç tam savrulduğunda çalışır
         protected override void SpawnBasicAttack(int side)
         {
-            // Melee Hit Logic
-            Vector3 hitPoint = transform.position + (transform.forward * _attackRange);
-            
-            // Sadece düşmanları (Layer) algıla
+            Vector3    hitPoint     = transform.position + (transform.forward * _attackRange);
             Collider[] hitColliders = Physics.OverlapSphere(hitPoint, _attackRadius);
-            
-            foreach (var hit in hitColliders)
-            {
-                // Kendimize vurmayalım
-                if (hit.gameObject == gameObject) continue;
 
-                // IDamageable arayüzü veya Health scripti ara
-                // var damageable = hit.GetComponent<IDamageable>();
-                // if(damageable != null) damageable.TakeDamage(10);
-                
-                Debug.Log($"Warrior Hit: {hit.name}");
+            foreach(var hit in hitColliders)
+            {
+                if(hit.gameObject == gameObject) continue;
+
+                var damageable = hit.GetComponent<IDamageable>();
+                if(damageable != null)
+                {
+                    damageable.TakeDamage(_damageAmount);
+                    Debug.Log($"Warrior vurdu: {hit.name}");
+                }
             }
         }
 
@@ -80,16 +68,22 @@ namespace Character.Combat
         protected override void SpawnSecondaryAttack()
         {
             // Koni (Cone) Hasar Mantığı
-            float coneAngle = 45f;
+            float      coneAngle    = 45f;
             Collider[] hitColliders = Physics.OverlapSphere(transform.position, _attackRadius * 2);
-            
-            foreach (var hit in hitColliders)
+
+            foreach(var hit in hitColliders)
             {
                 Vector3 dirToTarget = (hit.transform.position - transform.position).normalized;
-                if (Vector3.Angle(transform.forward, dirToTarget) < coneAngle / 2)
+                if(Vector3.Angle(transform.forward, dirToTarget) < coneAngle / 2)
                 {
-                     Debug.Log($"Warrior Cone Hit: {hit.name}");
-                     // Hasar ver...
+                    if(hit.gameObject == gameObject) continue;
+
+                    var damageable = hit.GetComponent<IDamageable>();
+                    if(damageable != null)
+                    {
+                        damageable.TakeDamage(_damageAmount);
+                        Debug.Log($"Warrior vurdu: {hit.name}");
+                    }
                 }
             }
         }
@@ -103,27 +97,30 @@ namespace Character.Combat
         private IEnumerator SpinToWinRoutine()
         {
             _animator.SetBool("IsSpinning", true);
-            
+
             float timer = 0;
             while(timer < _spinDuration)
             {
-                // Dönme sırasında etraftakilere sürekli hasar ver
                 Collider[] hitColliders = Physics.OverlapSphere(transform.position, _attackRadius);
-                foreach (var hit in hitColliders)
+                foreach(var hit in hitColliders)
                 {
-                    if (hit.gameObject != gameObject)
+                    if(hit.gameObject == gameObject) continue;
+                    
+                    var damageable = hit.GetComponent<IDamageable>();
+                    if(damageable != null)
                     {
-                        // hit.TakeDamage(_spinDamage * Time.deltaTime);
+                        damageable.TakeDamage(_damageAmount);
+                        Debug.Log($"Warrior vurdu: {hit.name}");
                     }
                 }
 
                 timer += Time.deltaTime;
                 yield return null;
             }
-            
+
             _animator.SetBool("IsSpinning", false);
         }
-        
+
         // Gizmos ile vuruş alanını görelim
         private void OnDrawGizmosSelected()
         {

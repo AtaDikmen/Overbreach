@@ -17,8 +17,9 @@ namespace Character.StateMachine
         private RealtimeView        _realtimeView;
         private RealtimeTransform   _realtimeTransform;
         private CharacterCombat     _combatSystem;
-        
-        private bool                _isInitialized = false;
+        private HealthController    _healthController;
+
+        private bool _isInitialized = false;
 
         [Header("Movement Speeds")]
         [SerializeField] private float _walkSpeed = 2.0f;
@@ -71,6 +72,7 @@ namespace Character.StateMachine
             _realtimeView        = GetComponent<RealtimeView>();
             _realtimeTransform   = GetComponent<RealtimeTransform>();
             _combatSystem        = GetComponent<CharacterCombat>();
+            _healthController    = GetComponent<HealthController>();
 
             AssignAnimationIDs();
 
@@ -98,6 +100,8 @@ namespace Character.StateMachine
                 if(Camera.main != null) MainCameraTransform = Camera.main.transform;
 
                 _realtimeTransform.RequestOwnership();
+
+                PlayerHUD.Instance.RegisterPlayer(_healthController);
             }
             else
             {
@@ -136,9 +140,9 @@ namespace Character.StateMachine
         {
             CurrentMovementInput = _inputActions.Player.Move.ReadValue<Vector2>();
             IsJumpPressed        = _inputActions.Player.Jump.WasPressedThisFrame();
-            IsSprintPressed      = _inputActions.Player.Sprint.IsPressed(); 
+            IsSprintPressed      = _inputActions.Player.Sprint.IsPressed();
 
-            if (_combatSystem != null)
+            if(_combatSystem != null)
             {
                 bool isMainAttackPressed = _inputActions.Player.Attack.IsPressed();
                 _combatSystem.SetMainAttackInput(isMainAttackPressed);
@@ -146,7 +150,7 @@ namespace Character.StateMachine
                 bool isSecondaryPressed = _inputActions.Player.SecondaryAttack.IsPressed();
                 _combatSystem.OnSecondaryAttackInput(isSecondaryPressed);
 
-                if (_inputActions.Player.Ultimate.WasPressedThisFrame())
+                if(_inputActions.Player.Ultimate.WasPressedThisFrame())
                     _combatSystem.OnUltimateInput();
             }
         }

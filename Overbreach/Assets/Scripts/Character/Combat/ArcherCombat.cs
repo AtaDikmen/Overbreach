@@ -1,3 +1,4 @@
+using Character.Combat.Projectile;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -14,12 +15,11 @@ namespace Character.Combat
         protected override void Awake()
         {
             base.Awake();
-            _isAutoAttackEnabled = true; 
-            
+            _isAutoAttackEnabled = true;
+
             ModifyAttackSpeed(1.2f);
         }
 
-        // --- AŞAMA 1: Sadece Animasyon ---
         protected override void StartAttackAnimation()
         {
             _animator.SetTrigger("Attack");
@@ -32,14 +32,10 @@ namespace Character.Combat
 
         protected override void StartUltimateAnimation()
         {
-            // Ultimate logic'i biraz daha kompleks olabilir (Coroutine vs.)
-            // Ama temel atışı yine event yapabilir.
-             _stateMachine.SetSpeedModifier(0.2f);
+            _stateMachine.SetSpeedModifier(0.2f);
             _animator.SetTrigger("Ultimate");
         }
 
-        // --- AŞAMA 2: Gerçek Spawn İşlemi (Animation Event Çağırır) ---
-        
         protected override void SpawnBasicAttack(int side)
         {
             SpawnProjectile(_normalArrowPrefab);
@@ -53,36 +49,31 @@ namespace Character.Combat
         protected override void SpawnUltimate()
         {
             SpawnProjectile(_piercingArrowPrefab);
-            _stateMachine.SetSpeedModifier(1.0f); // Hızı geri düzelt
+            _stateMachine.SetSpeedModifier(1.0f);
         }
 
-        // RAYCAST ILE AIM ALAN SPAWN METODU (Önceki cevaptaki Aim Logic)
         private void SpawnProjectile(GameObject prefab)
         {
-            if (prefab == null) return;
-            if (_stateMachine.MainCameraTransform == null) return;
+            if(prefab == null) return;
+            if(_stateMachine.MainCameraTransform == null) return;
 
-            // 1. Aim Noktası Bul
-            Ray ray = new Ray(_stateMachine.MainCameraTransform.position, _stateMachine.MainCameraTransform.forward);
+            Ray ray       = new Ray(_stateMachine.MainCameraTransform.position, _stateMachine.MainCameraTransform.forward);
             int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
-            
-            Vector3 targetPoint;
-            if (Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask))
-                targetPoint = hitInfo.point;
-            else
-                targetPoint = ray.GetPoint(100f);
 
-            // 2. Rotasyon Hesapla
-            Vector3 directionToTarget = (targetPoint - _firePoint.position).normalized;
-            Quaternion lookRotation = Quaternion.LookRotation(directionToTarget);
+            Vector3    targetPoint  = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
+            Vector3    direction    = (targetPoint - _firePoint.position).normalized;
+            Quaternion lookRotation = Quaternion.LookRotation(direction);
 
-            // 3. Normcore Instantiate
             Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
-            {
-                ownedByClient = true,
-                useInstance   = _realtimeView.realtime
-            };
-            Realtime.Instantiate(prefab.name, _firePoint.position, lookRotation, options);
+                                                  {
+                                                      ownedByClient = true,
+                                                      useInstance   = _realtimeView.realtime
+                                                  };
+            GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, _firePoint.position, lookRotation, options);
+            BaseProjectile projectileScript = newProjectileObj.GetComponent<BaseProjectile>();
+
+            if(projectileScript != null)
+                projectileScript.OwnerBroadcaster = _broadcaster;
         }
     }
 }

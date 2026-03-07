@@ -1,6 +1,7 @@
 using Normal.Realtime;
 using UnityEngine;
 using System.Collections;
+using Character.Combat.Projectile;
 
 namespace Character.Combat
 {
@@ -112,7 +113,11 @@ namespace Character.Combat
                                                       useInstance   = _realtimeView.realtime
                                                   };
 
-            Realtime.Instantiate(prefab.name, originPoint.position, lookRotation, options);
+            GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, originPoint.position, lookRotation, options);
+            BaseProjectile projectileScript = newProjectileObj.GetComponent<BaseProjectile>();
+
+            if(projectileScript != null)
+                projectileScript.OwnerBroadcaster = _broadcaster;
         }
     }
 }

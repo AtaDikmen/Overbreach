@@ -5031,7 +5031,8 @@ MonoBehaviour:
   _speed: 20
   _lifeTime: 3
   _damage: 50
-  _impactVfxPrefab: {fileID: 4830294202082529915, guid: 04e8b0b6ae02ffb419cc12f41626e4e5, type: 3}
+  _hitVfxPrefab: {fileID: 4830294202082529915, guid: 04e8b0b6ae02ffb419cc12f41626e4e5, type: 3}
+  explosionRadius: 2
 --- !u!1 &7010895770301329559
 GameObject:
   m_ObjectHideFlags: 0

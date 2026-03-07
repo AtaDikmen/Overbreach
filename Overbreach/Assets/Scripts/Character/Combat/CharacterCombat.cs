@@ -10,7 +10,7 @@ namespace Character.Combat
         protected CharacterStateMachine _stateMachine;
         protected Animator              _animator;
         protected RealtimeView          _realtimeView;
-        
+
         [Header("Stats")]
         [SerializeField] protected float _baseAttackSpeed = 1.0f;
 
@@ -28,6 +28,8 @@ namespace Character.Combat
         protected float _currentAttackSpeed;
         protected int   _animIDAttackSpeedMult;
 
+        protected CombatBroadcaster _broadcaster;
+
         private bool _isMainAttackPressed;
         private bool _wasMainAttackPressedLastFrame;
 
@@ -36,12 +38,13 @@ namespace Character.Combat
             _stateMachine = GetComponent<CharacterStateMachine>();
             _animator     = GetComponentInChildren<Animator>();
             _realtimeView = GetComponent<RealtimeView>();
-            
+            _broadcaster  = GetComponent<CombatBroadcaster>();
+
             _animIDAttackSpeedMult = Animator.StringToHash("AttackSpeedMult");
-            
+
             // Başlangıç hızı
             _currentAttackSpeed = _baseAttackSpeed;
-            
+
             // Cooldown süresini hıza göre ayarla (1 saniye / Saldırı Hızı)
             _mainAttackCooldown = 1.0f / _currentAttackSpeed;
         }
@@ -51,7 +54,7 @@ namespace Character.Combat
             // Animator'a hızı sürekli bildir (Dinamik bufflar vs. için)
             // Eğer Normcore RealtimeAnimator kullanıyorsan, bu parametre otomatik senkronize olur.
             _animator.SetFloat(_animIDAttackSpeedMult, _currentAttackSpeed);
-            
+
             if(!_realtimeView.isOwnedLocallySelf) return;
 
             HandleMainAttackLogic();
@@ -70,13 +73,8 @@ namespace Character.Combat
             bool shouldAttack = false;
 
             if(_isAutoAttackEnabled)
-            {
-                if(_isMainAttackPressed) shouldAttack = true;
-            }
-            else
-            {
-                if(_isMainAttackPressed && !_wasMainAttackPressedLastFrame) shouldAttack = true;
-            }
+                if(_isMainAttackPressed) shouldAttack                                         = true;
+                else if(_isMainAttackPressed && !_wasMainAttackPressedLastFrame) shouldAttack = true;
 
             if(shouldAttack)
             {
@@ -109,18 +107,10 @@ namespace Character.Combat
             }
         }
 
-        // ----------------------------------------------------------------------
-        // AŞAMA 1: ANİMASYONU BAŞLATMA (Input Geldiğinde)
-        // ----------------------------------------------------------------------
         protected abstract void StartAttackAnimation();
         protected abstract void StartSecondaryAnimation();
         protected abstract void StartUltimateAnimation();
 
-        // ----------------------------------------------------------------------
-        // AŞAMA 2: EYLEMİ GERÇEKLEŞTİRME (Animation Event Geldiğinde)
-        // ----------------------------------------------------------------------
-        
-        // Bu metot CharacterAnimationEvents tarafından çağrılır.
         public void PerformAttackLogic(int side = 0)
         {
             if(!_realtimeView.isOwnedLocallySelf) return;
@@ -129,24 +119,24 @@ namespace Character.Combat
 
         public void PerformSecondaryLogic()
         {
-            if (!_realtimeView.isOwnedLocallySelf) return;
+            if(!_realtimeView.isOwnedLocallySelf) return;
             SpawnSecondaryAttack();
         }
 
         public void PerformUltimateLogic()
         {
-            if (!_realtimeView.isOwnedLocallySelf) return;
+            if(!_realtimeView.isOwnedLocallySelf) return;
             SpawnUltimate();
         }
 
         protected abstract void SpawnBasicAttack(int side);
         protected abstract void SpawnSecondaryAttack();
         protected abstract void SpawnUltimate();
-        
+
         public void ModifyAttackSpeed(float multiplier)
         {
             _currentAttackSpeed = _baseAttackSpeed * multiplier;
-            _mainAttackCooldown = 1.0f / _currentAttackSpeed; 
+            _mainAttackCooldown = 1.0f / _currentAttackSpeed;
         }
     }
 }

@@ -8299,6 +8299,9 @@ GameObject:
   - component: {fileID: 8550738878898129189}
   - component: {fileID: 2913020411338416217}
   - component: {fileID: 9068612716631605448}
+  - component: {fileID: 8957637789520955074}
+  - component: {fileID: 8592218711519090636}
+  - component: {fileID: 3927480984244735128}
   m_Layer: 3
   m_Name: Player_Archer
   m_TagString: Player
@@ -8410,6 +8413,12 @@ MonoBehaviour:
   - componentID: 1
     component: {fileID: 9068612716631605448}
     isDeprecated: 0
+  - componentID: 2
+    component: {fileID: 8957637789520955074}
+    isDeprecated: 0
+  - componentID: 3
+    component: {fileID: 8592218711519090636}
+    isDeprecated: 0
   _childViews:
   - componentID: 1
     component: {fileID: 0}
@@ -8436,6 +8445,50 @@ MonoBehaviour:
   _syncVelocity: 1
   _maintainOwnershipWhileSleeping: 0
   _autoRequestOwnership: 0
+--- !u!114 &8957637789520955074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a8c0bd0ac784126b4f250929efa9069, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  initialMaxHealth: 100
+  armor: 5
+  OnHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDeath:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &8592218711519090636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d0674106d2147a389106089a94d1949, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &3927480984244735128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6823739b0ef24bc2a562ca8041de98b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &4291183917760172093
 GameObject:
   m_ObjectHideFlags: 0

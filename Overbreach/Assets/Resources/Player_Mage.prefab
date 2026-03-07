@@ -12396,6 +12396,9 @@ GameObject:
   - component: {fileID: 2392894641044698167}
   - component: {fileID: 2592585833647818786}
   - component: {fileID: 3163554306504388432}
+  - component: {fileID: 1724735464828817412}
+  - component: {fileID: 5998017391332517891}
+  - component: {fileID: 5486150806629382762}
   m_Layer: 3
   m_Name: Player_Mage
   m_TagString: Player
@@ -12508,6 +12511,12 @@ MonoBehaviour:
   - componentID: 1
     component: {fileID: 3163554306504388432}
     isDeprecated: 0
+  - componentID: 2
+    component: {fileID: 1724735464828817412}
+    isDeprecated: 0
+  - componentID: 3
+    component: {fileID: 5998017391332517891}
+    isDeprecated: 0
   _childViews:
   - componentID: 1
     component: {fileID: 0}
@@ -12537,6 +12546,50 @@ MonoBehaviour:
   _syncVelocity: 1
   _maintainOwnershipWhileSleeping: 0
   _autoRequestOwnership: 0
+--- !u!114 &1724735464828817412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a8c0bd0ac784126b4f250929efa9069, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  initialMaxHealth: 100
+  armor: 5
+  OnHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDeath:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &5998017391332517891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d0674106d2147a389106089a94d1949, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &5486150806629382762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6823739b0ef24bc2a562ca8041de98b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6896658348402208850
 GameObject:
   m_ObjectHideFlags: 0
