@@ -8,97 +8,72 @@ namespace Character.Network
     public class CharacterAimController : RealtimeComponent<CharacterAimModel>
     {
         [Header("IK Settings")]
-        [SerializeField] private Transform _spineBone;
-        [SerializeField] private float _lookWeight = 1.0f;
-        [SerializeField] private float _bodyWeight = 0.3f;
-        [SerializeField] private float _headWeight = 0.8f;
-        [SerializeField] private float _clampWeight = 0.5f;
-        
-        [Header("Limits")]
-        [SerializeField] private float _minPitch = -60f; // Aşağı bakma limiti
-        [SerializeField] private float _maxPitch = 60f;  // Yukarı bakma limiti
+        [SerializeField] private Transform spineBone;
+        [SerializeField] private float lookWeight  = 1.0f;
+        [SerializeField] private float bodyWeight  = 0.3f;
+        [SerializeField] private float headWeight  = 0.8f;
+        [SerializeField] private float clampWeight = 0.5f;
 
-        private Animator _animator;
+        [Header("Limits")]
+        [SerializeField] private float minPitch = -60f;
+        [SerializeField] private float maxPitch = 60f;
+        [Tooltip("Network trafiğini azaltmak için minimum değişim eşiği")]
+        [SerializeField] private float networkThreshold = 0.5f;
+
+        private Animator  _animator;
         private Transform _mainCamera;
-        
-        // Multiplayer'da local oyuncunun baktığı yer
-        public float CurrentPitch { get; private set; }
+
+        private float CurrentPitch { get; set; }
 
         private void Awake()
         {
             _animator = GetComponent<Animator>();
+        }
+
+        private void Start()
+        {
             if(Camera.main != null) _mainCamera = Camera.main.transform;
         }
 
         private void Update()
         {
-            // Sadece kendi karakterimiz için hesaplama yapıp modele yazıyoruz
-            if (realtimeView.isOwnedLocallySelf)
-            {
+            if(realtimeView.isOwnedLocallySelf)
                 CalculateLocalPitch();
-            }
         }
 
         private void CalculateLocalPitch()
         {
-            if (_mainCamera == null) return;
+            if(_mainCamera == null)
+            {
+                if(Camera.main != null) _mainCamera = Camera.main.transform;
+                return;
+            }
 
-            // Kameranın dikey açısını al
-            float pitch = _mainCamera.eulerAngles.x;
-            
-            // Unity açıyı 0-360 arası verir, bunu -180/+180 formatına çevirelim
-            if (pitch > 180) pitch -= 360;
+            float pitch           = _mainCamera.eulerAngles.x;
+            if(pitch > 180) pitch -= 360;
+            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
-            // Limitle
-            pitch = Mathf.Clamp(pitch, _minPitch, _maxPitch);
-
-            // Değeri sakla
             CurrentPitch = pitch;
 
-            // AĞA GÖNDER (Modeli güncelle)
-            if (model != null)
+            if(model != null)
             {
-                model.aimPitch = pitch;
+                if(Mathf.Abs(model.aimPitch - pitch) > networkThreshold)
+                    model.aimPitch = pitch;
             }
         }
 
-        // Unity'nin IK Callback fonksiyonu
         private void OnAnimatorIK(int layerIndex)
         {
-            if (!_animator) return;
+            if(!_animator) return;
 
-            // Hangi pitch değerini kullanacağız?
-            // Kendimizsek: Anlık hesaplanan (Gecikmesiz)
-            // Başkasıysak: Ağdan gelen (Model)
-            float targetPitch = realtimeView.isOwnedLocallySelf ? CurrentPitch : (model != null ? model.aimPitch : 0f);
+            float targetPitch = realtimeView.isOwnedLocallySelf ? CurrentPitch : model?.aimPitch ?? 0f;
 
-            // IK Hedefi Oluşturma
-            // Karakterin kafasının baktığı yerden ileriye doğru hayali bir nokta oluşturuyoruz
-            // Ancak bu noktayı pitch açısına göre yukarı/aşağı kaldırıyoruz.
-            
-            // Temel kafa pozisyonu
-            Vector3 lookAtPos = _animator.GetBoneTransform(HumanBodyBones.Head).position;
-            
-            // Karakterin baktığı yön (Y ekseni)
-            Vector3 forward = transform.forward;
-            
-            // Bu yönü dikeyde (Pitch) döndür
-            Quaternion rotation = Quaternion.AngleAxis(targetPitch, transform.right);
-            Vector3 finalDir = rotation * forward;
+            Vector3 headPos   = _animator.GetBoneTransform(HumanBodyBones.Head).position;
+            Vector3 lookDir   = Quaternion.AngleAxis(targetPitch, transform.right) * transform.forward;
+            Vector3 lookAtPos = headPos + (lookDir * 10.0f);
 
-            // Hedef nokta (Kafadan 10 metre ilerisi)
-            lookAtPos += finalDir * 10.0f;
-
-            // IK Uygula
-            _animator.SetLookAtWeight(_lookWeight, _bodyWeight, _headWeight, _headWeight, _clampWeight);
+            _animator.SetLookAtWeight(lookWeight, bodyWeight, headWeight, headWeight, clampWeight);
             _animator.SetLookAtPosition(lookAtPos);
-            
-            // İsteğe bağlı: Spine kemiğini manuel bükme (Daha agresif bir aim görüntüsü için)
-            if (_spineBone != null)
-            {
-                // Bu biraz daha ileri matematik gerektirir, şimdilik SetLookAtPosition yeterli olacaktır.
-                // Eğer yetmezse buraya ekleme yaparız.
-            }
         }
     }
 }

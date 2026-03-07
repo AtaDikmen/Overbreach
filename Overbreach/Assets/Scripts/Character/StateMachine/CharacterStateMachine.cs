@@ -11,30 +11,27 @@ namespace Character.StateMachine
         private CharacterCore         _core;
         private CharacterStateFactory _states;
         private CharacterState        _currentState;
-        
-        // Input Sistemi
-        private InputActions _inputActions; 
 
-        public float MoveSpeed => _core.IsInitialized ? _core.StatsController.MoveSpeed.Value : 0f;
-        public float SprintSpeed => MoveSpeed * 1.5f; 
+        private InputActions _inputActions;
 
-        [Header("Physics Settings")]
-        [SerializeField] private float _gravity = -15.0f; // Yerçekimi biraz daha sert olsun
-        [SerializeField] private float _jumpHeight = 2.0f;
-
-        // Getterlar
+        public CharacterCore       Core       => _core;
         public Animator            Animator   => _core.Animator;
         public CharacterController Controller => _core.CharacterController;
-        public float               Gravity    => _gravity;
-        public float               JumpHeight => _jumpHeight;
 
-        // Input Değişkenleri
+        public float MoveSpeed   => _core.IsInitialized ? _core.StatsController.MoveSpeed.Value : 5f;
+        public float SprintSpeed => MoveSpeed * 1.5f;
+
+        [Header("Physics Settings")]
+        [SerializeField] private float _gravity = -20.0f; // Biraz daha tok bir düşüş
+        [SerializeField] private float _jumpHeight = 2.0f;
+        public                   float Gravity    => _gravity;
+        public                   float JumpHeight => _jumpHeight;
+
         public Vector2 CurrentMovementInput { get; private set; }
         public Vector3 CurrentMovement      { get; set; }
         public bool    IsJumpPressed        { get; private set; }
         public bool    IsSprintPressed      { get; private set; }
 
-        // Animasyon ID'leri
         public int AnimIDInputX           { get; private set; }
         public int AnimIDInputZ           { get; private set; }
         public int AnimIDVerticalVelocity { get; private set; }
@@ -50,10 +47,12 @@ namespace Character.StateMachine
             _inputActions = new InputActions();
             AssignAnimationIDs();
         }
-
+        
         public void EnableInput()
         {
+            _inputActions ??= new InputActions();
             _inputActions.Player.Enable();
+
             _currentState.EnterState();
         }
 
@@ -64,13 +63,10 @@ namespace Character.StateMachine
 
         private void Update()
         {
-            if (!_core.IsInitialized) return;
-            
-            if (_core.RealtimeView.isOwnedLocallySelf)
-            {
-                HandleInput();
-                _currentState.UpdateState();
-            }
+            if(!_core.IsInitialized || !_core.RealtimeView.isOwnedLocallySelf) return;
+
+            HandleInput();
+            _currentState.UpdateState();
         }
 
         private void HandleInput()
@@ -79,15 +75,12 @@ namespace Character.StateMachine
             IsJumpPressed        = _inputActions.Player.Jump.WasPressedThisFrame();
             IsSprintPressed      = _inputActions.Player.Sprint.IsPressed();
 
-            if (_core.CombatSystem != null)
+            if(_core.CombatSystem != null)
             {
-                bool isMainAttackPressed = _inputActions.Player.Attack.IsPressed();
-                _core.CombatSystem.SetMainAttackInput(isMainAttackPressed);
+                _core.CombatSystem.SetMainAttackInput(_inputActions.Player.Attack.IsPressed());
+                _core.CombatSystem.OnSecondaryAttackInput(_inputActions.Player.SecondaryAttack.IsPressed());
 
-                bool isSecondaryPressed = _inputActions.Player.SecondaryAttack.IsPressed();
-                _core.CombatSystem.OnSecondaryAttackInput(isSecondaryPressed);
-
-                if(_inputActions.Player.Ultimate.WasPressedThisFrame())
+                if (_inputActions.Player.Ultimate.WasPressedThisFrame())
                     _core.CombatSystem.OnUltimateInput();
             }
         }

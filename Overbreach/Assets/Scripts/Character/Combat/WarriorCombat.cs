@@ -6,28 +6,21 @@ namespace Character.Combat
 {
     public class WarriorCombat : CharacterCombat
     {
-        [Header("Warrior Specifics")]
+        [Header("Warrior Stats")]
         [SerializeField] private float _attackRadius = 2.0f;
-        [SerializeField] private float _attackRange  = 1.5f;
-        [SerializeField] private float _damageAmount = 25f;
-        [SerializeField] private float _spinDuration = 4.0f;
-        [SerializeField] private int   _spinDamage   = 10;
+        [SerializeField] private float _attackRange = 1.5f;
 
-        // Combo Takibi
-        private int   _comboStep      = 0;
-        private float _lastComboTime  = 0f;
-        private float _comboResetTime = 1.5f;
+        [SerializeField] private float _spinDamageMultiplier = 0.5f;
 
-        protected override void Awake()
-        {
-            base.Awake();
-            _isAutoAttackEnabled = false;
-        }
+        // Combo
+        private int   _comboStep     = 0;
+        private float _lastComboTime = 0f;
+
+        private Collider[] _hitBuffer = new Collider[10];
 
         protected override void StartAttackAnimation()
         {
-            if(Time.time - _lastComboTime > _comboResetTime)
-                _comboStep = 0;
+            if(Time.time - _lastComboTime > 1.5f) _comboStep = 0;
 
             _comboStep     = (_comboStep % 3) + 1;
             _lastComboTime = Time.time;
@@ -48,47 +41,16 @@ namespace Character.Combat
 
         protected override void SpawnBasicAttack(int side)
         {
-            Vector3    hitPoint     = transform.position + (transform.forward * _attackRange);
-            Collider[] hitColliders = Physics.OverlapSphere(hitPoint, _attackRadius);
-
-            foreach(var hit in hitColliders)
-            {
-                if(hit.gameObject == gameObject) continue;
-
-                var damageable = hit.GetComponent<IDamageable>();
-                if(damageable != null)
-                {
-                    damageable.TakeDamage(_damageAmount);
-                    Debug.Log($"Warrior vurdu: {hit.name}");
-                }
-            }
+            float damage = _core.StatsController.Damage.Value;
+            DetectAndDamage(damage, _attackRange, _attackRadius, 360f); // 360 derece (küre)
         }
 
-        // Event: Kalkan çarpma veya özel vuruş anı
         protected override void SpawnSecondaryAttack()
         {
-            // Koni (Cone) Hasar Mantığı
-            float      coneAngle    = 45f;
-            Collider[] hitColliders = Physics.OverlapSphere(transform.position, _attackRadius * 2);
-
-            foreach(var hit in hitColliders)
-            {
-                Vector3 dirToTarget = (hit.transform.position - transform.position).normalized;
-                if(Vector3.Angle(transform.forward, dirToTarget) < coneAngle / 2)
-                {
-                    if(hit.gameObject == gameObject) continue;
-
-                    var damageable = hit.GetComponent<IDamageable>();
-                    if(damageable != null)
-                    {
-                        damageable.TakeDamage(_damageAmount);
-                        Debug.Log($"Warrior vurdu: {hit.name}");
-                    }
-                }
-            }
+            float damage = _core.StatsController.Damage.Value * 1.5f;      // %150 hasar
+            DetectAndDamage(damage, _attackRange, _attackRadius * 2, 45f); // 45 derece koni
         }
 
-        // Event: Spin animasyonu başladığında çalışır
         protected override void SpawnUltimate()
         {
             StartCoroutine(SpinToWinRoutine());
@@ -97,28 +59,46 @@ namespace Character.Combat
         private IEnumerator SpinToWinRoutine()
         {
             _core.Animator.SetBool("IsSpinning", true);
+            float duration = 4.0f;
+            float timer    = 0;
+            float tickRate = 0.5f; // Saniyede 2 vuruş
+            float nextTick = 0;
 
-            float timer = 0;
-            while(timer < _spinDuration)
+            while(timer < duration)
             {
-                Collider[] hitColliders = Physics.OverlapSphere(transform.position, _attackRadius);
-                foreach(var hit in hitColliders)
+                if(Time.time >= nextTick)
                 {
-                    if(hit.gameObject == gameObject) continue;
-                    
-                    var damageable = hit.GetComponent<IDamageable>();
-                    if(damageable != null)
-                    {
-                        damageable.TakeDamage(_damageAmount);
-                        Debug.Log($"Warrior vurdu: {hit.name}");
-                    }
+                    float damage = _core.StatsController.Damage.Value * _spinDamageMultiplier;
+                    DetectAndDamage(damage, 0f, _attackRadius, 360f);
+                    nextTick = Time.time + tickRate;
                 }
 
                 timer += Time.deltaTime;
                 yield return null;
             }
-
             _core.Animator.SetBool("IsSpinning", false);
+        }
+
+        private void DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
+        {
+            Vector3 center = transform.position + (transform.forward * forwardOffset);
+
+            int hitCount = Physics.OverlapSphereNonAlloc(center, radius, _hitBuffer);
+
+            for(int i = 0; i < hitCount; i++)
+            {
+                Collider hit = _hitBuffer[i];
+                if(hit.gameObject == gameObject) continue;
+
+                Vector3 dirToTarget = (hit.transform.position - transform.position).normalized;
+                if(Vector3.Angle(transform.forward, dirToTarget) > angle / 2) continue;
+
+                if(hit.TryGetComponent<IDamageable>(out var damageable))
+                {
+                    damageable.TakeDamage(damageAmount);
+                    Debug.Log($"<color=orange>Hit:</color> {hit.name} -> {damageAmount} Dmg");
+                }
+            }
         }
 
         // Gizmos ile vuruş alanını görelim
