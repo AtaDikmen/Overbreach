@@ -1,4 +1,6 @@
 using Character.Combat.Projectile;
+using Classes;
+using Enums;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -12,28 +14,38 @@ namespace Character.Combat
         [SerializeField] private GameObject _piercingArrowPrefab;
         [SerializeField] private Transform  _firePoint;
 
+        private StatModifier _ultimateSlowModifier;
+
         protected override void Awake()
         {
             base.Awake();
             _isAutoAttackEnabled = true;
 
-            ModifyAttackSpeed(1.2f);
+            _ultimateSlowModifier = new StatModifier(0.2f, StatModType.PercentMult, 1, this);
+        }
+        
+        private void OnDisable()
+        {
+            if (_core != null && _core.StatsController != null)
+                _core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
         }
 
         protected override void StartAttackAnimation()
         {
-            _animator.SetTrigger("Attack");
+            _core.Animator.SetTrigger("Attack");
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _animator.SetTrigger("SecondaryAttack");
+            _core.Animator.SetTrigger("SecondaryAttack");
         }
 
         protected override void StartUltimateAnimation()
         {
-            _stateMachine.SetSpeedModifier(0.2f);
-            _animator.SetTrigger("Ultimate");
+            if(_core.StatsController != null)
+                _core.StatsController.MoveSpeed.AddModifier(_ultimateSlowModifier);
+
+            _core.Animator.SetTrigger("Ultimate");
         }
 
         protected override void SpawnBasicAttack(int side)
@@ -49,15 +61,16 @@ namespace Character.Combat
         protected override void SpawnUltimate()
         {
             SpawnProjectile(_piercingArrowPrefab);
-            _stateMachine.SetSpeedModifier(1.0f);
+            if(_core.StatsController != null)
+                _core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
         }
 
         private void SpawnProjectile(GameObject prefab)
         {
             if(prefab == null) return;
-            if(_stateMachine.MainCameraTransform == null) return;
+            if(_core.MainCameraTransform == null) return;
 
-            Ray ray       = new Ray(_stateMachine.MainCameraTransform.position, _stateMachine.MainCameraTransform.forward);
+            Ray ray       = new Ray(_core.MainCameraTransform.position, _core.MainCameraTransform.forward);
             int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
 
             Vector3    targetPoint  = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
@@ -67,7 +80,7 @@ namespace Character.Combat
             Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
                                                   {
                                                       ownedByClient = true,
-                                                      useInstance   = _realtimeView.realtime
+                                                      useInstance   = _core.RealtimeView.realtime
                                                   };
             GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, _firePoint.position, lookRotation, options);
             BaseProjectile projectileScript = newProjectileObj.GetComponent<BaseProjectile>();

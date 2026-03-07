@@ -6,18 +6,19 @@ namespace Core.Data
     public class CharacterClassData : ScriptableObject
     {
         [Header("Identity")]
-        public string ClassName; // Örn: "Warrior"
-        public string ClassID;   // Örn: "warrior_01" (Unique ID)
+        public string ClassName;
+        public string ClassID;
 
-        [Header("Normcore Settings")]
+        [Header("Visuals")]
         public GameObject Prefab;
-
-        [Header("Stats")]
-        public float MaxHealth;
-        public float MoveSpeedMultiplier = 1.0f;
-
-        [Header("UI")]
-        public Sprite ClassIcon;
+        public            Sprite ClassIcon;
         [TextArea] public string Description;
+
+        [Header("Base Stats")]
+        public float MaxHealth = 100f;
+        public float BaseMoveSpeed = 5f;
+        public float BaseDamage    = 10f;
+        public float BaseAttackSpeed = 1.0f;
+        public float BaseArmor     = 0f;
     }
 }

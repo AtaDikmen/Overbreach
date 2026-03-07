@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Character;
 using Core.Data;
 using UnityEngine;
 using Normal.Realtime;
@@ -80,18 +81,20 @@ namespace Core.Managers
                               useInstance   = _realtime
                           };
 
-            Vector3    position = _spawnPoint != null ? _spawnPoint.position : Vector3.zero;
-            Quaternion rotation = _spawnPoint != null ? _spawnPoint.rotation : Quaternion.identity;
-
             GameObject playerObj = Realtime.Instantiate(
-                classData.Prefab.name,
-                position,
-                rotation,
+                classData.Prefab.name, 
+                _spawnPoint.position, 
+                _spawnPoint.rotation, 
                 options
             );
             
+            var core = playerObj.GetComponent<CharacterCore>();
+            if (core != null)
+                core.Initialize(classData);
+            else
+                Debug.LogError("Spawn edilen prefabda CharacterCore scripti yok!");
+            
             Cursor.lockState = CursorLockMode.Locked;
-
             Debug.Log($"<color=cyan>Class Spawned:</color> {classData.ClassName} ({playerObj.name})");
         }
     }

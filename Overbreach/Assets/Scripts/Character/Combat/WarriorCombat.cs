@@ -32,18 +32,18 @@ namespace Character.Combat
             _comboStep     = (_comboStep % 3) + 1;
             _lastComboTime = Time.time;
 
-            _animator.SetInteger("ComboStep", _comboStep);
-            _animator.SetTrigger("Attack");
+            _core.Animator.SetInteger("ComboStep", _comboStep);
+            _core.Animator.SetTrigger("Attack");
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _animator.SetTrigger("SecondaryAttack");
+            _core.Animator.SetTrigger("SecondaryAttack");
         }
 
         protected override void StartUltimateAnimation()
         {
-            _animator.SetTrigger("Ultimate");
+            _core.Animator.SetTrigger("Ultimate");
         }
 
         protected override void SpawnBasicAttack(int side)
@@ -96,7 +96,7 @@ namespace Character.Combat
 
         private IEnumerator SpinToWinRoutine()
         {
-            _animator.SetBool("IsSpinning", true);
+            _core.Animator.SetBool("IsSpinning", true);
 
             float timer = 0;
             while(timer < _spinDuration)
@@ -118,7 +118,7 @@ namespace Character.Combat
                 yield return null;
             }
 
-            _animator.SetBool("IsSpinning", false);
+            _core.Animator.SetBool("IsSpinning", false);
         }
 
         // Gizmos ile vuruş alanını görelim

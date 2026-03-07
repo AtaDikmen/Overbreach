@@ -1,4 +1,4 @@
-namespace NetworkModels
+namespace Models
 {
     [RealtimeModel]
     public partial class HealthModel

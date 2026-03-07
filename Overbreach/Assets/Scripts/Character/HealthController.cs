@@ -1,37 +1,94 @@
 using Interfaces;
-using NetworkModels;
+using Models;
 using Normal.Realtime;
+using Stats;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Character
 {
     [RequireComponent(typeof(RealtimeView))]
+    [RequireComponent(typeof(StatsController))]
     public class HealthController : RealtimeComponent<HealthModel>, IDamageable
     {
-        [Header("Stats")]
-        [SerializeField] private float initialMaxHealth = 100f;
-        [SerializeField] private float armor = 5f;
+        private StatsController _stats;
+        private bool            _isInitialized = false;
 
         public UnityEvent<float, float> OnHealthChanged;
         public UnityEvent               OnDeath;
 
-        private void Start()
+        private void Awake()
         {
+            _stats = GetComponent<StatsController>();
+        }
+
+        public void Initialize()
+        {
+            if(_stats == null || !_stats.IsInitialized)
+            {
+                Debug.LogError("HealthController başlatılamadı çünkü Stats hazır değil!");
+                return;
+            }
+
+            SubscribeToStats();
+
             if(realtimeView.isOwnedLocallySelf)
             {
-                model.maxHealth     = initialMaxHealth;
-                model.currentHealth = initialMaxHealth;
+                model.maxHealth     = _stats.Health.Value;
+                model.currentHealth = _stats.Health.Value;
+                model.isDead        = false;
             }
+
+            if(!realtimeView.isOwnedLocallySelf)
+                OnHealthChanged?.Invoke(model.currentHealth, model.maxHealth);
+
+            _isInitialized = true;
+        }
+
+        private void OnEnable()
+        {
+            if(_isInitialized)
+                SubscribeToStats();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeFromStats();
+        }
+
+        private void SubscribeToStats()
+        {
+            if(_stats != null && _stats.Health != null)
+            {
+                _stats.Health.OnValueChanged -= HandleMaxHealthChanged;
+                _stats.Health.OnValueChanged += HandleMaxHealthChanged;
+            }
+        }
+
+        private void UnsubscribeFromStats()
+        {
+            if(_stats != null && _stats.Health != null)
+                _stats.Health.OnValueChanged -= HandleMaxHealthChanged;
+        }
+
+        private void HandleMaxHealthChanged(float newMaxHealth)
+        {
+            if(!realtimeView.isOwnedLocallySelf) return;
+
+            model.maxHealth = newMaxHealth;
+
+            if(model.currentHealth > newMaxHealth)
+                model.currentHealth = newMaxHealth;
         }
 
         public void TakeDamage(float rawDamage, bool isCritical = false)
         {
-            // Kural: Sadece sahibi kendi canını düşürebilir.
             if(!realtimeView.isOwnedLocallySelf) return;
             if(model.isDead) return;
 
-            float finalDamage = Mathf.Max(rawDamage - armor, 0);
+            float currentArmor = _stats.Armor.Value;
+
+            float finalDamage = Mathf.Max(rawDamage - currentArmor, 0);
             model.currentHealth = Mathf.Max(model.currentHealth - finalDamage, 0f);
 
             if(model.currentHealth <= 0)
@@ -52,16 +109,18 @@ namespace Character
             model.currentHealth = Mathf.Min(model.currentHealth + amount, model.maxHealth);
         }
 
-        // UI Güncelleme kısmı (Model Callbackleri)
         protected override void OnRealtimeModelReplaced(HealthModel previousModel, HealthModel currentModel)
         {
             if(currentModel != null)
             {
                 currentModel.currentHealthDidChange += (m, val) => OnHealthChanged?.Invoke(val, m.maxHealth);
+                currentModel.maxHealthDidChange     += (m, val) => OnHealthChanged?.Invoke(m.currentHealth, val);
                 currentModel.isDeadDidChange += (m, dead) =>
                 {
                     if(dead) OnDeath?.Invoke();
                 };
+
+                OnHealthChanged?.Invoke(currentModel.currentHealth, currentModel.maxHealth);
             }
         }
 

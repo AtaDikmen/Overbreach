@@ -12392,6 +12392,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2233653538659828263}
   - component: {fileID: 4073433914590272450}
+  - component: {fileID: 740084616665619985}
   - component: {fileID: 6157496941347143275}
   - component: {fileID: 2392894641044698167}
   - component: {fileID: 2592585833647818786}
@@ -12399,6 +12400,7 @@ GameObject:
   - component: {fileID: 1724735464828817412}
   - component: {fileID: 5998017391332517891}
   - component: {fileID: 5486150806629382762}
+  - component: {fileID: 4221660295916678780}
   m_Layer: 3
   m_Name: Player_Mage
   m_TagString: Player
@@ -12448,6 +12450,20 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &740084616665619985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4af687b358a94b69bb2313fe04c24618, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _cameraRoot: {fileID: 730327575804899295}
+  _embeddedData: {fileID: 11400000, guid: ea45d16356d302c4c84b7c6357d239c9, type: 2}
 --- !u!114 &6157496941347143275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12462,7 +12478,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _animator: {fileID: 8359766728158388735}
   _cameraRoot: {fileID: 730327575804899295}
-  _walkSpeed: 2
   _runSpeed: 5
   _sprintSpeed: 8
   _rotationSpeed: 50
@@ -12517,6 +12532,9 @@ MonoBehaviour:
   - componentID: 3
     component: {fileID: 5998017391332517891}
     isDeprecated: 0
+  - componentID: 4
+    component: {fileID: 4221660295916678780}
+    isDeprecated: 0
   _childViews:
   - componentID: 1
     component: {fileID: 0}
@@ -12558,8 +12576,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8c0bd0ac784126b4f250929efa9069, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initialMaxHealth: 100
-  armor: 5
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -12588,6 +12604,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6823739b0ef24bc2a562ca8041de98b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &4221660295916678780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11dca07380414f4b96797d157b921616, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &6896658348402208850

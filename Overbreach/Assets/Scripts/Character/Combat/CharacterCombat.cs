@@ -1,4 +1,3 @@
-using Character.StateMachine;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -7,55 +6,93 @@ namespace Character.Combat
     [RequireComponent(typeof(RealtimeView))]
     public abstract class CharacterCombat : MonoBehaviour
     {
-        protected CharacterStateMachine _stateMachine;
-        protected Animator              _animator;
-        protected RealtimeView          _realtimeView;
+        protected CharacterCore     _core;
+        protected CombatBroadcaster _broadcaster;
 
-        [Header("Stats")]
-        [SerializeField] protected float _baseAttackSpeed = 1.0f;
+        // Stat'tan gelen güncel değer
+        protected float _currentAttackSpeed;
 
-        [Header("General Combat Stats")]
-        [SerializeField] protected float _mainAttackCooldown = 0.5f;
+        [Header("Combat Settings")]
         [SerializeField] protected float _secondaryCooldown = 5.0f;
-        [SerializeField] protected float _ultimateCooldown  = 60.0f;
+        [SerializeField] protected float _ultimateCooldown    = 60.0f;
+        [SerializeField] protected bool  _isAutoAttackEnabled = false;
 
-        [Header("Control Settings")]
-        [SerializeField] protected bool _isAutoAttackEnabled = false;
+        // Dinamik Cooldown (Hıza göre değişir)
+        protected float _calculatedMainCooldown;
 
         protected float _lastMainAttackTime;
         protected float _lastSecondaryTime;
         protected float _lastUltimateTime;
-        protected float _currentAttackSpeed;
-        protected int   _animIDAttackSpeedMult;
 
-        protected CombatBroadcaster _broadcaster;
+        protected int _animIDAttackSpeedMult;
 
+        // Input Durumları
         private bool _isMainAttackPressed;
         private bool _wasMainAttackPressedLastFrame;
 
         protected virtual void Awake()
         {
-            _stateMachine = GetComponent<CharacterStateMachine>();
-            _animator     = GetComponentInChildren<Animator>();
-            _realtimeView = GetComponent<RealtimeView>();
-            _broadcaster  = GetComponent<CombatBroadcaster>();
+            _core        = GetComponent<CharacterCore>();
+            _broadcaster = GetComponent<CombatBroadcaster>();
 
             _animIDAttackSpeedMult = Animator.StringToHash("AttackSpeedMult");
+        }
 
-            // Başlangıç hızı
-            _currentAttackSpeed = _baseAttackSpeed;
+        protected virtual void Start()
+        {
+            if(_core.StatsController != null && _core.StatsController.IsInitialized)
+            {
+                InitializeCombatStats();
+            }
+        }
 
-            // Cooldown süresini hıza göre ayarla (1 saniye / Saldırı Hızı)
-            _mainAttackCooldown = 1.0f / _currentAttackSpeed;
+        private void OnEnable()
+        {
+            if(_core.StatsController != null && _core.StatsController.IsInitialized)
+            {
+                _core.StatsController.AttackSpeed.OnValueChanged += UpdateAttackSpeed;
+                UpdateAttackSpeed(_core.StatsController.AttackSpeed.Value);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if(_core.StatsController != null && _core.StatsController.IsInitialized)
+                _core.StatsController.AttackSpeed.OnValueChanged -= UpdateAttackSpeed;
+        }
+
+        public void InitializeCombatStats()
+        {
+            UpdateAttackSpeed(_core.StatsController.AttackSpeed.Value);
+        }
+
+        private void UpdateAttackSpeed(float newSpeed)
+        {
+            _currentAttackSpeed = newSpeed;
+
+            if(_currentAttackSpeed > 0)
+                _calculatedMainCooldown = 1.0f / _currentAttackSpeed;
+            else
+                _calculatedMainCooldown = 1.0f; // Güvenlik
+
+            // Animator'a hızı bildir (Animasyonun oynatma hızını değiştirmek için)
+            _core.Animator.SetFloat(_animIDAttackSpeedMult, _currentAttackSpeed);
         }
 
         protected virtual void Update()
         {
-            // Animator'a hızı sürekli bildir (Dinamik bufflar vs. için)
-            // Eğer Normcore RealtimeAnimator kullanıyorsan, bu parametre otomatik senkronize olur.
-            _animator.SetFloat(_animIDAttackSpeedMult, _currentAttackSpeed);
+            // Statlar henüz yüklenmediyse işlem yapma
+            if(!_core.IsInitialized) return;
 
-            if(!_realtimeView.isOwnedLocallySelf) return;
+            // Eğer statlara abone olmadıysak (Start'ta Core hazır değilse)
+            // burada bir kez kontrol edip abone olabiliriz (Lazy Init)
+            if(_currentAttackSpeed <= 0 && _core.StatsController.IsInitialized)
+            {
+                InitializeCombatStats();
+                // Event'i Update içinde bağlamıyoruz, OnEnable hallediyor veya manuel çağırıyoruz.
+            }
+
+            if(!_core.RealtimeView.isOwnedLocallySelf) return;
 
             HandleMainAttackLogic();
         }
@@ -68,18 +105,25 @@ namespace Character.Combat
         private void HandleMainAttackLogic()
         {
             // Cooldown kontrolü
-            if(Time.time < _lastMainAttackTime + _mainAttackCooldown) return;
+            if(Time.time < _lastMainAttackTime + _calculatedMainCooldown) return;
 
             bool shouldAttack = false;
 
             if(_isAutoAttackEnabled)
-                if(_isMainAttackPressed) shouldAttack                                         = true;
-                else if(_isMainAttackPressed && !_wasMainAttackPressedLastFrame) shouldAttack = true;
+            {
+                if(_isMainAttackPressed)
+                    shouldAttack = true;
+            }
+            else
+            {
+                if(_isMainAttackPressed && !_wasMainAttackPressedLastFrame)
+                    shouldAttack = true;
+            }
 
             if(shouldAttack)
             {
                 _lastMainAttackTime = Time.time;
-                StartAttackAnimation(); // Sadece animasyonu başlatır
+                StartAttackAnimation();
             }
 
             _wasMainAttackPressedLastFrame = _isMainAttackPressed;
@@ -87,7 +131,7 @@ namespace Character.Combat
 
         public void OnSecondaryAttackInput(bool isPressed)
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
+            if(!_core.RealtimeView.isOwnedLocallySelf) return;
 
             if(isPressed && Time.time >= _lastSecondaryTime + _secondaryCooldown)
             {
@@ -98,7 +142,7 @@ namespace Character.Combat
 
         public void OnUltimateInput()
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
+            if(!_core.RealtimeView.isOwnedLocallySelf) return;
 
             if(Time.time >= _lastUltimateTime + _ultimateCooldown)
             {
@@ -113,30 +157,24 @@ namespace Character.Combat
 
         public void PerformAttackLogic(int side = 0)
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
+            if(!_core.RealtimeView.isOwnedLocallySelf) return;
             SpawnBasicAttack(side);
         }
 
         public void PerformSecondaryLogic()
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
+            if(!_core.RealtimeView.isOwnedLocallySelf) return;
             SpawnSecondaryAttack();
         }
 
         public void PerformUltimateLogic()
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
+            if(!_core.RealtimeView.isOwnedLocallySelf) return;
             SpawnUltimate();
         }
 
         protected abstract void SpawnBasicAttack(int side);
         protected abstract void SpawnSecondaryAttack();
         protected abstract void SpawnUltimate();
-
-        public void ModifyAttackSpeed(float multiplier)
-        {
-            _currentAttackSpeed = _baseAttackSpeed * multiplier;
-            _mainAttackCooldown = 1.0f / _currentAttackSpeed;
-        }
     }
 }

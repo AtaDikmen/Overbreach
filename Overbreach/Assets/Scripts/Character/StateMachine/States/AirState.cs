@@ -77,7 +77,7 @@ namespace Character.StateMachine.States
             float inputX = _ctx.CurrentMovementInput.x;
             float inputY = _ctx.CurrentMovementInput.y;
 
-            float targetSpeed                    = _ctx.RunSpeed;
+            float targetSpeed                    = _ctx.MoveSpeed;
             if(_ctx.IsSprintPressed) targetSpeed = _ctx.SprintSpeed;
 
             Vector3 moveDir = (_ctx.transform.forward * inputY) + (_ctx.transform.right * inputX);

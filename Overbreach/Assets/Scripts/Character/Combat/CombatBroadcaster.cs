@@ -1,49 +1,52 @@
-using NetworkModels;
-using UnityEngine;
+using Models;
 using Normal.Realtime;
+using Stats;
+using UnityEngine;
 
-[RequireComponent(typeof(RealtimeView))]
-public class CombatBroadcaster : RealtimeComponent<CombatModel>
+namespace Character.Combat
 {
-    // Singleton benzeri erişim için statik event (Tüm broadcasterları dinlemek yerine)
-    // Ama Normcore'da her instance ayrıdır, bu yüzden yerel bir event kullanacağız.
-    // Sahneye koyacağımız "CombatManager" bu eventleri dinleyecek.
-    
-    public delegate void                       AttackAnnouncedHandler(int targetID, float damage, int damageType);
-    public static event AttackAnnouncedHandler OnGlobalAttackAnnounced;
-
-    // --- SENDER (Saldıran Kişi Çağırır) ---
-    public void AnnounceAttack(int targetClientID, float damage, int type = 0)
+    [RequireComponent(typeof(RealtimeView))]
+    [RequireComponent(typeof(StatsController))]
+    public class CombatBroadcaster : RealtimeComponent<CombatModel>
     {
-        // Sadece kendi modelime yazabilirim
-        if (!realtimeView.isOwnedLocallySelf) return;
+        public delegate void AttackAnnouncedHandler(int targetID, float damage, int damageType);
 
-        model.targetClientID = targetClientID;
-        model.damageAmount   = damage;
-        model.damageType     = type;
-        
-        // Trigger'ı artırarak değişikliği bildir
-        model.attackTrigger++;
-    }
+        public static event AttackAnnouncedHandler OnGlobalAttackAnnounced;
 
-    // --- RECEIVER (Tüm Clientlar Bunu Duyar) ---
-    protected override void OnRealtimeModelReplaced(CombatModel previousModel, CombatModel currentModel)
-    {
-        if (previousModel != null)
+        private StatsController _stats;
+
+        private void Awake()
         {
-            previousModel.attackTriggerDidChange -= OnAttackTriggerChanged;
+            _stats = GetComponent<StatsController>();
         }
 
-        if (currentModel != null)
+        public void AnnounceAttack(int targetClientID, float damageOverride = -1f, int type = 0)
         {
-            currentModel.attackTriggerDidChange += OnAttackTriggerChanged;
-        }
-    }
+            if(!realtimeView.isOwnedLocallySelf) return;
 
-    private void OnAttackTriggerChanged(CombatModel model, int value)
-    {
-        // Birisi (bu broadcaster'ın sahibi) bir saldırı duyurusu yaptı!
-        // Bunu global sisteme bildiriyoruz.
-        OnGlobalAttackAnnounced?.Invoke(model.targetClientID, model.damageAmount, model.damageType);
+            // Eğer mermi/yetenek özel bir hasara sahip değilse karakterin statını kullan
+            float finalDamage = (damageOverride < 0) ? _stats.Damage.Value : damageOverride;
+
+            model.targetClientID = targetClientID;
+            model.damageAmount   = finalDamage;
+            model.damageType     = type;
+
+            model.attackTrigger++;
+        }
+
+        // --- RECEIVER (Tüm Clientlar Bunu Duyar) ---
+        protected override void OnRealtimeModelReplaced(CombatModel previousModel, CombatModel currentModel)
+        {
+            if(previousModel != null)
+                previousModel.attackTriggerDidChange -= OnAttackTriggerChanged;
+
+            if(currentModel != null)
+                currentModel.attackTriggerDidChange += OnAttackTriggerChanged;
+        }
+
+        private void OnAttackTriggerChanged(CombatModel model, int value)
+        {
+            OnGlobalAttackAnnounced?.Invoke(model.targetClientID, model.damageAmount, model.damageType);
+        }
     }
 }

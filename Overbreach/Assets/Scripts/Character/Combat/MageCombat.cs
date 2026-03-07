@@ -29,20 +29,20 @@ namespace Character.Combat
         {
             _useRightHand = !_useRightHand;
 
-            _animator.SetBool("IsRightHand", _useRightHand);
+            _core.Animator.SetBool("IsRightHand", _useRightHand);
 
-            _animator.SetTrigger("Attack");
+            _core.Animator.SetTrigger("Attack");
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _animator.SetTrigger("SecondaryAttack");
+            _core.Animator.SetTrigger("SecondaryAttack");
         }
 
         protected override void StartUltimateAnimation()
         {
-            _animator.SetBool("IsChanneling", true);
-            _animator.SetTrigger("Ultimate");
+            _core.Animator.SetBool("IsChanneling", true);
+            _core.Animator.SetTrigger("Ultimate");
         }
 
         protected override void SpawnBasicAttack(int side)
@@ -80,7 +80,7 @@ namespace Character.Combat
                 Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
                                                       {
                                                           ownedByClient = true,
-                                                          useInstance   = _realtimeView.realtime
+                                                          useInstance   = _core.RealtimeView.realtime
                                                       };
 
                 if(_meteorPrefab != null)
@@ -92,15 +92,15 @@ namespace Character.Combat
                 timer += 0.4f;
             }
 
-            _animator.SetBool("IsChanneling", false);
+            _core.Animator.SetBool("IsChanneling", false);
         }
 
         private void SpawnProjectileWithAim(GameObject prefab, Transform originPoint)
         {
-            if(prefab == null || _stateMachine.MainCameraTransform == null) return;
+            if(prefab == null || _core.MainCameraTransform == null) return;
 
-            Ray ray       = new Ray(_stateMachine.MainCameraTransform.position, _stateMachine.MainCameraTransform.forward);
-            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast", "Projectile");
+            Ray ray       = new Ray(_core.MainCameraTransform.position, _core.MainCameraTransform.forward);
+            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
 
             Vector3 targetPoint = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
 
@@ -110,7 +110,7 @@ namespace Character.Combat
             Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
                                                   {
                                                       ownedByClient = true,
-                                                      useInstance   = _realtimeView.realtime
+                                                      useInstance   = _core.RealtimeView.realtime
                                                   };
 
             GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, originPoint.position, lookRotation, options);

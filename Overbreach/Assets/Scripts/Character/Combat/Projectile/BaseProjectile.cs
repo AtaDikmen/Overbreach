@@ -1,5 +1,5 @@
-using Interfaces;
 using Normal.Realtime;
+using Stats;
 using UnityEngine;
 
 namespace Character.Combat.Projectile
@@ -11,10 +11,10 @@ namespace Character.Combat.Projectile
     {
         [Header("Base Settings")]
         [SerializeField] protected float _speed = 20f;
-        [SerializeField] protected float      _lifeTime = 3f;
-        [SerializeField] protected float      _damage   = 20f;
+        [SerializeField] protected float      _lifeTime         = 3f;
+        [SerializeField] protected float      _damageMultiplier = 1.0f;
         [SerializeField] protected GameObject _hitVfxPrefab;
-        
+
         public CombatBroadcaster OwnerBroadcaster;
 
         protected Rigidbody    _rb;
@@ -29,33 +29,35 @@ namespace Character.Combat.Projectile
 
         protected virtual void Start()
         {
-            // Hız verme yetkisi sadece bu mermiyi yaratan kişidedir
             if(_realtimeView.isOwnedLocallySelf)
             {
                 _rb.linearVelocity = transform.forward * _speed;
-                // Network trafiğini şişirmemek için süre dolunca yok et
                 Invoke(nameof(NetworkDestroy), _lifeTime);
             }
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (OwnerBroadcaster == null || !OwnerBroadcaster.GetComponent<RealtimeView>().isOwnedLocallySelf) return;
+            if(OwnerBroadcaster == null || !OwnerBroadcaster.GetComponent<RealtimeView>().isOwnedLocallySelf) return;
 
             RealtimeView targetView = other.GetComponent<RealtimeView>();
 
-            if (targetView != null)
+            if(targetView != null)
             {
-                int targetID = targetView.ownerIDSelf; 
+                int targetID = targetView.ownerIDSelf;
 
-                // Saldırıyı duyur
-                OwnerBroadcaster.AnnounceAttack(targetID, _damage);
-                
+                // Not: OwnerBroadcaster'a erişmek için GetComponent kullanıyoruz (Cachelemek daha iyi olurdu)
+                var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
+                float baseDmg  = stats != null ? stats.Damage.Value : 10f;
+                float finalDmg = baseDmg * _damageMultiplier;
+
+                OwnerBroadcaster.AnnounceAttack(targetID, finalDmg);
+
                 // Efekti oynat (Opsiyonel: Eğer efekt herkes görsün isteniyorsa Broadcaster üzerinden efekt event'i de atılabilir)
                 OnHitVisuals(other);
                 NetworkDestroy();
             }
-            else 
+            else
             {
                 OnHitVisuals(other);
                 NetworkDestroy();

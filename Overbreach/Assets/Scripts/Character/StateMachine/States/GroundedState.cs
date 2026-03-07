@@ -109,7 +109,7 @@ namespace Character.StateMachine.States
             float inputY = _ctx.CurrentMovementInput.y; // Forward (W-S)
 
             // Hız Belirleme
-            float targetSpeed = _ctx.RunSpeed;
+            float targetSpeed = _ctx.MoveSpeed;
             if (_ctx.IsSprintPressed) targetSpeed = _ctx.SprintSpeed;
             if (Mathf.Abs(inputX) < 0.01f && Mathf.Abs(inputY) < 0.01f) targetSpeed = 0f;
 

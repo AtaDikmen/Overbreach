@@ -7,7 +7,7 @@ namespace Character.Combat.Projectile
         protected override void Start()
         {
             base.Start();
-            _damage = 35f;
+            _damageMultiplier = 1f;
         }
 
         private void Update()
