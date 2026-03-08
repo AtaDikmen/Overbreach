@@ -1,3 +1,4 @@
+using Inputs;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -12,8 +13,6 @@ namespace Character.StateMachine
         private CharacterStateFactory _states;
         private CharacterState        _currentState;
 
-        private InputActions _inputActions;
-
         public CharacterCore       Core       => _core;
         public Animator            Animator   => _core.Animator;
         public CharacterController Controller => _core.CharacterController;
@@ -21,15 +20,18 @@ namespace Character.StateMachine
         public float MoveSpeed   => _core.IsInitialized ? _core.StatsController.MoveSpeed.Value : 5f;
         public float SprintSpeed => MoveSpeed * 1.5f;
 
+        private const float JumpBufferTime = 0.1f;
+        private       float _jumpBufferCounter;
+
         [Header("Physics Settings")]
         [SerializeField] private float _gravity = -20.0f; // Biraz daha tok bir düşüş
         [SerializeField] private float _jumpHeight = 2.0f;
-        public                   float Gravity    => _gravity;
-        public                   float JumpHeight => _jumpHeight;
+
+        public float Gravity    => _gravity;
+        public float JumpHeight => _jumpHeight;
 
         public Vector2 CurrentMovementInput { get; private set; }
         public Vector3 CurrentMovement      { get; set; }
-        public bool    IsJumpPressed        { get; private set; }
         public bool    IsSprintPressed      { get; private set; }
 
         public int AnimIDInputX           { get; private set; }
@@ -44,45 +46,65 @@ namespace Character.StateMachine
             _states       = new CharacterStateFactory(this);
             _currentState = _states.Grounded();
 
-            _inputActions = new InputActions();
             AssignAnimationIDs();
         }
-        
+
         public void EnableInput()
         {
-            _inputActions ??= new InputActions();
-            _inputActions.Player.Enable();
+            if(InputManager.Instance != null)
+            {
+                InputManager.Instance.OnMovement        += OnMoveInput;
+                InputManager.Instance.OnSprint          += OnSprintInput;
+                InputManager.Instance.OnJump            += OnJumpInput;
+                InputManager.Instance.OnMainAttack      += OnMainAttackInput;
+                InputManager.Instance.OnSecondaryAttack += OnSecondaryAttackInput;
+                InputManager.Instance.OnUltimate        += OnUltimateInput;
+            }
 
             _currentState.EnterState();
         }
 
         public void DisableInput()
         {
-            _inputActions.Player.Disable();
+            if(InputManager.Instance != null)
+            {
+                InputManager.Instance.OnMovement        -= OnMoveInput;
+                InputManager.Instance.OnSprint          -= OnSprintInput;
+                InputManager.Instance.OnJump            -= OnJumpInput;
+                InputManager.Instance.OnMainAttack      -= OnMainAttackInput;
+                InputManager.Instance.OnSecondaryAttack -= OnSecondaryAttackInput;
+                InputManager.Instance.OnUltimate        -= OnUltimateInput;
+            }
         }
 
         private void Update()
         {
             if(!_core.IsInitialized || !_core.RealtimeView.isOwnedLocallySelf) return;
 
-            HandleInput();
+            if(_jumpBufferCounter > 0)
+                _jumpBufferCounter -= Time.deltaTime;
+
             _currentState.UpdateState();
         }
 
-        private void HandleInput()
+        #region Input Event Handlers
+        private void OnMoveInput(Vector2 input)     => CurrentMovementInput = input;
+        private void OnSprintInput(bool  isPressed) => IsSprintPressed = isPressed;
+        private void OnJumpInput()                  => _jumpBufferCounter = JumpBufferTime;
+
+        private void OnMainAttackInput(bool      isPressed) => _core.CombatSystem?.SetMainAttackInput(isPressed);
+        private void OnSecondaryAttackInput(bool isPressed) => _core.CombatSystem?.OnSecondaryAttackInput(isPressed);
+        private void OnUltimateInput()                      => _core.CombatSystem?.OnUltimateInput();
+        #endregion
+
+        public bool ConsumeJumpInput()
         {
-            CurrentMovementInput = _inputActions.Player.Move.ReadValue<Vector2>();
-            IsJumpPressed        = _inputActions.Player.Jump.WasPressedThisFrame();
-            IsSprintPressed      = _inputActions.Player.Sprint.IsPressed();
-
-            if(_core.CombatSystem != null)
+            if(_jumpBufferCounter > 0)
             {
-                _core.CombatSystem.SetMainAttackInput(_inputActions.Player.Attack.IsPressed());
-                _core.CombatSystem.OnSecondaryAttackInput(_inputActions.Player.SecondaryAttack.IsPressed());
-
-                if (_inputActions.Player.Ultimate.WasPressedThisFrame())
-                    _core.CombatSystem.OnUltimateInput();
+                _jumpBufferCounter = 0;
+                return true;
             }
+            return false;
         }
 
         public void SwitchState(CharacterState newState)

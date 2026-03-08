@@ -9,24 +9,16 @@ namespace Inputs
     {
         private InputActions _inputAction;
 
-        #region General Inputs
-        public static Action<bool> Escape;
-        public static Action       Mute;
-        #endregion
+        public Action<Vector2> OnMovement;
+        public Action<bool>    OnSprint;
+        public Action          OnJump;
+        public Action<bool>    OnInteract;
+        public Action<int>     OnAlphaNumberPressed;
+        public Action<float>   OnScroll;
 
-        #region Player Inputs
-        public static Action<Vector2> Movement;
-        public static Action<bool>    Sprint;
-        public static Action          Jump;
-        public static Action<bool>    Interact;
-        public static Action<int>     AlphaNumberPressed;
-        public static Action<float>   Scroll;
-        #endregion
-
-
-        // #region Editor Inputs
-        // #endregion
-
+        public event Action<bool> OnMainAttack;
+        public event Action<bool> OnSecondaryAttack;
+        public event Action       OnUltimate;
 
         protected override void Awake()
         {
@@ -34,166 +26,44 @@ namespace Inputs
             _inputAction = new InputActions();
         }
 
-        /*
         protected override void OnEnable()
         {
             base.OnEnable();
-
-            InputAction.General.Espace.performed += OnEscape;
-            InputAction.General.Mute.performed   += OnMute;
-
-            InputAction.Player.Movement.performed += OnMovementPerformed;
-            InputAction.Player.Movement.canceled  += OnMovementCanceled;
-
-            InputAction.Player.Jump.performed += OnJump;
-
-            InputAction.Player.Sprint.performed += OnSprintPerformed;
-            InputAction.Player.Sprint.canceled  += OnSprintCanceled;
-
-            InputAction.Player.Interact.performed += OnInteractPerformed;
-            InputAction.Player.Interact.canceled  += OnInteractCanceled;
-
-            InputAction.Player.Grab.performed += OnGrabPerformed;
-            InputAction.Player.Grab.canceled  += OnGrabCanceled;
-
-            InputAction.Player.UltraGrabUseItem.performed += OnUltraGrabUseItemPerformed;
-            InputAction.Player.UltraGrabUseItem.canceled  += OnUltraGrabUseItemCanceled;
-
-            InputAction.Player.Throw.performed += OnThrowPerformed;
-            InputAction.Player.Throw.canceled  += OnThrowCanceled;
-
-            InputAction.Player.AlphaNumbers.performed += OnAlphaNumbersPerformed;
-
-            InputAction.Player.Crouch.performed += CrouchPerformed;
-            InputAction.Player.Crouch.canceled  += CrouchCanceled;
-
-            InputAction.Player.FingerPoint.performed += FingerPointPerformed;
-
-            InputAction.Player.RevivePrincess.performed += OnRevivePrincess;
-
-            InputAction.Editor.Checkpoint.performed    += OnCheckpoint;
-            InputAction.Editor.ResetPrincess.performed += OnResetPrincess;
-
-            InputAction.General.Enable();
-            InputAction.Player.Enable();
-            InputAction.Editor.Enable();
+            RegisterEvents();
+            _inputAction.Player.Enable();
         }
 
-        private void Update()
+        private void RegisterEvents()
         {
-            if(Mouse.current != null)
-            {
-                var scrollValue = Mouse.current.scroll.ReadValue().y;
-                if(Mathf.Abs(scrollValue) > 0.01f)
-                {
-                    Scroll?.Invoke(scrollValue);
-                }
-            }
+            _inputAction.Player.Move.performed += ctx => OnMovement?.Invoke(ctx.ReadValue<Vector2>());
+            _inputAction.Player.Move.canceled  += ctx => OnMovement?.Invoke(Vector2.zero);
+
+            _inputAction.Player.Jump.performed += _ => OnJump?.Invoke();
+
+            _inputAction.Player.Sprint.performed += _ => OnSprint?.Invoke(true);
+            _inputAction.Player.Sprint.canceled  += _ => OnSprint?.Invoke(false);
+
+            _inputAction.Player.Interact.performed += _ => OnInteract?.Invoke(true);
+            _inputAction.Player.Interact.canceled  += _ => OnInteract?.Invoke(false);
+
+            _inputAction.Player.AlphaNumbers.performed += ctx => OnAlphaNumberPressed?.Invoke(Mathf.RoundToInt(ctx.ReadValue<float>()));
+
+            _inputAction.Player.Attack.performed          += _ => OnMainAttack?.Invoke(true);
+            _inputAction.Player.Attack.canceled           += _ => OnMainAttack?.Invoke(false);
+            _inputAction.Player.SecondaryAttack.performed += _ => OnSecondaryAttack?.Invoke(true);
+            _inputAction.Player.SecondaryAttack.canceled  += _ => OnSecondaryAttack?.Invoke(false);
+            _inputAction.Player.Ultimate.performed        += _ => OnUltimate?.Invoke();
+
+            _inputAction.Player.Scroll.performed += ctx => OnScroll?.Invoke(ctx.ReadValue<Vector2>().y);
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            ResetInputState();
-
-            InputAction.General.Disable();
-            InputAction.Player.Disable();
-            InputAction.Editor.Disable();
-
-            InputAction.General.Espace.performed -= OnEscape;
-            InputAction.General.Mute.performed   -= OnMute;
-
-            InputAction.Player.Movement.performed -= OnMovementPerformed;
-            InputAction.Player.Movement.canceled  -= OnMovementCanceled;
-
-            InputAction.Player.Jump.performed -= OnJump;
-
-            InputAction.Player.Sprint.performed -= OnSprintPerformed;
-            InputAction.Player.Sprint.canceled  -= OnSprintCanceled;
-
-            InputAction.Player.Interact.performed -= OnInteractPerformed;
-            InputAction.Player.Interact.canceled  -= OnInteractCanceled;
-
-            InputAction.Player.Grab.performed -= OnGrabPerformed;
-            InputAction.Player.Grab.canceled  -= OnGrabCanceled;
-
-            InputAction.Player.UltraGrabUseItem.performed -= OnUltraGrabUseItemPerformed;
-            InputAction.Player.UltraGrabUseItem.canceled  -= OnUltraGrabUseItemCanceled;
-
-            InputAction.Player.Throw.performed -= OnThrowPerformed;
-            InputAction.Player.Throw.canceled  -= OnThrowCanceled;
-
-            InputAction.Player.AlphaNumbers.performed -= OnAlphaNumbersPerformed;
-
-            InputAction.Player.Crouch.performed -= CrouchPerformed;
-            InputAction.Player.Crouch.canceled  -= CrouchCanceled;
-
-            InputAction.Player.FingerPoint.performed    -= FingerPointPerformed;
-            InputAction.Player.RevivePrincess.performed += OnRevivePrincess;
-
-            InputAction.Editor.Checkpoint.performed    -= OnCheckpoint;
-            InputAction.Editor.ResetPrincess.performed -= OnResetPrincess;
-        }
-        */
-
-
-        #region General Input Handlers
-        private void OnEscape(InputAction.CallbackContext context) => Escape?.Invoke(context.performed);
-        private void OnMute(InputAction.CallbackContext   context) => Mute?.Invoke();
-        #endregion
-
-
-        #region Player Input Handlers
-        private void OnMovementPerformed(InputAction.CallbackContext context) => Movement?.Invoke(context.ReadValue<Vector2>());
-        private void OnMovementCanceled(InputAction.CallbackContext  context) => Movement?.Invoke(Vector2.zero);
-
-        private void OnJump(InputAction.CallbackContext context) => Jump?.Invoke();
-
-        private void OnSprintPerformed(InputAction.CallbackContext context) => Sprint?.Invoke(true);
-        private void OnSprintCanceled(InputAction.CallbackContext  context) => Sprint?.Invoke(false);
-
-        private void OnInteractPerformed(InputAction.CallbackContext context) => Interact?.Invoke(true);
-        private void OnInteractCanceled(InputAction.CallbackContext  context) => Interact?.Invoke(false);
-
-        private void OnAlphaNumbersPerformed(InputAction.CallbackContext context)
-        {
-            var value = Mathf.RoundToInt(context.ReadValue<float>());
-            AlphaNumberPressed?.Invoke(value);
-        }
-        #endregion
-
-
-        // #region Editor Input Handlers
-        // #endregion
-
-
-        private void ResetInputState()
-        {
-            Movement?.Invoke(Vector2.zero);
+            _inputAction.Player.Disable();
         }
 
-        public static Vector2 MousePosition
-        {
-            get { return Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero; }
-        }
-
-        public Vector2 GetLookDelta()
-        {
-            return _inputAction.Player.Look.ReadValue<Vector2>();
-        }
-
-        public void DisableAllMaps()
-        {
-            // InputAction.Editor.Disable();
-            // InputAction.Player.Disable();
-            // InputAction.General.Disable();
-        }
-
-        public void EnableAllMaps()
-        {
-            // InputAction.Editor.Enable();
-            // InputAction.Player.Enable();
-            // InputAction.General.Enable();
-        }
+        public Vector2 GetLookDelta() => _inputAction.Player.Look.ReadValue<Vector2>();
+        public Vector2 MousePosition  => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
     }
 }
