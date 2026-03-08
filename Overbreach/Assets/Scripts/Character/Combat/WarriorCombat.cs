@@ -17,7 +17,7 @@ namespace Character.Combat
         private int   _comboStep     = 0;
         private float _lastComboTime = 0f;
 
-        private Collider[] _hitBuffer = new Collider[10];
+        private readonly Collider[] _hitBuffer = new Collider[10];
 
         private CancellationTokenSource _spinCts;
 
@@ -34,29 +34,29 @@ namespace Character.Combat
             _comboStep     = (_comboStep % 3) + 1;
             _lastComboTime = Time.time;
 
-            _core.Animator.SetInteger(ComboStep, _comboStep);
-            _core.Animator.SetTrigger(Attack);
+            Core.Animator.SetFloat(ComboStep, _comboStep);
+            Core.Animator.SetTrigger(Attack);
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _core.Animator.SetTrigger(SecondaryAttack);
+            Core.Animator.SetTrigger(SecondaryAttack);
         }
 
         protected override void StartUltimateAnimation()
         {
-            _core.Animator.SetTrigger(Ultimate);
+            Core.Animator.SetTrigger(Ultimate);
         }
 
         protected override void SpawnBasicAttack(int side)
         {
-            float damage = _core.StatsController.Damage.Value;
+            float damage = Core.StatsController.Damage.Value;
             DetectAndDamage(damage, attackRange, attackRadius, 360f); // 360 derece (küre)
         }
 
         protected override void SpawnSecondaryAttack()
         {
-            float damage = _core.StatsController.Damage.Value * 1.5f;    // %150 hasar
+            float damage = Core.StatsController.Damage.Value * 1.5f;    // %150 hasar
             DetectAndDamage(damage, attackRange, attackRadius * 2, 45f); // 45 derece koni
         }
 
@@ -69,7 +69,7 @@ namespace Character.Combat
 
         private async UniTaskVoid SpinToWinAsync(CancellationToken token)
         {
-            if(_core.Animator) _core.Animator.SetBool(IsSpinning, true);
+            if(Core.Animator) Core.Animator.SetBool(IsSpinning, true);
 
             float duration    = 4.0f;
             float timer       = 0;
@@ -79,19 +79,19 @@ namespace Character.Combat
             {
                 if(token.IsCancellationRequested) break;
 
-                float damage = _core.StatsController.Damage.Value * spinDamageMultiplier;
+                float damage = Core.StatsController.Damage.Value * spinDamageMultiplier;
                 DetectAndDamage(damage, 0f, attackRadius, 360f); // Etrafına vur
 
                 await UniTask.Delay(tickDelayMs, cancellationToken: token);
                 timer += (tickDelayMs / 1000f);
             }
 
-            if(_core.Animator) _core.Animator.SetBool(IsSpinning, false);
+            if(Core.Animator) Core.Animator.SetBool(IsSpinning, false);
         }
 
         private void DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
         {
-            if(_broadcaster == null) return;
+            if(Broadcaster == null) return;
 
             List<CombatHitData> hitList = new List<CombatHitData>();
 
@@ -124,7 +124,7 @@ namespace Character.Combat
             }
 
             if(hitList.Count > 0)
-                _broadcaster.BroadcastHits(hitList);
+                Broadcaster.BroadcastHits(hitList);
         }
 
         // Gizmos ile vuruş alanını görelim

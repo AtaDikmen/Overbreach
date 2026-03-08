@@ -8398,10 +8398,10 @@ MonoBehaviour:
   _secondaryCooldown: 5
   _ultimateCooldown: 60
   _isAutoAttackEnabled: 1
-  _normalArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
-  _ricochetArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
-  _piercingArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
-  _firePoint: {fileID: 3034452149745850330}
+  normalArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
+  ricochetArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
+  piercingArrowPrefab: {fileID: 6207446531570866940, guid: d71bfe2c1ca9aae4c916389fefdfd5a2, type: 3}
+  firePoint: {fileID: 5372042761379642484}
 --- !u!114 &2913020411338416217
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8470,10 +8470,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8c0bd0ac784126b4f250929efa9069, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  OnHealthChanged:
+  OnDeath:
     m_PersistentCalls:
       m_Calls: []
-  OnDeath:
+  OnRevive:
+    m_PersistentCalls:
+      m_Calls: []
+  OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &8592218711519090636

@@ -6,93 +6,81 @@ namespace Character.Combat
     [RequireComponent(typeof(RealtimeView))]
     public abstract class CharacterCombat : MonoBehaviour
     {
-        protected CharacterCore     _core;
-        protected CombatBroadcaster _broadcaster;
+        protected CharacterCore     Core;
+        protected CombatBroadcaster Broadcaster;
 
-        // Stat'tan gelen güncel değer
-        protected float _currentAttackSpeed;
+        protected float CurrentAttackSpeed;
 
         [Header("Combat Settings")]
         [SerializeField] protected float _secondaryCooldown = 5.0f;
         [SerializeField] protected float _ultimateCooldown    = 60.0f;
-        [SerializeField] protected bool  _isAutoAttackEnabled = false;
 
-        // Dinamik Cooldown (Hıza göre değişir)
-        protected float _calculatedMainCooldown;
+        protected float CalculatedMainCooldown;
+        protected float LastMainAttackTime;
+        protected float LastSecondaryTime;
+        protected float LastUltimateTime;
 
-        protected float _lastMainAttackTime;
-        protected float _lastSecondaryTime;
-        protected float _lastUltimateTime;
+        protected int AnimIDAttackSpeedMult;
 
-        protected int _animIDAttackSpeedMult;
-
-        // Input Durumları
         private bool _isMainAttackPressed;
-        private bool _wasMainAttackPressedLastFrame;
 
         protected virtual void Awake()
         {
-            _core        = GetComponent<CharacterCore>();
-            _broadcaster = GetComponent<CombatBroadcaster>();
+            Core        = GetComponent<CharacterCore>();
+            Broadcaster = GetComponent<CombatBroadcaster>();
 
-            _animIDAttackSpeedMult = Animator.StringToHash("AttackSpeedMult");
+            AnimIDAttackSpeedMult = Animator.StringToHash("AttackSpeedMult");
         }
 
         protected virtual void Start()
         {
-            if(_core.StatsController != null && _core.StatsController.IsInitialized)
-            {
+            if(Core.StatsController != null && Core.StatsController.IsInitialized)
                 InitializeCombatStats();
-            }
         }
 
         private void OnEnable()
         {
-            if(_core.StatsController != null && _core.StatsController.IsInitialized)
+            if(Core.StatsController != null && Core.StatsController.IsInitialized)
             {
-                _core.StatsController.AttackSpeed.OnValueChanged += UpdateAttackSpeed;
-                UpdateAttackSpeed(_core.StatsController.AttackSpeed.Value);
+                Core.StatsController.AttackSpeed.OnValueChanged += UpdateAttackSpeed;
+                UpdateAttackSpeed(Core.StatsController.AttackSpeed.Value);
             }
         }
 
         private void OnDisable()
         {
-            if(_core.StatsController != null && _core.StatsController.IsInitialized)
-                _core.StatsController.AttackSpeed.OnValueChanged -= UpdateAttackSpeed;
+            if(Core.StatsController != null && Core.StatsController.IsInitialized)
+                Core.StatsController.AttackSpeed.OnValueChanged -= UpdateAttackSpeed;
         }
 
         public void InitializeCombatStats()
         {
-            UpdateAttackSpeed(_core.StatsController.AttackSpeed.Value);
+            UpdateAttackSpeed(Core.StatsController.AttackSpeed.Value);
         }
 
         private void UpdateAttackSpeed(float newSpeed)
         {
-            _currentAttackSpeed = newSpeed;
+            CurrentAttackSpeed = newSpeed;
 
-            if(_currentAttackSpeed > 0)
-                _calculatedMainCooldown = 1.0f / _currentAttackSpeed;
+            if(CurrentAttackSpeed > 0)
+                CalculatedMainCooldown = (1.0f / CurrentAttackSpeed) * 0.85f; 
             else
-                _calculatedMainCooldown = 1.0f; // Güvenlik
+                CalculatedMainCooldown = 1.0f;
 
-            // Animator'a hızı bildir (Animasyonun oynatma hızını değiştirmek için)
-            _core.Animator.SetFloat(_animIDAttackSpeedMult, _currentAttackSpeed);
+            Core.Animator.SetFloat(AnimIDAttackSpeedMult, CurrentAttackSpeed);
         }
 
         protected virtual void Update()
         {
-            // Statlar henüz yüklenmediyse işlem yapma
-            if(!_core.IsInitialized) return;
+            if(!Core.IsInitialized) return;
 
-            // Eğer statlara abone olmadıysak (Start'ta Core hazır değilse)
-            // burada bir kez kontrol edip abone olabiliriz (Lazy Init)
-            if(_currentAttackSpeed <= 0 && _core.StatsController.IsInitialized)
-            {
+            if(CurrentAttackSpeed <= 0 && Core.StatsController.IsInitialized)
                 InitializeCombatStats();
-                // Event'i Update içinde bağlamıyoruz, OnEnable hallediyor veya manuel çağırıyoruz.
-            }
+            
+            if(Input.GetKeyDown(KeyCode.K))
+                UpdateAttackSpeed(Core.StatsController.AttackSpeed.Value * 5f);
 
-            if(!_core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.RealtimeView.isOwnedLocallySelf) return;
 
             HandleMainAttackLogic();
         }
@@ -104,49 +92,31 @@ namespace Character.Combat
 
         private void HandleMainAttackLogic()
         {
-            // Cooldown kontrolü
-            if(Time.time < _lastMainAttackTime + _calculatedMainCooldown) return;
-
-            bool shouldAttack = false;
-
-            if(_isAutoAttackEnabled)
+            if(_isMainAttackPressed && Time.time >= LastMainAttackTime + CalculatedMainCooldown)
             {
-                if(_isMainAttackPressed)
-                    shouldAttack = true;
-            }
-            else
-            {
-                if(_isMainAttackPressed && !_wasMainAttackPressedLastFrame)
-                    shouldAttack = true;
-            }
-
-            if(shouldAttack)
-            {
-                _lastMainAttackTime = Time.time;
+                LastMainAttackTime = Time.time;
                 StartAttackAnimation();
             }
-
-            _wasMainAttackPressedLastFrame = _isMainAttackPressed;
         }
 
         public void OnSecondaryAttackInput(bool isPressed)
         {
-            if(!_core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.RealtimeView.isOwnedLocallySelf) return;
 
-            if(isPressed && Time.time >= _lastSecondaryTime + _secondaryCooldown)
+            if(isPressed && Time.time >= LastSecondaryTime + _secondaryCooldown)
             {
-                _lastSecondaryTime = Time.time;
+                LastSecondaryTime = Time.time;
                 StartSecondaryAnimation();
             }
         }
 
         public void OnUltimateInput()
         {
-            if(!_core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.RealtimeView.isOwnedLocallySelf) return;
 
-            if(Time.time >= _lastUltimateTime + _ultimateCooldown)
+            if(Time.time >= LastUltimateTime + _ultimateCooldown)
             {
-                _lastUltimateTime = Time.time;
+                LastUltimateTime = Time.time;
                 StartUltimateAnimation();
             }
         }
@@ -157,19 +127,19 @@ namespace Character.Combat
 
         public void PerformAttackLogic(int side = 0)
         {
-            if(!_core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.RealtimeView.isOwnedLocallySelf) return;
             SpawnBasicAttack(side);
         }
 
         public void PerformSecondaryLogic()
         {
-            if(!_core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.RealtimeView.isOwnedLocallySelf) return;
             SpawnSecondaryAttack();
         }
 
         public void PerformUltimateLogic()
         {
-            if(!_core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.RealtimeView.isOwnedLocallySelf) return;
             SpawnUltimate();
         }
 

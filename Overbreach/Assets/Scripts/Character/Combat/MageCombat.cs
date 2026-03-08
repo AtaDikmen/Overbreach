@@ -28,12 +28,6 @@ namespace Character.Combat
         private readonly static int IsChanneling    = Animator.StringToHash("IsChanneling");
         private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
 
-        protected override void Awake()
-        {
-            base.Awake();
-            _isAutoAttackEnabled = true; // Basılı tutarak saldırabilir
-        }
-
         private void OnDestroy()
         {
             _meteorCts?.Cancel();
@@ -43,19 +37,19 @@ namespace Character.Combat
         protected override void StartAttackAnimation()
         {
             _useRightHand = !_useRightHand;
-            _core.Animator.SetBool(IsRightHand, _useRightHand);
-            _core.Animator.SetTrigger(Attack);
+            Core.Animator.SetBool(IsRightHand, _useRightHand);
+            Core.Animator.SetTrigger(Attack);
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _core.Animator.SetTrigger(SecondaryAttack);
+            Core.Animator.SetTrigger(SecondaryAttack);
         }
 
         protected override void StartUltimateAnimation()
         {
-            _core.Animator.SetBool(IsChanneling, true);
-            _core.Animator.SetTrigger(Ultimate);
+            Core.Animator.SetBool(IsChanneling, true);
+            Core.Animator.SetTrigger(Ultimate);
         }
 
         protected override void SpawnBasicAttack(int side)
@@ -99,7 +93,7 @@ namespace Character.Combat
                 Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
                                                       {
                                                           ownedByClient = true,
-                                                          useInstance   = _core.RealtimeView.realtime
+                                                          useInstance   = Core.RealtimeView.realtime
                                                       };
 
                 if(meteorPrefab != null)
@@ -112,15 +106,15 @@ namespace Character.Combat
                 timer += (delayMs / 1000f);
             }
 
-            if(_core != null && _core.Animator != null)
-                _core.Animator.SetBool(IsChanneling, false);
+            if(Core != null && Core.Animator != null)
+                Core.Animator.SetBool(IsChanneling, false);
         }
 
         private void SpawnProjectileWithAim(GameObject prefab, Transform originPoint)
         {
-            if(prefab == null || _core.MainCameraTransform == null) return;
+            if(prefab == null || Core.MainCameraTransform == null) return;
 
-            Ray ray       = new Ray(_core.MainCameraTransform.position, _core.MainCameraTransform.forward);
+            Ray ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
             int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
 
             Vector3 targetPoint = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
@@ -131,14 +125,14 @@ namespace Character.Combat
             Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
                                                   {
                                                       ownedByClient = true,
-                                                      useInstance   = _core.RealtimeView.realtime
+                                                      useInstance   = Core.RealtimeView.realtime
                                                   };
 
             GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, originPoint.position, lookRotation, options);
             BaseProjectile projectileScript = newProjectileObj.GetComponent<BaseProjectile>();
 
             if(projectileScript != null)
-                projectileScript.OwnerBroadcaster = _broadcaster;
+                projectileScript.OwnerBroadcaster = Broadcaster;
         }
     }
 }
