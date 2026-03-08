@@ -12,36 +12,36 @@ namespace Character.Combat.Projectile
     public abstract class BaseProjectile : MonoBehaviour
     {
         [Header("Base Settings")]
-        [SerializeField] protected float _speed = 20f;
-        [SerializeField] protected float      _lifeTime         = 3f;
-        [SerializeField] protected float      _damageMultiplier = 1.0f;
-        [SerializeField] protected GameObject _hitVfxPrefab;
+        [SerializeField] protected float speed = 20f;
+        [SerializeField] protected float      lifeTime         = 3f;
+        [SerializeField] protected float      damageMultiplier = 1.0f;
+        [SerializeField] protected GameObject hitVfxPrefab;
 
         public CombatBroadcaster OwnerBroadcaster;
 
-        protected Rigidbody    _rb;
-        protected RealtimeView _realtimeView;
-        protected bool         _hasHit = false;
+        protected Rigidbody    Rb;
+        protected RealtimeView RealtimeView;
+        protected bool         HasHit;
 
         protected virtual void Awake()
         {
-            _rb           = GetComponent<Rigidbody>();
-            _realtimeView = GetComponent<RealtimeView>();
+            Rb           = GetComponent<Rigidbody>();
+            RealtimeView = GetComponent<RealtimeView>();
         }
 
         protected virtual void Start()
         {
-            if(_realtimeView.isOwnedLocallySelf)
+            if(RealtimeView.isOwnedLocallySelf)
             {
-                _rb.linearVelocity = transform.forward * _speed;
-                Invoke(nameof(NetworkDestroy), _lifeTime);
+                Rb.linearVelocity = transform.forward * speed;
+                Invoke(nameof(NetworkDestroy), lifeTime);
             }
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
-            if(OwnerBroadcaster == null || _hasHit) return;
+            if(!RealtimeView.isOwnedLocallySelf) return;
+            if(OwnerBroadcaster == null || HasHit) return;
 
             if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
@@ -49,11 +49,11 @@ namespace Character.Combat.Projectile
 
             if(targetHealth != null && targetHealth.EntityID != 0)
             {
-                _hasHit = true;
+                HasHit = true;
 
                 var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
                 float baseDmg  = stats != null ? stats.Damage.Value : 10f;
-                float finalDmg = baseDmg * _damageMultiplier;
+                float finalDmg = baseDmg * damageMultiplier;
 
                 var hitList = new List<CombatHitData>
                               {
@@ -73,7 +73,7 @@ namespace Character.Combat.Projectile
             }
             else if(!other.isTrigger)
             {
-                _hasHit = true;
+                HasHit = true;
                 OnHitVisuals(other);
                 NetworkDestroy();
             }
@@ -81,13 +81,13 @@ namespace Character.Combat.Projectile
 
         protected virtual void OnHitVisuals(Collider other)
         {
-            if(_hitVfxPrefab != null)
-                Instantiate(_hitVfxPrefab, transform.position, Quaternion.identity);
+            if(hitVfxPrefab != null)
+                Instantiate(hitVfxPrefab, transform.position, Quaternion.identity);
         }
 
         protected void NetworkDestroy()
         {
-            if(_realtimeView.isOwnedLocallySelf)
+            if(RealtimeView.isOwnedLocallySelf)
                 Realtime.Destroy(gameObject);
         }
     }

@@ -5028,10 +5028,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c41e903643f24653bce06e1173306284, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _speed: 20
-  _lifeTime: 3
-  _damageMultiplier: 5
-  _hitVfxPrefab: {fileID: 4830294202082529915, guid: 04e8b0b6ae02ffb419cc12f41626e4e5, type: 3}
+  speed: 20
+  lifeTime: 3
+  damageMultiplier: 1
+  hitVfxPrefab: {fileID: 4830294202082529915, guid: 04e8b0b6ae02ffb419cc12f41626e4e5, type: 3}
   OwnerBroadcaster: {fileID: 0}
   explosionRadius: 2
 --- !u!1 &7010895770301329559

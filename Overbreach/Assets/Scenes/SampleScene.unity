@@ -2822,7 +2822,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7298454003618494253, guid: 8120f9f06e1f7fd4abcc8abacd1a4058, type: 3}
       propertyPath: _joinRoomOnStartOptions._mode
-      value: 0
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7298454003618494253, guid: 8120f9f06e1f7fd4abcc8abacd1a4058, type: 3}
       propertyPath: _joinRoomOnStartOptions._enabled
