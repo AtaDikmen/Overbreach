@@ -1,4 +1,3 @@
-using Inputs;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -17,7 +16,7 @@ namespace Character.StateMachine
         public Animator            Animator   => _core.Animator;
         public CharacterController Controller => _core.CharacterController;
 
-        public float MoveSpeed   => _core.IsInitialized ? _core.StatsController.MoveSpeed.Value : 5f;
+        public float MoveSpeed   => (_core != null && _core.IsInitialized) ? _core.StatsController.MoveSpeed.Value : 5f;
         public float SprintSpeed => MoveSpeed * 1.5f;
 
         private const float JumpBufferTime = 0.1f;
@@ -51,14 +50,14 @@ namespace Character.StateMachine
 
         public void EnableInput()
         {
-            if(InputManager.Instance != null)
+            if(_core.InputService != null)
             {
-                InputManager.Instance.OnMovement        += OnMoveInput;
-                InputManager.Instance.OnSprint          += OnSprintInput;
-                InputManager.Instance.OnJump            += OnJumpInput;
-                InputManager.Instance.OnMainAttack      += OnMainAttackInput;
-                InputManager.Instance.OnSecondaryAttack += OnSecondaryAttackInput;
-                InputManager.Instance.OnUltimate        += OnUltimateInput;
+                _core.InputService.OnMovement        += OnMoveInput;
+                _core.InputService.OnSprint          += OnSprintInput;
+                _core.InputService.OnJump            += OnJumpInput;
+                _core.InputService.OnMainAttack      += OnMainAttackInput;
+                _core.InputService.OnSecondaryAttack += OnSecondaryAttackInput;
+                _core.InputService.OnUltimate        += OnUltimateInput;
             }
 
             _currentState.EnterState();
@@ -66,15 +65,15 @@ namespace Character.StateMachine
 
         public void DisableInput()
         {
-            if(InputManager.Instance != null)
-            {
-                InputManager.Instance.OnMovement        -= OnMoveInput;
-                InputManager.Instance.OnSprint          -= OnSprintInput;
-                InputManager.Instance.OnJump            -= OnJumpInput;
-                InputManager.Instance.OnMainAttack      -= OnMainAttackInput;
-                InputManager.Instance.OnSecondaryAttack -= OnSecondaryAttackInput;
-                InputManager.Instance.OnUltimate        -= OnUltimateInput;
-            }
+            if(_core.InputService == null)
+                return;
+
+            _core.InputService.OnMovement        -= OnMoveInput;
+            _core.InputService.OnSprint          -= OnSprintInput;
+            _core.InputService.OnJump            -= OnJumpInput;
+            _core.InputService.OnMainAttack      -= OnMainAttackInput;
+            _core.InputService.OnSecondaryAttack -= OnSecondaryAttackInput;
+            _core.InputService.OnUltimate        -= OnUltimateInput;
         }
 
         private void Update()

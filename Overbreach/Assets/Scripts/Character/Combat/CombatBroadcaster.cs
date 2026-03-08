@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Threading;
 using Classes;
+using Cysharp.Threading.Tasks;
 using Models;
 using Normal.Realtime;
 using Stats;
@@ -11,26 +13,52 @@ namespace Character.Combat
     [RequireComponent(typeof(StatsController))]
     public class CombatBroadcaster : RealtimeComponent<CombatModel>
     {
-        public delegate void AttackPacketHandler(int attackerID, List<CombatHitData> hits);
+        public delegate void DamageReceivedHandler(int attackerID, int targetID, float damage, bool isCritical);
 
-        public static event AttackPacketHandler OnGlobalAttackReceived;
+        public static event DamageReceivedHandler OnGlobalDamageEvent;
 
-        private int _lastTriggerValue = 0;
+        private HealthController _myHealthController;
+        private int              _lastTriggerValue = 0;
+        
+        private CancellationTokenSource _broadcastCts;
+
+        private void Awake()
+        {
+            _myHealthController = GetComponent<HealthController>();
+        }
 
         public void BroadcastHits(List<CombatHitData> hits)
         {
             if(!realtimeView.isOwnedLocallySelf) return;
             if(hits == null || hits.Count == 0) return;
 
-            AttackPacket packet = new AttackPacket
-                                  {
-                                      AttackerID = realtimeView.ownerIDSelf,
-                                      Hits       = hits
-                                  };
+            BroadcastHitsAsync(hits).Forget();
+        }
+        
+        private async UniTaskVoid BroadcastHitsAsync(List<CombatHitData> hits)
+        {
+            if (this == null || gameObject == null) return;
 
-            string json = JsonUtility.ToJson(packet);
+            int myEntityID = _myHealthController != null ? _myHealthController.EntityID : 0;
 
-            model.encodedHitData = json;
+            foreach (var hit in hits)
+            {
+                SendSingleHit(myEntityID, hit);
+
+                // 2. KRİTİK NOKTA: Bir sonraki frame'i bekle!
+                // Böylece Normcore bu değişikliği paketleyip göndermeye zaman bulur.
+                // Yield() bir frame atlatır.
+                await UniTask.Yield(PlayerLoopTiming.Update);
+            }
+        }
+
+        private void SendSingleHit(int attackerID, CombatHitData hit)
+        {
+            model.attackerEntityID = attackerID;
+            model.targetEntityID   = hit.TargetEntityID;
+            model.damageAmount     = hit.Damage;
+            model.isCritical       = hit.IsCritical;
+
             model.attackTrigger++;
         }
 
@@ -43,36 +71,21 @@ namespace Character.Combat
             if(currentModel != null)
             {
                 currentModel.attackTriggerDidChange += OnAttackTriggerChanged;
-                if(currentModel.attackTrigger != _lastTriggerValue)
-                {
-                    ProcessIncomingAttack(currentModel.encodedHitData);
-                    _lastTriggerValue = currentModel.attackTrigger;
-                }
+                _lastTriggerValue                   =  currentModel.attackTrigger;
             }
         }
 
         private void OnAttackTriggerChanged(CombatModel model, int value)
         {
+            if (value == _lastTriggerValue) return;
             _lastTriggerValue = value;
-            ProcessIncomingAttack(model.encodedHitData);
-        }
 
-        private void ProcessIncomingAttack(string json)
-        {
-            if(string.IsNullOrEmpty(json)) return;
-
-            try
-            {
-                AttackPacket packet = JsonUtility.FromJson<AttackPacket>(json);
-                if(packet != null && packet.Hits != null)
-                {
-                    OnGlobalAttackReceived?.Invoke(packet.AttackerID, packet.Hits);
-                }
-            }
-            catch(System.Exception e)
-            {
-                Debug.LogError($"[CombatBroadcaster] JSON Parse Hatası: {e.Message}");
-            }
+            OnGlobalDamageEvent?.Invoke(
+                model.attackerEntityID,
+                model.targetEntityID,
+                model.damageAmount,
+                model.isCritical
+            );
         }
     }
 }

@@ -1,23 +1,32 @@
 using Normal.Realtime;
 using UnityEngine;
-using System.Collections;
+using System.Threading;
 using Character.Combat.Projectile;
+using Cysharp.Threading.Tasks;
 
 namespace Character.Combat
 {
     public class MageCombat : CharacterCombat
     {
         [Header("Mage Settings")]
-        [SerializeField] private GameObject _magicOrbPrefab;
-        [SerializeField] private GameObject _meteorPrefab;
+        [SerializeField] private GameObject magicOrbPrefab;
+        [SerializeField] private GameObject meteorPrefab;
 
         [Header("Fire Points")]
-        [SerializeField] private Transform _leftHandFirePoint; // Sol elindeki nokta
-        [SerializeField] private Transform _rightHandFirePoint;
+        [SerializeField] private Transform leftHandFirePoint; // Sol elindeki nokta
+        [SerializeField] private Transform rightHandFirePoint;
 
-        [SerializeField] private float _meteorDuration = 3.0f;
+        [SerializeField] private float meteorDuration = 3.0f;
 
         private bool _useRightHand = false;
+
+        private CancellationTokenSource _meteorCts;
+
+        private readonly static int IsRightHand     = Animator.StringToHash("IsRightHand");
+        private readonly static int Attack          = Animator.StringToHash("Attack");
+        private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
+        private readonly static int IsChanneling    = Animator.StringToHash("IsChanneling");
+        private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
 
         protected override void Awake()
         {
@@ -25,33 +34,37 @@ namespace Character.Combat
             _isAutoAttackEnabled = true; // Basılı tutarak saldırabilir
         }
 
+        private void OnDestroy()
+        {
+            _meteorCts?.Cancel();
+            _meteorCts?.Dispose();
+        }
+
         protected override void StartAttackAnimation()
         {
             _useRightHand = !_useRightHand;
-
-            _core.Animator.SetBool("IsRightHand", _useRightHand);
-
-            _core.Animator.SetTrigger("Attack");
+            _core.Animator.SetBool(IsRightHand, _useRightHand);
+            _core.Animator.SetTrigger(Attack);
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _core.Animator.SetTrigger("SecondaryAttack");
+            _core.Animator.SetTrigger(SecondaryAttack);
         }
 
         protected override void StartUltimateAnimation()
         {
-            _core.Animator.SetBool("IsChanneling", true);
-            _core.Animator.SetTrigger("Ultimate");
+            _core.Animator.SetBool(IsChanneling, true);
+            _core.Animator.SetTrigger(Ultimate);
         }
 
         protected override void SpawnBasicAttack(int side)
         {
-            Transform selectedFirePoint = (side == 1) ? _rightHandFirePoint : _leftHandFirePoint;
+            Transform selectedFirePoint = (side == 1) ? rightHandFirePoint : leftHandFirePoint;
 
-            if(selectedFirePoint == null) selectedFirePoint = _leftHandFirePoint != null ? _leftHandFirePoint : transform;
+            if(selectedFirePoint == null) selectedFirePoint = leftHandFirePoint != null ? leftHandFirePoint : transform;
 
-            SpawnProjectileWithAim(_magicOrbPrefab, selectedFirePoint);
+            SpawnProjectileWithAim(magicOrbPrefab, selectedFirePoint);
         }
 
         protected override void SpawnSecondaryAttack()
@@ -61,21 +74,27 @@ namespace Character.Combat
 
         protected override void SpawnUltimate()
         {
-            StartCoroutine(MeteorShowerRoutine());
+            _meteorCts?.Cancel();
+            _meteorCts = new CancellationTokenSource();
+
+            MeteorShowerAsync(_meteorCts.Token).Forget();
         }
 
-        private IEnumerator MeteorShowerRoutine()
+        private async UniTaskVoid MeteorShowerAsync(CancellationToken token)
         {
             float timer = 0;
-            while(timer < _meteorDuration)
+            // 0.4 saniye bekleme süresi
+            int delayMs = 400;
+
+            while(timer < meteorDuration)
             {
-                // Oyuncunun baktığı yere veya rastgele çevreye meteor yağdır
+                if(token.IsCancellationRequested) return;
+
                 Vector3 randomOffset = Random.insideUnitSphere * 8f;
                 randomOffset.y = 0;
-                Vector3 targetPos = transform.position + (transform.forward * 5f) + randomOffset;
 
-                // Meteor yukarıdan düşsün
-                Vector3 spawnPos = targetPos + Vector3.up * 15f;
+                Vector3 targetPos = transform.position + (transform.forward * 5f) + randomOffset;
+                Vector3 spawnPos  = targetPos + Vector3.up * 15f;
 
                 Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
                                                       {
@@ -83,16 +102,18 @@ namespace Character.Combat
                                                           useInstance   = _core.RealtimeView.realtime
                                                       };
 
-                if(_meteorPrefab != null)
+                if(meteorPrefab != null)
                 {
-                    Realtime.Instantiate(_meteorPrefab.name, spawnPos, Quaternion.identity, options);
+                    Realtime.Instantiate(meteorPrefab.name, spawnPos, Quaternion.identity, options);
                 }
 
-                yield return new WaitForSeconds(0.4f); // Sıklık
-                timer += 0.4f;
+                // await UniTask.Delay kullanıyoruz (GC oluşturmaz)
+                await UniTask.Delay(delayMs, cancellationToken: token);
+                timer += (delayMs / 1000f);
             }
 
-            _core.Animator.SetBool("IsChanneling", false);
+            if(_core != null && _core.Animator != null)
+                _core.Animator.SetBool(IsChanneling, false);
         }
 
         private void SpawnProjectileWithAim(GameObject prefab, Transform originPoint)

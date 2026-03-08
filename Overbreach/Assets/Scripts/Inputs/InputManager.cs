@@ -1,69 +1,59 @@
 using System;
-using Helpers;
+using Interfaces;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Inputs
 {
-    public class InputManager : SingletonMonoBehaviour<InputManager>
+    public class InputManager : IInputService, IDisposable
     {
-        private InputActions _inputAction;
+        private readonly InputActions _inputActions;
 
-        public Action<Vector2> OnMovement;
-        public Action<bool>    OnSprint;
-        public Action          OnJump;
-        public Action<bool>    OnInteract;
-        public Action<int>     OnAlphaNumberPressed;
-        public Action<float>   OnScroll;
+        public event Action<Vector2> OnMovement;
+        public event Action<bool>    OnSprint;
+        public event Action          OnJump;
+        public event Action<bool>    OnInteract;
+        public event Action<bool>    OnMainAttack;
+        public event Action<bool>    OnSecondaryAttack;
+        public event Action          OnUltimate;
 
-        public event Action<bool> OnMainAttack;
-        public event Action<bool> OnSecondaryAttack;
-        public event Action       OnUltimate;
-
-        protected override void Awake()
+        public InputManager()
         {
-            base.Awake();
-            _inputAction = new InputActions();
-        }
-
-        protected override void OnEnable()
-        {
-            base.OnEnable();
+            _inputActions = new InputActions();
             RegisterEvents();
-            _inputAction.Player.Enable();
+            EnableInput();
         }
 
         private void RegisterEvents()
         {
-            _inputAction.Player.Move.performed += ctx => OnMovement?.Invoke(ctx.ReadValue<Vector2>());
-            _inputAction.Player.Move.canceled  += ctx => OnMovement?.Invoke(Vector2.zero);
+            _inputActions.Player.Move.performed += ctx => OnMovement?.Invoke(ctx.ReadValue<Vector2>());
+            _inputActions.Player.Move.canceled  += _ => OnMovement?.Invoke(Vector2.zero);
 
-            _inputAction.Player.Jump.performed += _ => OnJump?.Invoke();
+            _inputActions.Player.Jump.performed += _ => OnJump?.Invoke();
 
-            _inputAction.Player.Sprint.performed += _ => OnSprint?.Invoke(true);
-            _inputAction.Player.Sprint.canceled  += _ => OnSprint?.Invoke(false);
+            _inputActions.Player.Sprint.performed += _ => OnSprint?.Invoke(true);
+            _inputActions.Player.Sprint.canceled  += _ => OnSprint?.Invoke(false);
 
-            _inputAction.Player.Interact.performed += _ => OnInteract?.Invoke(true);
-            _inputAction.Player.Interact.canceled  += _ => OnInteract?.Invoke(false);
+            _inputActions.Player.Attack.performed += _ => OnMainAttack?.Invoke(true);
+            _inputActions.Player.Attack.canceled  += _ => OnMainAttack?.Invoke(false);
 
-            _inputAction.Player.AlphaNumbers.performed += ctx => OnAlphaNumberPressed?.Invoke(Mathf.RoundToInt(ctx.ReadValue<float>()));
+            _inputActions.Player.SecondaryAttack.performed += _ => OnSecondaryAttack?.Invoke(true);
+            _inputActions.Player.SecondaryAttack.canceled  += _ => OnSecondaryAttack?.Invoke(false);
 
-            _inputAction.Player.Attack.performed          += _ => OnMainAttack?.Invoke(true);
-            _inputAction.Player.Attack.canceled           += _ => OnMainAttack?.Invoke(false);
-            _inputAction.Player.SecondaryAttack.performed += _ => OnSecondaryAttack?.Invoke(true);
-            _inputAction.Player.SecondaryAttack.canceled  += _ => OnSecondaryAttack?.Invoke(false);
-            _inputAction.Player.Ultimate.performed        += _ => OnUltimate?.Invoke();
-
-            _inputAction.Player.Scroll.performed += ctx => OnScroll?.Invoke(ctx.ReadValue<Vector2>().y);
+            _inputActions.Player.Ultimate.performed += _ => OnUltimate?.Invoke();
         }
 
-        protected override void OnDisable()
+        public Vector2 GetLookDelta() => _inputActions.Player.Look.ReadValue<Vector2>();
+
+        public Vector2 MousePosition => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
+
+        public void EnableInput()  => _inputActions.Player.Enable();
+        public void DisableInput() => _inputActions.Player.Disable();
+
+        public void Dispose()
         {
-            base.OnDisable();
-            _inputAction.Player.Disable();
+            _inputActions.Player.Disable();
+            _inputActions.Dispose();
         }
-
-        public Vector2 GetLookDelta() => _inputAction.Player.Look.ReadValue<Vector2>();
-        public Vector2 MousePosition  => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
     }
 }

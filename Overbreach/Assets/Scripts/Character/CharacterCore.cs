@@ -1,10 +1,11 @@
 using Character.Combat;
 using Character.StateMachine;
 using Core.Data;
+using Interfaces;
 using Normal.Realtime;
 using Stats;
-using UI;
 using UnityEngine;
+using VContainer;
 
 namespace Character
 {
@@ -15,6 +16,9 @@ namespace Character
     {
         [SerializeField] private GameObject         _cameraRoot;
         [SerializeField] private CharacterClassData _embeddedData;
+
+        // --- INJECTED SERVICES ---
+        public IInputService InputService { get; private set; }
 
         // --- COMPONENTS (Public Read-Only) ---
         public RealtimeView        RealtimeView        { get; private set; }
@@ -30,9 +34,16 @@ namespace Character
         public CombatBroadcaster     CombatBroadcaster { get; private set; }
 
         // --- STATE ---
-        public bool               IsInitialized       { get; private set; } = false;
-        public CharacterClassData ClassData           { get; private set; }
-        public Transform          MainCameraTransform { get; private set; }
+        public bool               IsInitialized { get; private set; } = false;
+        public CharacterClassData ClassData     { get; private set; }
+
+        public Transform MainCameraTransform { get; private set; }
+
+        [Inject]
+        public void Construct(IInputService inputService)
+        {
+            InputService = inputService;
+        }
 
         private void Awake()
         {
@@ -41,28 +52,26 @@ namespace Character
             CharacterController = GetComponent<CharacterController>();
             Animator            = GetComponentInChildren<Animator>();
 
-            StateMachine     = GetComponent<CharacterStateMachine>();
-            HealthController = GetComponent<HealthController>();
-            StatsController  = GetComponent<StatsController>();
-            CombatSystem     = GetComponent<CharacterCombat>();
+            StateMachine      = GetComponent<CharacterStateMachine>();
+            HealthController  = GetComponent<HealthController>();
+            StatsController   = GetComponent<StatsController>();
+            CombatSystem      = GetComponent<CharacterCombat>();
+            CombatBroadcaster = GetComponent<CombatBroadcaster>();
 
             if(_cameraRoot != null) _cameraRoot.SetActive(false);
         }
 
         private void Start()
         {
-            if(!IsInitialized)
-            {
-                if(_embeddedData != null)
-                    Initialize(_embeddedData);
-                else
-                    Debug.LogError($"[CharacterCore] Remote client için Embedded Data eksik! Prefab: {gameObject.name}");
-            }
+            if(IsInitialized)
+                return;
+            
+            if(_embeddedData != null)
+                Initialize(_embeddedData);
+            else
+                Debug.LogError($"[CharacterCore] Data eksik! {gameObject.name}");
         }
 
-        /// <summary>
-        /// Hem GameManager (Local) hem de Start (Remote) tarafından çağrılabilir.
-        /// </summary>
         public void Initialize(CharacterClassData data)
         {
             if(IsInitialized) return;
@@ -89,14 +98,12 @@ namespace Character
         private void HandleLocalPlayerSetup(CharacterClassData data)
         {
             gameObject.name = $"{data.ClassName} (Local)";
-            RealtimeView.RequestOwnershipOfSelfAndChildren();
 
-            if(_cameraRoot != null) _cameraRoot.SetActive(true);
             if(Camera.main != null) MainCameraTransform = Camera.main.transform;
 
-            if(StateMachine != null) StateMachine.EnableInput();
+            if(_cameraRoot != null) _cameraRoot.SetActive(true);
 
-            if(PlayerHUD.Instance != null) PlayerHUD.Instance.RegisterPlayer(HealthController);
+            if(StateMachine != null) StateMachine.EnableInput();
 
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible   = false;

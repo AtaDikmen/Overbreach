@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using Classes;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -20,28 +18,22 @@ namespace Character.Combat
 
         private void OnEnable()
         {
-            CombatBroadcaster.OnGlobalAttackReceived += HandleAttackPacket;
+            CombatBroadcaster.OnGlobalDamageEvent += HandleDamageEvent;
         }
 
         private void OnDisable()
         {
-            CombatBroadcaster.OnGlobalAttackReceived -= HandleAttackPacket;
+            CombatBroadcaster.OnGlobalDamageEvent -= HandleDamageEvent;
         }
 
-        private void HandleAttackPacket(int attackerID, List<CombatHitData> hits)
+        private void HandleDamageEvent(int attackerID, int targetID, float damage, bool isCritical)
         {
             if(!_realtimeView.isOwnedLocallySelf) return;
-            if(_healthController == null || _healthController.EntityID == 0) return;
 
-            int myEntityID = _healthController.EntityID;
-
-            foreach(var hit in hits)
+            if(_healthController.EntityID == targetID)
             {
-                if(hit.TargetEntityID == myEntityID)
-                {
-                    Debug.Log($"<color=red>HASAR ALDIM!</color> ID: {myEntityID}, Hasar: {hit.Damage}");
-                    _healthController.TakeDamage(hit.Damage, hit.IsCritical);
-                }
+                Debug.Log($"<color=red>[HIT]</color> Entity {targetID} hasar aldı. Vuran: {attackerID}, Miktar: {damage}");
+                _healthController.TakeDamage(damage, isCritical);
             }
         }
     }

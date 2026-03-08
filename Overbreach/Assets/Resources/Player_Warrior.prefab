@@ -2573,6 +2573,7 @@ GameObject:
   - component: {fileID: 9064702277735627059}
   - component: {fileID: 6061574133769262353}
   - component: {fileID: 3918431993996089786}
+  - component: {fileID: 9211883278312374589}
   m_Layer: 3
   m_Name: Player_Warrior
   m_TagString: Player
@@ -2648,11 +2649,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8322a3982d6f4e6f9c7df7ead968b6b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _animator: {fileID: 7311274795002260183}
-  _cameraRoot: {fileID: 6879677902623164210}
-  _runSpeed: 5
-  _sprintSpeed: 8
-  _rotationSpeed: 50
   _gravity: -9.81
   _jumpHeight: 2.5
 --- !u!114 &1806468694033246317
@@ -2667,16 +2663,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d759d621bd504d45a969b8bf14fcce53, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _baseAttackSpeed: 1
-  _mainAttackCooldown: 0.5
   _secondaryCooldown: 5
   _ultimateCooldown: 60
   _isAutoAttackEnabled: 0
   _attackRadius: 1.5
   _attackRange: 1.5
-  _damageAmount: 25
-  _spinDuration: 4
-  _spinDamage: 10
+  _spinDamageMultiplier: 0.5
 --- !u!114 &8817746964495285280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2782,6 +2774,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 11dca07380414f4b96797d157b921616, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &9211883278312374589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2658364417331605428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10e583a60f104022a51b3630200d534f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &2676114710293874286
@@ -4282,13 +4286,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 277b1726930447e3ab89ee96706c190b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _spineBone: {fileID: 8597959658007598833}
-  _lookWeight: 1
-  _bodyWeight: 0.3
-  _headWeight: 0.8
-  _clampWeight: 0.5
-  _minPitch: -60
-  _maxPitch: 60
+  spineBone: {fileID: 0}
+  lookWeight: 1
+  bodyWeight: 0.3
+  headWeight: 0.8
+  clampWeight: 0.5
+  minPitch: -60
+  maxPitch: 60
+  networkThreshold: 0.5
 --- !u!114 &530391136158401907
 MonoBehaviour:
   m_ObjectHideFlags: 0

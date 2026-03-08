@@ -4953,13 +4953,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 277b1726930447e3ab89ee96706c190b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _spineBone: {fileID: 124242056603088974}
-  _lookWeight: 1
-  _bodyWeight: 0.3
-  _headWeight: 0.8
-  _clampWeight: 0.5
-  _minPitch: -60
-  _maxPitch: 60
+  spineBone: {fileID: 0}
+  lookWeight: 1
+  bodyWeight: 0.3
+  headWeight: 0.8
+  clampWeight: 0.5
+  minPitch: -60
+  maxPitch: 60
+  networkThreshold: 0.5
 --- !u!114 &2474866322474568045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8304,6 +8305,7 @@ GameObject:
   - component: {fileID: 8592218711519090636}
   - component: {fileID: 3927480984244735128}
   - component: {fileID: 1372874851038211522}
+  - component: {fileID: 9083083651478040140}
   m_Layer: 3
   m_Name: Player_Archer
   m_TagString: Player
@@ -8379,11 +8381,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8322a3982d6f4e6f9c7df7ead968b6b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _animator: {fileID: 3200746474427204910}
-  _cameraRoot: {fileID: 6058432990699402499}
-  _runSpeed: 5
-  _sprintSpeed: 8
-  _rotationSpeed: 50
   _gravity: -9.81
   _jumpHeight: 2.5
 --- !u!114 &8550738878898129189
@@ -8398,8 +8395,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8040f29568bf492b85b429a7d533c8c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _baseAttackSpeed: 1
-  _mainAttackCooldown: 0.5
   _secondaryCooldown: 5
   _ultimateCooldown: 60
   _isAutoAttackEnabled: 1
@@ -8515,6 +8510,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 11dca07380414f4b96797d157b921616, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &9083083651478040140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10e583a60f104022a51b3630200d534f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &4291183917760172093

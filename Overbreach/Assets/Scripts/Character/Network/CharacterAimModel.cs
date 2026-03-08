@@ -3,7 +3,7 @@ namespace Character.Network
     [RealtimeModel]
     public partial class CharacterAimModel
     {
-        [RealtimeProperty(1, true, true)]
+        [RealtimeProperty(1, false, true)]
         private float _aimPitch;
     }
 }

@@ -1,24 +1,32 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using Classes;
-using Interfaces;
-using Normal.Realtime;
+using Cysharp.Threading.Tasks;
+using UnityEngine.Serialization;
 
 namespace Character.Combat
 {
     public class WarriorCombat : CharacterCombat
     {
         [Header("Warrior Stats")]
-        [SerializeField] private float _attackRadius = 2.0f;
-        [SerializeField] private float _attackRange          = 1.5f;
-        [SerializeField] private float _spinDamageMultiplier = 0.5f;
+        [SerializeField] private float attackRadius = 2.0f;
+        [SerializeField] private float attackRange          = 1.5f;
+        [SerializeField] private float spinDamageMultiplier = 0.5f;
 
         // Combo
         private int   _comboStep     = 0;
         private float _lastComboTime = 0f;
 
         private Collider[] _hitBuffer = new Collider[10];
+
+        private CancellationTokenSource _spinCts;
+
+        private readonly static int ComboStep       = Animator.StringToHash("ComboStep");
+        private readonly static int Attack          = Animator.StringToHash("Attack");
+        private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
+        private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
+        private readonly static int IsSpinning      = Animator.StringToHash("IsSpinning");
 
         protected override void StartAttackAnimation()
         {
@@ -27,62 +35,65 @@ namespace Character.Combat
             _comboStep     = (_comboStep % 3) + 1;
             _lastComboTime = Time.time;
 
-            _core.Animator.SetInteger("ComboStep", _comboStep);
-            _core.Animator.SetTrigger("Attack");
+            _core.Animator.SetInteger(ComboStep, _comboStep);
+            _core.Animator.SetTrigger(Attack);
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _core.Animator.SetTrigger("SecondaryAttack");
+            _core.Animator.SetTrigger(SecondaryAttack);
         }
 
         protected override void StartUltimateAnimation()
         {
-            _core.Animator.SetTrigger("Ultimate");
+            _core.Animator.SetTrigger(Ultimate);
         }
 
         protected override void SpawnBasicAttack(int side)
         {
             float damage = _core.StatsController.Damage.Value;
-            DetectAndDamage(damage, _attackRange, _attackRadius, 360f); // 360 derece (küre)
+            DetectAndDamage(damage, attackRange, attackRadius, 360f); // 360 derece (küre)
         }
 
         protected override void SpawnSecondaryAttack()
         {
-            float damage = _core.StatsController.Damage.Value * 1.5f;      // %150 hasar
-            DetectAndDamage(damage, _attackRange, _attackRadius * 2, 45f); // 45 derece koni
+            float damage = _core.StatsController.Damage.Value * 1.5f;    // %150 hasar
+            DetectAndDamage(damage, attackRange, attackRadius * 2, 45f); // 45 derece koni
         }
 
         protected override void SpawnUltimate()
         {
-            StartCoroutine(SpinToWinRoutine());
+            _spinCts?.Cancel();
+            _spinCts = new CancellationTokenSource();
+            SpinToWinAsync(_spinCts.Token).Forget();
         }
 
-        private IEnumerator SpinToWinRoutine()
+        private async UniTaskVoid SpinToWinAsync(CancellationToken token)
         {
-            _core.Animator.SetBool("IsSpinning", true);
-            float duration = 4.0f;
-            float timer    = 0;
-            float tickRate = 0.5f; // Saniyede 2 vuruş
-            float nextTick = 0;
+            if(_core.Animator) _core.Animator.SetBool(IsSpinning, true);
+
+            float duration    = 4.0f;
+            float timer       = 0;
+            int   tickDelayMs = 500; // 0.5 saniye
 
             while(timer < duration)
             {
-                if(Time.time >= nextTick)
-                {
-                    float damage = _core.StatsController.Damage.Value * _spinDamageMultiplier;
-                    DetectAndDamage(damage, 0f, _attackRadius, 360f);
-                    nextTick = Time.time + tickRate;
-                }
+                if(token.IsCancellationRequested) break;
 
-                timer += Time.deltaTime;
-                yield return null;
+                float damage = _core.StatsController.Damage.Value * spinDamageMultiplier;
+                DetectAndDamage(damage, 0f, attackRadius, 360f); // Etrafına vur
+
+                await UniTask.Delay(tickDelayMs, cancellationToken: token);
+                timer += (tickDelayMs / 1000f);
             }
-            _core.Animator.SetBool("IsSpinning", false);
+
+            if(_core.Animator) _core.Animator.SetBool(IsSpinning, false);
         }
 
         private void DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
         {
+            if(_broadcaster == null) return;
+
             List<CombatHitData> hitList = new List<CombatHitData>();
 
             Vector3 center = transform.position + (transform.forward * forwardOffset);
@@ -121,7 +132,7 @@ namespace Character.Combat
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.position + (transform.forward * _attackRange), _attackRadius);
+            Gizmos.DrawWireSphere(transform.position + (transform.forward * attackRange), attackRadius);
         }
     }
 }

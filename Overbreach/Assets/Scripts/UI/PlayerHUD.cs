@@ -1,56 +1,62 @@
 using Character;
-using Helpers;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace UI
 {
-    public class PlayerHUD : SingletonMonoBehaviour<PlayerHUD>
+    public class PlayerHUD : MonoBehaviour
     {
-        // Hızlı erişim için Singleton
+        [Header("Görsel Kısım")]
+        [SerializeField] private GameObject contentRoot;
 
         [Header("UI Elements")]
-        [SerializeField] private Image _healthFillImage; // "Image Type: Filled" olmalı
-        [SerializeField] private TextMeshProUGUI _healthText;
+        [SerializeField] private Image healthFillImage;
+        [SerializeField] private TextMeshProUGUI healthText;
 
-        // Oyuncu doğduğunda bu fonksiyonu çağırıp kendini UI'a tanıtacak
-        public void RegisterPlayer(HealthController playerHealth)
+        private HealthController _connectedHealth;
+
+        public void Initialize(HealthController playerHealth)
         {
             if(playerHealth == null) return;
 
-            // Eski eventleri temizle (eğer respawn olduysa vs)
-            playerHealth.OnHealthChanged.RemoveListener(UpdateHealthUI);
+            _connectedHealth = playerHealth;
 
-            // Yeni evente abone ol
-            playerHealth.OnHealthChanged.AddListener(UpdateHealthUI);
+            _connectedHealth.OnHealthChanged.RemoveListener(UpdateHealthUI);
+            _connectedHealth.OnHealthChanged.AddListener(UpdateHealthUI);
 
-            // İlk durumu güncelle
-            UpdateHealthUI(playerHealth.CurrentHealth, playerHealth.MaxHealth);
+            UpdateHealthUI(_connectedHealth.CurrentHealth, _connectedHealth.MaxHealth);
 
-            Debug.Log($"<color=green>[UI]</color> Yerel oyuncu UI'a bağlandı. Başlangıç Canı: {playerHealth.CurrentHealth}");
+            SetVisible(true);
+            Debug.Log($"<color=green>[PlayerHUD]</color> Bağlandı.");
+        }
+
+        public void SetVisible(bool isVisible)
+        {
+            if(contentRoot != null) contentRoot.SetActive(isVisible);
+        }
+
+        private void OnDisable()
+        {
+            if(_connectedHealth != null)
+                _connectedHealth.OnHealthChanged.RemoveListener(UpdateHealthUI);
         }
 
         private void UpdateHealthUI(float currentHealth, float maxHealth)
         {
-            // 1. Görsel Güncelleme (Fill Amount 0 ile 1 arasındadır)
-            if(_healthFillImage != null)
+            if(healthFillImage != null)
             {
-                float fillAmount = Mathf.Clamp01(currentHealth / maxHealth);
-                _healthFillImage.fillAmount = fillAmount;
-
-                // Renk değiştirelim (Can azaldıkça kırmızılaşsın)
-                _healthFillImage.color = Color.Lerp(Color.red, Color.green, fillAmount);
+                float fillAmount = maxHealth > 0 ? Mathf.Clamp01(currentHealth / maxHealth) : 0;
+                healthFillImage.fillAmount = fillAmount;
+                healthFillImage.color      = Color.Lerp(Color.red, Color.green, fillAmount);
             }
 
-            // 2. Metin Güncelleme
-            if(_healthText != null)
-            {
-                _healthText.text = $"{Mathf.CeilToInt(currentHealth)} / {maxHealth}";
-            }
+            if(healthText != null)
+                healthText.text = $"{Mathf.CeilToInt(currentHealth)} / {maxHealth}";
 
-            // 3. LOGLAMA (Test Amaçlı)
             Debug.Log($"<color=cyan>[UI UPDATE]</color> Can Değişti! Yeni Değer: {currentHealth}/{maxHealth}");
+
         }
     }
 }
