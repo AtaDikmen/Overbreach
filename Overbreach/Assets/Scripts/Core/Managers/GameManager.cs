@@ -13,7 +13,6 @@ namespace Core.Managers
         [SerializeField] private Realtime realtime;
 
         [Header("Class Configuration")]
-        [Tooltip("Tüm karakter sınıflarını buraya sürükle")]
         [SerializeField] private List<CharacterClassData> availableClasses;
 
         [Header("Spawn Settings")]
@@ -74,9 +73,11 @@ namespace Core.Managers
                               useInstance   = realtime
                           };
 
+            Vector3 spawnPos = GetSpawnPointPosition();
+
             GameObject playerObj = Realtime.Instantiate(
                 classData.Prefab.name,
-                spawnPoint.position,
+                spawnPos,
                 spawnPoint.rotation,
                 options
             );
@@ -93,5 +94,9 @@ namespace Core.Managers
             Cursor.lockState = CursorLockMode.Locked;
             Debug.Log($"<color=cyan>Class Spawned:</color> {classData.ClassName} ({playerObj.name})");
         }
+
+        public Vector3 GetSpawnPointPosition() => spawnPoint != null ? spawnPoint.position : Vector3.zero;
+
+        public Quaternion GetSpawnRotation() => spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
     }
 }

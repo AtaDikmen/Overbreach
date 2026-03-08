@@ -121,5 +121,15 @@ namespace Character.StateMachine
             AnimIDIsGrounded       = Animator.StringToHash("IsGrounded");
             AnimIDJump             = Animator.StringToHash("Jump");
         }
+        
+        public void TriggerDeath()
+        {
+            SwitchState(_states.Dead());
+        }
+
+        public void TriggerRespawn()
+        {
+            SwitchState(_states.Grounded());
+        }
     }
 }

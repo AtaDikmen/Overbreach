@@ -2635,8 +2635,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4af687b358a94b69bb2313fe04c24618, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _cameraRoot: {fileID: 6879677902623164210}
-  _embeddedData: {fileID: 11400000, guid: 5f83fdc88a342154b8ef1eda06bc6a54, type: 2}
+  cameraRoot: {fileID: 6879677902623164210}
+  embeddedData: {fileID: 11400000, guid: 5f83fdc88a342154b8ef1eda06bc6a54, type: 2}
 --- !u!114 &1627268920040009440
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2666,9 +2666,9 @@ MonoBehaviour:
   _secondaryCooldown: 5
   _ultimateCooldown: 60
   _isAutoAttackEnabled: 0
-  _attackRadius: 1.5
-  _attackRange: 1.5
-  _spinDamageMultiplier: 0.5
+  attackRadius: 2
+  attackRange: 1.5
+  spinDamageMultiplier: 0.5
 --- !u!114 &8817746964495285280
 MonoBehaviour:
   m_ObjectHideFlags: 0

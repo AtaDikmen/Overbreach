@@ -12464,8 +12464,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4af687b358a94b69bb2313fe04c24618, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _cameraRoot: {fileID: 730327575804899295}
-  _embeddedData: {fileID: 11400000, guid: ea45d16356d302c4c84b7c6357d239c9, type: 2}
+  cameraRoot: {fileID: 730327575804899295}
+  embeddedData: {fileID: 11400000, guid: ea45d16356d302c4c84b7c6357d239c9, type: 2}
 --- !u!114 &6157496941347143275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12495,11 +12495,11 @@ MonoBehaviour:
   _secondaryCooldown: 5
   _ultimateCooldown: 60
   _isAutoAttackEnabled: 1
-  _magicOrbPrefab: {fileID: 4609053922749301375, guid: b414b15a2c3091f4f85bdc296b5a1f1a, type: 3}
-  _meteorPrefab: {fileID: 0}
-  _leftHandFirePoint: {fileID: 7851467525868046626}
-  _rightHandFirePoint: {fileID: 2668070894863050738}
-  _meteorDuration: 3
+  magicOrbPrefab: {fileID: 4609053922749301375, guid: b414b15a2c3091f4f85bdc296b5a1f1a, type: 3}
+  meteorPrefab: {fileID: 0}
+  leftHandFirePoint: {fileID: 7851467525868046626}
+  rightHandFirePoint: {fileID: 2668070894863050738}
+  meteorDuration: 3
 --- !u!114 &2592585833647818786
 MonoBehaviour:
   m_ObjectHideFlags: 0

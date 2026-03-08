@@ -14,8 +14,9 @@ namespace Character
         private StatsController _stats;
         private bool            _isInitialized = false;
 
-        public UnityEvent<float, float> OnHealthChanged;
         public UnityEvent               OnDeath;
+        public UnityEvent               OnRevive;
+        public UnityEvent<float, float> OnHealthChanged;
 
         private void Awake()
         {
@@ -91,14 +92,10 @@ namespace Character
             float finalDamage = Mathf.Max(rawDamage - currentArmor, 0);
             model.currentHealth = Mathf.Max(model.currentHealth - finalDamage, 0f);
 
-            if(model.currentHealth <= 0)
+            if(model.currentHealth <= 0 && !model.isDead)
             {
                 model.currentHealth = 0;
-                if(!model.isDead)
-                {
-                    model.isDead = true;
-                    // Ölüm işlemleri...
-                }
+                model.isDead        = true;
             }
         }
 
@@ -109,16 +106,28 @@ namespace Character
             model.currentHealth = Mathf.Min(model.currentHealth + amount, model.maxHealth);
         }
 
+        public void Resurrect()
+        {
+            if(!realtimeView.isOwnedLocallySelf) return;
+
+            model.isDead        = false;
+            model.currentHealth = model.maxHealth;
+        }
+
         protected override void OnRealtimeModelReplaced(HealthModel previousModel, HealthModel currentModel)
         {
+            if(previousModel != null)
+            {
+                previousModel.currentHealthDidChange -= OnCurrentHealthChanged;
+                previousModel.maxHealthDidChange     -= OnMaxHealthChanged;
+                previousModel.isDeadDidChange        -= OnIsDeadChanged;
+            }
+
             if(currentModel != null)
             {
-                currentModel.currentHealthDidChange += (m, val) => OnHealthChanged?.Invoke(val, m.maxHealth);
-                currentModel.maxHealthDidChange     += (m, val) => OnHealthChanged?.Invoke(m.currentHealth, val);
-                currentModel.isDeadDidChange += (m, dead) =>
-                {
-                    if(dead) OnDeath?.Invoke();
-                };
+                currentModel.currentHealthDidChange += OnCurrentHealthChanged;
+                currentModel.maxHealthDidChange     += OnMaxHealthChanged;
+                currentModel.isDeadDidChange        += OnIsDeadChanged;
 
                 if(realtimeView.isOwnedLocallySelf)
                 {
@@ -130,7 +139,26 @@ namespace Character
                 }
 
                 OnHealthChanged?.Invoke(currentModel.currentHealth, currentModel.maxHealth);
+                if(currentModel.isDead) OnDeath?.Invoke();
             }
+        }
+
+        private void OnCurrentHealthChanged(HealthModel model, float value)
+        {
+            OnHealthChanged?.Invoke(value, model.maxHealth);
+        }
+
+        private void OnMaxHealthChanged(HealthModel model, float value)
+        {
+            OnHealthChanged?.Invoke(model.currentHealth, value);
+        }
+
+        private void OnIsDeadChanged(HealthModel model, bool isDead)
+        {
+            if(isDead)
+                OnDeath?.Invoke();
+            else
+                OnRevive?.Invoke();
         }
 
         public float CurrentHealth => model.currentHealth;

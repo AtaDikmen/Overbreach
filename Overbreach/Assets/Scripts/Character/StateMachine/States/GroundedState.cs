@@ -4,16 +4,13 @@ namespace Character.StateMachine.States
 {
     public class GroundedState : CharacterState
     {
-        // --- Hareket Değişkenleri ---
         private float _currentSpeedValuesX;
         private float _currentSpeedValuesY;
         private float _velocitySmoothingX;
         private float _velocitySmoothingY;
 
-        // --- Rotasyon Değişkenleri ---
-        private float _targetRotationY;  // Hedef açı
-        private float _rotationVelocity; // SmoothDamp referansı
-        // Nişan alırken karakterin kameraya dönme hızı (Daha yüksek = Daha keskin)
+        private       float _targetRotationY;
+        private       float _rotationVelocity;
         private const float ROTATION_SMOOTH_TIME = 0.05f;
 
         private float _fallTimeout = 0.15f;
@@ -35,12 +32,13 @@ namespace Character.StateMachine.States
             _ctx.Animator.SetBool(_ctx.AnimIDJump, false);
             _fallTimeoutDelta = _fallTimeout;
 
-            // Yerçekimi başlangıcı
             SetVerticalVelocity(-2f);
         }
 
         public override void UpdateState()
         {
+            if(_ctx.Controller == null || !_ctx.Controller.enabled) return;
+
             HandleGravity();
             HandleRotation();
             HandleLocomotion();
@@ -53,6 +51,8 @@ namespace Character.StateMachine.States
 
         public override void CheckSwitchStates()
         {
+            if (!_ctx.Controller.enabled) return;
+            
             if(_ctx.ConsumeJumpInput())
             {
                 SwitchState(_factory.Jump());
@@ -101,6 +101,8 @@ namespace Character.StateMachine.States
 
         private void HandleLocomotion()
         {
+            if (!_ctx.Controller.enabled) return;
+            
             float inputX = _ctx.CurrentMovementInput.x; // Strafe (A-D)
             float inputY = _ctx.CurrentMovementInput.y; // Forward (W-S)
 

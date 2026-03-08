@@ -1,14 +1,12 @@
 using Character;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace UI
 {
     public class PlayerHUD : MonoBehaviour
     {
-        [Header("Görsel Kısım")]
         [SerializeField] private GameObject contentRoot;
 
         [Header("UI Elements")]

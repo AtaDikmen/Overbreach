@@ -8367,8 +8367,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4af687b358a94b69bb2313fe04c24618, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _cameraRoot: {fileID: 6058432990699402499}
-  _embeddedData: {fileID: 11400000, guid: 11a0d16b6cba18e4d9b3192616f7ec88, type: 2}
+  cameraRoot: {fileID: 6058432990699402499}
+  embeddedData: {fileID: 11400000, guid: 11a0d16b6cba18e4d9b3192616f7ec88, type: 2}
 --- !u!114 &5053509324644989029
 MonoBehaviour:
   m_ObjectHideFlags: 0

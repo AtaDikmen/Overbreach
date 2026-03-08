@@ -9,6 +9,7 @@ namespace Character.StateMachine
         private CharacterState _groundedState;
         private CharacterState _jumpState;
         private CharacterState _airState;
+        private CharacterState _deadState;
 
         public CharacterStateFactory(CharacterStateMachine currentContext)
         {
@@ -18,5 +19,6 @@ namespace Character.StateMachine
         public CharacterState Grounded() => _groundedState ??= new GroundedState(_context, this);
         public CharacterState Jump()     => _jumpState ??= new JumpState(_context, this);
         public CharacterState Air()      => _airState ??= new AirState(_context, this);
+        public CharacterState Dead()     => _deadState ??= new DeadState(_context, this);
     }
 }

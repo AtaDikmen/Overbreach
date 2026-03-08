@@ -1,0 +1,33 @@
+using UnityEngine;
+
+namespace Character.StateMachine.States
+{
+    public class DeadState : CharacterState
+    {
+        private readonly static int Die     = Animator.StringToHash("Die");
+        private readonly static int Respawn = Animator.StringToHash("Respawn");
+
+        public DeadState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
+        {
+        }
+
+        public override void EnterState()
+        {
+            _ctx.Animator.SetTrigger(Die);
+            _ctx.CurrentMovement = Vector3.zero;
+        }
+
+        public override void UpdateState()
+        {
+        }
+
+        public override void ExitState()
+        {
+            _ctx.Animator.SetTrigger(Respawn);
+        }
+
+        public override void CheckSwitchStates()
+        {
+        }
+    }
+}

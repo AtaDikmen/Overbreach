@@ -1,6 +1,8 @@
 using Character.Combat;
 using Character.StateMachine;
 using Core.Data;
+using Core.Managers;
+using Cysharp.Threading.Tasks;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
@@ -14,11 +16,12 @@ namespace Character
     [RequireComponent(typeof(StatsController))]
     public class CharacterCore : MonoBehaviour
     {
-        [SerializeField] private GameObject         _cameraRoot;
-        [SerializeField] private CharacterClassData _embeddedData;
+        [SerializeField] private GameObject         cameraRoot;
+        [SerializeField] private CharacterClassData embeddedData;
 
         // --- INJECTED SERVICES ---
-        public IInputService InputService { get; private set; }
+        public  IInputService InputService { get; private set; }
+        private GameManager   _gameManager;
 
         // --- COMPONENTS (Public Read-Only) ---
         public RealtimeView        RealtimeView        { get; private set; }
@@ -34,15 +37,17 @@ namespace Character
         public CombatBroadcaster     CombatBroadcaster { get; private set; }
 
         // --- STATE ---
-        public bool               IsInitialized { get; private set; } = false;
-        public CharacterClassData ClassData     { get; private set; }
+        public bool               IsInitialized       { get; private set; } = false;
+        public CharacterClassData ClassData           { get; private set; }
+        public Transform          MainCameraTransform { get; private set; }
 
-        public Transform MainCameraTransform { get; private set; }
+        private bool _isRespawning = false;
 
         [Inject]
-        public void Construct(IInputService inputService)
+        public void Construct(IInputService inputService, GameManager gameManager)
         {
             InputService = inputService;
+            _gameManager = gameManager;
         }
 
         private void Awake()
@@ -58,18 +63,36 @@ namespace Character
             CombatSystem      = GetComponent<CharacterCombat>();
             CombatBroadcaster = GetComponent<CombatBroadcaster>();
 
-            if(_cameraRoot != null) _cameraRoot.SetActive(false);
+            if(cameraRoot != null) cameraRoot.SetActive(false);
         }
 
         private void Start()
         {
             if(IsInitialized)
                 return;
-            
-            if(_embeddedData != null)
-                Initialize(_embeddedData);
+
+            if(embeddedData != null)
+                Initialize(embeddedData);
             else
                 Debug.LogError($"[CharacterCore] Data eksik! {gameObject.name}");
+        }
+
+        private void OnEnable()
+        {
+            if(HealthController != null)
+            {
+                HealthController.OnDeath.AddListener(OnPlayerDiedGlobal);
+                HealthController.OnRevive.AddListener(OnPlayerRevivedGlobal);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if(HealthController != null)
+            {
+                HealthController.OnDeath.RemoveListener(OnPlayerDiedGlobal);
+                HealthController.OnRevive.RemoveListener(OnPlayerRevivedGlobal);
+            }
         }
 
         public void Initialize(CharacterClassData data)
@@ -78,15 +101,12 @@ namespace Character
 
             ClassData = data;
 
-            // 1. Önce Statları Yükle (En Temel Katman)
             if(StatsController != null)
                 StatsController.InitializeFromData(data);
 
-            // 2. Statlar hazır olduğuna göre HealthController'ı başlat
             if(HealthController != null)
                 HealthController.Initialize();
 
-            // 3. Yerel Oyuncu Ayarları
             if(RealtimeView.isOwnedLocallySelf)
                 HandleLocalPlayerSetup(data);
             else
@@ -97,11 +117,12 @@ namespace Character
 
         private void HandleLocalPlayerSetup(CharacterClassData data)
         {
+            //Spawn sırasında bazı durumlarda ownership tam olarak alınamayabiliyor, bu yüzden burada tekrar talep ediyoruz.
+            RealtimeView.RequestOwnershipOfSelfAndChildren();
             gameObject.name = $"{data.ClassName} (Local)";
 
             if(Camera.main != null) MainCameraTransform = Camera.main.transform;
-
-            if(_cameraRoot != null) _cameraRoot.SetActive(true);
+            if(cameraRoot != null) cameraRoot.SetActive(true);
 
             if(StateMachine != null) StateMachine.EnableInput();
 
@@ -114,7 +135,66 @@ namespace Character
             gameObject.name = $"{data.ClassName} (Remote - {RealtimeView.ownerIDSelf})";
 
             if(StateMachine != null) StateMachine.DisableInput();
-            if(_cameraRoot != null) _cameraRoot.SetActive(false);
+            if(cameraRoot != null) cameraRoot.SetActive(false);
+        }
+
+        private void OnPlayerDiedGlobal()
+        {
+            Debug.Log($"<color=red>[Global]</color> {gameObject.name} öldü.");
+
+            if(StateMachine != null) StateMachine.TriggerDeath();
+
+            SetPhysicsState(false);
+
+            if(RealtimeView.isOwnedLocallySelf && !_isRespawning)
+            {
+                StateMachine.DisableInput();
+                RespawnRoutine().Forget();
+            }
+        }
+
+        private void OnPlayerRevivedGlobal()
+        {
+            Debug.Log($"<color=green>[Global]</color> {gameObject.name} dirildi.");
+
+            SetPhysicsState(true);
+
+            if(StateMachine != null) StateMachine.TriggerRespawn();
+
+            if(RealtimeView.isOwnedLocallySelf)
+                StateMachine.EnableInput();
+        }
+
+        private async UniTaskVoid RespawnRoutine()
+        {
+            _isRespawning = true;
+
+            await UniTask.Delay(3000);
+
+            Vector3    spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition() : Vector3.zero;
+            Quaternion spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation() : Quaternion.identity;
+
+            transform.position = spawnPos;
+            transform.rotation = spawnRot;
+            Physics.SyncTransforms();
+
+            await UniTask.Yield(PlayerLoopTiming.FixedUpdate);
+
+            if(HealthController != null)
+                HealthController.Resurrect();
+
+            _isRespawning = false;
+        }
+
+        private void SetPhysicsState(bool isEnabled)
+        {
+            if(CharacterController == null) CharacterController = GetComponent<CharacterController>();
+
+            if(CharacterController != null)
+            {
+                CharacterController.detectCollisions = isEnabled;
+                CharacterController.enabled          = isEnabled;
+            }
         }
     }
 }

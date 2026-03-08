@@ -9,12 +9,16 @@ namespace Character.Combat
     public class ArcherCombat : CharacterCombat
     {
         [Header("Prefabs")]
-        [SerializeField] private GameObject _normalArrowPrefab;
-        [SerializeField] private GameObject _ricochetArrowPrefab;
-        [SerializeField] private GameObject _piercingArrowPrefab;
-        [SerializeField] private Transform  _firePoint;
+        [SerializeField] private GameObject normalArrowPrefab;
+        [SerializeField] private GameObject ricochetArrowPrefab;
+        [SerializeField] private GameObject piercingArrowPrefab;
+        [SerializeField] private Transform  firePoint;
 
         private StatModifier _ultimateSlowModifier;
+
+        private readonly static int Attack          = Animator.StringToHash("Attack");
+        private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
+        private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
 
         protected override void Awake()
         {
@@ -23,21 +27,21 @@ namespace Character.Combat
 
             _ultimateSlowModifier = new StatModifier(0.2f, StatModType.PercentMult, 1, this);
         }
-        
+
         private void OnDisable()
         {
-            if (_core != null && _core.StatsController != null)
+            if(_core != null && _core.StatsController != null)
                 _core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
         }
 
         protected override void StartAttackAnimation()
         {
-            _core.Animator.SetTrigger("Attack");
+            _core.Animator.SetTrigger(Attack);
         }
 
         protected override void StartSecondaryAnimation()
         {
-            _core.Animator.SetTrigger("SecondaryAttack");
+            _core.Animator.SetTrigger(SecondaryAttack);
         }
 
         protected override void StartUltimateAnimation()
@@ -45,22 +49,22 @@ namespace Character.Combat
             if(_core.StatsController != null)
                 _core.StatsController.MoveSpeed.AddModifier(_ultimateSlowModifier);
 
-            _core.Animator.SetTrigger("Ultimate");
+            _core.Animator.SetTrigger(Ultimate);
         }
 
         protected override void SpawnBasicAttack(int side)
         {
-            SpawnProjectile(_normalArrowPrefab);
+            SpawnProjectile(normalArrowPrefab);
         }
 
         protected override void SpawnSecondaryAttack()
         {
-            SpawnProjectile(_ricochetArrowPrefab);
+            SpawnProjectile(ricochetArrowPrefab);
         }
 
         protected override void SpawnUltimate()
         {
-            SpawnProjectile(_piercingArrowPrefab);
+            SpawnProjectile(piercingArrowPrefab);
             if(_core.StatsController != null)
                 _core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
         }
@@ -74,7 +78,7 @@ namespace Character.Combat
             int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
 
             Vector3    targetPoint  = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
-            Vector3    direction    = (targetPoint - _firePoint.position).normalized;
+            Vector3    direction    = (targetPoint - firePoint.position).normalized;
             Quaternion lookRotation = Quaternion.LookRotation(direction);
 
             Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
@@ -82,7 +86,7 @@ namespace Character.Combat
                                                       ownedByClient = true,
                                                       useInstance   = _core.RealtimeView.realtime
                                                   };
-            GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, _firePoint.position, lookRotation, options);
+            GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, firePoint.position, lookRotation, options);
             BaseProjectile projectileScript = newProjectileObj.GetComponent<BaseProjectile>();
 
             if(projectileScript != null)

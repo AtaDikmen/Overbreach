@@ -44,10 +44,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bdfeaf7b51d49618a502fd199afcd60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _realtime: {fileID: 0}
-  _availableClasses:
+  realtime: {fileID: 0}
+  availableClasses:
   - {fileID: 11400000, guid: 5f83fdc88a342154b8ef1eda06bc6a54, type: 2}
   - {fileID: 11400000, guid: 11a0d16b6cba18e4d9b3192616f7ec88, type: 2}
   - {fileID: 11400000, guid: ea45d16356d302c4c84b7c6357d239c9, type: 2}
-  _spawnPoint: {fileID: 5943685430786167851}
-  _classSelectionPanel: {fileID: 0}
+  spawnPoint: {fileID: 5943685430786167851}

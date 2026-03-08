@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using Classes;
 using Cysharp.Threading.Tasks;
-using UnityEngine.Serialization;
 
 namespace Character.Combat
 {

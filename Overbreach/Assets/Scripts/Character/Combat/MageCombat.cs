@@ -13,7 +13,7 @@ namespace Character.Combat
         [SerializeField] private GameObject meteorPrefab;
 
         [Header("Fire Points")]
-        [SerializeField] private Transform leftHandFirePoint; // Sol elindeki nokta
+        [SerializeField] private Transform leftHandFirePoint;
         [SerializeField] private Transform rightHandFirePoint;
 
         [SerializeField] private float meteorDuration = 3.0f;
