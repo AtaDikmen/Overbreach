@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Classes;
 using Normal.Realtime;
 using Stats;
 using UnityEngine;
@@ -38,27 +40,40 @@ namespace Character.Combat.Projectile
 
         private void OnTriggerEnter(Collider other)
         {
-            if(OwnerBroadcaster == null || !OwnerBroadcaster.GetComponent<RealtimeView>().isOwnedLocallySelf) return;
+            if(!_realtimeView.isOwnedLocallySelf) return;
+            if(OwnerBroadcaster == null || _hasHit) return;
 
-            RealtimeView targetView = other.GetComponent<RealtimeView>();
+            if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
-            if(targetView != null)
+            HealthController targetHealth = other.GetComponent<HealthController>();
+
+            if(targetHealth != null && targetHealth.EntityID != 0)
             {
-                int targetID = targetView.ownerIDSelf;
+                _hasHit = true;
 
-                // Not: OwnerBroadcaster'a erişmek için GetComponent kullanıyoruz (Cachelemek daha iyi olurdu)
                 var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
                 float baseDmg  = stats != null ? stats.Damage.Value : 10f;
                 float finalDmg = baseDmg * _damageMultiplier;
 
-                OwnerBroadcaster.AnnounceAttack(targetID, finalDmg);
+                var hitList = new List<CombatHitData>
+                              {
+                                  new CombatHitData
+                                  {
+                                      TargetEntityID = targetHealth.EntityID,
+                                      Damage         = finalDmg,
+                                      DamageType     = 0,
+                                      IsCritical     = false
+                                  }
+                              };
 
-                // Efekti oynat (Opsiyonel: Eğer efekt herkes görsün isteniyorsa Broadcaster üzerinden efekt event'i de atılabilir)
+                OwnerBroadcaster.BroadcastHits(hitList);
+
                 OnHitVisuals(other);
                 NetworkDestroy();
             }
-            else
+            else if(!other.isTrigger)
             {
+                _hasHit = true;
                 OnHitVisuals(other);
                 NetworkDestroy();
             }

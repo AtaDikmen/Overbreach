@@ -120,6 +120,15 @@ namespace Character
                     if(dead) OnDeath?.Invoke();
                 };
 
+                if(realtimeView.isOwnedLocallySelf)
+                {
+                    if(currentModel.entityID == 0)
+                    {
+                        int randomID = Random.Range(100000, 99999999);
+                        currentModel.entityID = randomID;
+                    }
+                }
+
                 OnHealthChanged?.Invoke(currentModel.currentHealth, currentModel.maxHealth);
             }
         }
@@ -127,5 +136,6 @@ namespace Character
         public float CurrentHealth => model.currentHealth;
         public float MaxHealth     => model.maxHealth;
         public bool  IsDead        => model.isDead;
+        public int   EntityID      => model?.entityID ?? 0;
     }
 }

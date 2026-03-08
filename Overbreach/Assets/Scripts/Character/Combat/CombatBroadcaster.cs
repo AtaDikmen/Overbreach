@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Classes;
 using Models;
 using Normal.Realtime;
 using Stats;
@@ -9,28 +11,26 @@ namespace Character.Combat
     [RequireComponent(typeof(StatsController))]
     public class CombatBroadcaster : RealtimeComponent<CombatModel>
     {
-        public delegate void AttackAnnouncedHandler(int targetID, float damage, int damageType);
+        public delegate void AttackPacketHandler(int attackerID, List<CombatHitData> hits);
 
-        public static event AttackAnnouncedHandler OnGlobalAttackAnnounced;
+        public static event AttackPacketHandler OnGlobalAttackReceived;
 
-        private StatsController _stats;
+        private int _lastTriggerValue = 0;
 
-        private void Awake()
-        {
-            _stats = GetComponent<StatsController>();
-        }
-
-        public void AnnounceAttack(int targetClientID, float damageOverride = -1f, int type = 0)
+        public void BroadcastHits(List<CombatHitData> hits)
         {
             if(!realtimeView.isOwnedLocallySelf) return;
+            if(hits == null || hits.Count == 0) return;
 
-            // Eğer mermi/yetenek özel bir hasara sahip değilse karakterin statını kullan
-            float finalDamage = (damageOverride < 0) ? _stats.Damage.Value : damageOverride;
+            AttackPacket packet = new AttackPacket
+                                  {
+                                      AttackerID = realtimeView.ownerIDSelf,
+                                      Hits       = hits
+                                  };
 
-            model.targetClientID = targetClientID;
-            model.damageAmount   = finalDamage;
-            model.damageType     = type;
+            string json = JsonUtility.ToJson(packet);
 
+            model.encodedHitData = json;
             model.attackTrigger++;
         }
 
@@ -41,12 +41,38 @@ namespace Character.Combat
                 previousModel.attackTriggerDidChange -= OnAttackTriggerChanged;
 
             if(currentModel != null)
+            {
                 currentModel.attackTriggerDidChange += OnAttackTriggerChanged;
+                if(currentModel.attackTrigger != _lastTriggerValue)
+                {
+                    ProcessIncomingAttack(currentModel.encodedHitData);
+                    _lastTriggerValue = currentModel.attackTrigger;
+                }
+            }
         }
 
         private void OnAttackTriggerChanged(CombatModel model, int value)
         {
-            OnGlobalAttackAnnounced?.Invoke(model.targetClientID, model.damageAmount, model.damageType);
+            _lastTriggerValue = value;
+            ProcessIncomingAttack(model.encodedHitData);
+        }
+
+        private void ProcessIncomingAttack(string json)
+        {
+            if(string.IsNullOrEmpty(json)) return;
+
+            try
+            {
+                AttackPacket packet = JsonUtility.FromJson<AttackPacket>(json);
+                if(packet != null && packet.Hits != null)
+                {
+                    OnGlobalAttackReceived?.Invoke(packet.AttackerID, packet.Hits);
+                }
+            }
+            catch(System.Exception e)
+            {
+                Debug.LogError($"[CombatBroadcaster] JSON Parse Hatası: {e.Message}");
+            }
         }
     }
 }

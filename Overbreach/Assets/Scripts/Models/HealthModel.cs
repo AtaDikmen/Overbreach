@@ -11,11 +11,14 @@ namespace Models
 
         [RealtimeProperty(3, true, true)]
         private bool _isDead;
-        
-        [RealtimeProperty(4, true, true)] 
+
+        [RealtimeProperty(4, true, true)]
         private float _incomingDamageAmount;
 
-        [RealtimeProperty(5, true, true)] 
+        [RealtimeProperty(5, true, true)]
         private int _damageTrigger;
+
+        [RealtimeProperty(6, true, true)]
+        private int _entityID;
     }
 }

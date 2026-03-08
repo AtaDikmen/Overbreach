@@ -1,6 +1,9 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using Classes;
 using Interfaces;
+using Normal.Realtime;
 
 namespace Character.Combat
 {
@@ -8,8 +11,7 @@ namespace Character.Combat
     {
         [Header("Warrior Stats")]
         [SerializeField] private float _attackRadius = 2.0f;
-        [SerializeField] private float _attackRange = 1.5f;
-
+        [SerializeField] private float _attackRange          = 1.5f;
         [SerializeField] private float _spinDamageMultiplier = 0.5f;
 
         // Combo
@@ -81,6 +83,8 @@ namespace Character.Combat
 
         private void DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
         {
+            List<CombatHitData> hitList = new List<CombatHitData>();
+
             Vector3 center = transform.position + (transform.forward * forwardOffset);
 
             int hitCount = Physics.OverlapSphereNonAlloc(center, radius, _hitBuffer);
@@ -93,12 +97,24 @@ namespace Character.Combat
                 Vector3 dirToTarget = (hit.transform.position - transform.position).normalized;
                 if(Vector3.Angle(transform.forward, dirToTarget) > angle / 2) continue;
 
-                if(hit.TryGetComponent<IDamageable>(out var damageable))
+                HealthController targetHealth = hit.GetComponent<HealthController>();
+
+                if(targetHealth != null && targetHealth.EntityID != 0)
                 {
-                    damageable.TakeDamage(damageAmount);
-                    Debug.Log($"<color=orange>Hit:</color> {hit.name} -> {damageAmount} Dmg");
+                    CombatHitData data = new CombatHitData
+                                         {
+                                             TargetEntityID = targetHealth.EntityID,
+                                             Damage         = damageAmount,
+                                             DamageType     = 0,
+                                             IsCritical     = false
+                                         };
+
+                    hitList.Add(data);
                 }
             }
+
+            if(hitList.Count > 0)
+                _broadcaster.BroadcastHits(hitList);
         }
 
         // Gizmos ile vuruş alanını görelim

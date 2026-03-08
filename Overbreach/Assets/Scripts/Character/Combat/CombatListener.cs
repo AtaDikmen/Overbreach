@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Classes;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -18,28 +20,28 @@ namespace Character.Combat
 
         private void OnEnable()
         {
-            // Tüm dünyadaki saldırı duyurularına abone ol
-            CombatBroadcaster.OnGlobalAttackAnnounced += HandleGlobalAttack;
+            CombatBroadcaster.OnGlobalAttackReceived += HandleAttackPacket;
         }
 
         private void OnDisable()
         {
-            CombatBroadcaster.OnGlobalAttackAnnounced -= HandleGlobalAttack;
+            CombatBroadcaster.OnGlobalAttackReceived -= HandleAttackPacket;
         }
 
-        private void HandleGlobalAttack(int targetID, float damage, int damageType)
+        private void HandleAttackPacket(int attackerID, List<CombatHitData> hits)
         {
-            // Sadece bu karakterin sahibi (Owner) hasarı işler.
-            if (!_realtimeView.isOwnedLocallySelf) return;
+            if(!_realtimeView.isOwnedLocallySelf) return;
+            if(_healthController == null || _healthController.EntityID == 0) return;
 
-            // Hedef ben miyim? (ClientID kontrolü)
-            if (targetID == _realtimeView.ownerIDSelf)
+            int myEntityID = _healthController.EntityID;
+
+            foreach(var hit in hits)
             {
-                Debug.Log($"<color=red>SALDIRI ALDIM!</color> Hasar: {damage}");
-            
-                // HealthController'ın "TakeDamage" fonksiyonunu çalıştır
-                // Artık TakeDamage sadece yerel (Local) çalışıyor, RPC yok.
-                _healthController.TakeDamage(damage); 
+                if(hit.TargetEntityID == myEntityID)
+                {
+                    Debug.Log($"<color=red>HASAR ALDIM!</color> ID: {myEntityID}, Hasar: {hit.Damage}");
+                    _healthController.TakeDamage(hit.Damage, hit.IsCritical);
+                }
             }
         }
     }
