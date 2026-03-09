@@ -8,6 +8,7 @@ using Normal.Realtime;
 using Stats;
 using UnityEngine;
 using VContainer;
+using VFX;
 
 namespace Character
 {
@@ -20,8 +21,9 @@ namespace Character
         [SerializeField] private CharacterClassData embeddedData;
 
         // --- INJECTED SERVICES ---
-        public  IInputService InputService { get; private set; }
-        private GameManager   _gameManager;
+        public  IInputService     InputService { get; private set; }
+        public  NetworkVfxManager VfxManager   { get; private set; }
+        private GameManager       _gameManager;
 
         // --- COMPONENTS (Public Read-Only) ---
         public RealtimeView        RealtimeView        { get; private set; }
@@ -44,10 +46,11 @@ namespace Character
         private bool _isRespawning = false;
 
         [Inject]
-        public void Construct(IInputService inputService, GameManager gameManager)
+        public void Construct(IInputService inputService, GameManager gameManager, NetworkVfxManager vfxManager)
         {
             InputService = inputService;
             _gameManager = gameManager;
+            VfxManager   = vfxManager;
         }
 
         private void Awake()

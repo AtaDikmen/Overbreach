@@ -6,11 +6,5 @@ namespace Character.Combat.Projectile
     {
         [Header("Magic Settings")]
         [SerializeField] private float explosionRadius = 2.0f;
-
-        protected override void OnHitVisuals(Collider other)
-        {
-            base.OnHitVisuals(other);
-            // Ekstra büyü sesi veya alan hasarı mantığı buraya eklenebilir
-        }
     }
 }

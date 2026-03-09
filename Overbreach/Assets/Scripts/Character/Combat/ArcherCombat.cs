@@ -85,10 +85,10 @@ namespace Character.Combat
                                                       useInstance   = Core.RealtimeView.realtime
                                                   };
             GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, firePoint.position, lookRotation, options);
-            BaseProjectile projectileScript = newProjectileObj.GetComponent<BaseProjectile>();
+            BaseProjectile projectile = newProjectileObj.GetComponent<BaseProjectile>();
 
-            if(projectileScript != null)
-                projectileScript.OwnerBroadcaster = Broadcaster;
+            if(projectile != null)
+                projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction);
         }
     }
 }

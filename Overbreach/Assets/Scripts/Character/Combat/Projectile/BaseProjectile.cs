@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using Classes;
+using Enums;
 using Normal.Realtime;
 using Stats;
 using UnityEngine;
+using VFX;
 
 namespace Character.Combat.Projectile
 {
@@ -13,11 +15,14 @@ namespace Character.Combat.Projectile
     {
         [Header("Base Settings")]
         [SerializeField] protected float speed = 20f;
-        [SerializeField] protected float      lifeTime         = 3f;
-        [SerializeField] protected float      damageMultiplier = 1.0f;
-        [SerializeField] protected GameObject hitVfxPrefab;
+        [SerializeField] protected float lifeTime         = 3f;
+        [SerializeField] protected float damageMultiplier = 1.0f;
 
-        public CombatBroadcaster OwnerBroadcaster;
+        [Header("VFX Settings")]
+        [SerializeField] protected VfxType hitVfxType = VfxType.None;
+
+        protected CombatBroadcaster OwnerBroadcaster;
+        protected NetworkVfxManager VfxManager;
 
         protected Rigidbody    Rb;
         protected RealtimeView RealtimeView;
@@ -29,60 +34,68 @@ namespace Character.Combat.Projectile
             RealtimeView = GetComponent<RealtimeView>();
         }
 
-        protected virtual void Start()
+        /// <summary>
+        /// Mermi yaratıldıktan hemen sonra bu fonksiyon çağırılmalı.
+        /// </summary>
+        public void Initialize(CombatBroadcaster owner, NetworkVfxManager vfxManager, Vector3 direction)
         {
+            OwnerBroadcaster = owner;
+            VfxManager       = vfxManager;
+
             if(RealtimeView.isOwnedLocallySelf)
             {
-                Rb.linearVelocity = transform.forward * speed;
+                Rb.linearVelocity = direction * speed;
                 Invoke(nameof(NetworkDestroy), lifeTime);
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        protected virtual void OnTriggerEnter(Collider other)
         {
             if(!RealtimeView.isOwnedLocallySelf) return;
-            if(OwnerBroadcaster == null || HasHit) return;
+            if(HasHit) return;
 
             if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
             HealthController targetHealth = other.GetComponent<HealthController>();
 
-            if(targetHealth != null && targetHealth.EntityID != 0)
+            bool isDamageable = targetHealth != null && targetHealth.EntityID != 0;
+
+            if(isDamageable)
+                ApplyDamage(targetHealth);
+
+            if(isDamageable || !other.isTrigger)
             {
                 HasHit = true;
-
-                var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
-                float baseDmg  = stats != null ? stats.Damage.Value : 10f;
-                float finalDmg = baseDmg * damageMultiplier;
-
-                var hitList = new List<CombatHitData>
-                              {
-                                  new CombatHitData
-                                  {
-                                      TargetEntityID = targetHealth.EntityID,
-                                      Damage         = finalDmg,
-                                      DamageType     = 0,
-                                      IsCritical     = false
-                                  }
-                              };
-
-                OwnerBroadcaster.BroadcastHits(hitList);
-
-                OnHitVisuals(other);
-                NetworkDestroy();
-            }
-            else if(!other.isTrigger)
-            {
-                HasHit = true;
-                OnHitVisuals(other);
+                PlayHitVfx();
                 NetworkDestroy();
             }
         }
 
-        protected virtual void OnHitVisuals(Collider other)
+        private void ApplyDamage(HealthController targetHealth)
         {
-            if(hitVfxPrefab != null)
-                Instantiate(hitVfxPrefab, transform.position, Quaternion.identity);
+            var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
+            float baseDmg  = stats != null ? stats.Damage.Value : 10f;
+            float finalDmg = baseDmg * damageMultiplier;
+
+            var hitList = new List<CombatHitData>
+                          {
+                              new CombatHitData
+                              {
+                                  TargetEntityID = targetHealth.EntityID,
+                                  Damage         = finalDmg,
+                                  DamageType     = 0,
+                                  IsCritical     = false
+                              }
+                          };
+
+            OwnerBroadcaster.BroadcastHits(hitList);
+        }
+
+        protected virtual void PlayHitVfx()
+        {
+            if(VfxManager == null || hitVfxType == VfxType.None) return;
+
+            VfxManager.BroadcastVfx(hitVfxType, transform.position, Quaternion.identity);
         }
 
         protected void NetworkDestroy()

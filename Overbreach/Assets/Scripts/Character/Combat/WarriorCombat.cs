@@ -91,7 +91,7 @@ namespace Character.Combat
 
         private void DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
         {
-            if(Broadcaster == null) return;
+            if(Core.CombatBroadcaster == null) return;
 
             List<CombatHitData> hitList = new List<CombatHitData>();
 
@@ -124,7 +124,7 @@ namespace Character.Combat
             }
 
             if(hitList.Count > 0)
-                Broadcaster.BroadcastHits(hitList);
+                Core.CombatBroadcaster.BroadcastHits(hitList);
         }
 
         // Gizmos ile vuruş alanını görelim

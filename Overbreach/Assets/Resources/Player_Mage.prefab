@@ -12493,13 +12493,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _secondaryCooldown: 5
-  _ultimateCooldown: 60
-  _isAutoAttackEnabled: 1
+  _ultimateCooldown: 5
   magicOrbPrefab: {fileID: 4609053922749301375, guid: b414b15a2c3091f4f85bdc296b5a1f1a, type: 3}
-  meteorPrefab: {fileID: 0}
+  meteorPrefab: {fileID: 3253933746976132082, guid: 52abd14eec068284db189bf7aeeda091, type: 3}
+  meteorDuration: 5
+  meteorsPerSecond: 4
+  meteorHeight: 20
+  spawnRadius: 6
   leftHandFirePoint: {fileID: 7851467525868046626}
   rightHandFirePoint: {fileID: 2668070894863050738}
-  meteorDuration: 3
 --- !u!114 &2592585833647818786
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12571,10 +12573,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a8c0bd0ac784126b4f250929efa9069, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  OnHealthChanged:
+  OnDeath:
     m_PersistentCalls:
       m_Calls: []
-  OnDeath:
+  OnRevive:
+    m_PersistentCalls:
+      m_Calls: []
+  OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &5998017391332517891

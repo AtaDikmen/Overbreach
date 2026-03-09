@@ -1,0 +1,20 @@
+using UnityEngine;
+
+namespace Models
+{
+    [RealtimeModel]
+    public partial class VfxModel
+    {
+        [RealtimeProperty(1, true, true)]
+        private int _triggerCounter;
+        
+        [RealtimeProperty(2, true, false)]
+        private int _vfxTypeId;
+        
+        [RealtimeProperty(3, true, false)]
+        private Vector3 _position;
+        
+        [RealtimeProperty(4, true, false)]
+        private Quaternion _rotation;
+    }
+}

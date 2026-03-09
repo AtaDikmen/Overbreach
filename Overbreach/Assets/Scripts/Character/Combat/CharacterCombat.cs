@@ -6,14 +6,13 @@ namespace Character.Combat
     [RequireComponent(typeof(RealtimeView))]
     public abstract class CharacterCombat : MonoBehaviour
     {
-        protected CharacterCore     Core;
-        protected CombatBroadcaster Broadcaster;
+        protected CharacterCore Core;
 
         protected float CurrentAttackSpeed;
 
         [Header("Combat Settings")]
-        [SerializeField] protected float _secondaryCooldown = 5.0f;
-        [SerializeField] protected float _ultimateCooldown    = 60.0f;
+        [SerializeField] protected float _secondaryCooldown = 5f;
+        [SerializeField] protected float _ultimateCooldown = 60f;
 
         protected float CalculatedMainCooldown;
         protected float LastMainAttackTime;
@@ -26,9 +25,7 @@ namespace Character.Combat
 
         protected virtual void Awake()
         {
-            Core        = GetComponent<CharacterCore>();
-            Broadcaster = GetComponent<CombatBroadcaster>();
-
+            Core                  = GetComponent<CharacterCore>();
             AnimIDAttackSpeedMult = Animator.StringToHash("AttackSpeedMult");
         }
 
@@ -63,7 +60,7 @@ namespace Character.Combat
             CurrentAttackSpeed = newSpeed;
 
             if(CurrentAttackSpeed > 0)
-                CalculatedMainCooldown = (1.0f / CurrentAttackSpeed) * 0.85f; 
+                CalculatedMainCooldown = (1.0f / CurrentAttackSpeed) * 0.85f;
             else
                 CalculatedMainCooldown = 1.0f;
 
@@ -76,7 +73,7 @@ namespace Character.Combat
 
             if(CurrentAttackSpeed <= 0 && Core.StatsController.IsInitialized)
                 InitializeCombatStats();
-            
+
             if(Input.GetKeyDown(KeyCode.K))
                 UpdateAttackSpeed(Core.StatsController.AttackSpeed.Value * 5f);
 
