@@ -1,4 +1,6 @@
 using Character;
+using Character.Combat;
+using Enums;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,22 +14,55 @@ namespace UI
         [Header("UI Elements")]
         [SerializeField] private Image healthFillImage;
         [SerializeField] private TextMeshProUGUI healthText;
+        
+        [Header("Skill UI")]
+        [SerializeField] private SkillSlotUI basicAttackSlot;
+        [SerializeField] private SkillSlotUI secondarySkillSlot;
+        [SerializeField] private SkillSlotUI ultimateSkillSlot;
 
-        private HealthController _connectedHealth;
+        private CharacterCore   _connectedCore;
+        private bool            _isInitialized;
 
-        public void Initialize(HealthController playerHealth)
+        public void Initialize(CharacterCore characterCore)
         {
-            if(playerHealth == null) return;
+            if(characterCore == null) return;
 
-            _connectedHealth = playerHealth;
-
-            _connectedHealth.OnHealthChanged.RemoveListener(UpdateHealthUI);
-            _connectedHealth.OnHealthChanged.AddListener(UpdateHealthUI);
-
-            UpdateHealthUI(_connectedHealth.CurrentHealth, _connectedHealth.MaxHealth);
+            _connectedCore = characterCore;
+            _connectedCore.HealthController.OnHealthChanged.RemoveListener(UpdateHealthUI);
+            _connectedCore.HealthController.OnHealthChanged.AddListener(UpdateHealthUI);
+            UpdateHealthUI(_connectedCore.HealthController.CurrentHealth, _connectedCore.HealthController.MaxHealth);
+            
+            InitializeSkills();
 
             SetVisible(true);
+            _isInitialized = true;
             Debug.Log($"<color=green>[PlayerHUD]</color> Bağlandı.");
+        }
+        
+        private void InitializeSkills()
+        {
+            basicAttackSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Basic), "LMB");
+            secondarySkillSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Secondary), "RMB");
+            ultimateSkillSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Ultimate), "R");
+        }
+        
+        private void Update()
+        {
+            if (!_isInitialized || _connectedCore.CombatSystem == null) return;
+
+            UpdateSkillSlot(basicAttackSlot, SkillType.Basic);
+            UpdateSkillSlot(secondarySkillSlot, SkillType.Secondary);
+            UpdateSkillSlot(ultimateSkillSlot, SkillType.Ultimate);
+        }
+        
+        private void UpdateSkillSlot(SkillSlotUI slot, SkillType type)
+        {
+            if (slot == null) return;
+
+            float remaining = _connectedCore.CombatSystem.GetRemainingCooldown(type);
+            float total     = _connectedCore.CombatSystem.GetTotalCooldown(type);
+
+            slot.UpdateCooldown(remaining, total);
         }
 
         public void SetVisible(bool isVisible)
@@ -37,8 +72,8 @@ namespace UI
 
         private void OnDisable()
         {
-            if(_connectedHealth != null)
-                _connectedHealth.OnHealthChanged.RemoveListener(UpdateHealthUI);
+            if(_connectedCore != null)
+                _connectedCore.HealthController.OnHealthChanged.RemoveListener(UpdateHealthUI);
         }
 
         private void UpdateHealthUI(float currentHealth, float maxHealth)

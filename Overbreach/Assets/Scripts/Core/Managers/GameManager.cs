@@ -19,7 +19,7 @@ namespace Core.Managers
         [SerializeField] private Transform spawnPoint;
 
         public event Action                   OnConnectionSuccess;
-        public event Action<HealthController> OnLocalPlayerSpawned;
+        public event Action<CharacterCore> OnLocalPlayerSpawned;
 
         public bool IsConnected { get; private set; } = false;
 
@@ -86,7 +86,7 @@ namespace Core.Managers
             if(core != null)
             {
                 core.Initialize(classData);
-                OnLocalPlayerSpawned?.Invoke(core.HealthController);
+                OnLocalPlayerSpawned?.Invoke(core);
             }
             else
                 Debug.LogError("Spawn edilen prefabda CharacterCore scripti yok!");

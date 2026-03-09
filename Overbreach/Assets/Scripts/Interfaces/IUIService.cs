@@ -6,7 +6,7 @@ namespace Interfaces
     {
         void ShowClassSelection();
         void HideClassSelection();
-        void ShowHUD(HealthController localPlayerHealth);
+        void ShowHUD(CharacterCore localCharacterCore);
         void HideHUD();
     }
 }

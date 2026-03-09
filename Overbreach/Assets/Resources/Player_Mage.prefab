@@ -12493,7 +12493,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _secondaryCooldown: 5
-  _ultimateCooldown: 5
+  _ultimateCooldown: 7
+  basicAttackIcon: {fileID: 21300000, guid: 9ccd89f73b9be5444aec14f4ffd45479, type: 3}
+  secondarySkillIcon: {fileID: 21300000, guid: 06107a1f43ce5d2418d4f5d3fc0e111b, type: 3}
+  ultimateSkillIcon: {fileID: 21300000, guid: 337face6ed3cf7642ade634e4964f635, type: 3}
   magicOrbPrefab: {fileID: 4609053922749301375, guid: b414b15a2c3091f4f85bdc296b5a1f1a, type: 3}
   meteorPrefab: {fileID: 3253933746976132082, guid: 52abd14eec068284db189bf7aeeda091, type: 3}
   meteorDuration: 5

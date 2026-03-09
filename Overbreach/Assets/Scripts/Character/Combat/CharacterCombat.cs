@@ -1,3 +1,5 @@
+using System;
+using Enums;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -13,6 +15,13 @@ namespace Character.Combat
         [Header("Combat Settings")]
         [SerializeField] protected float _secondaryCooldown = 5f;
         [SerializeField] protected float _ultimateCooldown = 60f;
+
+        [Header("UI & Icons")]
+        [SerializeField] protected Sprite basicAttackIcon;
+        [SerializeField] protected Sprite secondarySkillIcon;
+        [SerializeField] protected Sprite ultimateSkillIcon;
+
+        public event Action<SkillType> OnSkillUsed;
 
         protected float CalculatedMainCooldown;
         protected float LastMainAttackTime;
@@ -93,6 +102,7 @@ namespace Character.Combat
             {
                 LastMainAttackTime = Time.time;
                 StartAttackAnimation();
+                OnSkillUsed?.Invoke(SkillType.Basic);
             }
         }
 
@@ -104,6 +114,7 @@ namespace Character.Combat
             {
                 LastSecondaryTime = Time.time;
                 StartSecondaryAnimation();
+                OnSkillUsed?.Invoke(SkillType.Secondary);
             }
         }
 
@@ -115,6 +126,7 @@ namespace Character.Combat
             {
                 LastUltimateTime = Time.time;
                 StartUltimateAnimation();
+                OnSkillUsed?.Invoke(SkillType.Ultimate);
             }
         }
 
@@ -143,5 +155,44 @@ namespace Character.Combat
         protected abstract void SpawnBasicAttack(int side);
         protected abstract void SpawnSecondaryAttack();
         protected abstract void SpawnUltimate();
+
+        public Sprite GetSkillIcon(SkillType type)
+        {
+            return type switch
+                   {
+                       SkillType.Basic     => basicAttackIcon,
+                       SkillType.Secondary => secondarySkillIcon,
+                       SkillType.Ultimate  => ultimateSkillIcon,
+                       _                   => null
+                   };
+        }
+
+        public float GetTotalCooldown(SkillType type)
+        {
+            return type switch
+                   {
+                       SkillType.Basic     => CalculatedMainCooldown,
+                       SkillType.Secondary => _secondaryCooldown,
+                       SkillType.Ultimate  => _ultimateCooldown,
+                       _                   => 0f
+                   };
+        }
+
+        public float GetRemainingCooldown(SkillType type)
+        {
+            float lastTime = type switch
+                             {
+                                 SkillType.Basic     => LastMainAttackTime,
+                                 SkillType.Secondary => LastSecondaryTime,
+                                 SkillType.Ultimate  => LastUltimateTime,
+                                 _                   => 0f
+                             };
+
+            float totalCd    = GetTotalCooldown(type);
+            float timePassed = Time.time - lastTime;
+            float remaining  = totalCd - timePassed;
+
+            return Mathf.Max(0, remaining);
+        }
     }
 }

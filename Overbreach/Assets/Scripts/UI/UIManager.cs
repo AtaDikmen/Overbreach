@@ -49,10 +49,10 @@ namespace UI
             ShowClassSelection();
         }
 
-        private void HandleLocalPlayerSpawned(HealthController localPlayerHealth)
+        private void HandleLocalPlayerSpawned(CharacterCore localCharacterCore)
         {
             HideClassSelection();
-            ShowHUD(localPlayerHealth);
+            ShowHUD(localCharacterCore);
         }
 
         // --- IUIService Metotları ---
@@ -71,10 +71,10 @@ namespace UI
             if(classSelectionPanel != null) classSelectionPanel.SetVisible(false);
         }
 
-        public void ShowHUD(HealthController localPlayerHealth)
+        public void ShowHUD(CharacterCore localCharacterCore)
         {
             if(playerHUD != null)
-                playerHUD.Initialize(localPlayerHealth);
+                playerHUD.Initialize(localCharacterCore);
         }
 
         public void HideHUD()
