@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Classes;
+using Enums;
 using Stats;
 using UnityEngine;
 
@@ -8,73 +9,81 @@ namespace Character.Combat.Projectile
     public class MeteorProjectile : BaseProjectile
     {
         [Header("Meteor Settings")]
-        [SerializeField] private float explosionRadius = 4.0f; // Patlama yarıçapı
+        [SerializeField] private float explosionRadius = 4.0f;
+        [SerializeField] private LayerMask damageLayer;
+
+        private Collider[] _hitColliders = new Collider[30];
+
+        private HashSet<int> _damagedEntities = new HashSet<int>();
 
         protected override void OnTriggerEnter(Collider other)
         {
-            if (!RealtimeView.isOwnedLocallySelf) return;
-            if (HasHit) return;
+            if(!RealtimeView.isOwnedLocallySelf) return;
+            if(HasHit) return;
 
-            if (OwnerBroadcaster != null && other.gameObject == OwnerBroadcaster.gameObject) return;
+            if(OwnerBroadcaster != null && other.gameObject == OwnerBroadcaster.gameObject) return;
 
-            if (other.isTrigger && other.GetComponent<HealthController>() == null) return;
+            Team myTeam     = GetEntityTeam(OwnerBroadcaster.transform);
+            Team targetTeam = GetEntityTeam(other.transform);
 
-            Explode();
+            if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
+                return;
+
+            if(other.isTrigger && other.GetComponent<HealthController>() == null) return;
+
+            Explode(myTeam);
         }
 
-        private void Explode()
+        private void Explode(Team myTeam)
         {
             HasHit = true;
 
-            // 1. Görsel Efekti Oynat (NetworkVfxManager üzerinden)
             PlayHitVfx();
-
-            // 2. Alan Hasarı Hesapla
-            DealAreaDamage();
-
-            // 3. Yok Et
+            DealAreaDamage(myTeam);
             NetworkDestroy();
         }
 
-        private void DealAreaDamage()
+        private void DealAreaDamage(Team myTeam)
         {
-            if (OwnerBroadcaster == null) return;
+            if(OwnerBroadcaster == null) return;
 
-            // Patlama merkezindeki tüm objeleri bul
-            Collider[] hitColliders = Physics.OverlapSphere(transform.position, explosionRadius);
+            _damagedEntities.Clear();
             List<CombatHitData> hitList = new List<CombatHitData>();
 
-            float baseDmg = 10f;
-            var stats = OwnerBroadcaster.GetComponent<StatsController>();
-            if (stats != null) baseDmg = stats.Damage.Value;
+            var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
+            float baseDmg  = stats != null ? stats.Damage.Value : 10f;
+            float finalDmg = baseDmg * damageMultiplier;
 
-            float finalDmg = baseDmg * damageMultiplier; // Ulti çarpanı (örn: %150)
+            int hitCount = Physics.OverlapSphereNonAlloc(transform.position, explosionRadius, _hitColliders, damageLayer);
 
-            foreach (var hitCol in hitColliders)
+            for(int i = 0; i < hitCount; i++)
             {
-                // Kendimize hasar vermeyelim
-                if (hitCol.gameObject == OwnerBroadcaster.gameObject) continue;
+                Collider hitCol = _hitColliders[i];
 
-                HealthController targetHealth = hitCol.GetComponent<HealthController>();
+                if(hitCol.gameObject == OwnerBroadcaster.gameObject) continue;
 
-                // Canı olan bir varlık mı?
-                if (targetHealth != null && targetHealth.EntityID != 0)
-                {
-                    hitList.Add(new CombatHitData
-                    {
-                        TargetEntityID = targetHealth.EntityID,
-                        Damage = finalDmg,
-                        DamageType = 0, // Büyü hasarı tipi eklenebilir
-                        IsCritical = false 
-                    });
-                }
+                HealthController targetHealth = hitCol.GetComponentInParent<HealthController>();
+
+                if(targetHealth == null || targetHealth.EntityID == 0 || targetHealth.IsDead) continue;
+
+                if(_damagedEntities.Contains(targetHealth.EntityID)) continue;
+
+                Team targetTeam = GetEntityTeam(hitCol.transform);
+                if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam) continue;
+
+                _damagedEntities.Add(targetHealth.EntityID);
+
+                hitList.Add(new CombatHitData
+                            {
+                                TargetEntityID = targetHealth.EntityID,
+                                Damage         = finalDmg,
+                                DamageType     = 1,
+                                IsCritical     = false
+                            });
             }
 
-            // Eğer birilerine hasar verdiysek listeyi gönder
-            if (hitList.Count > 0)
-            {
+            if(hitList.Count > 0)
                 OwnerBroadcaster.BroadcastHits(hitList);
-            }
         }
 
         // Editörde yarıçapı görmek için

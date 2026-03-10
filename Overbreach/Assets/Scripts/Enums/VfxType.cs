@@ -8,5 +8,6 @@ namespace Enums
         Spawn_Circle  = 3,
         LevelUp_Burst = 4,
         Hit_Meteor    = 5,
+        Tower_Explosion = 6,
     }
 }

@@ -1,10 +1,11 @@
 using Normal.Realtime;
 using Enums;
+using Interfaces;
 using Models;
 
 namespace Character.Network
 {
-    public class PlayerNetworkData : RealtimeComponent<PlayerNetworkModel>
+    public class PlayerNetworkData : RealtimeComponent<PlayerNetworkModel>, ITeamable
     {
         public Team Team
         {
@@ -12,7 +13,6 @@ namespace Character.Network
             set { model.teamID = (int)value; }
         }
 
-        // Spawndan hemen sonra çağrılacak
         public void SetInitialTeam(Team team)
         {
             if(realtimeView.isOwnedLocallySelf)

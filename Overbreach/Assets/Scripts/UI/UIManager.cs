@@ -1,6 +1,7 @@
 using Character;
 using Core.Managers;
 using Interfaces;
+using TowerSystem;
 using UnityEngine;
 using VContainer;
 
@@ -10,7 +11,8 @@ namespace UI
     {
         [Header("Managed Panels")]
         [SerializeField] private ClassSelectionUI classSelectionPanel;
-        [SerializeField] private PlayerHUD playerHUD;
+        [SerializeField] private PlayerHUD        playerHUD;
+        [SerializeField] private TowerSelectionUI towerSelectionPanel;
 
         private GameManager _gameManager;
 
@@ -24,6 +26,7 @@ namespace UI
         {
             HideHUD();
             HideClassSelection();
+            HideTowerSelection();
 
             if(_gameManager != null)
             {
@@ -80,6 +83,26 @@ namespace UI
         public void HideHUD()
         {
             if(playerHUD != null) playerHUD.SetVisible(false);
+        }
+
+        public void ShowTowerSelection(TowerSocket targetSocket, CharacterCore instigator)
+        {
+            if(towerSelectionPanel != null)
+            {
+                towerSelectionPanel.Initialize(targetSocket, instigator, this);
+                towerSelectionPanel.SetVisible(true);
+            }
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible   = true;
+        }
+
+        public void HideTowerSelection()
+        {
+            if(towerSelectionPanel != null) towerSelectionPanel.SetVisible(false);
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible   = false;
         }
     }
 }

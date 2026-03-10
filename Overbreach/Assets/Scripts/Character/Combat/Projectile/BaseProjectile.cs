@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Classes;
 using Enums;
+using Interfaces;
 using Normal.Realtime;
 using Stats;
 using UnityEngine;
@@ -56,6 +57,12 @@ namespace Character.Combat.Projectile
 
             if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
+            Team myTeam     = GetEntityTeam(OwnerBroadcaster.transform);
+            Team targetTeam = GetEntityTeam(other.transform);
+
+            if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
+                return;
+
             HealthController targetHealth = other.GetComponent<HealthController>();
 
             bool isDamageable = targetHealth != null && targetHealth.EntityID != 0;
@@ -96,6 +103,15 @@ namespace Character.Combat.Projectile
             if(VfxManager == null || hitVfxType == VfxType.None) return;
 
             VfxManager.BroadcastVfx(hitVfxType, transform.position, Quaternion.identity);
+        }
+
+        protected Team GetEntityTeam(Transform entityTransform)
+        {
+            if(entityTransform == null) return Team.Neutral;
+
+            var teamableEntity = entityTransform.GetComponentInParent<ITeamable>();
+
+            return teamableEntity?.Team ?? Team.Neutral;
         }
 
         protected void NetworkDestroy()

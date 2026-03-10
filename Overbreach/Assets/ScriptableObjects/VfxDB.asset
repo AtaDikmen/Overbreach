@@ -19,3 +19,6 @@ MonoBehaviour:
   - Type: 5
     Prefab: {fileID: 2427901435903505602, guid: 971aa18e6a15c0d48bf889c9d9df4fce, type: 3}
     Duration: 1.5
+  - Type: 6
+    Prefab: {fileID: 871312489320899015, guid: 2d2512403e1ec3149916914c3e6331e9, type: 3}
+    Duration: 1.5

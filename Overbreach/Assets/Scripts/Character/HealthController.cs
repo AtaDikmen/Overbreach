@@ -161,9 +161,9 @@ namespace Character
                 OnRevive?.Invoke();
         }
 
-        public float CurrentHealth => model.currentHealth;
-        public float MaxHealth     => model.maxHealth;
-        public bool  IsDead        => model.isDead;
+        public float CurrentHealth => model?.currentHealth ?? 0f;
+        public float MaxHealth     => model?.maxHealth ?? 0f;
+        public bool  IsDead        => model is { isDead: true };
         public int   EntityID      => model?.entityID ?? 0;
     }
 }

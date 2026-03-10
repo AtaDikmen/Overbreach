@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tower_C
   m_EditorClassIdentifier: 
   TowerName: Tower_C
-  Prefab: {fileID: 968802974485687190, guid: 4dc2868407eab4547a6f9048d393359e, type: 3}
+  Prefab: {fileID: 878335293630450731, guid: 4dc2868407eab4547a6f9048d393359e, type: 3}
   ProjectilePrefab: {fileID: 4609053922749301375, guid: b414b15a2c3091f4f85bdc296b5a1f1a, type: 3}
   MaxHealth: 1000
   BaseDamage: 50
