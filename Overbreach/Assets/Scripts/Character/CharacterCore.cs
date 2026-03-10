@@ -1,8 +1,10 @@
 using Character.Combat;
+using Character.Network;
 using Character.StateMachine;
 using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
+using Enums;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
@@ -30,6 +32,8 @@ namespace Character
         public RealtimeTransform   RealtimeTransform   { get; private set; }
         public Animator            Animator            { get; private set; }
         public CharacterController CharacterController { get; private set; }
+        public PlayerNetworkData   NetworkData         { get; private set; }
+        public PlayerInteraction   Interaction         { get; private set; }
 
         // --- SUB-SYSTEMS ---
         public CharacterStateMachine StateMachine      { get; private set; }
@@ -42,6 +46,8 @@ namespace Character
         public bool               IsInitialized       { get; private set; } = false;
         public CharacterClassData ClassData           { get; private set; }
         public Transform          MainCameraTransform { get; private set; }
+        
+        public Team PlayerTeam => NetworkData != null ? NetworkData.Team : Team.Neutral;
 
         private bool _isRespawning = false;
 
@@ -65,6 +71,8 @@ namespace Character
             StatsController   = GetComponent<StatsController>();
             CombatSystem      = GetComponent<CharacterCombat>();
             CombatBroadcaster = GetComponent<CombatBroadcaster>();
+            NetworkData       = GetComponent<PlayerNetworkData>();
+            Interaction       = GetComponent<PlayerInteraction>();
 
             if(cameraRoot != null) cameraRoot.SetActive(false);
         }
@@ -174,8 +182,8 @@ namespace Character
 
             await UniTask.Delay(3000);
 
-            Vector3    spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition() : Vector3.zero;
-            Quaternion spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation() : Quaternion.identity;
+            Vector3    spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition(NetworkData.Team) : Vector3.zero;
+            Quaternion spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation(NetworkData.Team) : Quaternion.identity;
 
             transform.position = spawnPos;
             transform.rotation = spawnRot;

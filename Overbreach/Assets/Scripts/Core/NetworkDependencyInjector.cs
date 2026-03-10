@@ -3,6 +3,7 @@ using VContainer.Unity;
 
 namespace Core
 {
+    // Bu script, Normcore tarafından oluşturulan karakterlerin VContainer aracılığıyla bağımlılıklarını çözmek için kullanılır.
     [DefaultExecutionOrder(-100)]
     public class NetworkDependencyInjector : MonoBehaviour
     {

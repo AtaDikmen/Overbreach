@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Character;
+using Character.Network;
 using Core.Data;
+using Enums;
 using UnityEngine;
 using Normal.Realtime;
 
@@ -16,9 +18,10 @@ namespace Core.Managers
         [SerializeField] private List<CharacterClassData> availableClasses;
 
         [Header("Spawn Settings")]
-        [SerializeField] private Transform spawnPoint;
+        [SerializeField] private Transform spawnPointBlue;
+        [SerializeField] private Transform spawnPointRed;
 
-        public event Action                   OnConnectionSuccess;
+        public event Action                OnConnectionSuccess;
         public event Action<CharacterCore> OnLocalPlayerSpawned;
 
         public bool IsConnected { get; private set; } = false;
@@ -47,7 +50,7 @@ namespace Core.Managers
             OnConnectionSuccess?.Invoke();
         }
 
-        public void SpawnPlayer(int classIndex)
+        public void SpawnPlayer(int classIndex, Team teamToAssign)
         {
             if(!IsConnected)
             {
@@ -61,11 +64,17 @@ namespace Core.Managers
                 return;
             }
 
+            if(teamToAssign == Team.Neutral)
+            {
+                Debug.LogWarning("Cannot spawn: No team selected!");
+                return;
+            }
+
             CharacterClassData selectedClass = availableClasses[classIndex];
-            InstantiateCharacter(selectedClass);
+            InstantiateCharacter(selectedClass, teamToAssign);
         }
 
-        private void InstantiateCharacter(CharacterClassData classData)
+        private void InstantiateCharacter(CharacterClassData classData, Team team)
         {
             var options = new Realtime.InstantiateOptions
                           {
@@ -73,30 +82,37 @@ namespace Core.Managers
                               useInstance   = realtime
                           };
 
-            Vector3 spawnPos = GetSpawnPointPosition();
+            Vector3    spawnPos = GetSpawnPointPosition(team);
+            Quaternion spawnRot = GetSpawnRotation(team);
 
             GameObject playerObj = Realtime.Instantiate(
                 classData.Prefab.name,
                 spawnPos,
-                spawnPoint.rotation,
+                spawnRot,
                 options
             );
 
+            var netData = playerObj.GetComponent<PlayerNetworkData>();
+            netData.SetInitialTeam(team);
+
             var core = playerObj.GetComponent<CharacterCore>();
-            if(core != null)
-            {
-                core.Initialize(classData);
-                OnLocalPlayerSpawned?.Invoke(core);
-            }
-            else
-                Debug.LogError("Spawn edilen prefabda CharacterCore scripti yok!");
+            core.Initialize(classData);
+            OnLocalPlayerSpawned?.Invoke(core);
 
             Cursor.lockState = CursorLockMode.Locked;
             Debug.Log($"<color=cyan>Class Spawned:</color> {classData.ClassName} ({playerObj.name})");
         }
 
-        public Vector3 GetSpawnPointPosition() => spawnPoint != null ? spawnPoint.position : Vector3.zero;
+        public Vector3 GetSpawnPointPosition(Team team)
+        {
+            Transform targetSpawn = team == Team.Blue ? spawnPointBlue : spawnPointRed;
+            return targetSpawn != null ? targetSpawn.position : Vector3.zero;
+        }
 
-        public Quaternion GetSpawnRotation() => spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
+        public Quaternion GetSpawnRotation(Team team)
+        {
+            Transform targetSpawn = team == Team.Blue ? spawnPointBlue : spawnPointRed;
+            return targetSpawn != null ? targetSpawn.rotation : Quaternion.identity;
+        }
     }
 }

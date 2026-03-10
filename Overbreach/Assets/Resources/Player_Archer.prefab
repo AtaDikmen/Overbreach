@@ -8306,6 +8306,8 @@ GameObject:
   - component: {fileID: 3927480984244735128}
   - component: {fileID: 1372874851038211522}
   - component: {fileID: 9083083651478040140}
+  - component: {fileID: 6349809192156156046}
+  - component: {fileID: 2939617943630821050}
   m_Layer: 3
   m_Name: Player_Archer
   m_TagString: Player
@@ -8434,6 +8436,9 @@ MonoBehaviour:
   - componentID: 4
     component: {fileID: 1372874851038211522}
     isDeprecated: 0
+  - componentID: 5
+    component: {fileID: 6349809192156156046}
+    isDeprecated: 0
   _childViews:
   - componentID: 1
     component: {fileID: 0}
@@ -8529,6 +8534,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10e583a60f104022a51b3630200d534f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &6349809192156156046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d10f9ac80fc84b6d8b279175d67c0db3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2939617943630821050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 378d4d669a454da5b1f4b4ec56dbaf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactRange: 8
+  interactLayer:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!1 &4291183917760172093
 GameObject:
   m_ObjectHideFlags: 0

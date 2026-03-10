@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2087fab890794ead82b9b922065d090f, type: 3}
+  m_Name: Tower_A
+  m_EditorClassIdentifier: 
+  TowerName: Tower_A
+  Prefab: {fileID: 2959641288251978272, guid: 4c64908f233449c41acc06ce344e583d, type: 3}
+  ProjectilePrefab: {fileID: 4609053922749301375, guid: b414b15a2c3091f4f85bdc296b5a1f1a, type: 3}
+  MaxHealth: 1000
+  BaseDamage: 50
+  BaseAttackSpeed: 1
+  BaseArmor: 20
+  AttackRange: 15

@@ -12403,6 +12403,8 @@ GameObject:
   - component: {fileID: 5486150806629382762}
   - component: {fileID: 4221660295916678780}
   - component: {fileID: 3171348362584236088}
+  - component: {fileID: 866529774030689742}
+  - component: {fileID: 1296758622418353323}
   m_Layer: 3
   m_Name: Player_Mage
   m_TagString: Player
@@ -12535,6 +12537,9 @@ MonoBehaviour:
   - componentID: 4
     component: {fileID: 4221660295916678780}
     isDeprecated: 0
+  - componentID: 5
+    component: {fileID: 866529774030689742}
+    isDeprecated: 0
   _childViews:
   - componentID: 1
     component: {fileID: 0}
@@ -12633,6 +12638,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10e583a60f104022a51b3630200d534f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &866529774030689742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d10f9ac80fc84b6d8b279175d67c0db3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1296758622418353323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 378d4d669a454da5b1f4b4ec56dbaf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactRange: 8
+  interactLayer:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!1 &6896658348402208850
 GameObject:
   m_ObjectHideFlags: 0

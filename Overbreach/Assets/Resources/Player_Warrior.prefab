@@ -2574,6 +2574,8 @@ GameObject:
   - component: {fileID: 6061574133769262353}
   - component: {fileID: 3918431993996089786}
   - component: {fileID: 9211883278312374589}
+  - component: {fileID: -5600132705972159672}
+  - component: {fileID: -6415655174953659211}
   m_Layer: 3
   m_Name: Player_Warrior
   m_TagString: Player
@@ -2701,6 +2703,9 @@ MonoBehaviour:
   - componentID: 4
     component: {fileID: 3918431993996089786}
     isDeprecated: 0
+  - componentID: 5
+    component: {fileID: -5600132705972159672}
+    isDeprecated: 0
   _childViews:
   - componentID: 1
     component: {fileID: 5230170735664711871}
@@ -2793,6 +2798,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10e583a60f104022a51b3630200d534f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &-5600132705972159672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2658364417331605428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d10f9ac80fc84b6d8b279175d67c0db3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &-6415655174953659211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2658364417331605428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 378d4d669a454da5b1f4b4ec56dbaf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactRange: 8
+  interactLayer:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!1 &2676114710293874286
 GameObject:
   m_ObjectHideFlags: 0

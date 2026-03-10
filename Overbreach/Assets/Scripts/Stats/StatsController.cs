@@ -34,6 +34,23 @@ namespace Stats
             IsInitialized = true;
         }
 
+        public void InitializeFromTower(TowerData data)
+        {
+            if(data == null)
+            {
+                Debug.LogError("StatsController'a null TowerData geldi!");
+                return;
+            }
+
+            Health      = new CharacterStat(data.MaxHealth);
+            MoveSpeed   = new CharacterStat(0f);
+            Damage      = new CharacterStat(data.BaseDamage);
+            Armor       = new CharacterStat(data.BaseArmor);
+            AttackSpeed = new CharacterStat(data.BaseAttackSpeed > 0 ? data.BaseAttackSpeed : 1.0f);
+
+            IsInitialized = true;
+        }
+
         public void AddModifier(string statName, StatModifier modifier)
         {
             if(!IsInitialized) return;

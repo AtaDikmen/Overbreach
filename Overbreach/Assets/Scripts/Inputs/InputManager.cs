@@ -41,6 +41,9 @@ namespace Inputs
             _inputActions.Player.SecondaryAttack.canceled  += _ => OnSecondaryAttack?.Invoke(false);
 
             _inputActions.Player.Ultimate.performed += _ => OnUltimate?.Invoke();
+            
+            _inputActions.Player.Interact.performed += _ => OnInteract?.Invoke(true);
+            _inputActions.Player.Interact.canceled  += _ => OnInteract?.Invoke(false);
         }
 
         public Vector2 GetLookDelta() => _inputActions.Player.Look.ReadValue<Vector2>();
