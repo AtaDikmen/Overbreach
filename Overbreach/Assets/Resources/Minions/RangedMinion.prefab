@@ -969,7 +969,7 @@ MonoBehaviour:
   MaxSpeed: 3.5
   MaxForce: 5
   WaypointThreshold: 1
-  SeparationRadius: 1.5
+  SeparationRadius: 1.2
   SeparationWeight: 3
   DetectionRadius: 8
   AttackRange: 8

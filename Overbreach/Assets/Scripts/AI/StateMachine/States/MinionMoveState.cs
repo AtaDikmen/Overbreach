@@ -7,7 +7,7 @@ namespace AI.StateMachine.States
 {
     public class MinionMoveState : MinionState
     {
-        private readonly Collider[] _nearbyTargets = new Collider[5];
+        private readonly Collider[] _nearbyTargets = new Collider[15];
 
         public MinionMoveState(MinionAIBrain currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
         {
@@ -15,6 +15,7 @@ namespace AI.StateMachine.States
 
         public override void EnterState()
         {
+            _ctx.Velocity = Vector3.zero;
             _ctx.SyncComp.SetState(MinionStateEnum.Walking);
         }
 
@@ -37,7 +38,8 @@ namespace AI.StateMachine.States
 
         public override void ExitState()
         {
-            _ctx.Velocity = Vector3.zero;
+            _ctx.Velocity          = Vector3.zero;
+            _ctx.Rb.linearVelocity = Vector3.zero;
         }
 
         public override void CheckSwitchStates()
@@ -93,7 +95,6 @@ namespace AI.StateMachine.States
                     }
                 }
             }
-
             _ctx.CurrentTarget = bestTarget;
         }
 

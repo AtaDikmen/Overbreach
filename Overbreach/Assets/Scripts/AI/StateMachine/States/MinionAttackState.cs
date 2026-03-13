@@ -66,8 +66,10 @@ namespace AI.StateMachine.States
 
         public override void ExitState()
         {
-            _ctx.Rb.constraints = RigidbodyConstraints.FreezeRotation;
+            _ctx.Rb.constraints    = RigidbodyConstraints.FreezeRotation; // Kilitleri aç
+            _ctx.Rb.linearVelocity = Vector3.zero;                        // Eski ivme kalmasın
         }
+
         public override void CheckSwitchStates()
         {
         }
