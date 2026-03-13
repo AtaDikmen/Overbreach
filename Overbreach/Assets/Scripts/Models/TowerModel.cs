@@ -1,7 +1,7 @@
 namespace Models
 {
     [RealtimeModel]
-    public partial class PlayerNetworkModel
+    public partial class TowerModel
     {
         [RealtimeProperty(1, true, true)]
         private int _teamID;

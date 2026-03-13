@@ -5,7 +5,7 @@ using Normal.Realtime;
 
 namespace TowerSystem
 {
-    public class TowerNetworkData : RealtimeComponent<TowerNetworkModel>, ITeamable
+    public class TowerNetworkData : RealtimeComponent<TowerModel>, ITeamable
     {
         private TowerController _controller;
 
@@ -20,7 +20,7 @@ namespace TowerSystem
             set { model.teamID = (int)value; }
         }
 
-        protected override void OnRealtimeModelReplaced(TowerNetworkModel previousModel, TowerNetworkModel currentModel)
+        protected override void OnRealtimeModelReplaced(TowerModel previousModel, TowerModel currentModel)
         {
             if (previousModel != null)
                 previousModel.teamIDDidChange -= OnTeamChanged;
@@ -32,7 +32,7 @@ namespace TowerSystem
             }
         }
 
-        private void OnTeamChanged(TowerNetworkModel model, int value)
+        private void OnTeamChanged(TowerModel model, int value)
         {
             UpdateTeamColor();
         }

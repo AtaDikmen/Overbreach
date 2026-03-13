@@ -50,6 +50,16 @@ namespace Stats
 
             IsInitialized = true;
         }
+        
+        public void InitializeForMinion(float maxHealth, float damage)
+        {
+            Health        = new CharacterStat(maxHealth);
+            MoveSpeed     = new CharacterStat(3.5f);
+            Damage        = new CharacterStat(damage);
+            Armor         = new CharacterStat(0f);
+            AttackSpeed   = new CharacterStat(1f);
+            IsInitialized = true;
+        }
 
         public void AddModifier(string statName, StatModifier modifier)
         {
