@@ -45,9 +45,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f30500966614774bed43f740e12ffc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spawnInterval: 2
-  healthMelee: 150
-  healthRanged: 80
+  spawnInterval: 1
+  meleeMinionData: {fileID: 11400000, guid: d187931c163cbc64ca65633ba1f47775, type: 2}
+  rangedMinionData: {fileID: 11400000, guid: 6dbdec4622ec5e446b9e2a0e7faff3f8, type: 2}
 --- !u!114 &2282661448064780316
 MonoBehaviour:
   m_ObjectHideFlags: 0

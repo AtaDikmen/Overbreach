@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Character;
 using Classes;
+using Core.Data;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
@@ -67,7 +68,7 @@ namespace AI
             Debug.Log("<color=green>[MinionPool]</color> Tüm minyon tipleri havuza eklendi.");
         }
 
-        public GameObject SpawnMinion(MinionType type, Team team, LaneType lane, Vector3 spawnPosition, float maxHealth)
+        public GameObject SpawnMinion(MinionType type, Team team, LaneType lane, Vector3 spawnPosition, MinionData data)
         {
             if(_realtime.clientID != 0) return null;
 
@@ -96,14 +97,15 @@ namespace AI
 
             var syncComp = minionToSpawn.GetComponent<MinionSync>();
             if(syncComp != null)
-                syncComp.SetupSpawnData(team, lane, maxHealth, MinionStateEnum.Walking);
+                syncComp.SetupSpawnData(team, lane, data.MaxHealth, MinionStateEnum.Walking);
+
+            var brain = minionToSpawn.GetComponent<MinionAICore>();
+            if(brain != null)
+                brain.ResetBrain();
 
             var stats = minionToSpawn.GetComponent<StatsController>();
             if(stats != null && !stats.IsInitialized)
-            {
-                float damage = type == MinionType.Ranged ? 15f : 10f;
-                stats.InitializeForMinion(maxHealth, damage);
-            }
+                stats.InitializeFromMinion(data);
 
             var health = minionToSpawn.GetComponent<HealthController>();
             if(health != null)

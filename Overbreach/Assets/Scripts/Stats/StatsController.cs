@@ -15,6 +15,11 @@ namespace Stats
         public CharacterStat AttackSpeed { get; private set; }
         public CharacterStat Armor       { get; private set; }
 
+        // Minion AI için eklenen istatistikler
+        public float AttackRange      { get; private set; }
+        public float DetectionRadius  { get; private set; }
+        public float MaxChaseDistance { get; private set; }
+
         public bool IsInitialized { get; private set; } = false;
 
         public void InitializeFromData(CharacterClassData data)
@@ -50,14 +55,25 @@ namespace Stats
 
             IsInitialized = true;
         }
-        
-        public void InitializeForMinion(float maxHealth, float damage)
+
+        public void InitializeFromMinion(MinionData data)
         {
-            Health        = new CharacterStat(maxHealth);
-            MoveSpeed     = new CharacterStat(3.5f);
-            Damage        = new CharacterStat(damage);
-            Armor         = new CharacterStat(0f);
-            AttackSpeed   = new CharacterStat(1f);
+            if(data == null)
+            {
+                Debug.LogError("StatsController'a null MinionData geldi!");
+                return;
+            }
+
+            Health      = new CharacterStat(data.MaxHealth);
+            MoveSpeed   = new CharacterStat(data.BaseMoveSpeed);
+            Damage      = new CharacterStat(data.BaseDamage);
+            Armor       = new CharacterStat(data.BaseArmor);
+            AttackSpeed = new CharacterStat(data.BaseAttackSpeed > 0 ? data.BaseAttackSpeed : 1.0f);
+
+            AttackRange      = data.AttackRange;
+            DetectionRadius  = data.DetectionRadius;
+            MaxChaseDistance = data.MaxChaseDistance;
+
             IsInitialized = true;
         }
 

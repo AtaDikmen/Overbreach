@@ -4,7 +4,9 @@ using Core;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
+using Stats;
 using UnityEngine;
+using UnityEngine.AI;
 using VContainer;
 
 namespace AI
@@ -14,36 +16,27 @@ namespace AI
     [RequireComponent(typeof(MinionSync))]
     [RequireComponent(typeof(HealthController))]
     [RequireComponent(typeof(NetworkDependencyInjector))]
-    public class MinionAIBrain : MonoBehaviour
+    [RequireComponent(typeof(NavMeshAgent))]
+    public class MinionAICore : MonoBehaviour
     {
         [Header("AI Settings")]
-        public float MaxSpeed = 3.5f;
-        public float MaxForce          = 5f;
         public float WaypointThreshold = 1f;
-
-        [Header("Targeting & Separation")]
-        public float SeparationRadius = 1.5f;
-        public float     SeparationWeight = 1.5f;
-        public float     DetectionRadius  = 5f;
-        public float     AttackRange      = 2f;
         public LayerMask TargetLayer;
-        public LayerMask MinionLayer;
 
         public RealtimeView     RealtimeView    { get; private set; }
         public MinionSync       SyncComp        { get; private set; }
         public IWaypointService WaypointService { get; private set; }
-        public Rigidbody        Rb              { get; private set; }
+        public StatsController  Stats           { get; private set; }
+        public NavMeshAgent     Agent           { get; private set; }
 
         // FSM
         private MinionStateFactory _states;
         private MinionState        _currentState;
 
-        // State Verileri
         public int       CurrentWaypointIndex { get; set; } = 0;
-        public Vector3   Velocity             { get; set; }
         public Transform CurrentTarget        { get; set; }
-
-        public Collider[] NearbyMinions { get; private set; } = new Collider[10];
+        public Vector3   LeashAnchor          { get; set; }
+        public bool      IsReturningToLane    { get; set; }
 
         private bool _isRouteInitialized = false;
 
@@ -57,7 +50,11 @@ namespace AI
         {
             RealtimeView = GetComponent<RealtimeView>();
             SyncComp     = GetComponent<MinionSync>();
-            Rb           = GetComponent<Rigidbody>();
+            Agent        = GetComponent<NavMeshAgent>();
+            Stats        = GetComponent<StatsController>();
+
+            Agent.stoppingDistance = 0f;
+            Agent.updateRotation   = false;
 
             _states = new MinionStateFactory(this);
         }
@@ -65,7 +62,6 @@ namespace AI
         private void OnEnable()
         {
             CurrentWaypointIndex = 0;
-            Velocity             = transform.forward * MaxSpeed;
             CurrentTarget        = null;
 
             _currentState = _states.Move();
@@ -85,14 +81,14 @@ namespace AI
 
         private void Update()
         {
-            if(!RealtimeView.isOwnedLocallySelf || !SyncComp.IsActive)
+            if(!RealtimeView.isOwnedLocallySelf || !SyncComp.IsActive || !Stats.IsInitialized)
                 return;
 
-            // Havuzdan yeni çıktığında takımına göre başlangıç noktasını ayarla
             if(!_isRouteInitialized && SyncComp.Team != Team.Neutral)
             {
                 CurrentWaypointIndex = SyncComp.Team == Team.Red ? WaypointService.GetWaypointCount(SyncComp.CurrentLane) - 1 : 0;
                 _isRouteInitialized  = true;
+                Agent.speed          = Stats.MoveSpeed.Value;
             }
 
             _currentState?.UpdateState();
@@ -111,13 +107,32 @@ namespace AI
                 SwitchState(_states.Dead());
         }
 
+        public void ResetBrain()
+        {
+            _isRouteInitialized = false;
+            CurrentTarget       = null;
+            IsReturningToLane   = false;
+            LeashAnchor         = transform.position;
+
+            var col = GetComponent<Collider>();
+            col.enabled = true;
+
+            Agent.enabled = true;
+            if(Stats.IsInitialized)
+                Agent.speed = Stats.MoveSpeed.Value;
+
+            if(Agent.isOnNavMesh)
+                Agent.isStopped = false;
+
+            SwitchState(_states.Move());
+        }
+
         private void OnDrawGizmosSelected()
         {
-            Gizmos.color = new Color(1, 0, 0, 0.3f);
-            Gizmos.DrawSphere(transform.position, SeparationRadius);
-
             Gizmos.color = new Color(0, 1, 0, 0.1f);
-            Gizmos.DrawSphere(transform.position, DetectionRadius);
+
+            float radius = Stats != null && Stats.IsInitialized ? Stats.DetectionRadius : 15f;
+            Gizmos.DrawSphere(transform.position, radius);
         }
     }
 }

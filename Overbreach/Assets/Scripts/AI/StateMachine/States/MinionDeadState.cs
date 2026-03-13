@@ -6,19 +6,19 @@ namespace AI.StateMachine.States
 {
     public class MinionDeadState : MinionState
     {
-        public MinionDeadState(MinionAIBrain currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
+        public MinionDeadState(MinionAICore currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
         {
         }
 
         public override void EnterState()
         {
-            _ctx.Velocity = Vector3.zero;
             _ctx.SyncComp.SetState(MinionStateEnum.Dead);
 
-            var col = _ctx.GetComponent<Collider>();
-            col.enabled = false;
-            var rb = _ctx.Rb;
-            rb.useGravity = false;
+            var col                     = _ctx.GetComponent<Collider>();
+            if(col != null) col.enabled = false;
+
+            // Cesedin diğer minyonları engellememesi için Agent tamamen kapatılır
+            if(_ctx.Agent.isActiveAndEnabled) _ctx.Agent.enabled = false;
 
             if(_ctx.RealtimeView.isOwnedLocallySelf)
                 ReturnToPoolDelayAsync().Forget();
@@ -26,7 +26,6 @@ namespace AI.StateMachine.States
 
         private async UniTaskVoid ReturnToPoolDelayAsync()
         {
-            // Ölüm animasyonu için 3 saniye bekle
             await UniTask.Delay(3000);
 
             var pool = Object.FindAnyObjectByType<MinionPool>();
@@ -42,8 +41,6 @@ namespace AI.StateMachine.States
         }
         public override void ExitState()
         {
-            var rb = _ctx.Rb;
-            rb.useGravity = true;
         }
         public override void CheckSwitchStates()
         {

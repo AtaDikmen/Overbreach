@@ -796,6 +796,7 @@ GameObject:
   - component: {fileID: 2669639034186705214}
   - component: {fileID: -7825351667506905932}
   - component: {fileID: 865050898816612679}
+  - component: {fileID: 3984363205717812264}
   m_Layer: 7
   m_Name: RangedMinion
   m_TagString: Untagged
@@ -842,7 +843,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 0
@@ -967,18 +968,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   MaxSpeed: 3.5
-  MaxForce: 5
   WaypointThreshold: 1
-  SeparationRadius: 1.2
-  SeparationWeight: 3
-  DetectionRadius: 8
+  DetectionRadius: 12
   AttackRange: 8
+  MaxChaseDistance: 12
   TargetLayer:
     serializedVersion: 2
     m_Bits: 392
-  MinionLayer:
-    serializedVersion: 2
-    m_Bits: 128
 --- !u!114 &1724958745293650675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1051,6 +1047,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6823739b0ef24bc2a562ca8041de98b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!195 &3984363205717812264
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2378669680232637074}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.3
+  m_Speed: 3.5
+  m_Acceleration: 20
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 0
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!1 &2436550947741484822
 GameObject:
   m_ObjectHideFlags: 0

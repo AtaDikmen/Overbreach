@@ -28,14 +28,14 @@ namespace AI
         private RealtimeView      _realtimeView;
         private CombatBroadcaster _broadcaster;
         private StatsController   _stats;
-        private MinionAIBrain     _brain;
+        private MinionAICore     _core;
 
         private void Awake()
         {
             _realtimeView = GetComponent<RealtimeView>();
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _stats        = GetComponent<StatsController>();
-            _brain        = GetComponent<MinionAIBrain>();
+            _core        = GetComponent<MinionAICore>();
         }
 
         /// <summary>
@@ -44,9 +44,9 @@ namespace AI
         /// </summary>
         public void ExecuteAttack()
         {
-            if(_brain.CurrentTarget == null) return;
+            if(_core.CurrentTarget == null) return;
 
-            var targetHealth = _brain.CurrentTarget.GetComponentInParent<HealthController>();
+            var targetHealth = _core.CurrentTarget.GetComponentInParent<HealthController>();
             if(targetHealth == null || targetHealth.EntityID == 0 || targetHealth.IsDead) return;
 
             float damageAmount = _stats.Damage?.Value ?? 10f;
@@ -77,7 +77,7 @@ namespace AI
 
                     // Mermiye otorite bilgisini veriyoruz. 
                     // İstemcilerdeki (Client) mermiler sadece uçup patlayacak, Host'taki mermi çarpınca Broadcast yapacak.
-                    proj.Initialize(_brain.CurrentTarget, targetHealth.EntityID, damageAmount, _broadcaster, isHost);
+                    proj.Initialize(_core.CurrentTarget, targetHealth.EntityID, damageAmount, _broadcaster, isHost);
                 }
                 else
                     Debug.LogWarning("Menzilli minyon için Projectile Prefab veya Spawn Point atanmamış!");

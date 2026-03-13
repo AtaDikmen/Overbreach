@@ -28,6 +28,7 @@ namespace AI
             {
                 // SyncComp üzerinden durum değişimlerini dinle
                 minionSync.OnStateChanged += HandleStateChanged;
+                HandleStateChanged(minionSync.CurrentStateEnum);
             }
         }
 

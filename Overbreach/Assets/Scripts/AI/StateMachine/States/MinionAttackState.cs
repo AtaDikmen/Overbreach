@@ -6,16 +6,19 @@ namespace AI.StateMachine.States
 {
     public class MinionAttackState : MinionState
     {
-        public MinionAttackState(MinionAIBrain currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
+        public MinionAttackState(MinionAICore currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
         {
         }
 
         public override void EnterState()
         {
-            _ctx.Velocity          = Vector3.zero;
-            _ctx.Rb.linearVelocity = Vector3.zero;
-            _ctx.Rb.constraints    = RigidbodyConstraints.FreezeAll;
             _ctx.SyncComp.SetState(MinionStateEnum.Attacking);
+
+            if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
+            {
+                _ctx.Agent.isStopped = true;
+                _ctx.Agent.velocity  = Vector3.zero;
+            }
         }
 
         public override void UpdateState()
@@ -34,11 +37,9 @@ namespace AI.StateMachine.States
                 return;
             }
 
-            // YÜZEYE UZAKLIK KONTROLÜ
             float distanceToSurface = GetDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
 
-            // Hysteresis: Saldırı menzilinden 0.5f fazla uzaklaşırsa kovalamaya dön
-            if(distanceToSurface > _ctx.AttackRange + 0.5f)
+            if(distanceToSurface > _ctx.Stats.AttackRange + 0.5f)
             {
                 SwitchState(_factory.Move());
                 return;
@@ -66,8 +67,8 @@ namespace AI.StateMachine.States
 
         public override void ExitState()
         {
-            _ctx.Rb.constraints    = RigidbodyConstraints.FreezeRotation; // Kilitleri aç
-            _ctx.Rb.linearVelocity = Vector3.zero;                        // Eski ivme kalmasın
+            if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
+                _ctx.Agent.isStopped = false;
         }
 
         public override void CheckSwitchStates()

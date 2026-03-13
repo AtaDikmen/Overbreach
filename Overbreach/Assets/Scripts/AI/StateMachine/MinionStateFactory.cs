@@ -4,14 +4,14 @@ namespace AI.StateMachine
 {
     public class MinionStateFactory
     {
-        private readonly MinionAIBrain _context;
+        private readonly MinionAICore _context;
 
         private MinionState _moveState;
         private MinionState _attackState;
         private MinionState _idleState;
         private MinionState _deadState;
 
-        public MinionStateFactory(MinionAIBrain currentContext)
+        public MinionStateFactory(MinionAICore currentContext)
         {
             _context = currentContext;
         }

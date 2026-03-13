@@ -1,3 +1,4 @@
+using Core.Data;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using VContainer;
@@ -11,8 +12,10 @@ namespace AI
     {
         [Header("Wave Settings")]
         [SerializeField] private float spawnInterval = 2f;
-        [SerializeField] private float healthMelee  = 150f;
-        [SerializeField] private float healthRanged = 80f;
+
+        [Header("Minion Data")]
+        [SerializeField] private MinionData meleeMinionData;
+        [SerializeField] private MinionData rangedMinionData;
 
         private MinionPool       _minionPool;
         private Realtime         _realtime;
@@ -55,15 +58,15 @@ namespace AI
 
             for(int i = 0; i < 3; i++)
             {
-                _minionPool.SpawnMinion(MinionType.Melee, Team.Blue, lane, blueSpawnPos, healthMelee);
-                _minionPool.SpawnMinion(MinionType.Melee, Team.Red, lane, redSpawnPos, healthMelee);
+                _minionPool.SpawnMinion(MinionType.Melee, Team.Blue, lane, blueSpawnPos, meleeMinionData);
+                _minionPool.SpawnMinion(MinionType.Melee, Team.Red, lane, redSpawnPos, meleeMinionData);
                 await UniTask.Delay(System.TimeSpan.FromSeconds(spawnInterval));
             }
 
             for(int i = 0; i < 3; i++)
             {
-                _minionPool.SpawnMinion(MinionType.Ranged, Team.Blue, lane, blueSpawnPos, healthRanged);
-                _minionPool.SpawnMinion(MinionType.Ranged, Team.Red, lane, redSpawnPos, healthRanged);
+                _minionPool.SpawnMinion(MinionType.Ranged, Team.Blue, lane, blueSpawnPos, rangedMinionData);
+                _minionPool.SpawnMinion(MinionType.Ranged, Team.Red, lane, redSpawnPos, rangedMinionData);
                 await UniTask.Delay(System.TimeSpan.FromSeconds(spawnInterval));
             }
         }

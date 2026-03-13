@@ -2,10 +2,10 @@ namespace AI.StateMachine
 {
     public abstract class MinionState
     {
-        protected MinionAIBrain _ctx;
+        protected MinionAICore _ctx;
         protected MinionStateFactory     _factory;
 
-        public MinionState(MinionAIBrain currentContext, MinionStateFactory stateFactory)
+        public MinionState(MinionAICore currentContext, MinionStateFactory stateFactory)
         {
             _ctx     = currentContext;
             _factory = stateFactory;

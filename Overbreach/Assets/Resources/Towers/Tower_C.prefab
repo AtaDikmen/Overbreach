@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6010161944688438349}
   - component: {fileID: 607995462833720568}
   - component: {fileID: 7145905358655346940}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enterance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -97,7 +97,7 @@ GameObject:
   - component: {fileID: 2874443098898939526}
   - component: {fileID: 82282205280247809}
   - component: {fileID: 6225657854912719633}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Woods
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -191,7 +191,8 @@ GameObject:
   - component: {fileID: 5208026475433480037}
   - component: {fileID: 8264447573654339594}
   - component: {fileID: 8735159904004672515}
-  m_Layer: 0
+  - component: {fileID: 8297161167472248473}
+  m_Layer: 8
   m_Name: Tower_C
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -404,7 +405,19 @@ MonoBehaviour:
   redTeamMaterial: {fileID: 2100000, guid: b2eba2cce53d7294db55390045017ca8, type: 2}
   enemyLayer:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 136
+--- !u!114 &8297161167472248473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878335293630450731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6823739b0ef24bc2a562ca8041de98b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2607378912466696546
 GameObject:
   m_ObjectHideFlags: 0
@@ -416,7 +429,7 @@ GameObject:
   - component: {fileID: 657832208496889150}
   - component: {fileID: 6566158019251470085}
   - component: {fileID: 8468774087828406234}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: FirePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -502,7 +515,7 @@ GameObject:
   - component: {fileID: 1745032884711752248}
   - component: {fileID: 6953759009467704975}
   - component: {fileID: 6394141611726031750}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Banners
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -588,7 +601,7 @@ GameObject:
   - component: {fileID: 7031047289455315255}
   - component: {fileID: 74277905604092186}
   - component: {fileID: 7582802115355576056}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Walls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -674,7 +687,7 @@ GameObject:
   - component: {fileID: 4056721647131352953}
   - component: {fileID: 6116219852573347947}
   - component: {fileID: 6499736836970231071}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Crystal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -760,7 +773,7 @@ GameObject:
   - component: {fileID: 4793821326898517428}
   - component: {fileID: 3853972720098081882}
   - component: {fileID: 8185356056730731909}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Blocks
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -5,6 +5,7 @@ using Character.Network;
 using Core;
 using Core.Data;
 using Enums;
+using Interfaces;
 using Normal.Realtime;
 using Stats;
 using UnityEngine;
@@ -143,10 +144,9 @@ namespace TowerSystem
                 var hitCollider = _hitResults[i];
                 if(hitCollider.transform == transform) continue;
 
-                if(hitCollider.TryGetComponent(out HealthController targetHealth))
+                var targetHealth = hitCollider.GetComponentInParent<HealthController>();
+                if(targetHealth != null && !targetHealth.IsDead)
                 {
-                    if(targetHealth.IsDead) continue;
-
                     if(IsEnemy(hitCollider.transform))
                     {
                         float dist = Vector3.Distance(transform.position, hitCollider.transform.position);
@@ -164,19 +164,23 @@ namespace TowerSystem
 
         private bool IsEnemy(Transform target)
         {
-            if(target.TryGetComponent(out PlayerNetworkData playerNet))
-                return playerNet.Team != _myTeam;
+            var teamable = target.GetComponentInParent<ITeamable>();
+            if(teamable != null)
+                return teamable.Team != Team.Neutral && teamable.Team != _myTeam;
 
             return false;
         }
 
         private bool IsValidTarget(Transform target)
         {
-            if(target == null) return false;
+            if(target == null)
+                return false;
 
-            if(target.TryGetComponent(out HealthController health) && health.IsDead) return false;
+            if(target.TryGetComponent(out HealthController health) && health.IsDead)
+                return false;
 
-            if(Vector3.Distance(transform.position, target.position) > _attackRange) return false;
+            if(Vector3.Distance(transform.position, target.position) > _attackRange)
+                return false;
 
             return true;
         }

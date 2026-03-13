@@ -9,14 +9,28 @@ namespace AI.StateMachine.States
     {
         private readonly Collider[] _nearbyTargets = new Collider[15];
 
-        public MinionMoveState(MinionAIBrain currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
+        private          Vector3 _lastDestination;
+        private readonly float   _destinationUpdateThreshold = 0.5f;
+
+        public MinionMoveState(MinionAICore currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
         {
         }
 
         public override void EnterState()
         {
-            _ctx.Velocity = Vector3.zero;
             _ctx.SyncComp.SetState(MinionStateEnum.Walking);
+
+            if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
+            {
+                _ctx.Agent.isStopped = false;
+                _lastDestination     = Vector3.positiveInfinity;
+            }
+
+            // State'e girdiğinde hedef yoksa, doğrudan ileriye (Yeşil Çizgiye) rotayı ayarla
+            if(_ctx.CurrentTarget == null)
+            {
+                RecalculateNextWaypoint();
+            }
         }
 
         public override void UpdateState()
@@ -27,19 +41,37 @@ namespace AI.StateMachine.States
             {
                 float distanceToSurface = GetDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
 
-                if(distanceToSurface <= _ctx.AttackRange)
+                if(distanceToSurface <= _ctx.Stats.AttackRange)
+                {
                     SwitchState(_factory.Attack());
+                    return;
+                }
+
+                // TASMA (LEASH) KOPMASI: Minyon koridordan çok fazla uzaklaştıysa
+                if(Vector3.Distance(_ctx.transform.position, _ctx.LeashAnchor) > _ctx.Stats.MaxChaseDistance)
+                {
+                    // Düşmanı bırak ve sadece İLERİ (koridordaki yeni noktana) yürü.
+                    // Asla geriye veya LeashAnchor'a yürüme!
+                    _ctx.CurrentTarget = null;
+                    RecalculateNextWaypoint();
+                }
                 else
-                    CalculateAndApplySteering(true);
+                {
+                    MoveTowards(_ctx.CurrentTarget.position);
+                }
             }
             else
-                CalculateAndApplySteering(false);
+            {
+                MoveAlongWaypoints();
+            }
+
+            HandleSmoothRotation();
         }
 
         public override void ExitState()
         {
-            _ctx.Velocity          = Vector3.zero;
-            _ctx.Rb.linearVelocity = Vector3.zero;
+            if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
+                _ctx.Agent.isStopped = true;
         }
 
         public override void CheckSwitchStates()
@@ -52,7 +84,7 @@ namespace AI.StateMachine.States
             if(targetCol != null)
             {
                 Vector3 closestPoint = targetCol.ClosestPoint(me.position);
-                closestPoint.y = me.position.y; // Yükseklik farkını yoksay
+                closestPoint.y = me.position.y;
                 return Vector3.Distance(me.position, closestPoint);
             }
             return Vector3.Distance(me.position, target.position);
@@ -63,13 +95,21 @@ namespace AI.StateMachine.States
             if(_ctx.CurrentTarget != null)
             {
                 var health = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
-                if(health == null || health.IsDead || Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position) > _ctx.DetectionRadius)
+                // Hedef öldü veya menzilden çıktı
+                if(health == null || health.IsDead || Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position) > _ctx.Stats.DetectionRadius)
+                {
+                    // Savaş bitti! Sadece ileri (Yeşil Çizgiye) rotayı hesapla. Başka hiçbir şeye karışma.
                     _ctx.CurrentTarget = null;
-                else
+                    RecalculateNextWaypoint();
                     return;
+                }
+                else
+                {
+                    return; // Hedef hala geçerli
+                }
             }
 
-            int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer);
+            int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.Stats.DetectionRadius, _nearbyTargets, _ctx.TargetLayer);
             float     closestDist = Mathf.Infinity;
             Transform bestTarget  = null;
             Team      myTeam      = _ctx.SyncComp.Team;
@@ -98,115 +138,123 @@ namespace AI.StateMachine.States
             _ctx.CurrentTarget = bestTarget;
         }
 
-        private void CalculateAndApplySteering(bool isChasingTarget)
+        private void RecalculateNextWaypoint()
         {
             if(_ctx.WaypointService == null) return;
-            Vector3 totalSteeringForce = Vector3.zero;
 
-            if(isChasingTarget && _ctx.CurrentTarget != null)
-            {
-                Vector3 desiredPosition = _ctx.CurrentTarget.position;
-                desiredPosition.y = _ctx.transform.position.y;
-                Vector3 desiredVelocity = (desiredPosition - _ctx.transform.position).normalized * _ctx.MaxSpeed;
-                totalSteeringForce += (desiredVelocity - _ctx.Velocity);
-            }
-            else
-            {
-                int      step           = _ctx.SyncComp.Team == Team.Red ? -1 : 1;
-                Vector3? targetWaypoint = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex);
+            int count = _ctx.WaypointService.GetWaypointCount(_ctx.SyncComp.CurrentLane);
+            if(count == 0) return;
 
-                if(targetWaypoint.HasValue)
+            int step     = _ctx.SyncComp.Team == Team.Red ? -1 : 1;
+            int oldIndex = _ctx.CurrentWaypointIndex;
+
+            float minDistance  = float.MaxValue;
+            int   closestIndex = oldIndex;
+
+            // En yakın noktayı bul
+            for(int i = 0; i < count; i++)
+            {
+                Vector3? wp = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, i);
+                if(wp.HasValue)
                 {
-                    Vector3 desiredPosition = targetWaypoint.Value;
-                    desiredPosition.y = _ctx.transform.position.y;
-
-                    if(Vector3.Distance(_ctx.transform.position, desiredPosition) < _ctx.WaypointThreshold)
+                    float dist = Vector3.Distance(_ctx.transform.position, wp.Value);
+                    if(dist < minDistance)
                     {
-                        bool isLastNode = (step == 1 && _ctx.WaypointService.IsLastWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex)) ||
-                                          (step == -1 && _ctx.CurrentWaypointIndex == 0);
-
-                        if(isLastNode)
-                        {
-                            SwitchState(_factory.Idle());
-                            return;
-                        }
-                        else _ctx.CurrentWaypointIndex += step;
+                        minDistance  = dist;
+                        closestIndex = i;
                     }
-
-                    Vector3 desiredVelocity = (desiredPosition - _ctx.transform.position).normalized * _ctx.MaxSpeed;
-                    totalSteeringForce += (desiredVelocity - _ctx.Velocity);
                 }
             }
 
-            totalSteeringForce += Separate() * _ctx.SeparationWeight;
+            Vector3? closestWp = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, closestIndex);
+            Vector3? nextWp    = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, closestIndex + step);
 
-            totalSteeringForce =  Vector3.ClampMagnitude(totalSteeringForce, _ctx.MaxForce);
-            _ctx.Velocity      += totalSteeringForce * Time.deltaTime;
-            _ctx.Velocity      =  Vector3.ClampMagnitude(_ctx.Velocity, _ctx.MaxSpeed);
+            int finalIndex = closestIndex;
 
-            Vector3 finalVelocity = _ctx.Velocity;
-            finalVelocity.y        = _ctx.Rb.linearVelocity.y;
-            _ctx.Rb.linearVelocity = finalVelocity;
-
-            // --- YÜZÜNÜ DÖNME MANTIĞI (DÜZELTİLDİ) ---
-            Vector3 lookDir = _ctx.Velocity;
-
-            // Eğer kovalıyorsak HIZIMIZA DEĞİL, HEDEFE DOĞRU BAK! (Dönme/Dans etme sorununu çözer)
-            if(isChasingTarget && _ctx.CurrentTarget != null)
+            if(closestWp.HasValue && nextWp.HasValue)
             {
-                lookDir = _ctx.CurrentTarget.position - _ctx.transform.position;
+                Vector3 flatCurrent = closestWp.Value;
+                flatCurrent.y = 0;
+                Vector3 flatNext = nextWp.Value;
+                flatNext.y = 0;
+                Vector3 flatMe = _ctx.transform.position;
+                flatMe.y = 0;
+
+                Vector3 dirToNext = (flatNext - flatCurrent).normalized;
+                Vector3 dirToMe   = (flatMe - flatCurrent).normalized;
+
+                if(Vector3.Dot(dirToNext, dirToMe) > 0)
+                {
+                    finalIndex = closestIndex + step;
+
+                    if(finalIndex >= count) finalIndex = count - 1;
+                    if(finalIndex < 0) finalIndex      = 0;
+                }
             }
 
-            lookDir.y = 0;
-            if(lookDir.sqrMagnitude > 0.01f)
+            _ctx.CurrentWaypointIndex = finalIndex;
+            _lastDestination          = Vector3.positiveInfinity;
+        }
+
+        private void MoveTowards(Vector3 targetPosition)
+        {
+            if(!_ctx.Agent.isActiveAndEnabled || !_ctx.Agent.isOnNavMesh) return;
+
+            if(Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold))
             {
-                _ctx.transform.rotation = Quaternion.Slerp(_ctx.transform.rotation, Quaternion.LookRotation(lookDir.normalized), Time.deltaTime * 12f);
+                _ctx.Agent.SetDestination(targetPosition);
+                _lastDestination = targetPosition;
+            }
+
+            _ctx.Agent.speed = _ctx.Stats.MoveSpeed.Value;
+        }
+
+        private void MoveAlongWaypoints()
+        {
+            if(_ctx.WaypointService == null) return;
+
+            // Çapayı peşinden sürüklemeye devam et (Ormana çok saparlarsa tasmanın kopması için lazım)
+            _ctx.LeashAnchor = _ctx.transform.position;
+
+            int      step           = _ctx.SyncComp.Team == Team.Red ? -1 : 1;
+            Vector3? targetWaypoint = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex);
+
+            if(targetWaypoint.HasValue)
+            {
+                Vector3 desiredPosition = targetWaypoint.Value;
+                desiredPosition.y = _ctx.transform.position.y;
+
+                if(Vector3.Distance(_ctx.transform.position, desiredPosition) < _ctx.WaypointThreshold)
+                {
+                    bool isLastNode = (step == 1 && _ctx.WaypointService.IsLastWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex)) ||
+                                      (step == -1 && _ctx.CurrentWaypointIndex == 0);
+
+                    if(isLastNode)
+                    {
+                        SwitchState(_factory.Idle());
+                        return;
+                    }
+
+                    _ctx.CurrentWaypointIndex += step;
+                    _lastDestination          =  Vector3.positiveInfinity;
+                }
+
+                MoveTowards(desiredPosition);
             }
         }
 
-        private Vector3 Separate()
+        private void HandleSmoothRotation()
         {
-            Vector3 steeringForce = Vector3.zero;
-            int     count         = 0;
+            if(!_ctx.Agent.isActiveAndEnabled) return;
 
-            int hitCount = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.SeparationRadius, _ctx.NearbyMinions, _ctx.MinionLayer);
+            Vector3 lookDir = _ctx.Agent.desiredVelocity;
 
-            for(int i = 0; i < hitCount; i++)
-            {
-                Collider otherMinion = _ctx.NearbyMinions[i];
-                if(otherMinion.transform.root == _ctx.transform.root) continue;
+            if(_ctx.CurrentTarget != null)
+                lookDir = _ctx.CurrentTarget.position - _ctx.transform.position;
 
-                Vector3 directionAwayFromNeighbor = _ctx.transform.position - otherMinion.transform.position;
-                directionAwayFromNeighbor.y = 0;
-                float distance = directionAwayFromNeighbor.magnitude;
-
-                if(distance > 0 && distance < _ctx.SeparationRadius)
-                {
-                    Vector3 awayDir = directionAwayFromNeighbor.normalized;
-
-                    float dotProduct = Vector3.Dot(_ctx.transform.forward, -awayDir);
-                    if(dotProduct > 0.5f)
-                    {
-                        Vector3 rightVector = Vector3.Cross(Vector3.up, -awayDir).normalized;
-                        float   side        = (_ctx.gameObject.GetInstanceID() % 2 == 0) ? 1f : -1f;
-
-                        // YANLARA KAYMA KUVVETİ DÜŞÜRÜLDÜ (2.5f -> 1.5f) Geniş çember çizmemeleri için
-                        awayDir = (awayDir + rightVector * (side * 1.5f)).normalized;
-                    }
-
-                    steeringForce += awayDir / distance;
-                    count++;
-                }
-            }
-
-            if(count > 0)
-            {
-                steeringForce /= count;
-                steeringForce =  steeringForce.normalized * _ctx.MaxSpeed;
-                steeringForce -= _ctx.Velocity;
-            }
-
-            return steeringForce;
+            lookDir.y = 0;
+            if(lookDir.sqrMagnitude > 0.01f)
+                _ctx.transform.rotation = Quaternion.Slerp(_ctx.transform.rotation, Quaternion.LookRotation(lookDir.normalized), Time.deltaTime * 12f);
         }
     }
 }
