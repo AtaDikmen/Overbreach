@@ -696,11 +696,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 943856bb9f954d23955ef579e409917e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MaxSpeed: 3.5
-  WaypointThreshold: 1
-  DetectionRadius: 8
-  AttackRange: 1.5
-  MaxChaseDistance: 12
+  WaypointThreshold: 3
   TargetLayer:
     serializedVersion: 2
     m_Bits: 392
@@ -783,7 +779,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2854105776334033976}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 0.3
   m_Speed: 3.5

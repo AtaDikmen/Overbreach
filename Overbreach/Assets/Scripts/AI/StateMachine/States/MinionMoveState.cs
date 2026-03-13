@@ -224,7 +224,17 @@ namespace AI.StateMachine.States
                 Vector3 desiredPosition = targetWaypoint.Value;
                 desiredPosition.y = _ctx.transform.position.y;
 
-                if(Vector3.Distance(_ctx.transform.position, desiredPosition) < _ctx.WaypointThreshold)
+                float distanceToWaypoint = Vector3.Distance(_ctx.transform.position, desiredPosition);
+
+                // 1. KONTROL: Fiziksel olarak yeterince yaklaştı mı? (Threshold)
+                bool reachedByDistance = distanceToWaypoint < _ctx.WaypointThreshold;
+
+                // 2. KONTROL : Nokta NavMesh'in dışındaysa ama minyon gidebileceği en uç sınıra kadar dayandıysa kabul et!
+                bool reachedByNavMesh = !_ctx.Agent.pathPending &&
+                                        _ctx.Agent.hasPath &&
+                                        _ctx.Agent.remainingDistance <= _ctx.WaypointThreshold;
+
+                if(reachedByDistance || reachedByNavMesh)
                 {
                     bool isLastNode = (step == 1 && _ctx.WaypointService.IsLastWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex)) ||
                                       (step == -1 && _ctx.CurrentWaypointIndex == 0);

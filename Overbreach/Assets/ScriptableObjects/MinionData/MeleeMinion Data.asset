@@ -18,7 +18,7 @@ MonoBehaviour:
   MaxHealth: 100
   BaseDamage: 10
   BaseAttackSpeed: 1
-  BaseMoveSpeed: 3.5
+  BaseMoveSpeed: 5
   BaseArmor: 0
   AttackRange: 2
   DetectionRadius: 12
