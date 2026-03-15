@@ -9838,6 +9838,9 @@ MonoBehaviour:
   damageMultiplier: 3
   hitVfxType: 5
   explosionRadius: 3
+  damageLayer:
+    serializedVersion: 2
+    m_Bits: 392
 --- !u!1 &4420333361218833014
 GameObject:
   m_ObjectHideFlags: 0

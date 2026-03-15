@@ -4,13 +4,10 @@ namespace Character.StateMachine.States
 {
     public class AirState : CharacterState
     {
-        // Cache
-        private Transform _camTransform;
-
-        // Rotasyon (Grounded ile aynı hissiyat için)
-        private       float _targetRotationY;
-        private       float _rotationVelocity;
-        private const float ROTATION_SMOOTH_TIME = 0.05f;
+        private       Transform _camTransform;
+        private       float     _targetRotationY;
+        private       float     _rotationVelocity;
+        private const float     ROTATION_SMOOTH_TIME = 0.05f;
 
         public AirState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
@@ -26,7 +23,6 @@ namespace Character.StateMachine.States
         public override void UpdateState()
         {
             CheckSwitchStates();
-
             ApplyGravity();
             HandleRotation();
             HandleAirMovement();
@@ -46,8 +42,12 @@ namespace Character.StateMachine.States
 
         private void ApplyGravity()
         {
+            // Eğer karakter aşağı düşüyorsa yerçekimini çok hafif artırırız (Daha tok bir düşüş için)
+            // Zıplarken (y > 0) ise 1.0f oranında yerçekimi yer. Bu sayede fizik tutarlı olur.
+            float fallMultiplier = _ctx.CurrentMovement.y < 0 ? 1.5f : 1.0f;
+
             float previousY = _ctx.CurrentMovement.y;
-            float newY      = previousY + (_ctx.Gravity * 2.5f * Time.deltaTime);
+            float newY      = previousY + (_ctx.Gravity * fallMultiplier * Time.deltaTime);
             newY = Mathf.Clamp(newY, -50f, 50f);
 
             _ctx.CurrentMovement = new Vector3(_ctx.CurrentMovement.x, newY, _ctx.CurrentMovement.z);
@@ -73,23 +73,19 @@ namespace Character.StateMachine.States
         private void HandleAirMovement()
         {
             float airControl = 0.6f;
+            var   inputDir   = _ctx.CurrentMovementInput;
 
-            float inputX = _ctx.CurrentMovementInput.x;
-            float inputY = _ctx.CurrentMovementInput.y;
+            // Havadayken de IsMoving durumunu güncelle ki inerken doğru blend'i yapsın
+            _ctx.Animator.SetBool(_ctx.AnimIDIsMoving, inputDir.sqrMagnitude > 0.01f);
 
-            float targetSpeed                    = _ctx.MoveSpeed;
-            if(_ctx.IsSprintPressed) targetSpeed = _ctx.SprintSpeed;
-
-            Vector3 moveDir = (_ctx.transform.forward * inputY) + (_ctx.transform.right * inputX);
-
+            var moveDir = (_ctx.transform.forward * inputDir.y) + (_ctx.transform.right * inputDir.x);
             if(moveDir.sqrMagnitude > 1f) moveDir.Normalize();
 
-            Vector3 currentHorizontal = new Vector3(_ctx.CurrentMovement.x, 0, _ctx.CurrentMovement.z);
+            float targetSpeed       = _ctx.MoveSpeed;
+            var   currentHorizontal = new Vector3(_ctx.CurrentMovement.x, 0, _ctx.CurrentMovement.z);
+            var   targetHorizontal  = moveDir * (targetSpeed * airControl);
 
-            Vector3 targetHorizontal = moveDir * (targetSpeed * airControl);
-
-            Vector3 newHorizontal = Vector3.MoveTowards(currentHorizontal, targetHorizontal, 15f * Time.deltaTime);
-
+            var newHorizontal = Vector3.MoveTowards(currentHorizontal, targetHorizontal, 15f * Time.deltaTime);
             _ctx.CurrentMovement = new Vector3(newHorizontal.x, _ctx.CurrentMovement.y, newHorizontal.z);
 
             _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
@@ -98,9 +94,6 @@ namespace Character.StateMachine.States
         private void UpdateAnimator()
         {
             _ctx.Animator.SetFloat(_ctx.AnimIDVerticalVelocity, _ctx.CurrentMovement.y);
-
-            // Havada strafe animasyonu yoksa (blend tree) buraları güncellemek gerekmeyebilir
-            // ama iniş anında ayakların doğru durması için inputları besleyebiliriz.
         }
     }
 }

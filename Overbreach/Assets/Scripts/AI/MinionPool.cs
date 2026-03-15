@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Character;
 using Classes;
+using Core;
 using Core.Data;
 using Cysharp.Threading.Tasks;
 using Enums;
@@ -8,6 +9,7 @@ using Normal.Realtime;
 using Stats;
 using UnityEngine;
 using VContainer;
+using VContainer.Unity;
 
 namespace AI
 {
@@ -17,6 +19,7 @@ namespace AI
         [SerializeField] private List<MinionPoolConfig> poolConfigs;
 
         private Realtime _realtime;
+        private bool     _isPrewarmed = false;
 
         private readonly Dictionary<MinionType, Queue<GameObject>> _pools = new Dictionary<MinionType, Queue<GameObject>>();
 
@@ -26,21 +29,20 @@ namespace AI
             _realtime = realtime;
         }
 
-        private void OnEnable()
+        private void Start()
         {
-            if(_realtime != null)
-                _realtime.didConnectToRoom += OnConnectedToRoom;
-        }
+            // KORUMA 1: Eğer VContainer Inject edemediyse manuel olarak zorla alalım.
+            if(_realtime == null)
+            {
+                var scope = LifetimeScope.Find<GameLifetimeScope>();
+                if(scope != null && scope.Container != null)
+                {
+                    scope.Container.Inject(this);
+                }
+            }
 
-        private void OnDisable()
-        {
-            if(_realtime != null)
-                _realtime.didConnectToRoom -= OnConnectedToRoom;
-        }
-
-        private void OnConnectedToRoom(Realtime realtime)
-        {
-            if(_realtime.clientID == 0)
+            // Eğer bağlıysak ve Master Client (Host) isek doğrudan havuzu doldurmaya başla.
+            if(_realtime != null && _realtime.connected && _realtime.clientID == 0)
                 PrewarmPoolsAsync().Forget();
         }
 
@@ -64,11 +66,18 @@ namespace AI
                     if(i % 3 == 0) await UniTask.Yield(PlayerLoopTiming.Update);
                 }
             }
+            _isPrewarmed = true;
             Debug.Log("<color=green>[MinionPool]</color> Tüm minyon tipleri havuza eklendi.");
         }
 
         public GameObject SpawnMinion(MinionType type, Team team, LaneType lane, Vector3 spawnPosition, MinionData data)
         {
+            if (_realtime == null) 
+            {
+                Debug.LogError("[MinionPool] Realtime referansı bulunamadı!");
+                return null;
+            }
+            
             if(_realtime.clientID != 0) return null;
 
             if(!_pools.ContainsKey(type))

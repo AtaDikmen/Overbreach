@@ -4,20 +4,19 @@ namespace Character.StateMachine.States
 {
     public class GroundedState : CharacterState
     {
-        private float _currentSpeedValuesX;
-        private float _currentSpeedValuesY;
-        private float _velocitySmoothingX;
-        private float _velocitySmoothingY;
+        private float _currentAnimX;
+        private float _currentAnimZ;
+        private float _animSmoothingX;
+        private float _animSmoothingZ;
 
         private       float _targetRotationY;
         private       float _rotationVelocity;
         private const float ROTATION_SMOOTH_TIME = 0.05f;
 
-        private float _fallTimeout = 0.15f;
-        private float _fallTimeoutDelta;
+        private readonly float _fallTimeout = 0.15f;
+        private          float _fallTimeoutDelta;
 
         private Vector3   _cachedMoveDir;
-        private Vector3   _cachedFinalMovement;
         private Transform _camTransform;
 
         public GroundedState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
@@ -31,7 +30,6 @@ namespace Character.StateMachine.States
             _ctx.Animator.SetBool(_ctx.AnimIDIsGrounded, true);
             _ctx.Animator.SetBool(_ctx.AnimIDJump, false);
             _fallTimeoutDelta = _fallTimeout;
-
             SetVerticalVelocity(-2f);
         }
 
@@ -51,8 +49,8 @@ namespace Character.StateMachine.States
 
         public override void CheckSwitchStates()
         {
-            if (!_ctx.Controller.enabled) return;
-            
+            if(!_ctx.Controller.enabled) return;
+
             if(_ctx.ConsumeJumpInput())
             {
                 SwitchState(_factory.Jump());
@@ -60,9 +58,7 @@ namespace Character.StateMachine.States
             }
 
             if(_ctx.Controller.isGrounded)
-            {
                 _fallTimeoutDelta = _fallTimeout;
-            }
             else
             {
                 if(_fallTimeoutDelta >= 0.0f)
@@ -74,20 +70,19 @@ namespace Character.StateMachine.States
 
         private void HandleGravity()
         {
-            if(_ctx.CurrentMovement.y > -2.0f) SetVerticalVelocity(-2f);
+            // Yokuş aşağı inerken karakterin yere yapışması için (Stick to Ground) -10f uyguluyoruz.
+            // Sadece Y ekseninde yukarı gitmiyorsa (örneğin ufak bir tepeye çıkmıyorsa) uygula.
+            if(_ctx.CurrentMovement.y <= 0.0f)
+                SetVerticalVelocity(-10f);
         }
 
         private void HandleRotation()
         {
             if(_camTransform == null) return;
 
-            // 1. Kameranın Y eksenindeki açısını al (Sağ/Sol bakış)
             float cameraYaw = _camTransform.eulerAngles.y;
-
-            // 2. Hedef açıyı belirle
             _targetRotationY = cameraYaw;
 
-            // 3. Karakterin açısını kameranın açısına yumuşakça eşitle
             float smoothRotation = Mathf.SmoothDampAngle(
                 _ctx.transform.eulerAngles.y,
                 _targetRotationY,
@@ -95,48 +90,53 @@ namespace Character.StateMachine.States
                 ROTATION_SMOOTH_TIME
             );
 
-            // 4. Dönüşü uygula
             _ctx.transform.rotation = Quaternion.Euler(0.0f, smoothRotation, 0.0f);
         }
 
         private void HandleLocomotion()
         {
-            if (!_ctx.Controller.enabled) return;
-            
-            float inputX = _ctx.CurrentMovementInput.x; // Strafe (A-D)
-            float inputY = _ctx.CurrentMovementInput.y; // Forward (W-S)
+            if(!_ctx.Controller.enabled) return;
 
-            // Hız Belirleme
-            float targetSpeed                                                      = _ctx.MoveSpeed;
-            if(_ctx.IsSprintPressed) targetSpeed                                   = _ctx.SprintSpeed;
-            if(Mathf.Abs(inputX) < 0.01f && Mathf.Abs(inputY) < 0.01f) targetSpeed = 0f;
+            // 1. Raw Input (Klavyeden gelen yön - WASD)
+            var  inputDir = _ctx.CurrentMovementInput;
+            bool isMoving = inputDir.sqrMagnitude > 0.01f; // Hareket kontrolü
 
-            // Animator Smoothing
-            _currentSpeedValuesX = Mathf.SmoothDamp(_currentSpeedValuesX, inputX, ref _velocitySmoothingX, 0.1f);
-            _currentSpeedValuesY = Mathf.SmoothDamp(_currentSpeedValuesY, inputY, ref _velocitySmoothingY, 0.1f);
+            if(isMoving && inputDir.sqrMagnitude > 1f)
+                inputDir.Normalize();
 
-            // Hareket Yönü Hesabı (Karakterin Dönüşüne Göre)
-            // Karakter zaten kamerayla aynı yöne döndüğü için (HandleRotation sayesinde):
-            // transform.forward = İleri (Kameranın baktığı yer)
-            // transform.right = Sağ
-            _cachedMoveDir = (_ctx.transform.forward * inputY) + (_ctx.transform.right * inputX);
+            // 2. Fiziksel Hareket Hesabı (Anlık MoveSpeed ile)
+            float currentMoveSpeed = _ctx.MoveSpeed;
+            if(!isMoving)
+                currentMoveSpeed = 0f;
 
-            if(_cachedMoveDir.sqrMagnitude > 1f) _cachedMoveDir.Normalize();
+            _cachedMoveDir = (_ctx.transform.forward * inputDir.y) + (_ctx.transform.right * inputDir.x);
 
-            _cachedFinalMovement = _cachedMoveDir * targetSpeed;
-
-            // Hareketi uygula (Y eksenini koru)
             _ctx.CurrentMovement = new Vector3(
-                _cachedFinalMovement.x,
+                _cachedMoveDir.x * currentMoveSpeed,
                 _ctx.CurrentMovement.y,
-                _cachedFinalMovement.z
+                _cachedMoveDir.z * currentMoveSpeed
             );
 
             _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
 
-            // Animator Parametreleri
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputX, _currentSpeedValuesX);
-            _ctx.Animator.SetFloat(_ctx.AnimIDInputZ, _currentSpeedValuesY);
+            // 3. Blend Tree Pozisyonu (SADECE INPUT İLE SÜRÜLÜR)
+            // Oyuncu W'ye tam basıyorsa (y=1), karakterin hızı ne olursa olsun Blend Tree (0, 1) Run noktasına gider.
+            float targetAnimX = inputDir.x;
+            float targetAnimZ = inputDir.y;
+
+            _currentAnimX = Mathf.SmoothDamp(_currentAnimX, targetAnimX, ref _animSmoothingX, 0.1f);
+            _currentAnimZ = Mathf.SmoothDamp(_currentAnimZ, targetAnimZ, ref _animSmoothingZ, 0.1f);
+
+            _ctx.Animator.SetFloat(_ctx.AnimIDAnimX, _currentAnimX);
+            _ctx.Animator.SetFloat(_ctx.AnimIDAnimZ, _currentAnimZ);
+            _ctx.Animator.SetBool(_ctx.AnimIDIsMoving, isMoving);
+
+            // 4. Foot-Sliding (Ayak Kayması) Önleme Matematiği
+            // Anlık Hız / Referans Tasarım Hızı
+            float speedMultiplier = currentMoveSpeed / _ctx.ReferenceRunSpeed;
+            float finalMultiplier = isMoving ? speedMultiplier : 1f;
+
+            _ctx.Animator.SetFloat(_ctx.AnimIDSpeedMultiplier, finalMultiplier);
         }
 
         private void SetVerticalVelocity(float yValue)

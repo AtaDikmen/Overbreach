@@ -4,7 +4,9 @@ namespace Character.StateMachine.States
 {
     public class JumpState : CharacterState
     {
-        public JumpState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory) { }
+        public JumpState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
+        {
+        }
 
         public override void EnterState()
         {
@@ -14,15 +16,16 @@ namespace Character.StateMachine.States
         public override void UpdateState()
         {
             CheckSwitchStates();
-            ApplyAirPhysics(); 
+            ApplyAirPhysics();
         }
 
-        public override void ExitState() { }
+        public override void ExitState()
+        {
+        }
 
         public override void CheckSwitchStates()
         {
-            if (!_ctx.Controller.isGrounded)
-                SwitchState(_factory.Air());
+            SwitchState(_factory.Air());
         }
 
         private void HandleJump()
@@ -30,8 +33,12 @@ namespace Character.StateMachine.States
             _ctx.Animator.SetBool(_ctx.AnimIDIsGrounded, false);
             _ctx.Animator.SetTrigger(_ctx.AnimIDJump); // "JumpBegin" oynar
 
+            // Fiziksel zıplama gücü
             float jumpVelocity = Mathf.Sqrt(_ctx.JumpHeight * -2f * _ctx.Gravity);
             _ctx.CurrentMovement = new Vector3(_ctx.CurrentMovement.x, jumpVelocity, _ctx.CurrentMovement.z);
+
+            // İlk hareketi uyguluyoruz ki karakter yerden hemen kopsun
+            _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
         }
 
         private void ApplyAirPhysics()

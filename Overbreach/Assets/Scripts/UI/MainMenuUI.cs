@@ -15,7 +15,7 @@ namespace UI
         [Header("Input Fields")]
         [SerializeField] private TMP_InputField playerNameInput;
         [SerializeField] private TMP_InputField roomNameInput;
-        
+
         [Header("Testing")]
         [SerializeField] private Toggle offlineModeToggle;
 
@@ -34,7 +34,6 @@ namespace UI
 
             // Eğer daha önceden kaydedilmiş bir isim varsa Input field'a otomatik yaz
             playerNameInput.text = PlayerPrefs.GetString("PlayerName", "Player_" + Random.Range(100, 999));
-            roomNameInput.text   = "Overbreach_Lobby_1";
 
             mainMenuPanel.SetActive(true);
             lobbyPanel.SetActive(false);
@@ -50,22 +49,23 @@ namespace UI
 
         public void ConnectToRoom()
         {
-            string pName    = string.IsNullOrEmpty(playerNameInput.text) ? "Unknown" : playerNameInput.text;
-            string roomName = string.IsNullOrEmpty(roomNameInput.text) ? "DefaultLobby" : roomNameInput.text;
+            if(string.IsNullOrEmpty(playerNameInput.text) || string.IsNullOrEmpty(roomNameInput.text))
+                return;
 
             // İsmi cihaza kaydet (LobbyManager buradan okuyacak)
-            PlayerPrefs.SetString("PlayerName", pName);
+            PlayerPrefs.SetString("PlayerName", playerNameInput.text);
             PlayerPrefs.Save();
-            
-            if (offlineModeToggle != null && offlineModeToggle.isOn)
+
+
+            if(offlineModeToggle != null && offlineModeToggle.isOn)
             {
-                Debug.Log($"<color=cyan>[MainMenu]</color> {pName} olarak ÇEVRİMDIŞI (Offline) odaya bağlanılıyor. Kota gitmiyor!");
-                _realtime.Connect(roomName, new Room.ConnectOptions { offlineMode = true });
+                Debug.Log($"<color=cyan>[MainMenu]</color> {playerNameInput.text} olarak ÇEVRİMDIŞI (Offline) odaya bağlanılıyor. Kota gitmiyor!");
+                _realtime.Connect(roomNameInput.text, new Room.ConnectOptions { offlineMode = true });
             }
             else
             {
-                Debug.Log($"<color=yellow>[MainMenu]</color> {pName} olarak {roomName} odasına ONLINE bağlanılıyor...");
-                _realtime.Connect(roomName);
+                Debug.Log($"<color=yellow>[MainMenu]</color> {playerNameInput.text} olarak {roomNameInput.text} odasına ONLINE bağlanılıyor...");
+                _realtime.Connect(roomNameInput.text);
             }
         }
 

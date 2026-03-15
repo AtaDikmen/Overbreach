@@ -48,7 +48,7 @@ namespace Character.Combat.Projectile
             if(OwnerBroadcaster == null) return;
 
             _damagedEntities.Clear();
-            List<CombatHitData> hitList = new List<CombatHitData>();
+            var hitList = new List<CombatHitData>();
 
             var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
             float baseDmg  = stats != null ? stats.Damage.Value : 10f;
@@ -58,17 +58,17 @@ namespace Character.Combat.Projectile
 
             for(int i = 0; i < hitCount; i++)
             {
-                Collider hitCol = _hitColliders[i];
+                var hitCol = _hitColliders[i];
 
                 if(hitCol.gameObject == OwnerBroadcaster.gameObject) continue;
 
-                HealthController targetHealth = hitCol.GetComponentInParent<HealthController>();
+                var targetHealth = hitCol.GetComponentInParent<HealthController>();
 
                 if(targetHealth == null || targetHealth.EntityID == 0 || targetHealth.IsDead) continue;
 
                 if(_damagedEntities.Contains(targetHealth.EntityID)) continue;
 
-                Team targetTeam = GetEntityTeam(hitCol.transform);
+                var targetTeam = GetEntityTeam(hitCol.transform);
                 if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam) continue;
 
                 _damagedEntities.Add(targetHealth.EntityID);

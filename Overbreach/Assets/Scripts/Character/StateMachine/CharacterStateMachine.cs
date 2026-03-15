@@ -16,28 +16,33 @@ namespace Character.StateMachine
         public Animator            Animator   => _core.Animator;
         public CharacterController Controller => _core.CharacterController;
 
-        public float MoveSpeed   => (_core != null && _core.IsInitialized) ? _core.StatsController.MoveSpeed.Value : 5f;
-        public float SprintSpeed => MoveSpeed * 1.5f;
+        public float MoveSpeed => (_core != null && _core.IsInitialized) ? _core.StatsController.MoveSpeed.Value : 5f;
 
         private const float JumpBufferTime = 0.1f;
         private       float _jumpBufferCounter;
 
         [Header("Physics Settings")]
-        [SerializeField] private float _gravity = -20.0f; // Biraz daha tok bir düşüş
-        [SerializeField] private float _jumpHeight = 2.0f;
+        [SerializeField] private float _gravity = -15.0f;
+        [SerializeField] private float _jumpHeight = 3.0f;
+
+        [Header("Animation Settings")]
+        [Tooltip("Animasyon paketindeki koşu animasyonunun ayak kaymadan çalıştığı ideal hız")]
+        [SerializeField] private float referenceRunSpeed = 8f;
+        public float ReferenceRunSpeed => referenceRunSpeed;
 
         public float Gravity    => _gravity;
         public float JumpHeight => _jumpHeight;
 
         public Vector2 CurrentMovementInput { get; private set; }
         public Vector3 CurrentMovement      { get; set; }
-        public bool    IsSprintPressed      { get; private set; }
 
-        public int AnimIDInputX           { get; private set; }
-        public int AnimIDInputZ           { get; private set; }
+        public int AnimIDAnimX            { get; private set; }
+        public int AnimIDAnimZ            { get; private set; }
         public int AnimIDVerticalVelocity { get; private set; }
         public int AnimIDIsGrounded       { get; private set; }
         public int AnimIDJump             { get; private set; }
+        public int AnimIDSpeedMultiplier  { get; private set; }
+        public int AnimIDIsMoving         { get; private set; }
 
         private void Awake()
         {
@@ -53,7 +58,6 @@ namespace Character.StateMachine
             if(_core.InputService != null)
             {
                 _core.InputService.OnMovement        += OnMoveInput;
-                _core.InputService.OnSprint          += OnSprintInput;
                 _core.InputService.OnJump            += OnJumpInput;
                 _core.InputService.OnMainAttack      += OnMainAttackInput;
                 _core.InputService.OnSecondaryAttack += OnSecondaryAttackInput;
@@ -69,7 +73,6 @@ namespace Character.StateMachine
                 return;
 
             _core.InputService.OnMovement        -= OnMoveInput;
-            _core.InputService.OnSprint          -= OnSprintInput;
             _core.InputService.OnJump            -= OnJumpInput;
             _core.InputService.OnMainAttack      -= OnMainAttackInput;
             _core.InputService.OnSecondaryAttack -= OnSecondaryAttackInput;
@@ -86,15 +89,13 @@ namespace Character.StateMachine
             _currentState.UpdateState();
         }
 
-        #region Input Event Handlers
-        private void OnMoveInput(Vector2 input)     => CurrentMovementInput = input;
-        private void OnSprintInput(bool  isPressed) => IsSprintPressed = isPressed;
-        private void OnJumpInput()                  => _jumpBufferCounter = JumpBufferTime;
-
+    #region Input Event Handlers
+        private void OnMoveInput(Vector2 input)             => CurrentMovementInput = input;
+        private void OnJumpInput()                          => _jumpBufferCounter = JumpBufferTime;
         private void OnMainAttackInput(bool      isPressed) => _core.CombatSystem?.SetMainAttackInput(isPressed);
         private void OnSecondaryAttackInput(bool isPressed) => _core.CombatSystem?.OnSecondaryAttackInput(isPressed);
         private void OnUltimateInput()                      => _core.CombatSystem?.OnUltimateInput();
-        #endregion
+    #endregion
 
         public bool ConsumeJumpInput()
         {
@@ -115,21 +116,16 @@ namespace Character.StateMachine
 
         private void AssignAnimationIDs()
         {
-            AnimIDInputX           = Animator.StringToHash("InputX");
-            AnimIDInputZ           = Animator.StringToHash("InputZ");
+            AnimIDAnimX            = Animator.StringToHash("AnimX");
+            AnimIDAnimZ            = Animator.StringToHash("AnimZ");
             AnimIDVerticalVelocity = Animator.StringToHash("VerticalVelocity");
             AnimIDIsGrounded       = Animator.StringToHash("IsGrounded");
             AnimIDJump             = Animator.StringToHash("Jump");
-        }
-        
-        public void TriggerDeath()
-        {
-            SwitchState(_states.Dead());
+            AnimIDSpeedMultiplier  = Animator.StringToHash("AnimSpeedMultiplier");
+            AnimIDIsMoving         = Animator.StringToHash("IsMoving");
         }
 
-        public void TriggerRespawn()
-        {
-            SwitchState(_states.Grounded());
-        }
+        public void TriggerDeath()   => SwitchState(_states.Dead());
+        public void TriggerRespawn() => SwitchState(_states.Grounded());
     }
 }
