@@ -1,4 +1,5 @@
 using Character;
+using Enums;
 using TowerSystem;
 
 namespace Interfaces
@@ -9,5 +10,7 @@ namespace Interfaces
         void HideHUD();
         void ShowTowerSelection(TowerSocket targetSocket, CharacterCore instigator);
         void HideTowerSelection();
+        void ShowCountdown(int     seconds);
+        void ShowGameEndPanel(Team winningTeam, Team playerTeam);
     }
 }

@@ -46,7 +46,7 @@ namespace Character
         public bool               IsInitialized       { get; private set; } = false;
         public CharacterClassData ClassData           { get; private set; }
         public Transform          MainCameraTransform { get; private set; }
-        
+
         public Team PlayerTeam => NetworkData != null ? NetworkData.Team : Team.Neutral;
 
         private bool _isRespawning = false;
@@ -182,8 +182,10 @@ namespace Character
 
             await UniTask.Delay(3000);
 
-            Vector3    spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition(NetworkData.Team) : Vector3.zero;
-            Quaternion spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation(NetworkData.Team) : Quaternion.identity;
+            uint myClientId = (uint)RealtimeView.ownerIDSelf;
+
+            var spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition(NetworkData.Team, myClientId) : Vector3.zero;
+            var spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation(NetworkData.Team, myClientId) : Quaternion.identity;
 
             transform.position = spawnPos;
             transform.rotation = spawnRot;

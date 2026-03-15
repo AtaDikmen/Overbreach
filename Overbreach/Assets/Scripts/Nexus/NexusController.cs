@@ -43,7 +43,7 @@ namespace Nexus
         private CombatBroadcaster _broadcaster;
         private RealtimeView      _realtimeView;
         private NetworkVfxManager _vfxManager;
-        private GameManager       _gameManager; // Oyun sonu tetiklemesi için
+        private MatchManager      _matchManager;
 
         // --- State ---
         private Transform _currentTarget;
@@ -59,10 +59,10 @@ namespace Nexus
         public Team Team { get; private set; }
 
         [Inject]
-        public void Construct(NetworkVfxManager vfxManager, GameManager gameManager)
+        public void Construct(NetworkVfxManager vfxManager, MatchManager matchManager)
         {
-            _vfxManager  = vfxManager;
-            _gameManager = gameManager;
+            _vfxManager   = vfxManager;
+            _matchManager = matchManager;
         }
 
         private void Awake()
@@ -250,10 +250,10 @@ namespace Nexus
             await UniTask.Delay(1500, cancellationToken: token);
 
             // Rakip takım kazandı
-            Team winningTeam = Team == Team.Blue ? Team.Red : Team.Blue;
+            var winningTeam = Team == Team.Blue ? Team.Red : Team.Blue;
 
-            // Eğer GameManager'a bir Win/Lose event'i eklersek buradan tetikleyebiliriz.
-            // _gameManager.EndGameNetworked(winningTeam);
+            // MatchManager üzerinden oyunu bitiriyoruz (Otorite tetikler, tüm istemcilere State değişikliği gider)
+            _matchManager.EndGameNetworked(winningTeam);
 
             // Otorite bizde olduğu için ağdaki objeyi siliyoruz.
             Realtime.Destroy(gameObject);

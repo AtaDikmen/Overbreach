@@ -57,8 +57,8 @@ namespace Character.Combat.Projectile
 
             if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
-            Team myTeam     = GetEntityTeam(OwnerBroadcaster.transform);
-            Team targetTeam = GetEntityTeam(other.transform);
+            var myTeam     = GetEntityTeam(OwnerBroadcaster.transform);
+            var targetTeam = GetEntityTeam(other.transform);
 
             if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
                 return;

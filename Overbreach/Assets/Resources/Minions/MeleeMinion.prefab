@@ -576,7 +576,7 @@ Rigidbody:
   m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 112
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
 --- !u!136 &1636801491775415986
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -651,8 +651,8 @@ MonoBehaviour:
   _syncRotation: 1
   _syncScale: 0
   _syncVelocity: 1
-  _maintainOwnershipWhileSleeping: 0
-  _autoRequestOwnership: 1
+  _maintainOwnershipWhileSleeping: 1
+  _autoRequestOwnership: 0
 --- !u!114 &3405430472421201039
 MonoBehaviour:
   m_ObjectHideFlags: 0

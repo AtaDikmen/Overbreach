@@ -79,7 +79,7 @@ namespace Core.Managers
                               {
                                   playerName = pName,
                                   teamID     = (int)Team.Neutral,
-                                  classID    = 0,
+                                  classID    = -1,
                                   isReady    = false
                               };
 
@@ -152,7 +152,7 @@ namespace Core.Managers
             {
                 if((Team)kvp.Value.teamID == Team.Neutral)
                     return false;
-                if(kvp.Value.classID == 0)
+                if(kvp.Value.classID == -1)
                     return false;
                 if(!kvp.Value.isReady)
                     return false;

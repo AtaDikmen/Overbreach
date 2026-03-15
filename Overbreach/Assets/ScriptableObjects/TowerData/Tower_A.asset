@@ -15,7 +15,7 @@ MonoBehaviour:
   TowerName: Tower_A
   Prefab: {fileID: 1363164275665554478, guid: 4c64908f233449c41acc06ce344e583d, type: 3}
   ProjectilePrefab: {fileID: 293364141552535957, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
-  MaxHealth: 100
+  MaxHealth: 500
   BaseDamage: 50
   BaseAttackSpeed: 1
   BaseArmor: 0
