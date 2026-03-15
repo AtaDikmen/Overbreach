@@ -10,7 +10,6 @@ namespace Inputs
         private readonly InputActions _inputActions;
 
         public event Action<Vector2> OnMovement;
-        public event Action<bool>    OnSprint;
         public event Action          OnJump;
         public event Action<bool>    OnInteract;
         public event Action<bool>    OnMainAttack;
@@ -31,9 +30,6 @@ namespace Inputs
 
             _inputActions.Player.Jump.performed += _ => OnJump?.Invoke();
 
-            _inputActions.Player.Sprint.performed += _ => OnSprint?.Invoke(true);
-            _inputActions.Player.Sprint.canceled  += _ => OnSprint?.Invoke(false);
-
             _inputActions.Player.Attack.performed += _ => OnMainAttack?.Invoke(true);
             _inputActions.Player.Attack.canceled  += _ => OnMainAttack?.Invoke(false);
 
@@ -41,7 +37,7 @@ namespace Inputs
             _inputActions.Player.SecondaryAttack.canceled  += _ => OnSecondaryAttack?.Invoke(false);
 
             _inputActions.Player.Ultimate.performed += _ => OnUltimate?.Invoke();
-            
+
             _inputActions.Player.Interact.performed += _ => OnInteract?.Invoke(true);
             _inputActions.Player.Interact.canceled  += _ => OnInteract?.Invoke(false);
         }

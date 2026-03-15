@@ -6,7 +6,6 @@ namespace Interfaces
     public interface IInputService
     {
         event Action<Vector2> OnMovement;
-        event Action<bool>    OnSprint;
         event Action          OnJump;
         event Action<bool>    OnInteract;
         event Action<bool>    OnMainAttack;
