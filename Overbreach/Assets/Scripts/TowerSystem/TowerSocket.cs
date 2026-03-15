@@ -7,6 +7,7 @@ using Models;
 using Normal.Realtime;
 using UnityEngine;
 using VContainer;
+using VContainer.Unity;
 
 namespace TowerSystem
 {
@@ -31,10 +32,13 @@ namespace TowerSystem
             _uiService = uiService;
         }
 
-        private void Awake()
+        private void Start()
         {
-            var scope = VContainer.Unity.LifetimeScope.Find<GameLifetimeScope>();
-            if(scope != null) scope.Container.Inject(this);
+            var scope = LifetimeScope.Find<GameLifetimeScope>();
+            if(scope != null)
+                scope.Container.Inject(this);
+            else
+                Debug.LogError("[TowerSocket] GameLifetimeScope bulunamadı! Injection yapılamadı.");
         }
 
         protected override void OnRealtimeModelReplaced(TowerSocketModel previousModel, TowerSocketModel currentModel)
@@ -89,10 +93,10 @@ namespace TowerSystem
         {
             return model.stateID == (int)SocketState.Empty ? "Build Tower (E)" : "Socket Full";
         }
-        
+
         public void MarkAsDestroyed()
         {
-            if (!realtimeView.isOwnedLocallySelf)
+            if(!realtimeView.isOwnedLocallySelf)
                 realtimeView.RequestOwnership();
 
             model.stateID = (int)SocketState.Destroyed;
@@ -102,8 +106,8 @@ namespace TowerSystem
         {
             Team socketTeam  = (Team)model.teamID;
             bool teamAllowed = socketTeam == Team.Neutral || socketTeam == playerTeam;
-            
-            bool isEmpty     = model.stateID == (int)SocketState.Empty;
+
+            bool isEmpty = model.stateID == (int)SocketState.Empty;
             return teamAllowed && isEmpty;
         }
 
@@ -148,14 +152,7 @@ namespace TowerSystem
                               useInstance              = realtimeView.realtime
                           };
 
-            string resourcePath = "Towers/" + towerPrefab.name;
-
-            GameObject towerObj = Realtime.Instantiate(
-                resourcePath,
-                towerAttachPoint.position,
-                towerAttachPoint.rotation,
-                options
-            );
+            var towerObj = Realtime.Instantiate("Towers/" + towerPrefab.name, towerAttachPoint.position, towerAttachPoint.rotation, options);
 
             var netData = towerObj.GetComponent<TowerNetworkData>();
             netData.Team = team;

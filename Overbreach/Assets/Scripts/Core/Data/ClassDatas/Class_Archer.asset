@@ -15,7 +15,10 @@ MonoBehaviour:
   ClassName: Archer
   ClassID: Archer
   Prefab: {fileID: 4242575372229342102, guid: 215dade3b0c39414eba00f5da488d85d, type: 3}
-  MaxHealth: 100
-  MoveSpeedMultiplier: 1
   ClassIcon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   Description: Uzak menzil
+  MaxHealth: 100
+  BaseMoveSpeed: 10
+  BaseDamage: 10
+  BaseAttackSpeed: 1
+  BaseArmor: 0

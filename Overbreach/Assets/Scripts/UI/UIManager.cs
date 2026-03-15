@@ -10,8 +10,7 @@ namespace UI
     public class UIManager : MonoBehaviour, IUIService
     {
         [Header("Managed Panels")]
-        [SerializeField] private ClassSelectionUI classSelectionPanel;
-        [SerializeField] private PlayerHUD        playerHUD;
+        [SerializeField] private PlayerHUD playerHUD;
         [SerializeField] private TowerSelectionUI towerSelectionPanel;
 
         private GameManager _gameManager;
@@ -25,54 +24,24 @@ namespace UI
         private void Start()
         {
             HideHUD();
-            HideClassSelection();
             HideTowerSelection();
 
             if(_gameManager != null)
-            {
                 _gameManager.OnLocalPlayerSpawned += HandleLocalPlayerSpawned;
-                _gameManager.OnConnectionSuccess  += HandleConnectionSuccess;
-
-                if(_gameManager.IsConnected)
-                    HandleConnectionSuccess();
-            }
         }
 
         private void OnDestroy()
         {
             if(_gameManager != null)
-            {
                 _gameManager.OnLocalPlayerSpawned -= HandleLocalPlayerSpawned;
-                _gameManager.OnConnectionSuccess  -= HandleConnectionSuccess;
-            }
-        }
-
-        private void HandleConnectionSuccess()
-        {
-            ShowClassSelection();
         }
 
         private void HandleLocalPlayerSpawned(CharacterCore localCharacterCore)
         {
-            HideClassSelection();
             ShowHUD(localCharacterCore);
         }
 
         // --- IUIService Metotları ---
-
-        public void ShowClassSelection()
-        {
-            if(classSelectionPanel != null)
-                classSelectionPanel.SetVisible(true);
-
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible   = true;
-        }
-
-        public void HideClassSelection()
-        {
-            if(classSelectionPanel != null) classSelectionPanel.SetVisible(false);
-        }
 
         public void ShowHUD(CharacterCore localCharacterCore)
         {

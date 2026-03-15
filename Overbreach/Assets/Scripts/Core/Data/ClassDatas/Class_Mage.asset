@@ -18,7 +18,7 @@ MonoBehaviour:
   ClassIcon: {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
   Description: "Kitle kontrol alan hasar\u0131"
   MaxHealth: 100
-  BaseMoveSpeed: 5
+  BaseMoveSpeed: 10
   BaseDamage: 10
   BaseAttackSpeed: 1
   BaseArmor: 0

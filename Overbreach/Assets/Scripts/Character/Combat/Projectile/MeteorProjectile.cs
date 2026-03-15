@@ -29,7 +29,7 @@ namespace Character.Combat.Projectile
             if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
                 return;
 
-            if(other.isTrigger && other.GetComponent<HealthController>() == null) return;
+            if(other.isTrigger && other.GetComponentInParent<HealthController>() == null) return;
 
             Explode(myTeam);
         }

@@ -54,8 +54,7 @@ namespace AI
 
                 for(int i = 0; i < config.InitialPoolSize; i++)
                 {
-                    string     resourcePath = "Minions/" + config.Prefab.name;
-                    GameObject minionObj    = Realtime.Instantiate(resourcePath, Vector3.zero, Quaternion.identity, instantiateOptions);
+                    var minionObj = Realtime.Instantiate("Minions/" + config.Prefab.name, Vector3.zero, Quaternion.identity, instantiateOptions);
 
                     var syncComp = minionObj.GetComponent<MinionSync>();
                     if(syncComp != null) syncComp.SetActiveStatus(false);
@@ -78,16 +77,15 @@ namespace AI
                 return null;
             }
 
-            GameObject        minionToSpawn = null;
-            Queue<GameObject> targetPool    = _pools[type];
+            GameObject minionToSpawn = null;
+            var        targetPool    = _pools[type];
 
             if(targetPool.Count > 0)
                 minionToSpawn = targetPool.Dequeue();
             else
             {
-                GameObject prefab       = poolConfigs.Find(c => c.Type == type).Prefab;
-                string     resourcePath = "Minions/" + prefab.name;
-                minionToSpawn = Realtime.Instantiate(resourcePath, spawnPosition, Quaternion.identity, new Realtime.InstantiateOptions { ownedByClient = true, useInstance = _realtime });
+                var prefab = poolConfigs.Find(c => c.Type == type).Prefab;
+                minionToSpawn = Realtime.Instantiate("Minions/" + prefab.name, spawnPosition, Quaternion.identity, new Realtime.InstantiateOptions { ownedByClient = true, useInstance = _realtime });
             }
 
             var realtimeView = minionToSpawn.GetComponent<RealtimeView>();

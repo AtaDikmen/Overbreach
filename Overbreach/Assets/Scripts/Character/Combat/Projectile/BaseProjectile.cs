@@ -63,7 +63,7 @@ namespace Character.Combat.Projectile
             if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
                 return;
 
-            HealthController targetHealth = other.GetComponent<HealthController>();
+            HealthController targetHealth = other.GetComponentInParent<HealthController>();
 
             bool isDamageable = targetHealth != null && targetHealth.EntityID != 0;
 

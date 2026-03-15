@@ -109,10 +109,9 @@ namespace Character.Combat
                     if(meteorPrefab != null)
                     {
                         // Meteor aşağı bakarak doğsun (Quaternion.Euler(90, 0, 0))
-                        GameObject meteorObj = Realtime.Instantiate(meteorPrefab.name, spawnPos, Quaternion.Euler(90, 0, 0), options);
-
-                        MeteorProjectile meteorScript = meteorObj.GetComponent<MeteorProjectile>();
-                        meteorScript.Initialize(Core.CombatBroadcaster, Core.VfxManager, Vector3.down);
+                        var meteorObj    = Realtime.Instantiate("Projectile/" + meteorPrefab.name, spawnPos, Quaternion.Euler(90, 0, 0), options);
+                        var meteor = meteorObj.GetComponent<MeteorProjectile>();
+                        meteor.Initialize(Core.CombatBroadcaster, Core.VfxManager, Vector3.down);
                     }
 
                     await UniTask.Delay(delayMs, cancellationToken: token);
@@ -146,8 +145,8 @@ namespace Character.Combat
                                                       useInstance   = Core.RealtimeView.realtime
                                                   };
 
-            GameObject     newProjectileObj = Realtime.Instantiate(prefab.name, originPoint.position, lookRotation, options);
-            BaseProjectile projectile       = newProjectileObj.GetComponent<BaseProjectile>();
+            var newProjectileObj = Realtime.Instantiate("Projectile/" + prefab.name, originPoint.position, lookRotation, options);
+            var projectile       = newProjectileObj.GetComponent<BaseProjectile>();
 
             if(projectile != null)
                 projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction);

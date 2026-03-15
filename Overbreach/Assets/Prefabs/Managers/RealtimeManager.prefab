@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4791234131337442022}
   - component: {fileID: 7298454003618494253}
+  - component: {fileID: 2178051015542933354}
   m_Layer: 0
   m_Name: RealtimeManager
   m_TagString: Untagged
@@ -48,7 +49,7 @@ MonoBehaviour:
   _obsoleteAppKey: 
   _normcoreAppSettings: {fileID: 11400000, guid: 47a254d1e9989f04a825c3ba7bf05228, type: 2}
   _joinRoomOnStartOptions:
-    _enabled: 1
+    _enabled: 0
     _mode: 2
     _roomName: Test Room
     _roomGroupName: test-group
@@ -58,3 +59,15 @@ MonoBehaviour:
   _joinRoomOnStart: 0
   _roomToJoinOnStart: 
   _useOfflineModeForJoinRoomOnStart: 0
+--- !u!114 &2178051015542933354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 926470117434248207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1c5e36edaf140899499aa4696266a96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

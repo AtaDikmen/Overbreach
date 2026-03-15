@@ -107,7 +107,7 @@ namespace Character.Combat
                 Vector3 dirToTarget = (hit.transform.position - transform.position).normalized;
                 if(Vector3.Angle(transform.forward, dirToTarget) > angle / 2) continue;
 
-                HealthController targetHealth = hit.GetComponent<HealthController>();
+                HealthController targetHealth = hit.GetComponentInParent<HealthController>();
 
                 if(targetHealth != null && targetHealth.EntityID != 0)
                 {

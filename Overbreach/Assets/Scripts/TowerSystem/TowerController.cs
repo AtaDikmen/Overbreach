@@ -221,12 +221,7 @@ namespace TowerSystem
                               useInstance   = _realtimeView.realtime
                           };
 
-            GameObject projectileObj = Realtime.Instantiate(
-                towerData.ProjectilePrefab.name,
-                firePoint.position,
-                projectileRotation,
-                options
-            );
+            var projectileObj = Realtime.Instantiate("Projectile/" + towerData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
 
             var projectile = projectileObj.GetComponent<BaseProjectile>();
             projectile.Initialize(_broadcaster, _vfxManager, fireDirection);

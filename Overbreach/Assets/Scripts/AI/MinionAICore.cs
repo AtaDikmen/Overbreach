@@ -129,7 +129,7 @@ namespace AI
 
         private void OnDrawGizmosSelected()
         {
-            Gizmos.color = new Color(0, 1, 0, 0.1f);
+            Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
 
             float radius = Stats != null && Stats.IsInitialized ? Stats.DetectionRadius : 15f;
             Gizmos.DrawSphere(transform.position, radius);

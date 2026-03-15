@@ -6,7 +6,6 @@ using Interfaces;
 using Normal.Realtime;
 using UI;
 using UnityEngine;
-using UnityEngine.Serialization;
 using VContainer;
 using VContainer.Unity;
 using VFX;
@@ -28,10 +27,19 @@ namespace Core
 
         [Header("UI References")]
         [SerializeField] private UIManager uiManager;
-        [SerializeField] private ClassSelectionUI classSelectionUI;
 
         protected override void Configure(IContainerBuilder builder)
         {
+            // Önceki sahneden gelen (Persistent) Network yöneticilerini bul
+            realtime = FindAnyObjectByType<Realtime>();
+            var lobbyManager = FindAnyObjectByType<LobbyManager>();
+            var matchManager = FindAnyObjectByType<MatchManager>();
+
+            // Bulunan bu yöneticileri VContainer'a kaydet ki GameManager bunlara erişebilsin
+            if(realtime != null) builder.RegisterComponent(realtime);
+            if(lobbyManager != null) builder.RegisterComponent(lobbyManager);
+            if(matchManager != null) builder.RegisterComponent(matchManager);
+
             // --- Core Services ---
             builder.Register<InputManager>(Lifetime.Singleton).As<IInputService>();
 
@@ -39,7 +47,6 @@ namespace Core
             builder.RegisterComponent(waypointManager).As<IWaypointService>();
 
             // --- Component Registrations ---
-            builder.RegisterComponent(realtime);
             builder.RegisterComponent(gameManager);
             builder.RegisterComponent(vfxPoolManager);
             builder.RegisterComponent(networkVfxManager);
@@ -48,7 +55,6 @@ namespace Core
 
             // --- UI ---
             builder.RegisterComponent(uiManager).As<IUIService>().AsSelf();
-            builder.RegisterBuildCallback(container => { container.Inject(classSelectionUI); });
         }
     }
 }
