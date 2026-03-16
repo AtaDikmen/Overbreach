@@ -20,9 +20,12 @@ namespace Character.Combat.Projectile
         [SerializeField] protected float damageMultiplier = 1.0f;
 
         [Header("VFX Settings")]
+        [Tooltip("Mermi YARATILDIĞINDA (fırlatılırken) çıkış noktasında oynayacak efekt.")]
+        [SerializeField] protected VfxType castVfxType = VfxType.None;
+
         [Tooltip("Mermi bir şeye çarptığında O NOKTADA oluşacak serbest patlama efekti.")]
         [SerializeField] protected VfxType impactVfxType = VfxType.None;
-        
+
         [Tooltip("Mermi bir karaktere hasar verdiğinde O KARAKTERE YAPIŞACAK durum efekti (Yanma, Elektrik vs.)")]
         [SerializeField] protected VfxType attachedStatusVfxType = VfxType.None;
 
@@ -49,6 +52,8 @@ namespace Character.Combat.Projectile
 
             if(RealtimeView.isOwnedLocallySelf)
             {
+                PlayCastVfx();
+                
                 Rb.linearVelocity = direction * speed;
                 Invoke(nameof(NetworkDestroy), lifeTime);
             }
@@ -105,19 +110,27 @@ namespace Character.Combat.Projectile
 
             OwnerBroadcaster.BroadcastHits(hitList);
         }
+        
+        protected void PlayCastVfx()
+        {
+            if(VfxManager == null || castVfxType == VfxType.None) return;
+            
+            // Merminin çıkış rotasyonunu ve pozisyonunu kullanarak Cast efektini yarat
+            VfxManager.BroadcastVfx(castVfxType, transform.position, transform.rotation, 0);
+        }
 
         protected void PlayImpactVfx(Vector3 position)
         {
             if(VfxManager == null || impactVfxType == VfxType.None) return;
-            
-            VfxManager.BroadcastVfx(impactVfxType, position, Quaternion.identity, 0); 
+
+            VfxManager.BroadcastVfx(impactVfxType, position, Quaternion.identity, 0);
         }
 
         protected void PlayAttachedStatusVfx(int entityId)
         {
             if(VfxManager == null || attachedStatusVfxType == VfxType.None || entityId == 0) return;
-            
-            VfxManager.BroadcastVfx(attachedStatusVfxType, Vector3.zero, Quaternion.identity, entityId); 
+
+            VfxManager.BroadcastVfx(attachedStatusVfxType, Vector3.zero, Quaternion.identity, entityId);
         }
 
         protected Team GetEntityTeam(Transform entityTransform)

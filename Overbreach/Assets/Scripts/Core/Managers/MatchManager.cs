@@ -9,10 +9,16 @@ namespace Core.Managers
 {
     public class MatchManager : RealtimeComponent<MatchStateModel>
     {
+        [Header("Match Settings")]
+        [Tooltip("Warmup state'inde oyunun başlaması için beklenecek saniye.")]
+        [SerializeField] private int warmupDuration = 10;
+
         public event Action<MatchState> OnMatchStateChanged;
         public event Action<Team>       OnGameEnded;
 
         public MatchState CurrentState => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
+
+        public int WarmupDuration => warmupDuration;
 
         // Odayı kuran kişi Host kabul ediliyor (Geçici çözümün).
         private bool IsHost => realtime.clientID == 0;
@@ -72,20 +78,20 @@ namespace Core.Managers
                     break;
             }
         }
-        
+
         private async UniTaskVoid LoadGameSceneAsync()
         {
             Debug.Log("<color=yellow>Oyun sahnesi yükleniyor...</color>");
-    
+
             var asyncLoad = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Game");
-    
+
             await UniTask.WaitUntil(() => asyncLoad.isDone);
-            
+
             // Normcore'un odayı yeni sahneye bağlaması ve verileri senkronize etmesi için kısa bir bekleme süresi ver.
             await UniTask.Delay(3000);
 
             // Sahne yüklendikten sonra State'i Syncing'e (Herkesin kendi karakterini ürettiği state'e) geçir
-            if (IsHost) 
+            if(IsHost)
                 ChangeState(MatchState.Syncing);
         }
 
@@ -98,7 +104,7 @@ namespace Core.Managers
             if(!IsHost) return;
 
             // Sadece Host süreyi sayar
-            await UniTask.Delay(TimeSpan.FromSeconds(10));
+            await UniTask.Delay(TimeSpan.FromSeconds(WarmupDuration));
 
             // Eğer oyun hala Warmup'taysa InGame'e geçir
             if(CurrentState == MatchState.Warmup)

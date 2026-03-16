@@ -9,7 +9,8 @@ namespace Combat
     {
         [Header("Settings")]
         [SerializeField] private float speed = 15f;
-        [SerializeField] private GameObject hitVFX; // Çarpma anında çıkacak efekt
+        [SerializeField] private GameObject castVfx; // Fırlatılırken çıkacak efekt
+        [SerializeField] private GameObject hitVFX;  // Çarpma anında çıkacak efekt
 
         private Transform         _target;
         private int               _targetEntityID;
@@ -28,6 +29,9 @@ namespace Combat
             _damage         = damage;
             _broadcaster    = broadcaster;
             _hasAuthority   = hasAuthority;
+            
+            if(castVfx != null)
+                Instantiate(castVfx, transform.position, Quaternion.identity);
 
             Destroy(gameObject, 3f);
         }

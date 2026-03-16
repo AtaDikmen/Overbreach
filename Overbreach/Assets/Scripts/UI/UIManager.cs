@@ -87,7 +87,7 @@ namespace UI
         private void HandleMatchStateChanged(MatchState newState)
         {
             if(newState == MatchState.Warmup)
-                ShowCountdown(10);
+                ShowCountdown(_matchManager.WarmupDuration);
         }
 
         private void HandleGameEnded(Team winningTeam)

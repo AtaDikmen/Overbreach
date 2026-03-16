@@ -368,6 +368,7 @@ MonoBehaviour:
   speed: 20
   lifeTime: 3
   damageMultiplier: 1
+  castVfxType: 100
   impactVfxType: 200
   attachedStatusVfxType: 0
   explosionRadius: 2
