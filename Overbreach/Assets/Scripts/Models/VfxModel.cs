@@ -16,5 +16,8 @@ namespace Models
         
         [RealtimeProperty(4, true, false)]
         private Quaternion _rotation;
+        
+        [RealtimeProperty(5, true, true)]
+        private int _attachedEntityId;
     }
 }

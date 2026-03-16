@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Classes;
+using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using UnityEngine;
@@ -11,7 +12,6 @@ namespace VFX
     public class VfxPoolManager : MonoBehaviour
     {
         [SerializeField] private VfxDatabase vfxDatabase;
-        [SerializeField] private int         initialPoolSize = 5;
 
         private Dictionary<VfxType, Queue<GameObject>> _poolDictionary;
         private Transform                              _rootContainer;
@@ -28,17 +28,30 @@ namespace VFX
             vfxDatabase.Initialize();
         }
 
-        public void PlayVfx(VfxType type, Vector3 position, Quaternion rotation)
+        public void PlayVfx(VfxType type, Vector3 position, Quaternion rotation, int attachedEntityId = 0)
         {
             if(type == VfxType.None) return;
 
             var entry = vfxDatabase.GetEntry(type);
             if(entry.Prefab == null) return;
 
-            GameObject vfxInstance = GetFromPool(entry);
+            var vfxInstance = GetFromPool(entry);
 
-            vfxInstance.transform.position = position;
-            vfxInstance.transform.rotation = rotation;
+            var targetTransform = EntityRegistry.GetTransform(attachedEntityId);
+
+            if(targetTransform != null)
+            {
+                // Hedef obje varsa ona yapıştır
+                vfxInstance.transform.SetParent(targetTransform);
+                vfxInstance.transform.localPosition = Vector3.up * 1.0f;
+                vfxInstance.transform.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                vfxInstance.transform.SetParent(_rootContainer);
+                vfxInstance.transform.position = position;
+                vfxInstance.transform.rotation = rotation;
+            }
             vfxInstance.SetActive(true);
 
             // Asenkron olarak belirtilen süre sonunda havuza geri al
@@ -53,8 +66,7 @@ namespace VFX
             if(_poolDictionary[entry.Type].Count > 0)
                 return _poolDictionary[entry.Type].Dequeue();
 
-            var newObj = Instantiate(entry.Prefab, _rootContainer);
-            return newObj;
+            return Instantiate(entry.Prefab, _rootContainer);
         }
 
         private async UniTaskVoid ReturnToPoolDelayed(GameObject obj, VfxType type, float duration)

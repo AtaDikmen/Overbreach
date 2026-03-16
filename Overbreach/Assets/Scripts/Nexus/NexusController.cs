@@ -238,7 +238,7 @@ namespace Nexus
             Debug.Log($"<color=red>[GAME OVER]</color> {Team} takımının Nexus'u yıkıldı!");
 
             if(_vfxManager != null)
-                _vfxManager.BroadcastVfx(VfxType.Tower_Explosion, transform.position, Quaternion.identity);
+                _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
 
             // Nexus yok oluş sürecini asenkron yönetelim
             ProcessGameOverAsync(_destroyCts.Token).Forget();

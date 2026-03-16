@@ -1,3 +1,4 @@
+using Core.Managers;
 using Interfaces;
 using Models;
 using Normal.Realtime;
@@ -17,6 +18,11 @@ namespace Character
         public UnityEvent               OnDeath;
         public UnityEvent               OnRevive;
         public UnityEvent<float, float> OnHealthChanged;
+
+        public float CurrentHealth => model?.currentHealth ?? 0f;
+        public float MaxHealth     => model?.maxHealth ?? 0f;
+        public bool  IsDead        => model is { isDead: true };
+        public int   EntityID      => model?.entityID ?? 0;
 
         private void Awake()
         {
@@ -121,6 +127,8 @@ namespace Character
                 previousModel.currentHealthDidChange -= OnCurrentHealthChanged;
                 previousModel.maxHealthDidChange     -= OnMaxHealthChanged;
                 previousModel.isDeadDidChange        -= OnIsDeadChanged;
+
+                EntityRegistry.Unregister(previousModel.entityID);
             }
 
             if(currentModel != null)
@@ -137,6 +145,7 @@ namespace Character
                         currentModel.entityID = randomID;
                     }
                 }
+                EntityRegistry.Register(currentModel.entityID, transform);
 
                 OnHealthChanged?.Invoke(currentModel.currentHealth, currentModel.maxHealth);
                 if(currentModel.isDead) OnDeath?.Invoke();
@@ -161,9 +170,10 @@ namespace Character
                 OnRevive?.Invoke();
         }
 
-        public float CurrentHealth => model?.currentHealth ?? 0f;
-        public float MaxHealth     => model?.maxHealth ?? 0f;
-        public bool  IsDead        => model is { isDead: true };
-        public int   EntityID      => model?.entityID ?? 0;
+        private void OnDestroy()
+        {
+            if(model != null)
+                EntityRegistry.Unregister(model.entityID);
+        }
     }
 }

@@ -13,12 +13,18 @@ MonoBehaviour:
   m_Name: VfxDB
   m_EditorClassIdentifier: 
   entries:
-  - Type: 1
-    Prefab: {fileID: 4830294202082529915, guid: 04e8b0b6ae02ffb419cc12f41626e4e5, type: 3}
+  - Type: 200
+    Prefab: {fileID: 3911334593277181048, guid: 252e45bbff96e814b8cc8641fe650525, type: 3}
     Duration: 1.5
-  - Type: 5
+  - Type: 202
     Prefab: {fileID: 2427901435903505602, guid: 971aa18e6a15c0d48bf889c9d9df4fce, type: 3}
     Duration: 1.5
-  - Type: 6
+  - Type: 401
     Prefab: {fileID: 871312489320899015, guid: 2d2512403e1ec3149916914c3e6331e9, type: 3}
+    Duration: 1.5
+  - Type: 100
+    Prefab: {fileID: 8184599392683462342, guid: 819d56d561992c744896fe3e31c3a13c, type: 3}
+    Duration: 1.5
+  - Type: 300
+    Prefab: {fileID: 8006205019836680389, guid: 0508fd827ae4c4e4796b2b01fa4a056b, type: 3}
     Duration: 1.5

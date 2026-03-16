@@ -237,7 +237,7 @@ namespace TowerSystem
                 _mySocket.MarkAsDestroyed();
 
             if(_vfxManager != null)
-                _vfxManager.BroadcastVfx(VfxType.Tower_Explosion, transform.position, Quaternion.identity);
+                _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
 
             Realtime.Destroy(gameObject);
         }

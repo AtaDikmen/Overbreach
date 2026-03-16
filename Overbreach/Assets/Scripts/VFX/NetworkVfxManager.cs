@@ -17,13 +17,14 @@ namespace VFX
         }
 
         // --- SENDER
-        public void BroadcastVfx(VfxType type, Vector3 pos, Quaternion rot)
+        public void BroadcastVfx(VfxType type, Vector3 pos, Quaternion rot, int attachedEntityId = 0)
         {
             if (model == null) return;
 
-            model.vfxTypeId = (int)type;
-            model.position = pos;
-            model.rotation = rot;
+            model.vfxTypeId        = (int)type;
+            model.position         = pos;
+            model.rotation         = rot;
+            model.attachedEntityId = attachedEntityId;
             
             model.triggerCounter++;
         }
@@ -41,7 +42,7 @@ namespace VFX
         private void OnTriggerChanged(VfxModel model, int value)
         {
             // Pool Manager'a işi devret
-            _poolManager.PlayVfx((VfxType)model.vfxTypeId, model.position, model.rotation);
+            _poolManager.PlayVfx((VfxType)model.vfxTypeId, model.position, model.rotation, model.attachedEntityId);
         }
     }
 }
