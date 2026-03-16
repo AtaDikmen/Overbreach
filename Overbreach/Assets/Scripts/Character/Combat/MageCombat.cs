@@ -3,6 +3,7 @@ using UnityEngine;
 using System.Threading;
 using Character.Combat.Projectile;
 using Cysharp.Threading.Tasks;
+using Enums;
 
 namespace Character.Combat
 {
@@ -32,11 +33,38 @@ namespace Character.Combat
         private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
         private readonly static int IsChanneling    = Animator.StringToHash("IsChanneling");
         private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
+        private readonly static int Mobility        = Animator.StringToHash("Mobility");
 
         private void OnDestroy()
         {
             _meteorCts?.Cancel();
             _meteorCts?.Dispose();
+        }
+
+        protected override SkillTargetType GetSkillTargetType(SkillType type)
+        {
+            return type switch
+                   {
+                       SkillType.Basic     => SkillTargetType.Directional,
+                       SkillType.Secondary => SkillTargetType.Instant, // Detonating Stacks instant olabilir
+                       SkillType.Ultimate  => SkillTargetType.AoE,     // Meteor için alan göstergesi şart!
+                       SkillType.Mobility  => SkillTargetType.Instant, // Blink/Teleport Instant atılabilir
+                       _                   => SkillTargetType.Instant
+                   };
+        }
+        
+        protected override IndicatorData GetIndicatorData(SkillType type)
+        {
+            return type switch
+                   {
+                       // Basic Attack (Orb): İleriye 15 birim menzilli, 0.5 yarıçaplı (1 birim kalınlığında) bir çizgi
+                       SkillType.Basic     => new IndicatorData { Range = 15f, Radius = 0.5f },
+                
+                       // Ultimate (Meteor): Menzile gerek yok (0), Yarıçap Inspector'daki 'spawnRadius' değişkeninden geliyor!
+                       SkillType.Ultimate  => new IndicatorData { Range = 0f, Radius = spawnRadius },
+                
+                       _                   => new IndicatorData { Range = 0f, Radius = 0f }
+                   };
         }
 
         protected override void StartAttackAnimation()
@@ -54,15 +82,18 @@ namespace Character.Combat
         protected override void StartUltimateAnimation()
         {
             if(_isUltActive) return;
-
             Core.Animator.SetBool(IsChanneling, true);
             Core.Animator.SetTrigger(Ultimate);
         }
 
+        protected override void StartMobilityAnimation()
+        {
+            Core.Animator.SetTrigger(Mobility);
+        }
+
         protected override void SpawnBasicAttack(int side)
         {
-            Transform selectedFirePoint = (side == 1) ? rightHandFirePoint : leftHandFirePoint;
-
+            Transform selectedFirePoint                     = (side == 1) ? rightHandFirePoint : leftHandFirePoint;
             if(selectedFirePoint == null) selectedFirePoint = leftHandFirePoint != null ? leftHandFirePoint : transform;
 
             SpawnProjectileWithAim(magicOrbPrefab, selectedFirePoint);
@@ -84,12 +115,21 @@ namespace Character.Combat
             MeteorShowerAsync(_meteorCts.Token).Forget();
         }
 
+        protected override void ExecuteMobility()
+        {
+            Debug.Log("Mage: Blink Executed!");
+            // TODO: Normcore RealtimeTransform üzerinden pozisyon güncellemesi eklenecek.
+        }
+
         private async UniTaskVoid MeteorShowerAsync(CancellationToken token)
         {
             float timer   = 0;
             int   delayMs = (int)(1000f / meteorsPerSecond);
 
-            Vector3 centerPos = transform.position + (transform.forward * 10f);
+            // Hedeflenen noktayı almak için kamera raycast kullanıyoruz
+            var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
+            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
+            var centerPos = Physics.Raycast(ray, out RaycastHit hit, 100f, layerMask) ? hit.point : transform.position + (transform.forward * 10f);
 
             try
             {
@@ -97,20 +137,19 @@ namespace Character.Combat
                 {
                     if(token.IsCancellationRequested) return;
 
-                    Vector2 randomCircle = Random.insideUnitCircle * spawnRadius;
-                    Vector3 spawnPos     = centerPos + new Vector3(randomCircle.x, meteorHeight, randomCircle.y);
+                    var randomCircle = Random.insideUnitCircle * spawnRadius;
+                    var spawnPos     = centerPos + new Vector3(randomCircle.x, meteorHeight, randomCircle.y);
 
-                    Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
-                                                          {
-                                                              ownedByClient = true,
-                                                              useInstance   = Core.RealtimeView.realtime
-                                                          };
+                    var options = new Realtime.InstantiateOptions
+                                  {
+                                      ownedByClient = true,
+                                      useInstance   = Core.RealtimeView.realtime
+                                  };
 
                     if(meteorPrefab != null)
                     {
-                        // Meteor aşağı bakarak doğsun (Quaternion.Euler(90, 0, 0))
-                        var meteorObj    = Realtime.Instantiate("Projectile/" + meteorPrefab.name, spawnPos, Quaternion.Euler(90, 0, 0), options);
-                        var meteor = meteorObj.GetComponent<MeteorProjectile>();
+                        var meteorObj = Realtime.Instantiate("Projectile/" + meteorPrefab.name, spawnPos, Quaternion.Euler(90, 0, 0), options);
+                        var meteor    = meteorObj.GetComponent<MeteorProjectile>();
                         meteor.Initialize(Core.CombatBroadcaster, Core.VfxManager, Vector3.down);
                     }
 
@@ -131,19 +170,19 @@ namespace Character.Combat
         {
             if(prefab == null || Core.MainCameraTransform == null) return;
 
-            Ray ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
+            var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
             int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
 
-            Vector3 targetPoint = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
+            var targetPoint = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
 
-            Vector3    direction    = (targetPoint - originPoint.position).normalized;
-            Quaternion lookRotation = Quaternion.LookRotation(direction);
+            var direction    = (targetPoint - originPoint.position).normalized;
+            var lookRotation = Quaternion.LookRotation(direction);
 
-            Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
-                                                  {
-                                                      ownedByClient = true,
-                                                      useInstance   = Core.RealtimeView.realtime
-                                                  };
+            var options = new Realtime.InstantiateOptions
+                          {
+                              ownedByClient = true,
+                              useInstance   = Core.RealtimeView.realtime
+                          };
 
             var newProjectileObj = Realtime.Instantiate("Projectile/" + prefab.name, originPoint.position, lookRotation, options);
             var projectile       = newProjectileObj.GetComponent<BaseProjectile>();

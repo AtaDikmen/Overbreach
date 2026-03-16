@@ -62,6 +62,7 @@ namespace Character.StateMachine
                 _core.InputService.OnMainAttack      += OnMainAttackInput;
                 _core.InputService.OnSecondaryAttack += OnSecondaryAttackInput;
                 _core.InputService.OnUltimate        += OnUltimateInput;
+                _core.InputService.OnMobilitySkill   += OnMobilityInput;
             }
 
             _currentState.EnterState();
@@ -77,6 +78,7 @@ namespace Character.StateMachine
             _core.InputService.OnMainAttack      -= OnMainAttackInput;
             _core.InputService.OnSecondaryAttack -= OnSecondaryAttackInput;
             _core.InputService.OnUltimate        -= OnUltimateInput;
+            _core.InputService.OnMobilitySkill   -= OnMobilityInput;
         }
 
         private void Update()
@@ -94,7 +96,8 @@ namespace Character.StateMachine
         private void OnJumpInput()                          => _jumpBufferCounter = JumpBufferTime;
         private void OnMainAttackInput(bool      isPressed) => _core.CombatSystem?.SetMainAttackInput(isPressed);
         private void OnSecondaryAttackInput(bool isPressed) => _core.CombatSystem?.OnSecondaryAttackInput(isPressed);
-        private void OnUltimateInput()                      => _core.CombatSystem?.OnUltimateInput();
+        private void OnUltimateInput(bool        isPressed) => _core.CombatSystem?.OnUltimateInput(isPressed);
+        private void OnMobilityInput()                      => _core.CombatSystem?.OnMobilityInput();
     #endregion
 
         public bool ConsumeJumpInput()

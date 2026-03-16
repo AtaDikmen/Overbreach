@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Classes;
 using Cysharp.Threading.Tasks;
+using Enums;
 
 namespace Character.Combat
 {
@@ -56,7 +57,7 @@ namespace Character.Combat
 
         protected override void SpawnSecondaryAttack()
         {
-            float damage = Core.StatsController.Damage.Value * 1.5f;    // %150 hasar
+            float damage = Core.StatsController.Damage.Value * 1.5f;     // %150 hasar
             DetectAndDamage(damage, attackRange, attackRadius * 2, 45f); // 45 derece koni
         }
 
@@ -125,6 +126,26 @@ namespace Character.Combat
 
             if(hitList.Count > 0)
                 Core.CombatBroadcaster.BroadcastHits(hitList);
+        }
+
+        protected override void StartMobilityAnimation()
+        {
+            Core.Animator.SetTrigger("Mobility");
+        }
+
+        protected override void ExecuteMobility()
+        {
+            Debug.Log("Warrior: Leap / Charge!");
+        }
+
+        protected override SkillTargetType GetSkillTargetType(SkillType type)
+        {
+            return SkillTargetType.Instant;
+        }
+        
+        protected override IndicatorData GetIndicatorData(SkillType type)
+        {
+            return new IndicatorData();
         }
 
         // Gizmos ile vuruş alanını görelim

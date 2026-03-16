@@ -10,7 +10,8 @@ namespace Interfaces
         event Action<bool>    OnInteract;
         event Action<bool>    OnMainAttack;
         event Action<bool>    OnSecondaryAttack;
-        event Action          OnUltimate;
+        event Action<bool>    OnUltimate;
+        event Action          OnMobilitySkill;
 
         Vector2 GetLookDelta();
         Vector2 MousePosition { get; }

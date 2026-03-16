@@ -19,6 +19,7 @@ namespace UI
         [SerializeField] private SkillSlotUI basicAttackSlot;
         [SerializeField] private SkillSlotUI secondarySkillSlot;
         [SerializeField] private SkillSlotUI ultimateSkillSlot;
+        [SerializeField] private SkillSlotUI mobilitySkillSlot;
 
         private CharacterCore   _connectedCore;
         private bool            _isInitialized;
@@ -44,6 +45,7 @@ namespace UI
             basicAttackSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Basic), "LMB");
             secondarySkillSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Secondary), "RMB");
             ultimateSkillSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Ultimate), "R");
+            if(mobilitySkillSlot != null) mobilitySkillSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Mobility), "SHIFT");
         }
         
         private void Update()
@@ -53,6 +55,8 @@ namespace UI
             UpdateSkillSlot(basicAttackSlot, SkillType.Basic);
             UpdateSkillSlot(secondarySkillSlot, SkillType.Secondary);
             UpdateSkillSlot(ultimateSkillSlot, SkillType.Ultimate);
+            if(mobilitySkillSlot != null)
+                UpdateSkillSlot(mobilitySkillSlot, SkillType.Mobility);
         }
         
         private void UpdateSkillSlot(SkillSlotUI slot, SkillType type)

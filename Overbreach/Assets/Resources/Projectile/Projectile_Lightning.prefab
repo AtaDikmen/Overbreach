@@ -139,8 +139,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 20
-  lifeTime: 3
+  lifeTime: 5
   damageMultiplier: 1
+  castVfxType: 0
   impactVfxType: 0
   attachedStatusVfxType: 300
   maxBounces: 3

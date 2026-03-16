@@ -16,7 +16,7 @@ namespace Character.Combat.Projectile
     {
         [Header("Base Settings")]
         [SerializeField] protected float speed = 20f;
-        [SerializeField] protected float lifeTime         = 3f;
+        [SerializeField] protected float lifeTime         = 5f;
         [SerializeField] protected float damageMultiplier = 1.0f;
 
         [Header("VFX Settings")]
@@ -53,7 +53,7 @@ namespace Character.Combat.Projectile
             if(RealtimeView.isOwnedLocallySelf)
             {
                 PlayCastVfx();
-                
+
                 Rb.linearVelocity = direction * speed;
                 Invoke(nameof(NetworkDestroy), lifeTime);
             }
@@ -110,11 +110,11 @@ namespace Character.Combat.Projectile
 
             OwnerBroadcaster.BroadcastHits(hitList);
         }
-        
+
         protected void PlayCastVfx()
         {
             if(VfxManager == null || castVfxType == VfxType.None) return;
-            
+
             // Merminin çıkış rotasyonunu ve pozisyonunu kullanarak Cast efektini yarat
             VfxManager.BroadcastVfx(castVfxType, transform.position, transform.rotation, 0);
         }

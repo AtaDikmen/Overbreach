@@ -5845,6 +5845,7 @@ MonoBehaviour:
   basicAttackSlot: {fileID: 1483953219}
   secondarySkillSlot: {fileID: 1183328071}
   ultimateSkillSlot: {fileID: 2020771322}
+  mobilitySkillSlot: {fileID: 0}
 --- !u!1 &1676699539
 GameObject:
   m_ObjectHideFlags: 0

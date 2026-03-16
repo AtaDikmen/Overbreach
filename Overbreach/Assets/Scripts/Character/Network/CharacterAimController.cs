@@ -8,7 +8,6 @@ namespace Character.Network
     public class CharacterAimController : RealtimeComponent<CharacterAimModel>
     {
         [Header("IK Settings")]
-        [SerializeField] private Transform spineBone;
         [SerializeField] private float lookWeight  = 1.0f;
         [SerializeField] private float bodyWeight  = 0.3f;
         [SerializeField] private float headWeight  = 0.8f;

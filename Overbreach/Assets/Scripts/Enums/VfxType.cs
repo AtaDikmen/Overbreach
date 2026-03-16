@@ -6,23 +6,24 @@ namespace Enums
 
         // Cast: 100 - 199
         Cast_Fireball = 100,
+        Cast_Arrow    = 101,
 
         // Hit: 200 - 299
         Hit_Fireball = 200,
-        Hit_Arrow = 201,
-        Hit_Meteor = 202,
+        Hit_Arrow    = 201,
+        Hit_Meteor   = 202,
 
         // Status: 300 - 399
         Status_Lightning = 300,
-        Status_Fire = 301,
-        Status_Slow = 302,
-        Status_Healing = 303,
-        Status_LevelUp = 304,
+        Status_Fire      = 301,
+        Status_Slow      = 302,
+        Status_Healing   = 303,
+        Status_LevelUp   = 304,
 
         // Destroy: 400 - 499
         Destroy_Tower = 400,
         Destroy_Nexus = 401,
-        
+
         //Area: 500 - 599
         Area_Fire = 500,
     }

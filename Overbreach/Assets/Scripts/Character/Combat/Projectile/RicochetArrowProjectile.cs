@@ -1,24 +1,30 @@
 using System.Collections.Generic;
 using Classes;
-using Cysharp.Threading.Tasks;
 using Enums;
 using Stats;
 using UnityEngine;
 
 namespace Character.Combat.Projectile
 {
-    public class ElectricProjectile : BaseProjectile
+    public class RicochetArrowProjectile : BaseProjectile
     {
-        [Header("Chain Lightning Settings")]
+        [Header("Ricochet Settings")]
         [SerializeField] private int maxBounces = 3;
-        [SerializeField] private float     bounceRadius = 6.0f;
+        [SerializeField] private float     bounceRadius = 10.0f;
         [SerializeField] private LayerMask enemyLayer;
-        [SerializeField] private float     timeBetweenBounces = 0.1f;
         [Range(0f, 1f)]
         [SerializeField] private float damageFalloff = 1.0f;
 
-        private readonly Collider[]   _hitColliders    = new Collider[20];
-        private readonly HashSet<int> _damagedEntities = new HashSet<int>();
+        private          int        _currentBounces = 0;
+        private readonly Collider[] _hitColliders   = new Collider[20];
+
+        private int _lastHitEntityID = 0;
+
+        private void Update()
+        {
+            if(Rb != null && Rb.linearVelocity.sqrMagnitude > 0.1f)
+                transform.rotation = Quaternion.LookRotation(Rb.linearVelocity);
+        }
 
         protected override void OnTriggerEnter(Collider other)
         {
@@ -35,78 +41,62 @@ namespace Character.Combat.Projectile
 
             var targetHealth = other.GetComponentInParent<HealthController>();
 
-            if(other.isTrigger && targetHealth == null) return;
-
-            if(targetHealth != null && targetHealth.EntityID != 0 && !targetHealth.IsDead)
-            {
-                HasHit = true;
-
-                Rb.linearVelocity = Vector3.zero;
-                Rb.isKinematic    = true;
-
-                var col                     = GetComponent<Collider>();
-                if(col != null) col.enabled = false;
-
-                PlayImpactVfx(transform.position);
-
-                ProcessChainLightningAsync(myTeam, other).Forget();
-            }
-            else if(!other.isTrigger)
+            if(targetHealth == null && !other.isTrigger)
             {
                 HasHit = true;
                 PlayImpactVfx(transform.position);
                 NetworkDestroy();
+                return;
+            }
+
+            if(targetHealth != null && targetHealth.EntityID != 0 && !targetHealth.IsDead)
+            {
+                if(targetHealth.EntityID == _lastHitEntityID) return;
+
+                ApplyRicochetDamage(targetHealth);
+
+                _lastHitEntityID = targetHealth.EntityID;
+                PlayImpactVfx(transform.position);
+
+                if(_currentBounces < maxBounces)
+                {
+                    var nextTarget = FindNextTarget(transform.position, myTeam, out Vector3 nextPos);
+
+                    if(nextTarget != null)
+                    {
+                        _currentBounces++;
+
+                        var newDirection = (nextPos - transform.position).normalized;
+
+                        Rb.linearVelocity = Vector3.zero;
+                        Rb.linearVelocity = newDirection * speed;
+                        return;
+                    }
+                }
+
+                HasHit = true;
+                NetworkDestroy();
             }
         }
 
-        private async UniTaskVoid ProcessChainLightningAsync(Team myTeam, Collider initialCollider)
-        {
-            _damagedEntities.Clear();
-
-            var   stats             = OwnerBroadcaster.GetComponent<StatsController>();
-            float baseDmg           = stats != null ? stats.Damage.Value : 10f;
-            float currentMultiplier = damageMultiplier;
-
-            var currentPos    = initialCollider.bounds.center;
-            var initialHealth = initialCollider.GetComponentInParent<HealthController>();
-
-            if(initialHealth != null)
-            {
-                HitTarget(initialHealth, currentPos, baseDmg * currentMultiplier);
-                _damagedEntities.Add(initialHealth.EntityID);
-                currentMultiplier *= damageFalloff;
-            }
-
-            for(int i = 0; i < maxBounces; i++)
-            {
-                await UniTask.Delay(Mathf.RoundToInt(timeBetweenBounces * 1000));
-
-                var nextTarget = FindNextTarget(currentPos, myTeam, out Vector3 nextPos);
-
-                if(nextTarget == null) break;
-
-                HitTarget(nextTarget, nextPos, baseDmg * currentMultiplier);
-                _damagedEntities.Add(nextTarget.EntityID);
-                currentMultiplier *= damageFalloff;
-                currentPos        =  nextPos;
-            }
-
-            NetworkDestroy();
-        }
-
-        private void HitTarget(HealthController targetHealth, Vector3 targetCenter, float damage)
+        private void ApplyRicochetDamage(HealthController targetHealth)
         {
             if(OwnerBroadcaster == null) return;
 
             PlayAttachedStatusVfx(targetHealth.EntityID);
+
+            var   stats   = OwnerBroadcaster.GetComponent<StatsController>();
+            float baseDmg = stats != null ? stats.Damage.Value : 10f;
+
+            float finalDamage = (baseDmg * damageMultiplier) * Mathf.Pow(damageFalloff, _currentBounces);
 
             var hitList = new List<CombatHitData>
                           {
                               new CombatHitData
                               {
                                   TargetEntityID = targetHealth.EntityID,
-                                  Damage         = damage,
-                                  DamageType     = 2,
+                                  Damage         = finalDamage,
+                                  DamageType     = 0,
                                   IsCritical     = false
                               }
                           };
@@ -130,7 +120,9 @@ namespace Character.Combat.Projectile
                 var health = hitCol.GetComponentInParent<HealthController>();
                 if(health == null || health.EntityID == 0 || health.IsDead) continue;
 
-                if(_damagedEntities.Contains(health.EntityID)) continue;
+                // En önemli koşul: Kendi kendine (son vurulan kişiye) sekemez!
+                // Başka hedefler arar.
+                if(health.EntityID == _lastHitEntityID) continue;
 
                 var targetTeam = GetEntityTeam(hitCol.transform);
                 if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam) continue;
