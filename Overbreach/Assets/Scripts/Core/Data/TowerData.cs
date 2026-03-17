@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Core.Data
@@ -7,14 +8,22 @@ namespace Core.Data
     {
         [Header("Identity")]
         public string TowerName;
-        public GameObject Prefab; // Görsel prefab (eğer dinamik değişecekse)
-        public GameObject ProjectilePrefab;
+        [TextArea] public string Description;
 
-        [Header("Stats")]
-        public float MaxHealth = 1000f;
-        public float BaseDamage      = 50f;
-        public float BaseAttackSpeed = 1.0f;
-        public float BaseArmor       = 20f;
-        public float AttackRange     = 15f;
+        [Header("Progression")]
+        public List<TowerLevelData> Levels = new List<TowerLevelData>();
+
+        public TowerLevelData GetLevelData(int level)
+        {
+            int index = level - 1;
+
+            if(Levels == null || Levels.Count == 0) return null;
+            if(index < 0) index             = 0;
+            if(index >= Levels.Count) index = Levels.Count - 1;
+
+            return Levels[index];
+        }
+
+        public int MaxLevel => Levels?.Count ?? 1;
     }
 }

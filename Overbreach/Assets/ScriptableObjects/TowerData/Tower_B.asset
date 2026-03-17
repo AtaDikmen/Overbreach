@@ -13,10 +13,13 @@ MonoBehaviour:
   m_Name: Tower_B
   m_EditorClassIdentifier: 
   TowerName: Tower_B
-  Prefab: {fileID: 5585737331874121031, guid: 80bb869511ad3314896c1575ce5befc3, type: 3}
-  ProjectilePrefab: {fileID: 2628209273592586550, guid: de79aa3d96ed3804db2af4878fa1c711, type: 3}
-  MaxHealth: 500
-  BaseDamage: 50
-  BaseAttackSpeed: 1
-  BaseArmor: 0
-  AttackRange: 15
+  Description: "Y\u0131ld\u0131r\u0131m Kulesi"
+  Levels:
+  - Cost: 100
+    Prefab: {fileID: 0}
+    ProjectilePrefab: {fileID: 2628209273592586550, guid: de79aa3d96ed3804db2af4878fa1c711, type: 3}
+    MaxHealth: 1000
+    BaseDamage: 40
+    BaseAttackSpeed: 0.6
+    BaseArmor: 0
+    AttackRange: 15

@@ -19,7 +19,6 @@ namespace TowerSystem
     [RequireComponent(typeof(HealthController))]
     [RequireComponent(typeof(CombatBroadcaster))]
     [RequireComponent(typeof(CombatListener))]
-    [RequireComponent(typeof(StatsController))]
     [RequireComponent(typeof(NetworkDependencyInjector))]
     public class TowerController : MonoBehaviour
     {
@@ -84,15 +83,20 @@ namespace TowerSystem
                 _health.OnDeath.RemoveListener(HandleTowerDeath);
         }
 
-        public void InitializeTower(Team team)
+        public void InitializeTower(Team team, int currentLevel = 1)
         {
             _myTeam = team;
 
             if(towerData != null)
             {
-                _stats.InitializeFromTower(towerData);
-                _health.Initialize();
-                _attackRange = towerData.AttackRange;
+                var currentLevelData = towerData.GetLevelData(currentLevel);
+
+                if(currentLevelData != null)
+                {
+                    _stats.InitializeFromTower(currentLevelData);
+                    _health.Initialize();
+                    _attackRange = currentLevelData.AttackRange;
+                }
             }
 
             SetTeamColor(team);
@@ -198,7 +202,8 @@ namespace TowerSystem
 
         private void Fire()
         {
-            if(towerData.ProjectilePrefab == null || _currentTarget == null) return;
+            var currentLvlData = towerData.GetLevelData(_realtimeView.GetComponent<TowerNetworkData>().Level);
+            if(currentLvlData == null || currentLvlData.ProjectilePrefab == null || _currentTarget == null) return;
 
             Vector3 targetCenter = _currentTarget.position;
 
@@ -211,8 +216,8 @@ namespace TowerSystem
             else
                 targetCenter += Vector3.up * 1.0f;
 
-            Vector3    fireDirection      = (targetCenter - firePoint.position).normalized;
-            Quaternion projectileRotation = Quaternion.LookRotation(fireDirection);
+            var fireDirection      = (targetCenter - firePoint.position).normalized;
+            var projectileRotation = Quaternion.LookRotation(fireDirection);
 
             var options = new Realtime.InstantiateOptions
                           {
@@ -220,7 +225,7 @@ namespace TowerSystem
                               useInstance   = _realtimeView.realtime
                           };
 
-            var projectileObj = Realtime.Instantiate("Projectile/" + towerData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
+            var projectileObj = Realtime.Instantiate("Projectile/" + currentLvlData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
 
             var projectile = projectileObj.GetComponent<BaseProjectile>();
             projectile.Initialize(_broadcaster, _vfxManager, fireDirection);
@@ -228,13 +233,12 @@ namespace TowerSystem
 
         private void HandleTowerDeath()
         {
-            // Otorite artık Host'ta olduğu için kuleyi kim spawnladıysa ölümü de o tetikler
             if(!_realtimeView.isOwnedLocallySelf) return;
 
             Debug.Log($"<color=red>[Tower Destroyed]</color> {_myTeam} takımının kulesi yıkıldı!");
 
             if(_mySocket != null)
-                _mySocket.MarkAsDestroyed(); // Host, soketin durumunu Destroyed yapar
+                _mySocket.MarkAsDestroyed();
 
             if(_vfxManager != null)
                 _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
@@ -245,7 +249,7 @@ namespace TowerSystem
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.position, towerData != null ? towerData.AttackRange : 10f);
+            Gizmos.DrawWireSphere(transform.position, towerData != null ? towerData.GetLevelData(1)?.AttackRange ?? 10f : 10f);
         }
     }
 }

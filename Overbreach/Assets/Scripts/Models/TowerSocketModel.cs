@@ -10,12 +10,6 @@ namespace Models
         private int _towerTypeID;
 
         [RealtimeProperty(3, true, true)]
-        private int _level;
-        
-        [RealtimeProperty(4, true, true)]
-        private float _health;
-
-        [RealtimeProperty(5, true, true)]
-        private int _stateID; // SocketState
+        private int _stateID;
     }
 }

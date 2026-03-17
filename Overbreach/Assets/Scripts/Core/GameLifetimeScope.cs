@@ -17,7 +17,6 @@ namespace Core
     {
         [Header("System References")]
         [SerializeField] private GameManager gameManager;
-        [SerializeField] private Realtime              realtime;
         [SerializeField] private EconomyManager        economyManager;
         [SerializeField] private GameplayActionManager gameplayActionManager;
         [SerializeField] private VfxPoolManager        vfxPoolManager;
@@ -34,7 +33,7 @@ namespace Core
         protected override void Configure(IContainerBuilder builder)
         {
             // Önceki sahneden gelen (Persistent) Network yöneticilerini bul
-            realtime = FindAnyObjectByType<Realtime>();
+            var realtime     = FindAnyObjectByType<Realtime>();
             var lobbyManager = FindAnyObjectByType<LobbyManager>();
             var matchManager = FindAnyObjectByType<MatchManager>();
 

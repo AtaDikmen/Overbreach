@@ -26,7 +26,7 @@ namespace Nexus
     public class NexusController : MonoBehaviour, ITeamable
     {
         [Header("Data")]
-        [SerializeField] private TowerData nexusData;
+        [SerializeField] private NexusData nexusData;
         [SerializeField] private Transform firePoint;
 
         [Header("Visuals")]
@@ -53,7 +53,7 @@ namespace Nexus
         // --- Optimizations ---
         private          float                   _targetScanTimer;
         private const    float                   TargetScanInterval = 0.25f;
-        private readonly Collider[]              _hitResults        = new Collider[20]; // GC Allocation engellemek için önbelleklenmiş dizi
+        private readonly Collider[]              _hitResults        = new Collider[20];
         private          CancellationTokenSource _destroyCts;
 
         public Team Team { get; private set; }
@@ -96,7 +96,7 @@ namespace Nexus
 
             if(nexusData != null)
             {
-                _stats.InitializeFromTower(nexusData);
+                _stats.InitializeFromNexus(nexusData);
                 _health.Initialize();
                 _attackRange = nexusData.AttackRange;
             }
@@ -246,7 +246,7 @@ namespace Nexus
 
         private async UniTaskVoid ProcessGameOverAsync(CancellationToken token)
         {
-            // Patlama efektinin oynanması ve UI bildirimi için kısa bir gecikme (GC yaratmaz)
+            // Patlama efektinin oynanması ve UI bildirimi için kısa bir gecikme
             await UniTask.Delay(1500, cancellationToken: token);
 
             // Rakip takım kazandı

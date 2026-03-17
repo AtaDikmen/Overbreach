@@ -20,27 +20,44 @@ namespace TowerSystem
             set { model.teamID = (int)value; }
         }
 
+        public int Level
+        {
+            get { return model.level; }
+            set { model.level = value; }
+        }
+
         protected override void OnRealtimeModelReplaced(TowerModel previousModel, TowerModel currentModel)
         {
-            if (previousModel != null)
-                previousModel.teamIDDidChange -= OnTeamChanged;
-
-            if (currentModel != null)
+            if(previousModel != null)
             {
-                UpdateTeamColor();
-                currentModel.teamIDDidChange += OnTeamChanged;
+                previousModel.teamIDDidChange -= OnStateChanged;
+                previousModel.levelDidChange  -= OnStateChanged;
+            }
+
+            if(currentModel != null)
+            {
+                if(currentModel.isFreshModel)
+                    currentModel.level = 1;
+
+                UpdateTowerState();
+
+                currentModel.teamIDDidChange += OnStateChanged;
+                currentModel.levelDidChange  += OnStateChanged;
             }
         }
 
-        private void OnTeamChanged(TowerModel model, int value)
+        private void OnStateChanged(TowerModel model, int value)
         {
-            UpdateTeamColor();
+            UpdateTowerState();
         }
 
-        private void UpdateTeamColor()
+        private void UpdateTowerState()
         {
-            if (_controller != null)
-                _controller.InitializeTower((Team)model.teamID);
+            if(_controller != null)
+            {
+                int currentLevel = model.level <= 0 ? 1 : model.level;
+                _controller.InitializeTower((Team)model.teamID, currentLevel);
+            }
         }
     }
 }

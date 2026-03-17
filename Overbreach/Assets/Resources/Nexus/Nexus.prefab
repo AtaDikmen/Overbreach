@@ -282,7 +282,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 441ad49d50a146a786fac4ba4dc74be1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  nexusData: {fileID: 11400000, guid: 72776389140c4464283a6258f1dc585f, type: 2}
+  nexusData: {fileID: 11400000, guid: bc18d58bc2c41fb4f999afc990cb27e8, type: 2}
   firePoint: {fileID: 6892298954273862942}
   crystalRenderer: {fileID: 3575608407078008732}
   blueTeamMaterial: {fileID: 2100000, guid: eafbcf9ccec40684ba8d573fcd5db850, type: 2}

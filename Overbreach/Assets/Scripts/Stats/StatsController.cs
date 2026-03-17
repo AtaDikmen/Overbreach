@@ -39,11 +39,28 @@ namespace Stats
             IsInitialized = true;
         }
 
-        public void InitializeFromTower(TowerData data)
+        public void InitializeFromTower(TowerLevelData levelData)
+        {
+            if(levelData == null)
+            {
+                Debug.LogError("StatsController'a null TowerLevelData geldi!");
+                return;
+            }
+
+            Health      = new CharacterStat(levelData.MaxHealth);
+            MoveSpeed   = new CharacterStat(0f);
+            Damage      = new CharacterStat(levelData.BaseDamage);
+            Armor       = new CharacterStat(levelData.BaseArmor);
+            AttackSpeed = new CharacterStat(levelData.BaseAttackSpeed > 0 ? levelData.BaseAttackSpeed : 1.0f);
+
+            IsInitialized = true;
+        }
+        
+        public void InitializeFromNexus(NexusData data)
         {
             if(data == null)
             {
-                Debug.LogError("StatsController'a null TowerData geldi!");
+                Debug.LogError("StatsController'a null NexusData geldi!");
                 return;
             }
 

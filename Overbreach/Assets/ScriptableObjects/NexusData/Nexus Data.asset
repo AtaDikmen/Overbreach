@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77c2d5643ce341f3b7341b14a2484a39, type: 3}
+  m_Name: Nexus Data
+  m_EditorClassIdentifier: 
+  NexusName: Main Nexus
+  Description: "Tak\u0131m\u0131n kalbi. Y\u0131k\u0131l\u0131rsa oyun biter."
+  ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
+  MaxHealth: 5000
+  BaseDamage: 150
+  BaseAttackSpeed: 1
+  BaseArmor: 0
+  AttackRange: 20
