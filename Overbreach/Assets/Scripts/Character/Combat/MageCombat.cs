@@ -46,24 +46,20 @@ namespace Character.Combat
             return type switch
                    {
                        SkillType.Basic     => SkillTargetType.Directional,
-                       SkillType.Secondary => SkillTargetType.Instant, // Detonating Stacks instant olabilir
-                       SkillType.Ultimate  => SkillTargetType.AoE,     // Meteor için alan göstergesi şart!
-                       SkillType.Mobility  => SkillTargetType.Instant, // Blink/Teleport Instant atılabilir
+                       SkillType.Secondary => SkillTargetType.Instant,
+                       SkillType.Ultimate  => SkillTargetType.AoE,
+                       SkillType.Mobility  => SkillTargetType.Instant,
                        _                   => SkillTargetType.Instant
                    };
         }
-        
+
         protected override IndicatorData GetIndicatorData(SkillType type)
         {
             return type switch
                    {
-                       // Basic Attack (Orb): İleriye 15 birim menzilli, 0.5 yarıçaplı (1 birim kalınlığında) bir çizgi
-                       SkillType.Basic     => new IndicatorData { Range = 15f, Radius = 0.5f },
-                
-                       // Ultimate (Meteor): Menzile gerek yok (0), Yarıçap Inspector'daki 'spawnRadius' değişkeninden geliyor!
-                       SkillType.Ultimate  => new IndicatorData { Range = 0f, Radius = spawnRadius },
-                
-                       _                   => new IndicatorData { Range = 0f, Radius = 0f }
+                       SkillType.Basic    => new IndicatorData { Range = 0f, Radius = 0f },
+                       SkillType.Ultimate => new IndicatorData { Range = 0f, Radius = spawnRadius },
+                       _                  => new IndicatorData { Range = 0f, Radius = 0f }
                    };
         }
 
@@ -93,8 +89,9 @@ namespace Character.Combat
 
         protected override void SpawnBasicAttack(int side)
         {
-            Transform selectedFirePoint                     = (side == 1) ? rightHandFirePoint : leftHandFirePoint;
-            if(selectedFirePoint == null) selectedFirePoint = leftHandFirePoint != null ? leftHandFirePoint : transform;
+            var selectedFirePoint = (side == 1) ? rightHandFirePoint : leftHandFirePoint;
+            if(selectedFirePoint == null)
+                selectedFirePoint = leftHandFirePoint != null ? leftHandFirePoint : transform;
 
             SpawnProjectileWithAim(magicOrbPrefab, selectedFirePoint);
         }

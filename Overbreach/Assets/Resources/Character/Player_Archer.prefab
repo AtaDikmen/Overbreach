@@ -8308,6 +8308,7 @@ GameObject:
   - component: {fileID: 6349809192156156046}
   - component: {fileID: 2939617943630821050}
   - component: {fileID: 8168444575482234115}
+  - component: {fileID: 1157277815834908698}
   m_Layer: 3
   m_Name: Player_Archer
   m_TagString: Player
@@ -8446,6 +8447,12 @@ MonoBehaviour:
   - componentID: 5
     component: {fileID: 6349809192156156046}
     isDeprecated: 0
+  - componentID: 6
+    component: {fileID: 8168444575482234115}
+    isDeprecated: 0
+  - componentID: 7
+    component: {fileID: 1157277815834908698}
+    isDeprecated: 0
   _childViews:
   - componentID: 1
     component: {fileID: 0}
@@ -8583,7 +8590,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chestBone: {fileID: 124242056603088974}
   correctionOffset: {x: 40, y: 0, z: 0}
-  IsAiming: 0
+  lerpSpeed: 15
+--- !u!114 &1157277815834908698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94299dd0fbd4ce9827b13baad1a1224, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &4291183917760172093
 GameObject:
   m_ObjectHideFlags: 0

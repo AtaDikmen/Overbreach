@@ -1,11 +1,7 @@
-using Normal.Realtime;
 using UnityEngine;
 
 namespace Character.StateMachine
 {
-    [RequireComponent(typeof(CharacterController))]
-    [RequireComponent(typeof(RealtimeView))]
-    [RequireComponent(typeof(RealtimeTransform))]
     public class CharacterStateMachine : MonoBehaviour
     {
         private CharacterCore         _core;

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Character;
 using Core;
 using Enums;
@@ -13,18 +12,18 @@ namespace TowerSystem
 {
     public class TowerSocket : RealtimeComponent<TowerSocketModel>, IInteractable
     {
-        [Header("Settings")]
-        [SerializeField] private Team initialTeam = Team.Neutral;
-        [SerializeField] private Transform towerAttachPoint;
-
-        [Header("Tower Prefabs")]
-        [SerializeField] private List<GameObject> towerPrefabs;
+        [Header("Socket Configuration")]
+        [SerializeField] private int socketID;
+        [SerializeField] private Team      initialTeam = Team.Neutral;
+        public                   Transform towerAttachPoint;
 
         [Header("Visuals")]
         [SerializeField] private GameObject socketVisual;
         [SerializeField] private GameObject destroyedVisual;
 
         private IUIService _uiService;
+
+        public int SocketID => socketID;
 
         [Inject]
         public void Construct(IUIService uiService)
@@ -44,9 +43,7 @@ namespace TowerSystem
         protected override void OnRealtimeModelReplaced(TowerSocketModel previousModel, TowerSocketModel currentModel)
         {
             if(previousModel != null)
-            {
                 previousModel.stateIDDidChange -= OnStateChanged;
-            }
 
             if(currentModel != null)
             {
@@ -57,58 +54,29 @@ namespace TowerSystem
                 }
 
                 UpdateSocketState();
-
                 currentModel.stateIDDidChange += OnStateChanged;
             }
         }
 
-        // --- Event Callbacks ---
-
-        private void OnStateChanged(TowerSocketModel model, int value)
-        {
-            UpdateSocketState();
-        }
+        private void OnStateChanged(TowerSocketModel model, int value) => UpdateSocketState();
 
         private void UpdateSocketState()
         {
-            SocketState state = (SocketState)model.stateID;
-
-            socketVisual.SetActive(false);
-            destroyedVisual.SetActive(false);
-
-            switch(state)
-            {
-                case SocketState.Empty:
-                    socketVisual.SetActive(true);
-                    break;
-                case SocketState.Destroyed:
-                    destroyedVisual.SetActive(true);
-                    break;
-            }
+            var state = (SocketState)model.stateID;
+            socketVisual.SetActive(state == SocketState.Empty);
+            destroyedVisual.SetActive(state == SocketState.Destroyed);
         }
 
         // --- IInteractable Implementation ---
 
-        public string GetInteractionPrompt()
-        {
-            return model.stateID == (int)SocketState.Empty ? "Build Tower (E)" : "Socket Full";
-        }
-
-        public void MarkAsDestroyed()
-        {
-            if(!realtimeView.isOwnedLocallySelf)
-                realtimeView.RequestOwnership();
-
-            model.stateID = (int)SocketState.Destroyed;
-        }
+        public string    GetInteractionPrompt() => model.stateID == (int)SocketState.Empty ? "Build Tower (E)" : "Socket Full";
+        public Transform GetTransform()         => transform;
 
         public bool CanInteract(Team playerTeam)
         {
-            Team socketTeam  = (Team)model.teamID;
+            var  socketTeam  = (Team)model.teamID;
             bool teamAllowed = socketTeam == Team.Neutral || socketTeam == playerTeam;
-
-            bool isEmpty = model.stateID == (int)SocketState.Empty;
-            return teamAllowed && isEmpty;
+            return teamAllowed && model.stateID == (int)SocketState.Empty;
         }
 
         public void Interact(CharacterCore instigator)
@@ -117,51 +85,28 @@ namespace TowerSystem
 
             if(_uiService != null)
                 _uiService.ShowTowerSelection(this, instigator);
-            else
-                Debug.LogError("[TowerSocket] IUIService bulunamadı! Menü açılamıyor.");
         }
 
-        public void BuildTower(TowerType type, CharacterCore instigator)
+        // --- Host Helper Methods ---
+
+        // Host kuleyi spawnladığında bu soketin state'ini günceller
+        public void SetOccupiedByHost(Team team, TowerType type)
         {
+            if(realtime.clientID != 0) return;
+
             realtimeView.RequestOwnership();
-
             model.towerTypeID = (int)type;
-            model.teamID      = (int)instigator.PlayerTeam;
+            model.teamID      = (int)team;
             model.stateID     = (int)SocketState.Occupied;
-
-            SpawnTowerNetworked(instigator.PlayerTeam, type);
-            Debug.Log($"<color=green>{type} Tower Built by {instigator.name}</color>");
         }
 
-        private void SpawnTowerNetworked(Team team, TowerType type)
+        // TowerController yıkıldığında bu metodu çağırır.
+        // Otorite Host'ta olduğu için mülkiyeti istemesine gerek yok, direkt modeli değiştirir.
+        public void MarkAsDestroyed()
         {
-            int index = (int)type - 1;
-            if(index < 0 || index >= towerPrefabs.Count)
-            {
-                Debug.LogError("Geçersiz Kule Tipi veya Prefab eksik!");
-                return;
-            }
+            if(realtime.clientID != 0) return; // Sadece host değiştirebilir!
 
-            var towerPrefab = towerPrefabs[index];
-
-            var options = new Realtime.InstantiateOptions
-                          {
-                              ownedByClient            = true,
-                              preventOwnershipTakeover = false,
-                              destroyWhenOwnerLeaves   = false,
-                              useInstance              = realtimeView.realtime
-                          };
-
-            var towerObj = Realtime.Instantiate("Towers/" + towerPrefab.name, towerAttachPoint.position, towerAttachPoint.rotation, options);
-
-            var netData = towerObj.GetComponent<TowerNetworkData>();
-            netData.Team = team;
-
-            var controller = towerObj.GetComponent<TowerController>();
-            controller.InitializeTower(team);
-            controller.SetSocket(this);
+            model.stateID = (int)SocketState.Destroyed;
         }
-
-        public Transform GetTransform() => transform;
     }
 }

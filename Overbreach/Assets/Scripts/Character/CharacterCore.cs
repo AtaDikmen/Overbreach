@@ -17,6 +17,10 @@ namespace Character
     [RequireComponent(typeof(RealtimeView))]
     [RequireComponent(typeof(RealtimeTransform))]
     [RequireComponent(typeof(StatsController))]
+    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(CombatBroadcaster))]
+    [RequireComponent(typeof(CombatListener))]
+    [RequireComponent(typeof(PlayerActionBroadcaster))]
     public class CharacterCore : MonoBehaviour
     {
         [SerializeField] private GameObject         cameraRoot;

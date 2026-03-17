@@ -21,14 +21,11 @@ namespace UI
             _uiService           = uiService;
         }
 
-        public void SetVisible(bool isVisible)
-        {
-            if(contentRoot != null) contentRoot.SetActive(isVisible);
-        }
+        public void SetVisible(bool isVisible) => contentRoot?.SetActive(isVisible);
 
-        public void SelectArcherTower() => ConfirmBuild(TowerType.Archer);
-        public void SelectMageTower()   => ConfirmBuild(TowerType.Mage);
-        public void SelectBomberTower() => ConfirmBuild(TowerType.Bomber);
+        public void SelectArcherTower() => RequestBuild(TowerType.Archer);
+        public void SelectMageTower()   => RequestBuild(TowerType.Mage);
+        public void SelectBomberTower() => RequestBuild(TowerType.Bomber);
 
         public void CancelSelection()
         {
@@ -37,12 +34,14 @@ namespace UI
             _uiService?.HideTowerSelection();
         }
 
-        private void ConfirmBuild(TowerType selectedType)
+        private void RequestBuild(TowerType selectedType)
         {
             if(_currentTargetSocket != null && _currentInstigator != null)
-                _currentTargetSocket.BuildTower(selectedType, _currentInstigator);
-            else
-                Debug.LogWarning("[TowerSelectionUI] Target socket or instigator is null!");
+            {
+                var actionBroadcaster = _currentInstigator.GetComponent<PlayerActionBroadcaster>();
+                if(actionBroadcaster != null)
+                    actionBroadcaster.RequestBuildTower(_currentTargetSocket.SocketID, selectedType);
+            }
 
             CancelSelection();
         }

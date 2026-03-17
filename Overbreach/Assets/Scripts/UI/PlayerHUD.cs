@@ -1,5 +1,6 @@
 using Character;
 using Character.Combat;
+using Core.Managers;
 using Enums;
 using TMPro;
 using UnityEngine;
@@ -14,32 +15,38 @@ namespace UI
         [Header("UI Elements")]
         [SerializeField] private Image healthFillImage;
         [SerializeField] private TextMeshProUGUI healthText;
-        
+        [SerializeField] private TextMeshProUGUI teamGoldText;
+
         [Header("Skill UI")]
         [SerializeField] private SkillSlotUI basicAttackSlot;
         [SerializeField] private SkillSlotUI secondarySkillSlot;
         [SerializeField] private SkillSlotUI ultimateSkillSlot;
         [SerializeField] private SkillSlotUI mobilitySkillSlot;
 
-        private CharacterCore   _connectedCore;
-        private bool            _isInitialized;
+        private CharacterCore  _connectedCore;
+        private EconomyManager _economyManager;
+        private bool           _isInitialized;
 
-        public void Initialize(CharacterCore characterCore)
+        public void Initialize(CharacterCore characterCore, EconomyManager economyManager)
         {
             if(characterCore == null) return;
 
-            _connectedCore = characterCore;
+            _connectedCore  = characterCore;
+            _economyManager = economyManager;
+
             _connectedCore.HealthController.OnHealthChanged.RemoveListener(UpdateHealthUI);
             _connectedCore.HealthController.OnHealthChanged.AddListener(UpdateHealthUI);
             UpdateHealthUI(_connectedCore.HealthController.CurrentHealth, _connectedCore.HealthController.MaxHealth);
-            
+
+            SubscribeToEconomy();
+
             InitializeSkills();
 
             SetVisible(true);
             _isInitialized = true;
             Debug.Log($"<color=green>[PlayerHUD]</color> Bağlandı.");
         }
-        
+
         private void InitializeSkills()
         {
             basicAttackSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Basic), "LMB");
@@ -47,10 +54,10 @@ namespace UI
             ultimateSkillSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Ultimate), "R");
             if(mobilitySkillSlot != null) mobilitySkillSlot.Initialize(_connectedCore.CombatSystem.GetSkillIcon(SkillType.Mobility), "SHIFT");
         }
-        
+
         private void Update()
         {
-            if (!_isInitialized || _connectedCore.CombatSystem == null) return;
+            if(!_isInitialized || _connectedCore.CombatSystem == null) return;
 
             UpdateSkillSlot(basicAttackSlot, SkillType.Basic);
             UpdateSkillSlot(secondarySkillSlot, SkillType.Secondary);
@@ -58,10 +65,34 @@ namespace UI
             if(mobilitySkillSlot != null)
                 UpdateSkillSlot(mobilitySkillSlot, SkillType.Mobility);
         }
-        
+
+        private void SubscribeToEconomy()
+        {
+            if(_economyManager == null) return;
+
+            _economyManager.OnBlueTeamGoldChanged -= UpdateGoldUI;
+            _economyManager.OnRedTeamGoldChanged  -= UpdateGoldUI;
+
+            switch(_connectedCore.PlayerTeam)
+            {
+                case Team.Blue:
+                    _economyManager.OnBlueTeamGoldChanged += UpdateGoldUI;
+                    break;
+                case Team.Red:
+                    _economyManager.OnRedTeamGoldChanged += UpdateGoldUI;
+                    break;
+            }
+        }
+
+        private void UpdateGoldUI(int currentGold)
+        {
+            if(teamGoldText != null)
+                teamGoldText.text = currentGold.ToString();
+        }
+
         private void UpdateSkillSlot(SkillSlotUI slot, SkillType type)
         {
-            if (slot == null) return;
+            if(slot == null) return;
 
             float remaining = _connectedCore.CombatSystem.GetRemainingCooldown(type);
             float total     = _connectedCore.CombatSystem.GetTotalCooldown(type);

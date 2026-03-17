@@ -1,6 +1,7 @@
 using AI;
 using AI.Navigation;
 using Core.Managers;
+using Core.Systems;
 using Inputs;
 using Interfaces;
 using Normal.Realtime;
@@ -16,9 +17,11 @@ namespace Core
     {
         [Header("System References")]
         [SerializeField] private GameManager gameManager;
-        [SerializeField] private Realtime          realtime;
-        [SerializeField] private VfxPoolManager    vfxPoolManager;
-        [SerializeField] private NetworkVfxManager networkVfxManager;
+        [SerializeField] private Realtime              realtime;
+        [SerializeField] private EconomyManager        economyManager;
+        [SerializeField] private GameplayActionManager gameplayActionManager;
+        [SerializeField] private VfxPoolManager        vfxPoolManager;
+        [SerializeField] private NetworkVfxManager     networkVfxManager;
 
         [Header("AI & Navigation")]
         [SerializeField] private WaypointManager waypointManager;
@@ -48,6 +51,8 @@ namespace Core
 
             // --- Component Registrations ---
             builder.RegisterComponent(gameManager);
+            builder.RegisterComponent(economyManager);
+            builder.RegisterComponent(gameplayActionManager);
             builder.RegisterComponent(vfxPoolManager);
             builder.RegisterComponent(networkVfxManager);
             builder.RegisterComponent(minionPool);

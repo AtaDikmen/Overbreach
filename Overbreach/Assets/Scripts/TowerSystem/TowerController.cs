@@ -1,7 +1,6 @@
 using Character;
 using Character.Combat;
 using Character.Combat.Projectile;
-using Character.Network;
 using Core;
 using Core.Data;
 using Enums;
@@ -229,12 +228,13 @@ namespace TowerSystem
 
         private void HandleTowerDeath()
         {
+            // Otorite artık Host'ta olduğu için kuleyi kim spawnladıysa ölümü de o tetikler
             if(!_realtimeView.isOwnedLocallySelf) return;
 
             Debug.Log($"<color=red>[Tower Destroyed]</color> {_myTeam} takımının kulesi yıkıldı!");
 
             if(_mySocket != null)
-                _mySocket.MarkAsDestroyed();
+                _mySocket.MarkAsDestroyed(); // Host, soketin durumunu Destroyed yapar
 
             if(_vfxManager != null)
                 _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);

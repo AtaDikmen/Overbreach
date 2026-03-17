@@ -2576,6 +2576,7 @@ GameObject:
   - component: {fileID: 9211883278312374589}
   - component: {fileID: -5600132705972159672}
   - component: {fileID: -6415655174953659211}
+  - component: {fileID: -345881935606542244}
   m_Layer: 3
   m_Name: Player_Warrior
   m_TagString: Player
@@ -2668,9 +2669,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _secondaryCooldown: 5
   _ultimateCooldown: 60
+  _mobilityCooldown: 8
   basicAttackIcon: {fileID: 21300000, guid: d2b7d39da7b0f184682f809d8b0cfd2a, type: 3}
   secondarySkillIcon: {fileID: 21300000, guid: f37488cbc79d0184c8efd05ca1fc5cd2, type: 3}
   ultimateSkillIcon: {fileID: 21300000, guid: cb8c3850e9815aa42ae0cea7c37002d9, type: 3}
+  mobilitySkillIcon: {fileID: 0}
+  aoeIndicatorPrefab: {fileID: 0}
+  directionalIndicatorPrefab: {fileID: 0}
   attackRadius: 2
   attackRange: 1.5
   spinDamageMultiplier: 0.5
@@ -2706,6 +2711,9 @@ MonoBehaviour:
     isDeprecated: 0
   - componentID: 5
     component: {fileID: -5600132705972159672}
+    isDeprecated: 0
+  - componentID: 6
+    component: {fileID: -345881935606542244}
     isDeprecated: 0
   _childViews:
   - componentID: 1
@@ -2827,6 +2835,18 @@ MonoBehaviour:
   interactLayer:
     serializedVersion: 2
     m_Bits: 64
+--- !u!114 &-345881935606542244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2658364417331605428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94299dd0fbd4ce9827b13baad1a1224, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2676114710293874286
 GameObject:
   m_ObjectHideFlags: 0
@@ -4325,7 +4345,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 277b1726930447e3ab89ee96706c190b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spineBone: {fileID: 0}
   lookWeight: 1
   bodyWeight: 0.3
   headWeight: 0.8

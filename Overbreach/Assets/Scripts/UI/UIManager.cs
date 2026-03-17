@@ -29,16 +29,18 @@ namespace UI
 
         private GameManager             _gameManager;
         private MatchManager            _matchManager;
+        private EconomyManager          _economyManager;
         private Realtime                _realtime;
         private Team                    _localPlayerTeam = Team.Neutral;
         private CancellationTokenSource _countdownCts;
 
         [Inject]
-        public void Construct(GameManager gameManager, MatchManager matchManager, Realtime realtime)
+        public void Construct(GameManager gameManager, MatchManager matchManager, Realtime realtime, EconomyManager economyManager)
         {
-            _gameManager  = gameManager;
-            _matchManager = matchManager;
-            _realtime     = realtime;
+            _gameManager    = gameManager;
+            _matchManager   = matchManager;
+            _realtime       = realtime;
+            _economyManager = economyManager;
         }
 
         private void Start()
@@ -99,8 +101,7 @@ namespace UI
 
         public void ShowHUD(CharacterCore localCharacterCore)
         {
-            if(playerHUD != null)
-                playerHUD.Initialize(localCharacterCore);
+            if(playerHUD != null) playerHUD.Initialize(localCharacterCore, _economyManager);
         }
 
         public void HideHUD()
