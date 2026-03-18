@@ -13,10 +13,11 @@ namespace Combat
         [SerializeField] private GameObject hitVFX;  // Çarpma anında çıkacak efekt
 
         private Transform         _target;
+        private Collider          _targetCollider;
         private int               _targetEntityID;
         private float             _damage;
         private CombatBroadcaster _broadcaster;
-        private bool              _hasAuthority; // Sadece Host hasar vurabilir
+        private bool              _hasAuthority;
         private bool              _isHit = false;
 
         /// <summary>
@@ -29,7 +30,21 @@ namespace Combat
             _damage         = damage;
             _broadcaster    = broadcaster;
             _hasAuthority   = hasAuthority;
-            
+
+            // Hedefin asıl fiziksel merkezini bulmak için katı (Solid) collider'ını bulup önbelleğe alıyoruz
+            if(_target != null)
+            {
+                var colliders = _target.GetComponentsInChildren<Collider>();
+                foreach(var col in colliders)
+                {
+                    if(!col.isTrigger)
+                    {
+                        _targetCollider = col;
+                        break;
+                    }
+                }
+            }
+
             if(castVfx != null)
                 Instantiate(castVfx, transform.position, Quaternion.identity);
 
@@ -44,11 +59,14 @@ namespace Combat
                 return;
             }
 
-            Vector3 direction         = (_target.position + Vector3.up * 1f) - transform.position;
-            float   distanceThisFrame = speed * Time.deltaTime;
+            var   targetCenterPoint = _targetCollider != null ? _targetCollider.bounds.center : _target.position + Vector3.up * 1f;
+            var   direction         = targetCenterPoint - transform.position;
+            float distanceThisFrame = speed * Time.deltaTime;
 
             if(direction.magnitude <= distanceThisFrame)
+            {
                 HitTarget();
+            }
             else
             {
                 transform.Translate(direction.normalized * distanceThisFrame, Space.World);

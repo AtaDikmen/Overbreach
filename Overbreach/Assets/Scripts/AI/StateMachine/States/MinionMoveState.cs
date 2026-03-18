@@ -8,6 +8,7 @@ namespace AI.StateMachine.States
     public class MinionMoveState : MinionState
     {
         private readonly Collider[] _nearbyTargets = new Collider[15];
+        private Collider            _currentTargetCollider;
 
         private          Vector3 _lastDestination;
         private readonly float   _destinationUpdateThreshold = 0.5f;
@@ -24,9 +25,9 @@ namespace AI.StateMachine.States
             {
                 _ctx.Agent.isStopped = false;
                 _lastDestination     = Vector3.positiveInfinity;
+                _ctx.Agent.ResetPath();
             }
 
-            // State'e girdiğinde hedef yoksa, doğrudan ileriye (Yeşil Çizgiye) rotayı ayarla
             if(_ctx.CurrentTarget == null)
             {
                 RecalculateNextWaypoint();
@@ -39,7 +40,7 @@ namespace AI.StateMachine.States
 
             if(_ctx.CurrentTarget != null)
             {
-                float distanceToSurface = GetDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
+                float distanceToSurface = GetDistanceToTargetCached();
 
                 if(distanceToSurface <= _ctx.Stats.AttackRange)
                 {
@@ -47,12 +48,10 @@ namespace AI.StateMachine.States
                     return;
                 }
 
-                // TASMA (LEASH) KOPMASI: Minyon koridordan çok fazla uzaklaştıysa
                 if(Vector3.Distance(_ctx.transform.position, _ctx.LeashAnchor) > _ctx.Stats.MaxChaseDistance)
                 {
-                    // Düşmanı bırak ve sadece İLERİ (koridordaki yeni noktana) yürü.
-                    // Asla geriye veya LeashAnchor'a yürüme!
                     _ctx.CurrentTarget = null;
+                    _currentTargetCollider = null;
                     RecalculateNextWaypoint();
                 }
                 else
@@ -78,46 +77,53 @@ namespace AI.StateMachine.States
         {
         }
 
-        private float GetDistanceToTarget(Transform me, Transform target)
+        // Önbellekteki asıl (Solid) collider ile kesin mesafe ölçümü
+        private float GetDistanceToTargetCached()
         {
-            Collider targetCol = target.GetComponentInChildren<Collider>();
-            if(targetCol != null)
+            if (_currentTargetCollider != null)
             {
-                Vector3 closestPoint = targetCol.ClosestPoint(me.position);
-                closestPoint.y = me.position.y;
-                return Vector3.Distance(me.position, closestPoint);
+                Vector3 closestPoint = _currentTargetCollider.ClosestPoint(_ctx.transform.position);
+                closestPoint.y = _ctx.transform.position.y;
+                return Vector3.Distance(_ctx.transform.position, closestPoint);
             }
-            return Vector3.Distance(me.position, target.position);
+            
+            return Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position);
         }
 
         private void FindTarget()
         {
             if(_ctx.CurrentTarget != null)
             {
-                var health = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
-                // Hedef öldü veya menzilden çıktı
-                if(health == null || health.IsDead || Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position) > _ctx.Stats.DetectionRadius)
+                if (_ctx.CurrentTarget.gameObject == null)
                 {
-                    // Savaş bitti! Sadece ileri (Yeşil Çizgiye) rotayı hesapla. Başka hiçbir şeye karışma.
                     _ctx.CurrentTarget = null;
+                    _currentTargetCollider = null;
                     RecalculateNextWaypoint();
                     return;
                 }
-                else
+
+                var health = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
+                if(health == null || health.IsDead || Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position) > _ctx.Stats.DetectionRadius)
                 {
-                    return; // Hedef hala geçerli
+                    _ctx.CurrentTarget = null;
+                    _currentTargetCollider = null;
+                    RecalculateNextWaypoint();
+                    return;
                 }
+                return; 
             }
 
-            int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.Stats.DetectionRadius, _nearbyTargets, _ctx.TargetLayer);
+            // KRİTİK: QueryTriggerInteraction.Ignore ile devasa görünmez alanları (Trigger) yoksayıyoruz!
+            int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.Stats.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
             float     closestDist = Mathf.Infinity;
             Transform bestTarget  = null;
+            Collider  bestCollider = null;
             Team      myTeam      = _ctx.SyncComp.Team;
 
             for(int i = 0; i < hitCount; i++)
             {
                 Collider hitCollider = _nearbyTargets[i];
-                if(hitCollider.gameObject == _ctx.gameObject) continue;
+                if(hitCollider.gameObject == _ctx.gameObject || hitCollider.isTrigger) continue; // Fazladan güvenlik
 
                 ITeamable targetTeamable = hitCollider.GetComponentInParent<ITeamable>();
 
@@ -129,13 +135,16 @@ namespace AI.StateMachine.States
                         float dist = Vector3.Distance(_ctx.transform.position, hitCollider.transform.position);
                         if(dist < closestDist)
                         {
-                            closestDist = dist;
-                            bestTarget  = hitCollider.transform;
+                            closestDist  = dist;
+                            bestTarget   = hitCollider.transform;
+                            bestCollider = hitCollider;
                         }
                     }
                 }
             }
-            _ctx.CurrentTarget = bestTarget;
+            
+            _ctx.CurrentTarget     = bestTarget;
+            _currentTargetCollider = bestCollider;
         }
 
         private void RecalculateNextWaypoint()
@@ -151,7 +160,6 @@ namespace AI.StateMachine.States
             float minDistance  = float.MaxValue;
             int   closestIndex = oldIndex;
 
-            // En yakın noktayı bul
             for(int i = 0; i < count; i++)
             {
                 Vector3? wp = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, i);
@@ -186,7 +194,6 @@ namespace AI.StateMachine.States
                 if(Vector3.Dot(dirToNext, dirToMe) > 0)
                 {
                     finalIndex = closestIndex + step;
-
                     if(finalIndex >= count) finalIndex = count - 1;
                     if(finalIndex < 0) finalIndex      = 0;
                 }
@@ -200,11 +207,16 @@ namespace AI.StateMachine.States
         {
             if(!_ctx.Agent.isActiveAndEnabled || !_ctx.Agent.isOnNavMesh) return;
 
-            if(Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold))
+            bool needsNewPath = !_ctx.Agent.hasPath && !_ctx.Agent.pathPending;
+            bool targetMoved = Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold);
+
+            if(needsNewPath || targetMoved)
             {
                 _ctx.Agent.SetDestination(targetPosition);
                 _lastDestination = targetPosition;
             }
+
+            if (_ctx.Agent.isStopped) _ctx.Agent.isStopped = false;
 
             _ctx.Agent.speed = _ctx.Stats.MoveSpeed.Value;
         }
@@ -213,7 +225,6 @@ namespace AI.StateMachine.States
         {
             if(_ctx.WaypointService == null) return;
 
-            // Çapayı peşinden sürüklemeye devam et (Ormana çok saparlarsa tasmanın kopması için lazım)
             _ctx.LeashAnchor = _ctx.transform.position;
 
             int      step           = _ctx.SyncComp.Team == Team.Red ? -1 : 1;
@@ -222,19 +233,13 @@ namespace AI.StateMachine.States
             if(targetWaypoint.HasValue)
             {
                 Vector3 desiredPosition = targetWaypoint.Value;
-                desiredPosition.y = _ctx.transform.position.y;
 
-                float distanceToWaypoint = Vector3.Distance(_ctx.transform.position, desiredPosition);
+                float flatDistance = Vector2.Distance(
+                    new Vector2(_ctx.transform.position.x, _ctx.transform.position.z), 
+                    new Vector2(desiredPosition.x, desiredPosition.z)
+                );
 
-                // 1. KONTROL: Fiziksel olarak yeterince yaklaştı mı? (Threshold)
-                bool reachedByDistance = distanceToWaypoint < _ctx.WaypointThreshold;
-
-                // 2. KONTROL : Nokta NavMesh'in dışındaysa ama minyon gidebileceği en uç sınıra kadar dayandıysa kabul et!
-                bool reachedByNavMesh = !_ctx.Agent.pathPending &&
-                                        _ctx.Agent.hasPath &&
-                                        _ctx.Agent.remainingDistance <= _ctx.WaypointThreshold;
-
-                if(reachedByDistance || reachedByNavMesh)
+                if(flatDistance < _ctx.WaypointThreshold)
                 {
                     bool isLastNode = (step == 1 && _ctx.WaypointService.IsLastWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex)) ||
                                       (step == -1 && _ctx.CurrentWaypointIndex == 0);

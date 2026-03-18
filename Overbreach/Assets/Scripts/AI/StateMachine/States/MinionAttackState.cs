@@ -37,7 +37,7 @@ namespace AI.StateMachine.States
                 return;
             }
 
-            float distanceToSurface = GetDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
+            float distanceToSurface = GetSolidDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
 
             if(distanceToSurface > _ctx.Stats.AttackRange + 0.5f)
             {
@@ -53,15 +53,27 @@ namespace AI.StateMachine.States
             }
         }
 
-        private float GetDistanceToTarget(Transform me, Transform target)
+        private float GetSolidDistanceToTarget(Transform me, Transform target)
         {
-            Collider targetCol = target.GetComponentInChildren<Collider>();
-            if(targetCol != null)
+            Collider[] colliders = target.GetComponentsInChildren<Collider>();
+            Collider solidCollider = null;
+            
+            foreach (var col in colliders)
             {
-                Vector3 closestPoint = targetCol.ClosestPoint(me.position);
+                if (!col.isTrigger) 
+                {
+                    solidCollider = col;
+                    break;
+                }
+            }
+
+            if(solidCollider != null)
+            {
+                Vector3 closestPoint = solidCollider.ClosestPoint(me.position);
                 closestPoint.y = me.position.y;
                 return Vector3.Distance(me.position, closestPoint);
             }
+            
             return Vector3.Distance(me.position, target.position);
         }
 
