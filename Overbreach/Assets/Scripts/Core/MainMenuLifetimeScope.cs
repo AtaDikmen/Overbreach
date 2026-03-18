@@ -1,7 +1,10 @@
 using Core.Managers;
 using Normal.Realtime;
 using UI;
+using UI.Modals;
+using UI.Pages;
 using UnityEngine;
+using UnityEngine.Serialization;
 using VContainer;
 using VContainer.Unity;
 
@@ -14,9 +17,12 @@ namespace Core
         [SerializeField] private LobbyManager lobbyManager;
         [SerializeField] private MatchManager matchManager;
 
-        [Header("UI References")]
-        [SerializeField] private MainMenuUI mainMenuUI;
-        [SerializeField] private LobbyUI lobbyUI;
+        [Header("UI Component References")]
+        [SerializeField] private UIManager uiManager;
+        [SerializeField] private MainMenuManager mainMenuManager;
+        [SerializeField] private MainMenuPage    mainMenuPage;
+        [SerializeField] private LobbyPage       lobbyPage;
+        [SerializeField] private ConfirmModal    confirmModal;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -26,9 +32,11 @@ namespace Core
             builder.RegisterComponent(matchManager);
 
             // --- UI Component'leri ---
-            // Sahnede hazır bulunan UI scriptlerini Inject edebilmek için kaydediyoruz.
-            builder.RegisterComponent(mainMenuUI);
-            builder.RegisterComponent(lobbyUI);
+            builder.RegisterComponent(uiManager);
+            builder.RegisterComponent(mainMenuManager);
+            builder.RegisterComponent(mainMenuPage);
+            builder.RegisterComponent(confirmModal);
+            builder.RegisterComponent(lobbyPage);
         }
     }
 }

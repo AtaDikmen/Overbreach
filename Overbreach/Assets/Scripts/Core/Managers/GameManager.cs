@@ -9,6 +9,8 @@ using UnityEngine;
 using VContainer;
 using Cysharp.Threading.Tasks;
 using Nexus;
+using UI;
+using UI.Pages;
 
 namespace Core.Managers
 {
@@ -29,42 +31,54 @@ namespace Core.Managers
 
         [Header("Gizmos")]
         [Tooltip("Show spawn point gizmos in the Scene view (Editor only)")]
-        [SerializeField] private bool   showSpawnGizmos = true;
+        [SerializeField] private bool showSpawnGizmos = true;
         [Tooltip("Radius of the sphere drawn for each spawn point")]
         [Range(0.01f, 5f)]
-        [SerializeField] private float  gizmoSphereRadius = 0.5f;
+        [SerializeField] private float gizmoSphereRadius = 0.5f;
         [Tooltip("Color for blue team spawn gizmos")]
-        [SerializeField] private Color  blueSpawnColor = new Color(0.2f, 0.6f, 1f, 0.9f);
+        [SerializeField] private Color blueSpawnColor = new Color(0.2f, 0.6f, 1f, 0.9f);
         [Tooltip("Color for red team spawn gizmos")]
-        [SerializeField] private Color  redSpawnColor  = new Color(1f, 0.2f, 0.2f, 0.9f);
+        [SerializeField] private Color redSpawnColor = new Color(1f, 0.2f, 0.2f, 0.9f);
         [Tooltip("Color for nexus spawn gizmos")]
-        [SerializeField] private Color  nexusSpawnColor = new Color(1f, 0.5f, 0.2f, 0.9f);
+        [SerializeField] private Color nexusSpawnColor = new Color(1f, 0.5f, 0.2f, 0.9f);
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
 
-        private Realtime     _realtime;
-        private LobbyManager _lobbyManager;
-        private MatchManager _matchManager;
-        private bool         _isCharacterSpawned = false;
+        private Realtime       _realtime;
+        private LobbyManager   _lobbyManager;
+        private MatchManager   _matchManager;
+        private UIManager      _uiManager;
+        private EconomyManager _economyManager;
+
+        private bool _isCharacterSpawned = false;
+        private Team _localPlayerTeam    = Team.Neutral;
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance)
+        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager)
         {
-            _lobbyManager = lobbyManager;
-            _matchManager = matchManager;
-            _realtime     = realtimeInstance;
+            _lobbyManager   = lobbyManager;
+            _matchManager   = matchManager;
+            _realtime       = realtimeInstance;
+            _uiManager      = uiManager;
+            _economyManager = economyManager;
         }
 
         private void OnEnable()
         {
             if(_matchManager != null)
+            {
                 _matchManager.OnMatchStateChanged += HandleMatchStateChanged;
+                _matchManager.OnGameEnded         += HandleGameEnded;
+            }
         }
 
         private void OnDisable()
         {
             if(_matchManager != null)
+            {
                 _matchManager.OnMatchStateChanged -= HandleMatchStateChanged;
+                _matchManager.OnGameEnded         -= HandleGameEnded;
+            }
         }
 
         private void Start()
@@ -76,7 +90,7 @@ namespace Core.Managers
 
         private void HandleMatchStateChanged(MatchState newState)
         {
-            if(newState == MatchState.Syncing || newState == MatchState.Warmup || newState == MatchState.InGame)
+            if(newState is MatchState.Syncing or MatchState.Warmup or MatchState.InGame)
             {
                 SpawnLocalPlayerAsync().Forget();
 
@@ -91,6 +105,22 @@ namespace Core.Managers
                 {
                     EnableLocalPlayerInput();
                 }
+            }
+
+            if(newState == MatchState.Warmup)
+            {
+                var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
+                hud?.ShowCountdown(_matchManager.WarmupDuration);
+            }
+        }
+
+        private void HandleGameEnded(Team winningTeam)
+        {
+            var endPage = _uiManager.GetPage<EndGamePage>(UIPageType.EndGame);
+            if(endPage != null)
+            {
+                endPage.ShowResult(winningTeam, _localPlayerTeam);
+                _uiManager.OpenPage(UIPageType.EndGame);
             }
         }
 
@@ -165,6 +195,15 @@ namespace Core.Managers
                 // Oyun henüz başlamadıysa (Warmup/Syncing) hareketleri kitle
                 if(_matchManager.CurrentState != MatchState.InGame)
                     core.StateMachine?.DisableInput();
+
+                _localPlayerTeam = teamToAssign;
+
+                var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
+                if(hud != null)
+                {
+                    hud.Initialize(core, _economyManager);
+                    _uiManager.OpenPage(UIPageType.PlayerHUD);
+                }
 
                 OnLocalPlayerSpawned?.Invoke(core);
             }

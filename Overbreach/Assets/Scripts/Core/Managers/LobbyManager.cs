@@ -148,13 +148,19 @@ namespace Core.Managers
         {
             if(model == null || model.players.Count == 0) return false;
 
+            // Projemizde ilk giren oyuncuyu (Host) ID 0 olarak kabul ediyoruz
+            uint hostID = 0;
+
             foreach(var kvp in model.players)
             {
+                // 1. KURAL: Host dahil HERKES takım ve sınıf seçmek zorundadır!
                 if((Team)kvp.Value.teamID == Team.Neutral)
                     return false;
                 if(kvp.Value.classID == -1)
                     return false;
-                if(!kvp.Value.isReady)
+
+                // 2. KURAL: Eğer bu oyuncu Host DEĞİLSE, isReady durumunu kontrol et.
+                if(kvp.Key != hostID && !kvp.Value.isReady)
                     return false;
             }
 

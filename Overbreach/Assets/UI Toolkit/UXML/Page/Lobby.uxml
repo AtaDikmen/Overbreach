@@ -1,0 +1,27 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
+    <ui:VisualElement name="Root" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/bg/bg.png?fileID=2800000&amp;guid=4d0a2ef6845ac5247974c5d367af8ab7&amp;type=3#bg&quot;);">
+        <ui:VisualElement name="Con_Teams" style="flex-grow: 1; flex-direction: row; height: 800px; flex-shrink: 0;">
+            <ui:VisualElement name="Con_BlueTeam" class="container-team">
+                <ui:Button text="Transfer to Blue Team" name="Btn_SelectBlue" class="team-button" style="-unity-background-image-tint-color: rgb(0, 112, 255);" />
+                <ui:VisualElement name="Con_BluePlayerList" picking-mode="Ignore" style="flex-grow: 1; overflow: hidden; align-items: center;" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Con_NeutralTeam" class="container-team" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/description_box_03.png?fileID=2800000&amp;guid=f7a3c1457f15b9d4e801e240d8ddc698&amp;type=3#description_box_03&quot;);">
+                <ui:VisualElement name="Con_NeutralPlayerList" picking-mode="Ignore" style="flex-grow: 1; overflow: hidden; align-items: center;" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Con_RedTeam" class="container-team">
+                <ui:Button text="Transfer to Red Team" name="Btn_SelectRed" class="team-button" style="-unity-background-image-tint-color: rgb(255, 0, 0);" />
+                <ui:VisualElement name="Con_RedPlayerList" picking-mode="Ignore" style="flex-grow: 1; overflow: hidden; flex-basis: auto; align-items: center;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="Con_ClassButtons" style="flex-grow: 1; flex-direction: row; align-items: center; justify-content: space-around; align-self: stretch; flex-shrink: 0; height: 70px;">
+            <ui:Button text="Warrior" name="Btn_SelectWarrior" class="btn-class" />
+            <ui:Button text="Archer" name="Btn_SelectArcher" class="btn-class" />
+            <ui:Button text="Mage" name="Btn_SelectMage" class="btn-class" />
+        </ui:VisualElement>
+        <ui:VisualElement name="Con_LobbyButtons" style="flex-grow: 0; align-self: stretch; align-content: center; justify-content: space-around; align-items: center; flex-shrink: 0; height: 130px;">
+            <ui:Button text="START GAME" name="Btn_StartGame" class="btn-start" style="display: none;" />
+            <ui:Button text="READY" name="Btn_ToggleReady" class="btn-start" style="display: flex;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

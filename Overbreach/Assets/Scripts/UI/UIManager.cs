@@ -1,179 +1,87 @@
-using System.Threading;
-using Character;
-using Core.Managers;
-using Cysharp.Threading.Tasks;
+using System.Collections.Generic;
 using Enums;
-using Interfaces;
-using Normal.Realtime;
-using TMPro;
-using TowerSystem;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-using VContainer;
 
 namespace UI
 {
-    public class UIManager : MonoBehaviour, IUIService
+    public class UIManager : MonoBehaviour
     {
-        [Header("Managed Panels")]
-        [SerializeField] private PlayerHUD playerHUD;
-        [SerializeField] private TowerSelectionUI towerSelectionPanel;
+        // Inspector'dan listeleri atayacağız
+        [Header("UI Collections")]
+        [SerializeField] private List<UIPage> registeredPages;
+        [SerializeField] private List<UIModal> registeredModals;
 
-        [Header("Match UI")]
-        [SerializeField] private TextMeshProUGUI countdownText;
-        [SerializeField] private GameObject winPanel;
-        [SerializeField] private GameObject losePanel;
-        [SerializeField] private Button     returnToMenuButtonWin;
-        [SerializeField] private Button     returnToMenuButtonLose;
+        // Kod içinde hızlı erişim için Dictionary kullanıyoruz (O(1) arama hızı)
+        private Dictionary<UIPageType, UIPage>   _pageDict  = new();
+        private Dictionary<UIModalType, UIModal> _modalDict = new();
 
-        private GameManager             _gameManager;
-        private MatchManager            _matchManager;
-        private EconomyManager          _economyManager;
-        private Realtime                _realtime;
-        private Team                    _localPlayerTeam = Team.Neutral;
-        private CancellationTokenSource _countdownCts;
+        private UIPage _currentPage;
 
-        [Inject]
-        public void Construct(GameManager gameManager, MatchManager matchManager, Realtime realtime, EconomyManager economyManager)
+        private void Awake()
         {
-            _gameManager    = gameManager;
-            _matchManager   = matchManager;
-            _realtime       = realtime;
-            _economyManager = economyManager;
-        }
-
-        private void Start()
-        {
-            HideHUD();
-            HideTowerSelection();
-
-            if(countdownText != null) countdownText.gameObject.SetActive(false);
-            if(winPanel != null) winPanel.SetActive(false);
-            if(losePanel != null) losePanel.SetActive(false);
-
-            if(returnToMenuButtonWin != null) returnToMenuButtonWin.onClick.AddListener(ReturnToMainMenu);
-            if(returnToMenuButtonLose != null) returnToMenuButtonLose.onClick.AddListener(ReturnToMainMenu);
-
-            if(_gameManager != null)
-                _gameManager.OnLocalPlayerSpawned += HandleLocalPlayerSpawned;
-
-            if(_matchManager != null)
+            // Listeleri Dictionary'e çevir ve başlangıçta hepsini gizle
+            foreach(var page in registeredPages)
             {
-                _matchManager.OnMatchStateChanged += HandleMatchStateChanged;
-                _matchManager.OnGameEnded         += HandleGameEnded;
+                _pageDict.Add(page.PageType, page);
+                page.Hide();
+            }
+
+            foreach(var modal in registeredModals)
+            {
+                _modalDict.Add(modal.ModalType, modal);
+                modal.Hide();
             }
         }
 
-        private void OnDestroy()
-        {
-            if(_gameManager != null)
-                _gameManager.OnLocalPlayerSpawned -= HandleLocalPlayerSpawned;
+        // --- PAGE (SAYFA) YÖNETİMİ ---
 
-            if(_matchManager != null)
+        public void OpenPage(UIPageType pageType)
+        {
+            if(!_pageDict.ContainsKey(pageType))
             {
-                _matchManager.OnMatchStateChanged -= HandleMatchStateChanged;
-                _matchManager.OnGameEnded         -= HandleGameEnded;
+                Debug.LogError($"[UIManager] {pageType} bulunamadı! Inspector'da listeye eklendiğinden emin ol.");
+                return;
             }
 
-            _countdownCts?.Cancel();
-            _countdownCts?.Dispose();
+            // Mevcut sayfayı kapat
+            _currentPage?.Hide();
+
+            // Yeni sayfayı aç
+            _currentPage = _pageDict[pageType];
+            _currentPage.Show();
         }
 
-        private void HandleLocalPlayerSpawned(CharacterCore localCharacterCore)
+        // İsteyen sistemler (örneğin IUIService implementasyonu) spesifik bir sayfayı çekip içindeki metotları tetikleyebilir
+        public T GetPage<T>(UIPageType pageType) where T : UIPage
         {
-            _localPlayerTeam = localCharacterCore.PlayerTeam;
-            ShowHUD(localCharacterCore);
+            if(_pageDict.TryGetValue(pageType, out var page))
+                return page as T;
+            return null;
         }
 
-        private void HandleMatchStateChanged(MatchState newState)
-        {
-            if(newState == MatchState.Warmup)
-                ShowCountdown(_matchManager.WarmupDuration);
-        }
+        // --- MODAL YÖNETİMİ ---
 
-        private void HandleGameEnded(Team winningTeam)
+        public void OpenModal(UIModalType modalType)
         {
-            ShowGameEndPanel(winningTeam, _localPlayerTeam);
-        }
-
-        // --- IUIService Metotları ---
-
-        public void ShowHUD(CharacterCore localCharacterCore)
-        {
-            if(playerHUD != null) playerHUD.Initialize(localCharacterCore, _economyManager);
-        }
-
-        public void HideHUD()
-        {
-            if(playerHUD != null) playerHUD.SetVisible(false);
-        }
-
-        public void ShowTowerSelection(TowerSocket targetSocket, CharacterCore instigator)
-        {
-            if(towerSelectionPanel != null)
+            if(_modalDict.TryGetValue(modalType, out var modal))
             {
-                towerSelectionPanel.Initialize(targetSocket, instigator, this);
-                towerSelectionPanel.SetVisible(true);
+                modal.Show();
             }
-
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible   = true;
         }
 
-        public void HideTowerSelection()
+        public void CloseModal(UIModalType modalType)
         {
-            if(towerSelectionPanel != null) towerSelectionPanel.SetVisible(false);
-
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible   = false;
-        }
-        public void ShowCountdown(int seconds)
-        {
-            if(countdownText == null) return;
-
-            _countdownCts?.Cancel();
-            _countdownCts = new CancellationTokenSource();
-
-            CountdownRoutineAsync(seconds, _countdownCts.Token).Forget();
-        }
-
-        private async UniTaskVoid CountdownRoutineAsync(int seconds, CancellationToken token)
-        {
-            countdownText.gameObject.SetActive(true);
-
-            for(int i = seconds; i > 0; i--)
+            if(_modalDict.TryGetValue(modalType, out var modal))
             {
-                countdownText.text = i.ToString();
-                await UniTask.Delay(1000, cancellationToken: token);
+                modal.Hide();
             }
-
-            countdownText.text = "GAME HAS STARTED!";
-            await UniTask.Delay(1000, cancellationToken: token);
-            countdownText.gameObject.SetActive(false);
         }
 
-        public void ShowGameEndPanel(Team winningTeam, Team playerTeam)
+        public T GetModal<T>(UIModalType modalType) where T : UIModal
         {
-            HideHUD();
-
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible   = true;
-
-            if(playerTeam == winningTeam)
-                winPanel.SetActive(true);
-            else
-                losePanel.SetActive(true);
-        }
-
-        private void ReturnToMainMenu()
-        {
-            Debug.Log("<color=cyan>[UIManager]</color> Ana menüye dönülüyor, bağlantı kesiliyor...");
-
-            if(_realtime != null && _realtime.connected)
-                _realtime.Disconnect();
-
-            SceneManager.LoadSceneAsync("MainMenu");
+            if(_modalDict.TryGetValue(modalType, out var modal))
+                return modal as T;
+            return null;
         }
     }
 }

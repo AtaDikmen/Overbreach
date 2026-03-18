@@ -1,9 +1,12 @@
 using Character;
 using Core;
+using Cysharp.Threading.Tasks;
 using Enums;
 using Interfaces;
 using Models;
 using Normal.Realtime;
+using UI;
+using UI.Modals;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -21,14 +24,14 @@ namespace TowerSystem
         [SerializeField] private GameObject socketVisual;
         [SerializeField] private GameObject destroyedVisual;
 
-        private IUIService _uiService;
+        private UIManager _uiManager;
 
         public int SocketID => socketID;
 
         [Inject]
-        public void Construct(IUIService uiService)
+        public void Construct(UIManager uiManager)
         {
-            _uiService = uiService;
+            _uiManager = uiManager;
         }
 
         private void Start()
@@ -83,8 +86,29 @@ namespace TowerSystem
         {
             if(model.stateID != (int)SocketState.Empty) return;
 
-            if(_uiService != null)
-                _uiService.ShowTowerSelection(this, instigator);
+            OpenTowerModalAsync(instigator).Forget();
+        }
+
+        private async UniTaskVoid OpenTowerModalAsync(CharacterCore instigator)
+        {
+            if(_uiManager == null) return;
+
+            var modal = _uiManager.GetModal<TowerSelectionModal>(UIModalType.TowerSelection);
+            if(modal != null)
+            {
+                // Seçimi bekle
+                var selectedType = await modal.ShowAndAwaitSelectionAsync();
+
+                // Eğer oyuncu Cancel yapmadıysa inşa emrini gönder
+                if(selectedType.HasValue)
+                {
+                    var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();
+                    if(actionBroadcaster != null)
+                    {
+                        actionBroadcaster.RequestBuildTower(SocketID, selectedType.Value);
+                    }
+                }
+            }
         }
 
         // --- Host Helper Methods ---

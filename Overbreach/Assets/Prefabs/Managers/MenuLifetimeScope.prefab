@@ -51,5 +51,8 @@ MonoBehaviour:
   realtime: {fileID: 0}
   lobbyManager: {fileID: 0}
   matchManager: {fileID: 0}
-  mainMenuUI: {fileID: 0}
-  lobbyUI: {fileID: 0}
+  uiManager: {fileID: 0}
+  mainMenuManager: {fileID: 0}
+  mainMenuPage: {fileID: 0}
+  lobbyPage: {fileID: 0}
+  confirmModal: {fileID: 0}

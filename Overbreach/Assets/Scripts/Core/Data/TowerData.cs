@@ -8,7 +8,9 @@ namespace Core.Data
     {
         [Header("Identity")]
         public string TowerName;
-        [TextArea] public string Description;
+        [TextArea]
+        public string Description;
+        public Sprite Icon;
 
         [Header("Progression")]
         public List<TowerLevelData> Levels = new List<TowerLevelData>();

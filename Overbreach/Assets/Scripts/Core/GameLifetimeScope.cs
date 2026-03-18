@@ -6,6 +6,8 @@ using Inputs;
 using Interfaces;
 using Normal.Realtime;
 using UI;
+using UI.Modals;
+using UI.Pages;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -27,8 +29,11 @@ namespace Core
         [SerializeField] private MinionPool  minionPool;
         [SerializeField] private WaveManager waveManager;
 
-        [Header("UI References")]
-        [SerializeField] private UIManager uiManager;
+        [Header("UI Component References")]
+        [SerializeField] private UIManager           uiManager;
+        [SerializeField] private PlayerHUDPage       playerHUDPage;
+        [SerializeField] private EndGamePage         endGamePage;
+        [SerializeField] private TowerSelectionModal towerSelectionModal;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -58,7 +63,10 @@ namespace Core
             builder.RegisterComponent(waveManager);
 
             // --- UI ---
-            builder.RegisterComponent(uiManager).As<IUIService>().AsSelf();
+            builder.RegisterComponent(uiManager);
+            builder.RegisterComponent(playerHUDPage);
+            builder.RegisterComponent(endGamePage);
+            builder.RegisterComponent(towerSelectionModal);
         }
     }
 }

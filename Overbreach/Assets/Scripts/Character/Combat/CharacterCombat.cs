@@ -27,7 +27,7 @@ namespace Character.Combat
         [SerializeField] protected GameObject aoeIndicatorPrefab;
         [SerializeField] protected GameObject directionalIndicatorPrefab;
 
-        public event Action<SkillType> OnSkillUsed;
+        public event Action<SkillType, float> OnSkillUsed;
 
         protected float CalculatedMainCooldown;
         protected float LastMainAttackTime;
@@ -171,7 +171,7 @@ namespace Character.Combat
             {
                 LastMainAttackTime = Time.time;
                 StartAttackAnimation();
-                OnSkillUsed?.Invoke(SkillType.Basic);
+                OnSkillUsed?.Invoke(SkillType.Basic, CalculatedMainCooldown);
             }
         }
 
@@ -198,7 +198,7 @@ namespace Character.Combat
             {
                 LastMobilityTime = Time.time;
                 StartMobilityAnimation();
-                OnSkillUsed?.Invoke(SkillType.Mobility);
+                OnSkillUsed?.Invoke(SkillType.Mobility, _mobilityCooldown);
             }
         }
 
@@ -221,7 +221,7 @@ namespace Character.Combat
                     // Instant yetenek, direkt ateşle
                     lastTimeTrack = Time.time;
                     startAnimationFunc?.Invoke();
-                    OnSkillUsed?.Invoke(skillType);
+                    OnSkillUsed?.Invoke(skillType, cooldown);
                 }
             }
             else // Tuş bırakıldı (Quick Cast on Release)
@@ -233,7 +233,7 @@ namespace Character.Combat
 
                     lastTimeTrack = Time.time;
                     startAnimationFunc?.Invoke();
-                    OnSkillUsed?.Invoke(skillType);
+                    OnSkillUsed?.Invoke(skillType, cooldown);
                 }
             }
         }

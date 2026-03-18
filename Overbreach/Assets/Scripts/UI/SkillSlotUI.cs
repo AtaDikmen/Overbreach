@@ -1,66 +1,79 @@
-using TMPro;
+using PrimeTween;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace UI
 {
-    public class SkillSlotUI : MonoBehaviour
+    public class SkillSlotUI
     {
-        [Header("UI References")]
-        [SerializeField] private Image skillIcon;
-        [SerializeField] private Image           cooldownOverlay;
-        [SerializeField] private TextMeshProUGUI cooldownText;
-        [SerializeField] private TextMeshProUGUI keyBindText;
+        private VisualElement _skillIcon;
+        private VisualElement _cooldownOverlay; // Karanlık maske (Yüksekliği %100'den %0'a düşecek)
+        private Label         _cooldownText;
+        private Label         _keyBindText;
 
-        public void Initialize(Sprite icon, string keyBind)
+        private Tween _cooldownTween;
+
+        public SkillSlotUI(VisualElement root, string slotName)
         {
-            if(skillIcon != null) skillIcon.sprite   = icon;
-            if(keyBindText != null) keyBindText.text = keyBind;
+            // UI Builder'daki spesifik slotu (Örn: "Slot_BasicAttack") bul ve içindekileri çek
+            VisualElement slotRoot = root.Q<VisualElement>(slotName);
+            
+            _skillIcon       = slotRoot.Q<VisualElement>("Img_SkillIcon");
+            _cooldownOverlay = slotRoot.Q<VisualElement>("Img_CooldownOverlay");
+            _cooldownText    = slotRoot.Q<Label>("Txt_Cooldown");
+            _keyBindText     = slotRoot.Q<Label>("Txt_KeyBind");
 
             ResetCooldown();
         }
 
-        public void UpdateCooldown(float currentTimer, float totalCooldown)
+        public void Initialize(Sprite icon, string keyBind)
         {
-            if(currentTimer <= 0)
+            if (_skillIcon != null && icon != null)
             {
-                ResetCooldown();
-                return;
+                // UI Toolkit'te arka plan resmi atama
+                _skillIcon.style.backgroundImage = new StyleBackground(icon);
             }
+            
+            if (_keyBindText != null) 
+                _keyBindText.text = keyBind;
 
-            // 1. Overlay'i güncelle (0 = boş, 1 = dolu)
-            if(cooldownOverlay != null)
-            {
-                cooldownOverlay.fillAmount = currentTimer / totalCooldown;
-                cooldownOverlay.enabled    = true;
-            }
-
-            // 2. Text'i güncelle (0.0 formatında)
-            if(cooldownText != null)
-            {
-                cooldownText.text    = currentTimer.ToString("F1"); // Örn: 3.2
-                cooldownText.enabled = true;
-            }
-
-            // İkon rengini biraz koyulaştır (isteğe bağlı görsel cila)
-            if(skillIcon != null) skillIcon.color = Color.gray;
+            ResetCooldown();
         }
 
-        private void ResetCooldown()
+        // BU METOT ARTIK UPDATE İÇİNDE ÇAĞRILMAYACAK! Sadece yetenek KULLANILDIĞINDA 1 kez çağrılacak.
+        public void StartCooldown(float totalCooldown)
         {
-            if(cooldownOverlay != null)
+            if (totalCooldown <= 0) return;
+
+            // Varsa eski animasyonu durdur
+            _cooldownTween.Stop();
+
+            _cooldownOverlay.style.display = DisplayStyle.Flex;
+            _cooldownText.style.display    = DisplayStyle.Flex;
+            
+            // Görsel maske animasyonu (%100'den %0'a inerek aydınlanacak)
+            // Not: UI Builder'da Overlay'in transform origin'ini (Pivot) "Bottom" (Alt) yaparsan aşağı doğru boşalır.
+            _cooldownTween = Tween.Custom(100f, 0f, totalCooldown, 
+                onValueChange: val => _cooldownOverlay.style.height = Length.Percent(val),
+                ease: Ease.Linear)
+                .OnComplete(ResetCooldown); // Bitince her şeyi sıfırla
+        }
+
+        public void ResetCooldown()
+        {
+            _cooldownTween.Stop();
+
+            if (_cooldownOverlay != null)
             {
-                cooldownOverlay.fillAmount = 0;
-                cooldownOverlay.enabled    = false;
+                _cooldownOverlay.style.height = Length.Percent(0);
+                _cooldownOverlay.style.display = DisplayStyle.None;
             }
 
-            if(cooldownText != null)
+            if (_cooldownText != null)
             {
-                cooldownText.text    = "";
-                cooldownText.enabled = false;
+                _cooldownText.text = "";
+                _cooldownText.style.display = DisplayStyle.None;
             }
-
-            if(skillIcon != null) skillIcon.color = Color.white;
         }
     }
 }
