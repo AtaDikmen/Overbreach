@@ -1,5 +1,6 @@
 using AI;
 using AI.Navigation;
+using Core.Data;
 using Core.Managers;
 using Core.Systems;
 using Inputs;
@@ -35,6 +36,9 @@ namespace Core
         [SerializeField] private EndGamePage         endGamePage;
         [SerializeField] private TowerSelectionModal towerSelectionModal;
 
+        [Header("Database References")]
+        [SerializeField] private TowerDB towerDB;
+
         protected override void Configure(IContainerBuilder builder)
         {
             // Önceki sahneden gelen (Persistent) Network yöneticilerini bul
@@ -67,6 +71,9 @@ namespace Core
             builder.RegisterComponent(playerHUDPage);
             builder.RegisterComponent(endGamePage);
             builder.RegisterComponent(towerSelectionModal);
+            
+            // --- Database ---
+            builder.RegisterComponent(towerDB);
         }
     }
 }

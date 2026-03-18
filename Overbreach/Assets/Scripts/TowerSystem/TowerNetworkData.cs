@@ -26,6 +26,18 @@ namespace TowerSystem
             set { model.level = value; }
         }
 
+        public int SocketID
+        {
+            get { return model.socketID; }
+            set { model.socketID = value; }
+        }
+
+        public TowerType TowerType
+        {
+            get { return (TowerType)model.towerTypeID; }
+            set { model.towerTypeID = (int)value; }
+        }
+
         protected override void OnRealtimeModelReplaced(TowerModel previousModel, TowerModel currentModel)
         {
             if(previousModel != null)

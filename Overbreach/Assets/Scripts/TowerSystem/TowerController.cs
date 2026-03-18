@@ -3,10 +3,14 @@ using Character.Combat;
 using Character.Combat.Projectile;
 using Core;
 using Core.Data;
+using Core.Managers;
+using Cysharp.Threading.Tasks;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
+using UI;
+using UI.Modals;
 using UnityEngine;
 using VContainer;
 using VFX;
@@ -20,7 +24,7 @@ namespace TowerSystem
     [RequireComponent(typeof(CombatBroadcaster))]
     [RequireComponent(typeof(CombatListener))]
     [RequireComponent(typeof(NetworkDependencyInjector))]
-    public class TowerController : MonoBehaviour
+    public class TowerController : MonoBehaviour, IInteractable
     {
         [Header("Data")]
         [SerializeField] private TowerData towerData;
@@ -40,6 +44,10 @@ namespace TowerSystem
         private CombatBroadcaster _broadcaster;
         private RealtimeView      _realtimeView;
         private NetworkVfxManager _vfxManager;
+        private TowerDB           _towerDB;
+        private UIManager         _uiManager;
+        private TowerNetworkData  _networkData;
+        private EconomyManager    _economyManager;
 
         // --- State ---
         private Team        _myTeam;
@@ -53,9 +61,12 @@ namespace TowerSystem
         private readonly Collider[] _hitResults        = new Collider[20];
 
         [Inject]
-        public void Construct(NetworkVfxManager vfxManager)
+        public void Construct(NetworkVfxManager vfxManager, TowerDB towerDB, UIManager uiManager, EconomyManager economyManager)
         {
-            _vfxManager = vfxManager;
+            _vfxManager     = vfxManager;
+            _towerDB        = towerDB;
+            _uiManager      = uiManager;
+            _economyManager = economyManager;
         }
 
         public void SetSocket(TowerSocket socket)
@@ -69,6 +80,7 @@ namespace TowerSystem
             _health       = GetComponent<HealthController>();
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _realtimeView = GetComponent<RealtimeView>();
+            _networkData  = GetComponent<TowerNetworkData>();
         }
 
         private void OnEnable()
@@ -231,6 +243,7 @@ namespace TowerSystem
             projectile.Initialize(_broadcaster, _vfxManager, fireDirection);
         }
 
+        // Düşman kuleyi öldürdüğünde tetiklenen normal akış
         private void HandleTowerDeath()
         {
             if(!_realtimeView.isOwnedLocallySelf) return;
@@ -244,6 +257,70 @@ namespace TowerSystem
                 _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
 
             Realtime.Destroy(gameObject);
+        }
+
+        // Oyuncu UI üzerinden bedelini ödeyerek kuleyi yıktığında çağrılır (Host Only)
+        public void DemolishTower()
+        {
+            if(!_realtimeView.isOwnedLocallySelf) return;
+
+            Debug.Log($"<color=yellow>[Tower Demolished]</color> {_myTeam} takımının kulesi oyuncu tarafından yıkıldı!");
+
+            // Health üzerinden gelen ölümü dinlemeyi bırakıyoruz ki 'MarkAsDestroyed' çalışmasın
+            if(_health != null)
+                _health.OnDeath.RemoveListener(HandleTowerDeath);
+
+            if(_mySocket != null)
+                _mySocket.MarkAsEmpty(); // Soket Empty durumuna geçer (Yeniden inşa edilebilir)
+
+            if(_vfxManager != null)
+                _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
+
+            Realtime.Destroy(gameObject);
+        }
+
+        // --- IInteractable Implementation ---
+        public string    GetInteractionPrompt() => "Manage Tower (E)";
+        public Transform GetTransform()         => transform;
+
+        public bool CanInteract(Team playerTeam)
+        {
+            return _myTeam == playerTeam && !_health.IsDead;
+        }
+
+        public void Interact(CharacterCore instigator)
+        {
+            if(!CanInteract(instigator.PlayerTeam)) return;
+
+            OpenTowerUpgradeModalAsync(instigator).Forget();
+        }
+
+        private async UniTaskVoid OpenTowerUpgradeModalAsync(CharacterCore instigator)
+        {
+            if(_uiManager == null || _towerDB == null || _economyManager == null) return;
+
+            var modal = _uiManager.GetModal<TowerUpgradeModal>(UIModalType.TowerUpgrade); // Enum'a TowerUpgrade eklemelisin
+            if(modal != null)
+            {
+                var towerData   = _towerDB.GetTowerData(_networkData.TowerType);
+                int destroyCost = _towerDB.DestroyCost;
+
+                var result = await modal.ShowAndAwaitSelectionAsync(towerData, _networkData.Level, destroyCost, _economyManager, instigator.PlayerTeam);
+
+                var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();
+                if(actionBroadcaster != null)
+                {
+                    switch(result)
+                    {
+                        case TowerModalAction.Upgrade:
+                            actionBroadcaster.RequestUpgradeTower(_networkData.SocketID);
+                            break;
+                        case TowerModalAction.Destroy:
+                            actionBroadcaster.RequestDestroyTower(_networkData.SocketID);
+                            break;
+                    }
+                }
+            }
         }
 
         private void OnDrawGizmosSelected()

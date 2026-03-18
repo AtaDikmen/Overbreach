@@ -1,5 +1,6 @@
 using Character;
 using Core;
+using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Interfaces;
@@ -24,14 +25,16 @@ namespace TowerSystem
         [SerializeField] private GameObject socketVisual;
         [SerializeField] private GameObject destroyedVisual;
 
-        private UIManager _uiManager;
+        private UIManager      _uiManager;
+        private EconomyManager _economyManager;
 
         public int SocketID => socketID;
 
         [Inject]
-        public void Construct(UIManager uiManager)
+        public void Construct(UIManager uiManager, EconomyManager economyManager)
         {
-            _uiManager = uiManager;
+            _uiManager      = uiManager;
+            _economyManager = economyManager;
         }
 
         private void Start()
@@ -91,22 +94,20 @@ namespace TowerSystem
 
         private async UniTaskVoid OpenTowerModalAsync(CharacterCore instigator)
         {
-            if(_uiManager == null) return;
+            if(_uiManager == null || _economyManager == null) return;
 
             var modal = _uiManager.GetModal<TowerSelectionModal>(UIModalType.TowerSelection);
             if(modal != null)
             {
                 // Seçimi bekle
-                var selectedType = await modal.ShowAndAwaitSelectionAsync();
+                var selectedType = await modal.ShowAndAwaitSelectionAsync(_economyManager, instigator.PlayerTeam);
 
                 // Eğer oyuncu Cancel yapmadıysa inşa emrini gönder
                 if(selectedType.HasValue)
                 {
                     var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();
                     if(actionBroadcaster != null)
-                    {
                         actionBroadcaster.RequestBuildTower(SocketID, selectedType.Value);
-                    }
                 }
             }
         }
@@ -124,13 +125,22 @@ namespace TowerSystem
             model.stateID     = (int)SocketState.Occupied;
         }
 
-        // TowerController yıkıldığında bu metodu çağırır.
-        // Otorite Host'ta olduğu için mülkiyeti istemesine gerek yok, direkt modeli değiştirir.
+        // Düşman tarafından kule yıkıldığında çağrılır
         public void MarkAsDestroyed()
         {
-            if(realtime.clientID != 0) return; // Sadece host değiştirebilir!
+            if(realtime.clientID != 0) return;
 
             model.stateID = (int)SocketState.Destroyed;
+        }
+
+        // Oyuncu kuleyi kendisi bilerek yıktığında (Demolish) çağrılır
+        public void MarkAsEmpty()
+        {
+            if(realtime.clientID != 0) return;
+
+            // Kule yıkıldığında soket tekrar inşa edilebilir duruma gelsin
+            model.stateID     = (int)SocketState.Empty;
+            model.towerTypeID = 0;
         }
     }
 }

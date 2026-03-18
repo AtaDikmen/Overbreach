@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Character;
+using Core.Data;
 using Core.Managers;
 using Enums;
 using Normal.Realtime;
@@ -17,44 +18,86 @@ namespace Core.Systems
         private EconomyManager _economyManager;
         private LobbyManager   _lobbyManager;
         private Realtime       _realtime;
+        private TowerDB        _towerDB;
 
         private bool IsHost => _realtime.clientID == 0;
 
         [Inject]
-        public void Construct(EconomyManager economyManager, LobbyManager lobbyManager, Realtime realtime)
+        public void Construct(EconomyManager economyManager, LobbyManager lobbyManager, Realtime realtime, TowerDB towerDB)
         {
             _economyManager = economyManager;
             _lobbyManager   = lobbyManager;
             _realtime       = realtime;
+            _towerDB        = towerDB;
         }
 
         private void OnEnable()  => PlayerActionBroadcaster.OnGlobalActionRequested += HandleActionRequest;
         private void OnDisable() => PlayerActionBroadcaster.OnGlobalActionRequested -= HandleActionRequest;
 
         // BÜTÜN İŞLEMLER BURADA KONTROL EDİLİR
-        private void HandleActionRequest(uint requesterID, GameActionType actionType, int socketID, int extraData)
+        private void HandleActionRequest(uint requesterID, GameActionType actionType, int targetID, int extraData)
         {
             if(!IsHost) return;
 
             Team playerTeam = GetPlayerTeam(requesterID);
 
-            if(actionType == GameActionType.BuildTower)
+            switch(actionType)
             {
-                int       towerCost     = 100; // Örnek fiyat, Data'dan çekilebilir.
-                TowerType requestedType = (TowerType)extraData;
+                case GameActionType.BuildTower:
+                    HandleBuildTower(playerTeam, targetID, (TowerType)extraData);
+                    break;
+                case GameActionType.UpgradeTower:
+                    HandleUpgradeTower(playerTeam, targetID);
+                    break;
+                case GameActionType.DestroyTower:
+                    HandleDestroyTower(playerTeam, targetID);
+                    break;
+            }
+        }
 
-                // 1. Ekonomi Kontrolü
-                if(_economyManager.TrySpendGoldHost(playerTeam, towerCost))
+        private void HandleBuildTower(Team playerTeam, int socketID, TowerType requestedType)
+        {
+            var towerData = _towerDB.GetTowerData(requestedType);
+            if(towerData == null) return;
+
+            int towerCost = towerData.GetLevelData(1).Cost;
+
+            if(_economyManager.TrySpendGoldHost(playerTeam, towerCost))
+            {
+                TowerSocket targetSocket = FindSocketByID(socketID);
+                if(targetSocket != null)
                 {
-                    // 2. Soketi Bul
-                    TowerSocket targetSocket = FindSocketByID(socketID);
-                    if(targetSocket != null)
-                    {
-                        // 3. Modeli Güncelle ve Kuleyi Spawnla
-                        targetSocket.SetOccupiedByHost(playerTeam, requestedType);
-                        SpawnTowerNetworked(targetSocket, playerTeam, requestedType);
-                    }
+                    targetSocket.SetOccupiedByHost(playerTeam, requestedType);
+                    SpawnTowerNetworked(targetSocket, playerTeam, requestedType);
                 }
+            }
+        }
+
+        private void HandleUpgradeTower(Team playerTeam, int socketID)
+        {
+            var towerNetData = FindTowerNetDataBySocketID(socketID);
+            if(towerNetData == null) return;
+
+            var towerData = _towerDB.GetTowerData(towerNetData.TowerType);
+            if(towerNetData.Level >= towerData.MaxLevel) return; // Güvenlik kontrolü
+
+            int upgradeCost = towerData.GetLevelData(towerNetData.Level + 1).Cost;
+
+            if(_economyManager.TrySpendGoldHost(playerTeam, upgradeCost))
+            {
+                towerNetData.Level++; // Normcore otomatik senkronize edecek
+            }
+        }
+
+        private void HandleDestroyTower(Team playerTeam, int socketID)
+        {
+            int destroyCost = _towerDB.DestroyCost;
+
+            if(_economyManager.TrySpendGoldHost(playerTeam, destroyCost))
+            {
+                var towerNetData = FindTowerNetDataBySocketID(socketID);
+                var controller   = towerNetData?.GetComponent<TowerController>();
+                controller?.DemolishTower();
             }
         }
 
@@ -68,14 +111,19 @@ namespace Core.Systems
                           {
                               ownedByClient            = true, // Host çağırıyor, yani sahibi Host olacak!
                               preventOwnershipTakeover = false,
-                              destroyWhenOwnerLeaves   = false, // Kritik! Host düşse de kule kalır.
+                              destroyWhenOwnerLeaves   = false,
                               useInstance              = _realtime
                           };
 
             var towerObj = Realtime.Instantiate("Towers/" + towerPrefab.name, socket.towerAttachPoint.position, socket.towerAttachPoint.rotation, options);
 
-            var netData                      = towerObj.GetComponent<TowerNetworkData>();
-            if(netData != null) netData.Team = team;
+            var netData = towerObj.GetComponent<TowerNetworkData>();
+            if(netData != null)
+            {
+                netData.Team      = team;
+                netData.SocketID  = socket.SocketID;
+                netData.TowerType = type;
+            }
 
             var controller = towerObj.GetComponent<TowerController>();
             if(controller != null)
@@ -91,6 +139,15 @@ namespace Core.Systems
             foreach(var s in sockets)
                 if(s.SocketID == id)
                     return s;
+            return null;
+        }
+
+        private TowerNetworkData FindTowerNetDataBySocketID(int socketID)
+        {
+            var towers = FindObjectsByType<TowerNetworkData>(FindObjectsSortMode.None);
+            foreach(var t in towers)
+                if(t.SocketID == socketID)
+                    return t;
             return null;
         }
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Core.Data;
+using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using UnityEngine;
@@ -23,6 +24,9 @@ namespace UI.Modals
         private UniTaskCompletionSource<TowerType?> _tcs;
 
         private TowerType? _selectedTowerType = null;
+
+        private EconomyManager _economyManager;
+        private Team           _playerTeam;
 
         private void Awake()
         {
@@ -49,13 +53,11 @@ namespace UI.Modals
 
         private void SetupTowerCard(VisualElement card, TowerData data, TowerType type)
         {
-            // Kart içindeki elemanları bul
             var iconRoot = card.Q<VisualElement>("Img_TowerIcon");
             var nameLbl  = card.Q<Label>("Txt_TowerName");
             var priceLbl = card.Q<Label>("Txt_TowerPrice");
             var descLbl  = card.Q<Label>("Txt_TowerDesc");
 
-            // Verileri ata (Level 1 verisini çekiyoruz)
             if(data.Icon != null) iconRoot.style.backgroundImage = new StyleBackground(data.Icon);
             nameLbl.text = data.TowerName;
             descLbl.text = data.Description;
@@ -63,16 +65,19 @@ namespace UI.Modals
             var lvl1Data                       = data.GetLevelData(1);
             if(lvl1Data != null) priceLbl.text = $"{lvl1Data.Cost} Gold";
 
-            // Karta tıklanma event'i ekle
             card.RegisterCallback<ClickEvent>(ev => OnCardClicked(card, type));
         }
 
-        // Oyuncu kule soketine tıkladığında GameManager veya PlayerController bu fonksiyonu await ile çağıracak
-        public async UniTask<TowerType?> ShowAndAwaitSelectionAsync()
+        public async UniTask<TowerType?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam)
         {
+            _economyManager = economyManager;
+            _playerTeam     = playerTeam;
+
             DeselectAllCards();
             _selectedTowerType = null;
             UpdateBuildButtonState();
+
+            SubscribeToEconomyEvents();
 
             Show();
 
@@ -83,11 +88,35 @@ namespace UI.Modals
             return await _tcs.Task;
         }
 
+        private void SubscribeToEconomyEvents()
+        {
+            if(_economyManager == null) return;
+
+            if(_playerTeam == Team.Blue)
+                _economyManager.OnBlueTeamGoldChanged += OnGoldChanged;
+            else if(_playerTeam == Team.Red)
+                _economyManager.OnRedTeamGoldChanged += OnGoldChanged;
+        }
+
+        private void UnsubscribeFromEconomyEvents()
+        {
+            if(_economyManager == null) return;
+
+            if(_playerTeam == Team.Blue)
+                _economyManager.OnBlueTeamGoldChanged -= OnGoldChanged;
+            else if(_playerTeam == Team.Red)
+                _economyManager.OnRedTeamGoldChanged -= OnGoldChanged;
+        }
+
+        private void OnGoldChanged(int newGold)
+        {
+            UpdateBuildButtonState();
+        }
+
         private void OnCardClicked(VisualElement clickedCard, TowerType type)
         {
             DeselectAllCards();
 
-            // Tıklanan kartı sarı/seçili yap
             clickedCard.style.borderTopColor    = new StyleColor(Color.yellow);
             clickedCard.style.borderBottomColor = new StyleColor(Color.yellow);
             clickedCard.style.borderLeftColor   = new StyleColor(Color.yellow);
@@ -99,7 +128,6 @@ namespace UI.Modals
 
         private void DeselectAllCards()
         {
-            // Tüm kartların çerçevesini tekrar gri/siyah yap
             foreach(var card in _towerCards)
             {
                 card.style.borderTopColor    = new StyleColor(Color.gray);
@@ -109,19 +137,43 @@ namespace UI.Modals
             }
         }
 
+        private int GetSelectedTowerCost()
+        {
+            if(!_selectedTowerType.HasValue) return 0;
+
+            int index = (int)_selectedTowerType.Value - 1;
+            if(index >= 0 && index < availableTowers.Count)
+            {
+                var lvl1Data = availableTowers[index].GetLevelData(1);
+                return lvl1Data?.Cost ?? 0;
+            }
+            return 0;
+        }
+
         private void UpdateBuildButtonState()
         {
             if(_selectedTowerType.HasValue)
             {
-                // Bir kule seçildiyse Build butonu aktif
-                _btnBuild.SetEnabled(true);
-                _btnBuild.style.opacity = 1f;
+                int cost        = GetSelectedTowerCost();
+                int currentGold = _economyManager != null ? _economyManager.GetTeamGold(_playerTeam) : 0;
+
+                _btnBuild.text = "Build Tower";
+                if(currentGold >= cost)
+                {
+                    _btnBuild.SetEnabled(true);
+                    _btnBuild.style.opacity = 1f;
+                }
+                else
+                {
+                    _btnBuild.SetEnabled(false);
+                    _btnBuild.style.opacity = 0.5f;
+                }
             }
             else
             {
-                // Seçili kule yoksa buton deaktif ve yarı saydam
                 _btnBuild.SetEnabled(false);
                 _btnBuild.style.opacity = 0.5f;
+                _btnBuild.text          = "Select a Tower";
             }
         }
 
@@ -142,6 +194,7 @@ namespace UI.Modals
 
         private void CloseModal()
         {
+            UnsubscribeFromEconomyEvents();
             Hide();
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible   = false;

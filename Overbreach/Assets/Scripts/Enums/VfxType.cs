@@ -18,7 +18,6 @@ namespace Enums
         Status_Fire      = 301,
         Status_Slow      = 302,
         Status_Healing   = 303,
-        Status_LevelUp   = 304,
 
         // Destroy: 400 - 499
         Destroy_Tower = 400,
@@ -26,5 +25,9 @@ namespace Enums
 
         //Area: 500 - 599
         Area_Fire = 500,
+
+        //Level Up 600-700
+        LvlUp_Player = 600,
+        LvlUp_Tower  = 601,
     }
 }

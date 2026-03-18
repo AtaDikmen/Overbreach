@@ -146,5 +146,13 @@ namespace Core.Managers
 
             return false;
         }
+
+        //Helpers
+
+        public int GetTeamGold(Team team)
+        {
+            if(model == null) return 0;
+            return team == Team.Blue ? model.blueTeamGold : model.redTeamGold;
+        }
     }
 }

@@ -5,24 +5,39 @@ using UnityEngine;
 
 namespace Character
 {
-    public enum GameActionType { BuildTower = 1, UpgradeTower = 2 }
+    public enum GameActionType { BuildTower = 1, UpgradeTower = 2, DestroyTower = 3 }
 
     [RequireComponent(typeof(RealtimeView))]
     public class PlayerActionBroadcaster : RealtimeComponent<PlayerActionModel>
     {
-        public delegate void                    PlayerActionHandler(uint requesterClientID, GameActionType actionType, int targetSocketID, int extraData);
+        public delegate void PlayerActionHandler(uint requesterClientID, GameActionType actionType, int targetSocketID, int extraData);
+
         public static event PlayerActionHandler OnGlobalActionRequested;
 
         private int _lastTriggerValue = 0;
-
-        // UI BURAYI ÇAĞIRIR
+        
         public void RequestBuildTower(int socketID, TowerType type)
         {
-            if(!realtimeView.isOwnedLocallySelf) return;
+            SendAction(GameActionType.BuildTower, socketID, (int)type);
+        }
 
-            model.actionTypeID    = (int)GameActionType.BuildTower;
-            model.targetNetworkID = socketID;
-            model.extraData       = (int)type; // Kule tipi extraData olarak gönderilir
+        public void RequestUpgradeTower(int socketID)
+        {
+            SendAction(GameActionType.UpgradeTower, socketID, 0);
+        }
+
+        public void RequestDestroyTower(int socketID)
+        {
+            SendAction(GameActionType.DestroyTower, socketID, 0);
+        }
+
+        private void SendAction(GameActionType actionType, int targetNetworkID, int extraData)
+        {
+            if (!realtimeView.isOwnedLocallySelf) return;
+
+            model.actionTypeID    = (int)actionType;
+            model.targetNetworkID = targetNetworkID;
+            model.extraData       = extraData; 
             model.actionTrigger++;
         }
 
