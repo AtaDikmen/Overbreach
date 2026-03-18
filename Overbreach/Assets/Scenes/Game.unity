@@ -322,7 +322,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &37794139
 Transform:
   m_ObjectHideFlags: 0
@@ -351,6 +351,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uiDocument: {fileID: 37794141}
+  availableTowers:
+  - {fileID: 11400000, guid: 1c2312c2c72fa9a4a9e4b7eafc3ea1a6, type: 2}
+  - {fileID: 11400000, guid: fa682c65cd7e2e54c9187050d288b0f3, type: 2}
+  - {fileID: 11400000, guid: 73885b722c25f6f489e18812127b9c77, type: 2}
 --- !u!114 &37794141
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -365,7 +369,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_PanelSettings: {fileID: 11400000, guid: cc458ba43a5937c4c8246214143948cb, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 81e8e11c1f911f9479586c1bb7639f80, type: 3}
   m_SortingOrder: 10
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
@@ -5142,7 +5146,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   registeredPages:
   - {fileID: 1571518974}
-  registeredModals: []
+  registeredModals:
+  - {fileID: 37794140}
 --- !u!1001 &183128156786696236
 PrefabInstance:
   m_ObjectHideFlags: 0
