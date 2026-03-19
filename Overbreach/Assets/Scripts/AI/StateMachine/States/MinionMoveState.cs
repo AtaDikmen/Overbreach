@@ -1,17 +1,22 @@
 using Character;
-using UnityEngine;
 using Enums;
 using Interfaces;
+using UnityEngine;
+using UnityEngine.AI;
 
 namespace AI.StateMachine.States
 {
     public class MinionMoveState : MinionState
     {
         private readonly Collider[] _nearbyTargets = new Collider[15];
-        private Collider            _currentTargetCollider;
+        private Collider            _currentTargetCollider; 
 
         private          Vector3 _lastDestination;
         private readonly float   _destinationUpdateThreshold = 0.5f;
+        
+        // --- NavMesh Spam Koruması ---
+        private float _pathUpdateTimer = 0f;
+        private const float PATH_UPDATE_INTERVAL = 0.25f; // Saniyede maksimum 4 kez rota hesapla
 
         public MinionMoveState(MinionAICore currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
         {
@@ -20,6 +25,7 @@ namespace AI.StateMachine.States
         public override void EnterState()
         {
             _ctx.SyncComp.SetState(MinionStateEnum.Walking);
+            _pathUpdateTimer = PATH_UPDATE_INTERVAL; // Girer girmez rotayı hesaplaması için
 
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
             {
@@ -50,7 +56,7 @@ namespace AI.StateMachine.States
 
                 if(Vector3.Distance(_ctx.transform.position, _ctx.LeashAnchor) > _ctx.Stats.MaxChaseDistance)
                 {
-                    _ctx.CurrentTarget = null;
+                    _ctx.CurrentTarget     = null;
                     _currentTargetCollider = null;
                     RecalculateNextWaypoint();
                 }
@@ -77,7 +83,6 @@ namespace AI.StateMachine.States
         {
         }
 
-        // Önbellekteki asıl (Solid) collider ile kesin mesafe ölçümü
         private float GetDistanceToTargetCached()
         {
             if (_currentTargetCollider != null)
@@ -96,16 +101,18 @@ namespace AI.StateMachine.States
             {
                 if (_ctx.CurrentTarget.gameObject == null)
                 {
-                    _ctx.CurrentTarget = null;
+                    _ctx.CurrentTarget     = null;
                     _currentTargetCollider = null;
                     RecalculateNextWaypoint();
                     return;
                 }
 
                 var health = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
-                if(health == null || health.IsDead || Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position) > _ctx.Stats.DetectionRadius)
+                float currentSurfaceDist = GetDistanceToTargetCached();
+
+                if(health == null || health.IsDead || currentSurfaceDist > _ctx.Stats.DetectionRadius)
                 {
-                    _ctx.CurrentTarget = null;
+                    _ctx.CurrentTarget     = null;
                     _currentTargetCollider = null;
                     RecalculateNextWaypoint();
                     return;
@@ -113,7 +120,6 @@ namespace AI.StateMachine.States
                 return; 
             }
 
-            // KRİTİK: QueryTriggerInteraction.Ignore ile devasa görünmez alanları (Trigger) yoksayıyoruz!
             int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.Stats.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
             float     closestDist = Mathf.Infinity;
             Transform bestTarget  = null;
@@ -123,7 +129,7 @@ namespace AI.StateMachine.States
             for(int i = 0; i < hitCount; i++)
             {
                 Collider hitCollider = _nearbyTargets[i];
-                if(hitCollider.gameObject == _ctx.gameObject || hitCollider.isTrigger) continue; // Fazladan güvenlik
+                if(hitCollider.gameObject == _ctx.gameObject || hitCollider.isTrigger) continue;
 
                 ITeamable targetTeamable = hitCollider.GetComponentInParent<ITeamable>();
 
@@ -132,10 +138,14 @@ namespace AI.StateMachine.States
                     var targetHealth = hitCollider.GetComponentInParent<HealthController>();
                     if(targetHealth != null && !targetHealth.IsDead)
                     {
-                        float dist = Vector3.Distance(_ctx.transform.position, hitCollider.transform.position);
-                        if(dist < closestDist)
+                        Vector3 closestSurfacePoint = hitCollider.ClosestPoint(_ctx.transform.position);
+                        closestSurfacePoint.y = _ctx.transform.position.y;
+                        
+                        float distToSurface = Vector3.Distance(_ctx.transform.position, closestSurfacePoint);
+                        
+                        if(distToSurface < closestDist)
                         {
-                            closestDist  = dist;
+                            closestDist  = distToSurface;
                             bestTarget   = hitCollider.transform;
                             bestCollider = hitCollider;
                         }
@@ -191,7 +201,8 @@ namespace AI.StateMachine.States
                 Vector3 dirToNext = (flatNext - flatCurrent).normalized;
                 Vector3 dirToMe   = (flatMe - flatCurrent).normalized;
 
-                if(Vector3.Dot(dirToNext, dirToMe) > 0)
+                // Ufak bir düzeltme: Tam üstündeyken geri dönmemesi için >= eklendi
+                if(Vector3.Dot(dirToNext, dirToMe) >= 0)
                 {
                     finalIndex = closestIndex + step;
                     if(finalIndex >= count) finalIndex = count - 1;
@@ -207,12 +218,26 @@ namespace AI.StateMachine.States
         {
             if(!_ctx.Agent.isActiveAndEnabled || !_ctx.Agent.isOnNavMesh) return;
 
-            bool needsNewPath = !_ctx.Agent.hasPath && !_ctx.Agent.pathPending;
-            bool targetMoved = Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold);
+            _pathUpdateTimer += Time.deltaTime;
 
-            if(needsNewPath || targetMoved)
+            bool targetMoved = Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold);
+            bool needsNewPath = !_ctx.Agent.hasPath && !_ctx.Agent.pathPending;
+
+            // KRİTİK ÇÖZÜM: Saniyede sadece 4 kez SetDestination çağırılır. Böylece ajan felç olmaz.
+            if((needsNewPath || targetMoved) && _pathUpdateTimer >= PATH_UPDATE_INTERVAL)
             {
-                _ctx.Agent.SetDestination(targetPosition);
+                _pathUpdateTimer = 0f;
+                
+                Vector3 finalDest = targetPosition;
+                
+                // Eğer hedef NavMesh'in dışındaysa (Merkezin veya bir engelin içindeyse)
+                // NavMesh üzerinde o hedefe en yakın dış yüzeyi bul ve oraya yürü!
+                if (NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 20f, NavMesh.AllAreas))
+                {
+                    finalDest = hit.position;
+                }
+
+                _ctx.Agent.SetDestination(finalDest);
                 _lastDestination = targetPosition;
             }
 

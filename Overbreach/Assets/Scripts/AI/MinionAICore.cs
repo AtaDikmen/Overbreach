@@ -86,9 +86,14 @@ namespace AI
 
             if(!_isRouteInitialized && SyncComp.Team != Team.Neutral)
             {
-                CurrentWaypointIndex = SyncComp.Team == Team.Red ? WaypointService.GetWaypointCount(SyncComp.CurrentLane) - 1 : 0;
-                _isRouteInitialized  = true;
-                Agent.speed          = Stats.MoveSpeed.Value;
+                int wpCount = WaypointService.GetWaypointCount(SyncComp.CurrentLane);
+
+                // Mavi takım Index 1'den doğduğu için hedefi zaten 1 olarak ayarlanır (Hemen Index 2'ye geçerler)
+                // Kırmızı takım Index N-2'den doğduğu için hedefi N-2 olarak ayarlanır (Hemen Index N-3'e geçerler)
+                CurrentWaypointIndex = SyncComp.Team == Team.Red ? wpCount - 2 : 1;
+
+                _isRouteInitialized = true;
+                Agent.speed         = Stats.MoveSpeed.Value;
             }
 
             _currentState?.UpdateState();

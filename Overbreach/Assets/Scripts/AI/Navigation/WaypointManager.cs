@@ -35,9 +35,6 @@ namespace AI.Navigation
             }
         }
 
-        /// <summary>
-        /// İstenilen koridordaki spesifik bir düğüm noktasının pozisyonunu döndürür.
-        /// </summary>
         public Vector3? GetWaypoint(LaneType laneType, int index)
         {
             if(_cachedLaneData.TryGetValue(laneType, out var nodes))
@@ -48,9 +45,6 @@ namespace AI.Navigation
             return null;
         }
 
-        /// <summary>
-        /// Minyonun koridorun sonuna (Ana Üsse) ulaşıp ulaşmadığını kontrol eder.
-        /// </summary>
         public bool IsLastWaypoint(LaneType laneType, int index)
         {
             if(_cachedLaneData.TryGetValue(laneType, out var nodes))
@@ -76,17 +70,24 @@ namespace AI.Navigation
 
             foreach(var lane in mapLanes)
             {
-                for(int i = 0; i < lane.Nodes.Count; i++)
+                int count = lane.Nodes.Count;
+                for(int i = 0; i < count; i++)
                 {
                     if(lane.Nodes[i] == null) continue;
 
-                    if(i == 0) Gizmos.color                         = Color.blue;
-                    else if(i == lane.Nodes.Count - 1) Gizmos.color = Color.red;
-                    else Gizmos.color                               = Color.green;
+                    // Yeni sisteme göre görselleştirme
+                    if (i == 0 || i == count - 1) 
+                        Gizmos.color = Color.gray; // Bitiş noktaları (Merkezin altı)
+                    else if (i == 1) 
+                        Gizmos.color = Color.blue; // Mavi Spawn
+                    else if (i == count - 2) 
+                        Gizmos.color = Color.red;  // Kırmızı Spawn
+                    else 
+                        Gizmos.color = Color.green; // Normal Yol
 
                     Gizmos.DrawSphere(lane.Nodes[i].position, 0.5f);
 
-                    if(i < lane.Nodes.Count - 1 && lane.Nodes[i + 1] != null)
+                    if(i < count - 1 && lane.Nodes[i + 1] != null)
                     {
                         Gizmos.color = Color.yellow;
                         Gizmos.DrawLine(lane.Nodes[i].position, lane.Nodes[i + 1].position);

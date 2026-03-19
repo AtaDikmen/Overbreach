@@ -5523,6 +5523,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1031040278372085565, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1031040278372085565, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 199.23
+      objectReference: {fileID: 0}
+    - target: {fileID: 1315083459408370946, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1315083459408370946, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 204.79
+      objectReference: {fileID: 0}
     - target: {fileID: 3455010867972413133, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
       propertyPath: m_Name
       value: WaypointManager

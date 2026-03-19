@@ -14816,7 +14816,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 20
   lifeTime: 5
-  damageMultiplier: 3
+  damageMultiplier: 10
   castVfxType: 0
   impactVfxType: 202
   attachedStatusVfxType: 0
