@@ -114,8 +114,7 @@ namespace Character.Combat
 
         protected override void ExecuteMobility()
         {
-            Debug.Log("Mage: Blink Executed!");
-            // TODO: Normcore RealtimeTransform üzerinden pozisyon güncellemesi eklenecek.
+            base.ExecuteMobility();
         }
 
         private async UniTaskVoid MeteorShowerAsync(CancellationToken token)

@@ -124,6 +124,12 @@ namespace Character.StateMachine
             AnimIDIsMoving         = Animator.StringToHash("IsMoving");
         }
 
+        public void TriggerDash()
+        {
+            if(_currentState != _states.Dead() && _currentState != _states.Dash())
+                SwitchState(_states.Dash());
+        }
+
         public void TriggerDeath()   => SwitchState(_states.Dead());
         public void TriggerRespawn() => SwitchState(_states.Grounded());
     }

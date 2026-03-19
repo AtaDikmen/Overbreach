@@ -135,7 +135,7 @@ namespace Character.Combat
 
         protected override void ExecuteMobility()
         {
-            Debug.Log("Warrior: Leap / Charge!");
+            base.ExecuteMobility();
         }
 
         protected override SkillTargetType GetSkillTargetType(SkillType type)

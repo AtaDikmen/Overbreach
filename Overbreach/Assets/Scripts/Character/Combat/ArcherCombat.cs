@@ -37,7 +37,7 @@ namespace Character.Combat
         {
             base.Awake();
             if(spineCorrection == null) spineCorrection = GetComponentInChildren<ArcherSpineCorrection>();
-            
+
             // Ulti atarken karakteri %20 yavaşlatır
             _ultimateSlowModifier = new StatModifier(0.2f, StatModType.PercentMult, 1, this);
         }
@@ -88,7 +88,7 @@ namespace Character.Combat
         protected override void StartUltimateAnimation()
         {
             spineCorrection.SetAiming(true);
-            
+
             if(Core.StatsController != null)
                 Core.StatsController.MoveSpeed.AddModifier(_ultimateSlowModifier);
 
@@ -141,7 +141,7 @@ namespace Character.Combat
 
         protected override void ExecuteMobility()
         {
-            Debug.Log("Archer: Dash Başladı!");
+            base.ExecuteMobility();
         }
 
         private void SpawnProjectile(GameObject prefab)

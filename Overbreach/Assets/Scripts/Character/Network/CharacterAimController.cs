@@ -8,7 +8,7 @@ namespace Character.Network
     public class CharacterAimController : RealtimeComponent<CharacterAimModel>
     {
         [Header("IK Settings")]
-        [SerializeField] private float lookWeight  = 1.0f;
+        [SerializeField] private float lookWeight = 1.0f;
         [SerializeField] private float bodyWeight  = 0.3f;
         [SerializeField] private float headWeight  = 0.8f;
         [SerializeField] private float clampWeight = 0.5f;
@@ -18,6 +18,8 @@ namespace Character.Network
         [SerializeField] private float maxPitch = 60f;
         [Tooltip("Network trafiğini azaltmak için minimum değişim eşiği")]
         [SerializeField] private float networkThreshold = 0.5f;
+
+        [SerializeField] private CharacterCore Core;
 
         private Animator  _animator;
         private Transform _mainCamera;
@@ -42,6 +44,9 @@ namespace Character.Network
 
         private void CalculateLocalPitch()
         {
+            if(Core.HealthController.IsDead)
+                return;
+
             if(_mainCamera == null)
             {
                 if(Camera.main != null) _mainCamera = Camera.main.transform;

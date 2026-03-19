@@ -17,6 +17,10 @@ namespace Character.Combat
         [SerializeField] protected float _ultimateCooldown = 60f;
         [SerializeField] protected float _mobilityCooldown = 8f;
 
+        [Header("Mobility (Dash) Settings")]
+        public float DashDuration = 0.2f;
+        public float DashSpeed = 60f;
+
         [Header("UI & Icons")]
         [SerializeField] protected Sprite basicAttackIcon;
         [SerializeField] protected Sprite secondarySkillIcon;
@@ -42,6 +46,8 @@ namespace Character.Combat
         private bool       _isAimingSkill;
         private SkillType  _currentlyAimingSkill;
         private GameObject _activeIndicator;
+
+        public bool IsInvulnerable { get; private set; }
 
         protected virtual void Awake()
         {
@@ -85,6 +91,8 @@ namespace Character.Combat
         protected virtual void Update()
         {
             if(!Core.IsInitialized) return;
+
+            if(Core.HealthController != null && Core.HealthController.IsDead) return;
 
             if(CurrentAttackSpeed <= 0 && Core.StatsController.IsInitialized)
                 InitializeCombatStats();
@@ -197,7 +205,13 @@ namespace Character.Combat
             if(Time.time >= LastMobilityTime + _mobilityCooldown)
             {
                 LastMobilityTime = Time.time;
+
+                // Animasyon varsa oynat (Alt sınıflar içini şimdilik boş bırakabilir)
                 StartMobilityAnimation();
+
+                // Animasyondan bağımsız olarak dash'i anında tetikle
+                PerformMobilityLogic();
+
                 OnSkillUsed?.Invoke(SkillType.Mobility, _mobilityCooldown);
             }
         }
@@ -242,7 +256,7 @@ namespace Character.Combat
         protected abstract void StartAttackAnimation();
         protected abstract void StartSecondaryAnimation();
         protected abstract void StartUltimateAnimation();
-        protected abstract void StartMobilityAnimation(); // Yeni
+        protected abstract void StartMobilityAnimation();
 
         public void PerformAttackLogic(int side = 0)
         {
@@ -262,6 +276,7 @@ namespace Character.Combat
             SpawnUltimate();
         }
 
+        // Mobility skill tuşuna basıldığında çağrılır (şu an animasyonsuz olduğu için direkt çalışır)
         public void PerformMobilityLogic()
         {
             if(!Core.RealtimeView.isOwnedLocallySelf) return;
@@ -271,7 +286,15 @@ namespace Character.Combat
         protected abstract void SpawnBasicAttack(int side);
         protected abstract void SpawnSecondaryAttack();
         protected abstract void SpawnUltimate();
-        protected abstract void ExecuteMobility();
+
+        protected virtual void ExecuteMobility()
+        {
+            if(Core.StateMachine != null)
+            {
+                Core.StateMachine.TriggerDash();
+                Debug.Log("DASH!");
+            }
+        }
 
         public Sprite GetSkillIcon(SkillType type)
         {
@@ -285,34 +308,16 @@ namespace Character.Combat
                    };
         }
 
-        public float GetTotalCooldown(SkillType type)
+        public void SetInvulnerability(bool state)
         {
-            return type switch
-                   {
-                       SkillType.Basic     => CalculatedMainCooldown,
-                       SkillType.Secondary => _secondaryCooldown,
-                       SkillType.Ultimate  => _ultimateCooldown,
-                       SkillType.Mobility  => _mobilityCooldown,
-                       _                   => 0f
-                   };
+            IsInvulnerable = state;
         }
-
-        public float GetRemainingCooldown(SkillType type)
+        
+        public void CancelAllActions()
         {
-            float lastTime = type switch
-                             {
-                                 SkillType.Basic     => LastMainAttackTime,
-                                 SkillType.Secondary => LastSecondaryTime,
-                                 SkillType.Ultimate  => LastUltimateTime,
-                                 SkillType.Mobility  => LastMobilityTime,
-                                 _                   => 0f
-                             };
-
-            float totalCd    = GetTotalCooldown(type);
-            float timePassed = Time.time - lastTime;
-            float remaining  = totalCd - timePassed;
-
-            return Mathf.Max(0, remaining);
+            _isMainAttackPressed = false;
+            _isAimingSkill       = false;
+            HideIndicator();
         }
     }
 }

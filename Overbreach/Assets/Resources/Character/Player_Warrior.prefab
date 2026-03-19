@@ -2670,6 +2670,8 @@ MonoBehaviour:
   _secondaryCooldown: 5
   _ultimateCooldown: 60
   _mobilityCooldown: 8
+  DashDuration: 0.2
+  DashSpeed: 60
   basicAttackIcon: {fileID: 21300000, guid: d2b7d39da7b0f184682f809d8b0cfd2a, type: 3}
   secondarySkillIcon: {fileID: 21300000, guid: f37488cbc79d0184c8efd05ca1fc5cd2, type: 3}
   ultimateSkillIcon: {fileID: 21300000, guid: cb8c3850e9815aa42ae0cea7c37002d9, type: 3}
@@ -4352,6 +4354,7 @@ MonoBehaviour:
   minPitch: -60
   maxPitch: 60
   networkThreshold: 0.5
+  Core: {fileID: 628406296852376874}
 --- !u!114 &530391136158401907
 MonoBehaviour:
   m_ObjectHideFlags: 0

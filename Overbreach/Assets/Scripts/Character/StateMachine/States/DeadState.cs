@@ -15,6 +15,7 @@ namespace Character.StateMachine.States
         {
             _ctx.Animator.SetTrigger(Die);
             _ctx.CurrentMovement = Vector3.zero;
+            _ctx.Core.CombatSystem.CancelAllActions();
         }
 
         public override void UpdateState()

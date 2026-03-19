@@ -26,8 +26,11 @@ namespace Enums
         //Area: 500 - 599
         Area_Fire = 500,
 
-        //Level Up 600-700
+        //Level Up 600-699
         LvlUp_Player = 600,
         LvlUp_Tower  = 601,
+
+        //Skills 700 - 799
+        Skill_Dash = 700,
     }
 }
