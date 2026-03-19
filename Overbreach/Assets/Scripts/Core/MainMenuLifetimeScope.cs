@@ -4,7 +4,6 @@ using UI;
 using UI.Modals;
 using UI.Pages;
 using UnityEngine;
-using UnityEngine.Serialization;
 using VContainer;
 using VContainer.Unity;
 
@@ -12,11 +11,6 @@ namespace Core
 {
     public class MainMenuLifetimeScope : LifetimeScope
     {
-        [Header("Network References")]
-        [SerializeField] private Realtime realtime;
-        [SerializeField] private LobbyManager lobbyManager;
-        [SerializeField] private MatchManager matchManager;
-
         [Header("UI Component References")]
         [SerializeField] private UIManager uiManager;
         [SerializeField] private MainMenuManager mainMenuManager;
@@ -26,6 +20,11 @@ namespace Core
 
         protected override void Configure(IContainerBuilder builder)
         {
+            //TODO: Persistent objeleri RootLifetimeScope üzerinden yönet
+            var realtime     = FindAnyObjectByType<Realtime>();
+            var lobbyManager = FindAnyObjectByType<LobbyManager>();
+            var matchManager = FindAnyObjectByType<MatchManager>();
+
             // --- Network Component'leri ---
             builder.RegisterComponent(realtime);
             builder.RegisterComponent(lobbyManager);

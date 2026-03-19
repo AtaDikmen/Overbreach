@@ -42,6 +42,7 @@ namespace Core
 
         protected override void Configure(IContainerBuilder builder)
         {
+            //TODO: Persistent objeleri RootLifetimeScope üzerinden yönet
             // Önceki sahneden gelen (Persistent) Network yöneticilerini bul
             var realtime     = FindAnyObjectByType<Realtime>();
             var lobbyManager = FindAnyObjectByType<LobbyManager>();

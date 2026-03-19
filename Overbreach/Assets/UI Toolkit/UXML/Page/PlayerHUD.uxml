@@ -1,6 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <ui:VisualElement name="Root" picking-mode="Ignore">
+    <ui:VisualElement name="Root" picking-mode="Ignore" style="flex-grow: 1; align-items: center; justify-content: center; align-self: stretch; align-content: center;">
         <ui:VisualElement name="Con_Gold" style="flex-grow: 1; position: absolute; top: 30px; left: 30px; flex-direction: column; width: 200px; height: 60px; align-items: flex-start;">
             <ui:VisualElement name="Background" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/legendary.png?fileID=2800000&amp;guid=61e4be54bcbfc7346b3a6971f75c3673&amp;type=3#legendary&quot;); align-items: flex-start; justify-content: space-between; align-self: center; align-content: center; width: 100%; height: 100%; flex-direction: row; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px;">
                 <ui:VisualElement name="Icon_Gold" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/colored_icon/256/Pouch%20of%20Coins.png?fileID=2800000&amp;guid=ae6b81028b3f49143bf427d75872ae76&amp;type=3#Pouch of Coins&quot;); background-size: 60% 50%; align-items: flex-start; justify-content: center; align-self: flex-start; width: 65px; height: 100%; flex-shrink: 0;" />
@@ -38,5 +38,6 @@
                 <ui:Label text="Shift" name="Txt_KeyBind" style="color: rgb(255, 255, 255); position: absolute; bottom: 2px; right: 5px; font-size: 12px;" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="Img_Crosshair" style="flex-grow: 1; position: absolute; width: 50px; height: 50px; align-self: center; align-items: center; justify-content: center; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/white/btn_target_1.png?fileID=2800000&amp;guid=60bb76c6efeb6f94baaec4e46e383184&amp;type=3#btn_target_1&quot;);" />
     </ui:VisualElement>
 </ui:UXML>

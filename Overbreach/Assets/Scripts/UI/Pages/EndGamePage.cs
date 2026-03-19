@@ -12,9 +12,9 @@ namespace UI.Pages
     {
         public override UIPageType PageType => UIPageType.EndGame;
 
-        private VisualElement _pageContainer;
-        private Label         _resultText;
-        private VisualElement _background; // Rengini değiştirmek için
+        private VisualElement _pageRoot;
+        private Label         _winText;
+        private Label         _loseText;
         private Button        _returnMenuButton;
 
         private Realtime _realtime;
@@ -29,9 +29,9 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _pageContainer    = root.Q<VisualElement>("Pnl_GameEnd");
-            _resultText       = root.Q<Label>("Txt_ResultTitle");
-            _background       = root.Q<VisualElement>("Img_EndBackground");
+            _pageRoot         = root.Q<VisualElement>("Root");
+            _winText          = root.Q<Label>("Txt_Victory");
+            _loseText         = root.Q<Label>("Txt_Lose");
             _returnMenuButton = root.Q<Button>("Btn_ReturnMenu");
 
             if(_returnMenuButton != null)
@@ -47,15 +47,13 @@ namespace UI.Pages
 
             if(winningTeam == playerTeam)
             {
-                _resultText.text                  = "VICTORY";
-                _resultText.style.color           = new StyleColor(Color.yellow);
-                _background.style.backgroundColor = new StyleColor(new Color(0, 0, 0.5f, 0.8f)); // Mavi transparan
+                _loseText.SetEnabled(false);
+                _winText.SetEnabled(true);
             }
             else
             {
-                _resultText.text                  = "DEFEAT";
-                _resultText.style.color           = new StyleColor(Color.red);
-                _background.style.backgroundColor = new StyleColor(new Color(0.5f, 0, 0, 0.8f)); // Kırmızı transparan
+                _loseText.SetEnabled(true);
+                _winText.SetEnabled(false);
             }
 
             Show();
@@ -69,7 +67,7 @@ namespace UI.Pages
             SceneManager.LoadSceneAsync("MainMenu");
         }
 
-        public override void Show() => _pageContainer.style.display = DisplayStyle.Flex;
-        public override void Hide() => _pageContainer.style.display = DisplayStyle.None;
+        public override void Show() => _pageRoot.style.display = DisplayStyle.Flex;
+        public override void Hide() => _pageRoot.style.display = DisplayStyle.None;
     }
 }
