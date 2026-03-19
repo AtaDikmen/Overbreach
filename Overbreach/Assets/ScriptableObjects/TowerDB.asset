@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6ce999f6e7d4bcbbeb0e0adb58019c1, type: 3}
+  m_Name: TowerDB
+  m_EditorClassIdentifier: 
+  towers:
+  - {fileID: 11400000, guid: 1c2312c2c72fa9a4a9e4b7eafc3ea1a6, type: 2}
+  - {fileID: 11400000, guid: fa682c65cd7e2e54c9187050d288b0f3, type: 2}
+  - {fileID: 11400000, guid: 73885b722c25f6f489e18812127b9c77, type: 2}
+  DestroyCost: 100

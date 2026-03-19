@@ -72,12 +72,12 @@ namespace AI
 
         public GameObject SpawnMinion(MinionType type, Team team, LaneType lane, Vector3 spawnPosition, MinionData data)
         {
-            if (_realtime == null) 
+            if(_realtime == null)
             {
                 Debug.LogError("[MinionPool] Realtime referansı bulunamadı!");
                 return null;
             }
-            
+
             if(_realtime.clientID != 0) return null;
 
             if(!_pools.ContainsKey(type))
@@ -103,20 +103,20 @@ namespace AI
             minionToSpawn.transform.position = spawnPosition;
 
             var syncComp = minionToSpawn.GetComponent<MinionSync>();
-            if(syncComp != null)
-                syncComp.SetupSpawnData(team, lane, data.MaxHealth, MinionStateEnum.Walking);
+            syncComp?.SetupSpawnData(team, lane, data.MaxHealth, MinionStateEnum.Walking);
 
             var brain = minionToSpawn.GetComponent<MinionAICore>();
-            if(brain != null)
-                brain.ResetBrain();
+            brain?.ResetBrain();
 
             var stats = minionToSpawn.GetComponent<StatsController>();
             if(stats != null && !stats.IsInitialized)
                 stats.InitializeFromMinion(data);
 
+            var combat = minionToSpawn.GetComponent<MinionCombat>();
+            combat?.InitializeCombat(data);
+
             var health = minionToSpawn.GetComponent<HealthController>();
-            if(health != null)
-                health.Initialize();
+            health?.Initialize();
 
             return minionToSpawn;
         }
@@ -124,7 +124,7 @@ namespace AI
         public void ReturnToPool(GameObject minion, MinionType type)
         {
             var syncComp = minion.GetComponent<MinionSync>();
-            if(syncComp != null) syncComp.SetActiveStatus(false);
+            syncComp?.SetActiveStatus(false);
 
             if(_pools.TryGetValue(type, out Queue<GameObject> pool))
                 pool.Enqueue(minion);

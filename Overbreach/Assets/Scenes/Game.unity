@@ -374,6 +374,71 @@ MonoBehaviour:
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
+--- !u!1 &44491630
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 44491631}
+  - component: {fileID: 44491633}
+  - component: {fileID: 44491632}
+  m_Layer: 0
+  m_Name: WarLord
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &44491631
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44491630}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 238122684}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &44491632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44491630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1cee6422da9416298c802b83f0e42ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  uiDocument: {fileID: 44491633}
+--- !u!114 &44491633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44491630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_PanelSettings: {fileID: 11400000, guid: cc458ba43a5937c4c8246214143948cb, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: a0a581d8f8d75dc44a64048fcb833618, type: 3}
+  m_SortingOrder: 10
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
 --- !u!1 &52517295
 GameObject:
   m_ObjectHideFlags: 0
@@ -767,6 +832,7 @@ Transform:
   m_Children:
   - {fileID: 37794139}
   - {fileID: 1943677328}
+  - {fileID: 44491631}
   m_Father: {fileID: 2144855549}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &242254911
@@ -1298,13 +1364,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.20851266, y: 0.6514438, z: -0.24423596, w: 0.6873808}
-  m_LocalPosition: {x: 321.1, y: 187, z: 452}
+  m_LocalRotation: {x: -0.22911319, y: -0.6775101, z: 0.22007188, w: -0.6633669}
+  m_LocalPosition: {x: 321.2, y: 180.2, z: 467.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 37.219, y: 85.37, z: -4.617}
+  m_LocalEulerAnglesHint: {x: 37.026, y: 91.653, z: 1.326}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1998,7 +2064,6 @@ Transform:
   - {fileID: 395643122}
   - {fileID: 1377715330}
   - {fileID: 271963572}
-  - {fileID: 1481261838}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &608302669
@@ -3005,6 +3070,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &881706685
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 814107911596237895, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_Name
+      value: WarLord
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 479.762
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 20.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 241.72658
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3166098333743714980, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: tableTeam
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
 --- !u!1 &910112333
 GameObject:
   m_ObjectHideFlags: 0
@@ -3819,55 +3945,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &1481261837
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1481261838}
-  - component: {fileID: 1481261839}
-  m_Layer: 0
-  m_Name: TowerDB
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1481261838
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1481261837}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 603931245}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1481261839
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1481261837}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d6ce999f6e7d4bcbbeb0e0adb58019c1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  towers:
-  - {fileID: 11400000, guid: 1c2312c2c72fa9a4a9e4b7eafc3ea1a6, type: 2}
-  - {fileID: 11400000, guid: fa682c65cd7e2e54c9187050d288b0f3, type: 2}
-  - {fileID: 11400000, guid: 73885b722c25f6f489e18812127b9c77, type: 2}
-  DestroyCost: 100
 --- !u!1 &1525740940
 GameObject:
   m_ObjectHideFlags: 0
@@ -5269,6 +5346,7 @@ MonoBehaviour:
   registeredModals:
   - {fileID: 37794140}
   - {fileID: 1943677329}
+  - {fileID: 44491632}
 --- !u!1001 &183128156786696236
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5771,7 +5849,11 @@ PrefabInstance:
     - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
       propertyPath: towerDB
       value: 
-      objectReference: {fileID: 1481261839}
+      objectReference: {fileID: 11400000, guid: 6a0b15cae1e770c449eb3e6bfdecded1, type: 2}
+    - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
+      propertyPath: minionDB
+      value: 
+      objectReference: {fileID: 11400000, guid: 5e398fff0ac2d7b45b03ea2fa8a61faf, type: 2}
     - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
       propertyPath: realtime
       value: 
@@ -5851,3 +5933,4 @@ SceneRoots:
   - {fileID: 1412863559}
   - {fileID: 358551588}
   - {fileID: 2144855549}
+  - {fileID: 881706685}

@@ -7,9 +7,15 @@ namespace Core.Data
     public class MinionData : ScriptableObject
     {
         [Header("Identity")]
-        public string MinionName;
         public MinionType Type;
-        public GameObject Prefab;
+        public MinionCategory   Category;
+        public MinionAttackType AttackType;
+
+        [Header("UI Information")]
+        public string MinionName;
+        [TextArea] public string Description;
+        public            Sprite Icon;
+        public            int    Cost;
 
         [Header("Stats")]
         public float MaxHealth = 100f;
@@ -17,7 +23,7 @@ namespace Core.Data
         public float BaseAttackSpeed = 1.0f;
         public float BaseMoveSpeed   = 3.5f;
         public float BaseArmor       = 0f;
-        
+
         [Header("AI & Targeting")]
         public float AttackRange = 1.5f;
         public float DetectionRadius  = 8f;

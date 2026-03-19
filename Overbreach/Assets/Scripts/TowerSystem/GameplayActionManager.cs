@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using AI;
 using Character;
 using Core.Data;
 using Core.Managers;
+using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
 using TowerSystem;
@@ -19,16 +21,21 @@ namespace Core.Systems
         private LobbyManager   _lobbyManager;
         private Realtime       _realtime;
         private TowerDB        _towerDB;
+        private WaveManager    _waveManager;
 
         private bool IsHost => _realtime.clientID == 0;
 
+        private readonly Dictionary<Team, float> _teamGolemSpawnCooldowns = new Dictionary<Team, float>();
+        private const    float                   GOLEM_COOLDOWN_TIME      = 2.0f;
+
         [Inject]
-        public void Construct(EconomyManager economyManager, LobbyManager lobbyManager, Realtime realtime, TowerDB towerDB)
+        public void Construct(EconomyManager economyManager, LobbyManager lobbyManager, Realtime realtime, TowerDB towerDB, WaveManager waveManager)
         {
             _economyManager = economyManager;
             _lobbyManager   = lobbyManager;
             _realtime       = realtime;
             _towerDB        = towerDB;
+            _waveManager    = waveManager;
         }
 
         private void OnEnable()  => PlayerActionBroadcaster.OnGlobalActionRequested += HandleActionRequest;
@@ -51,6 +58,9 @@ namespace Core.Systems
                     break;
                 case GameActionType.DestroyTower:
                     HandleDestroyTower(playerTeam, targetID);
+                    break;
+                case GameActionType.SpawnSpecialMinion:
+                    HandleSpawnSpecialMinion(playerTeam, (MinionType)extraData).Forget();
                     break;
             }
         }
@@ -98,6 +108,32 @@ namespace Core.Systems
                 var towerNetData = FindTowerNetDataBySocketID(socketID);
                 var controller   = towerNetData?.GetComponent<TowerController>();
                 controller?.DemolishTower();
+            }
+        }
+
+        private async UniTaskVoid HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType)
+        {
+            if(requestedType != MinionType.Golem) return; // Gelecekte eklenecek devler için burası genişletilebilir
+
+            if(_teamGolemSpawnCooldowns.TryGetValue(playerTeam, out float lastSpawnTime))
+            {
+                if(Time.time - lastSpawnTime < GOLEM_COOLDOWN_TIME)
+                {
+                    Debug.LogWarning($"[GameplayActionManager] {playerTeam} takımı için Golem Cooldown beklemesinde!");
+                    return;
+                }
+            }
+
+            // 2. Maliyet Kontrolü
+            int cost = _waveManager.GetSpecialMinionCost(requestedType);
+
+            if(_economyManager.TrySpendGoldHost(playerTeam, cost))
+            {
+                // 3. Cooldown'ı kaydet
+                _teamGolemSpawnCooldowns[playerTeam] = Time.time;
+
+                // 4. Doğrudan Mid koridoruna Spawn emri gönderiyoruz (İleride extraData ile bu değişebilir)
+                _waveManager.SpawnSpecialMinionHost(playerTeam, requestedType, LaneType.Mid);
             }
         }
 

@@ -12,6 +12,7 @@ namespace Enums
     {
         Confirm,
         TowerSelection,
-        TowerUpgrade
+        TowerUpgrade,
+        WarLord
     }
 }

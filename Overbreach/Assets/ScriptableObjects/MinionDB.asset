@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e7a6a7f70c44e99bbe78cdb0f7ee8eb, type: 3}
+  m_Name: MinionDB
+  m_EditorClassIdentifier: 
+  allMinions:
+  - {fileID: 11400000, guid: d187931c163cbc64ca65633ba1f47775, type: 2}
+  - {fileID: 11400000, guid: 6dbdec4622ec5e446b9e2a0e7faff3f8, type: 2}
+  - {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
+  - {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
+  - {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}

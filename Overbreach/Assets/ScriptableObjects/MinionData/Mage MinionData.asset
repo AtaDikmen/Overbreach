@@ -10,11 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f794327155f4db591b53bf00637df23, type: 3}
-  m_Name: RangedMinion Data
+  m_Name: Mage MinionData
   m_EditorClassIdentifier: 
+  Type: 2
+  Category: 0
+  AttackType: 1
   MinionName: Ranged
-  Type: 1
-  Prefab: {fileID: 2378669680232637074, guid: 3fd6480c73291db4ea3cee73db3a084a, type: 3}
+  Description: 
+  Icon: {fileID: 0}
+  Cost: 0
   MaxHealth: 60
   BaseDamage: 20
   BaseAttackSpeed: 1

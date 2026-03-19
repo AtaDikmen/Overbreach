@@ -63,12 +63,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   poolConfigs:
-  - Type: 0
+  - Type: 1
     Prefab: {fileID: 2854105776334033976, guid: 299f470f15aed3045ac3440cfe349f05, type: 3}
     InitialPoolSize: 6
-  - Type: 1
+  - Type: 2
     Prefab: {fileID: 2378669680232637074, guid: 3fd6480c73291db4ea3cee73db3a084a, type: 3}
     InitialPoolSize: 6
-  - Type: 2
+  - Type: 3
     Prefab: {fileID: 8801344785888733379, guid: edc706e74389074428f960149a91e41a, type: 3}
     InitialPoolSize: 1

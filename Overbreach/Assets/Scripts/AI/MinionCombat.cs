@@ -3,6 +3,7 @@ using Character;
 using Character.Combat;
 using Classes;
 using Combat;
+using Core.Data;
 using Enums;
 using Normal.Realtime;
 using Stats;
@@ -16,19 +17,17 @@ namespace AI
     [RequireComponent(typeof(StatsController))]
     public class MinionCombat : MonoBehaviour
     {
-        [Header("Combat Type Configuration")]
-        [SerializeField] private MinionType minionType;
-
-        [Header("Ranged Settings (Only for Ranged)")]
+        [Header("Ranged Settings (If Applicable)")]
         [SerializeField] private MinionProjectile projectilePrefab;
         [SerializeField] private Transform projectileSpawnPoint;
-
-        public MinionType MinionType => minionType;
 
         private RealtimeView      _realtimeView;
         private CombatBroadcaster _broadcaster;
         private StatsController   _stats;
         private MinionAICore     _core;
+        
+        private MinionAttackType _attackType;
+        public  MinionType MinionType { get; private set; }
 
         private void Awake()
         {
@@ -37,11 +36,12 @@ namespace AI
             _stats        = GetComponent<StatsController>();
             _core        = GetComponent<MinionAICore>();
         }
+        public void InitializeCombat(MinionData data)
+        {
+            MinionType  = data.Type;
+            _attackType = data.AttackType;
+        }
 
-        /// <summary>
-        /// MinionAnimator içindeki Animation Event tarafından çağrılır.
-        /// (State ağ üzerinden tüm oyunculara iletildiği için, animasyon ve bu event TÜM oyuncularda çalışır!)
-        /// </summary>
         public void ExecuteAttack()
         {
             if(_core.CurrentTarget == null) return;
@@ -52,10 +52,9 @@ namespace AI
             float damageAmount = _stats.Damage?.Value ?? 10f;
             bool  isHost       = _realtimeView.isOwnedLocallySelf;
 
-            if(minionType == MinionType.Melee)
+            if(_attackType == MinionAttackType.Melee)
             {
                 // MELEE: Animasyon kılıcı vurduğu an direkt hasar yolla.
-                // Sadece Host (Otorite) hasar gönderir.
                 if(isHost)
                 {
                     var hitData = new CombatHitData
@@ -68,7 +67,7 @@ namespace AI
                     _broadcaster.BroadcastHits(new List<CombatHitData> { hitData });
                 }
             }
-            else if(minionType == MinionType.Ranged)
+            else if(_attackType == MinionAttackType.Ranged)
             {
                 // RANGED: Sahnede lokal bir görsel mermi üret (TÜM İSTEMCİLER ÜRETİR)
                 if(projectilePrefab != null && projectileSpawnPoint != null)

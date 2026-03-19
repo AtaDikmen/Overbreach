@@ -44,30 +44,6 @@ namespace AI
                 _matchManager.OnMatchStateChanged += HandleMatchStateChanged;
         }
 
-        private void Update()
-        {
-            if(_realtime != null && _realtime.clientID != 0) return;
-
-            if(Input.GetKeyDown(KeyCode.T))
-            {
-                SpawnBlueGoliath();
-            }
-        }
-
-        private void SpawnBlueGoliath()
-        {
-            if(_minionPool == null || _waypointService == null || golemData == null) return;
-
-            int waypointCount = _waypointService.GetWaypointCount(LaneType.Mid);
-            if(waypointCount < 4) return;
-
-            Vector3 blueSpawnPos = _waypointService.GetWaypoint(LaneType.Mid, 1) ?? Vector3.zero;
-
-            Debug.Log("<color=magenta>[WaveManager]</color> T Tuşuna basıldı: Mavi Takım için GOLIATH sahaya sürüldü!");
-
-            _minionPool.SpawnMinion(MinionType.Golem, Team.Blue, LaneType.Mid, blueSpawnPos, golemData);
-        }
-
         private void OnDisable()
         {
             if(_matchManager != null)
@@ -144,16 +120,16 @@ namespace AI
                 for(int i = 0; i < 3; i++)
                 {
                     token.ThrowIfCancellationRequested();
-                    _minionPool.SpawnMinion(MinionType.Melee, Team.Blue, lane, blueSpawnPos, meleeMinionData);
-                    _minionPool.SpawnMinion(MinionType.Melee, Team.Red, lane, redSpawnPos, meleeMinionData);
+                    _minionPool.SpawnMinion(MinionType.Fighter, Team.Blue, lane, blueSpawnPos, meleeMinionData);
+                    _minionPool.SpawnMinion(MinionType.Fighter, Team.Red, lane, redSpawnPos, meleeMinionData);
                     await UniTask.Delay(TimeSpan.FromSeconds(spawnInterval), cancellationToken: token);
                 }
 
                 for(int i = 0; i < 3; i++)
                 {
                     token.ThrowIfCancellationRequested();
-                    _minionPool.SpawnMinion(MinionType.Ranged, Team.Blue, lane, blueSpawnPos, rangedMinionData);
-                    _minionPool.SpawnMinion(MinionType.Ranged, Team.Red, lane, redSpawnPos, rangedMinionData);
+                    _minionPool.SpawnMinion(MinionType.Mage, Team.Blue, lane, blueSpawnPos, rangedMinionData);
+                    _minionPool.SpawnMinion(MinionType.Mage, Team.Red, lane, redSpawnPos, rangedMinionData);
                     await UniTask.Delay(TimeSpan.FromSeconds(spawnInterval), cancellationToken: token);
                 }
             }
@@ -161,6 +137,33 @@ namespace AI
             {
                 Debug.Log("[WaveManager] Dalga spawn işlemi iptal edildi.");
             }
+        }
+
+        public int GetSpecialMinionCost(MinionType type)
+        {
+            if(type == MinionType.Golem && golemData != null)
+                return golemData.Cost;
+            return 0;
+        }
+
+        public void SpawnSpecialMinionHost(Team team, MinionType type, LaneType lane)
+        {
+            if(_minionPool == null || _waypointService == null || golemData == null) return;
+            if(_realtime.clientID != 0) return;
+
+            int waypointCount = _waypointService.GetWaypointCount(lane);
+            if(waypointCount < 4) return;
+
+            var spawnPos = team switch
+                           {
+                               Team.Blue => _waypointService.GetWaypoint(lane, 1) ?? Vector3.zero,
+                               Team.Red  => _waypointService.GetWaypoint(lane, waypointCount - 2) ?? Vector3.zero,
+                               _         => Vector3.zero
+                           };
+
+            Debug.Log($"<color=magenta>[WaveManager]</color> {team} Takımı için {type} ({lane}) sahaya sürüldü!");
+
+            _minionPool.SpawnMinion(type, team, lane, spawnPos, golemData);
         }
     }
 }

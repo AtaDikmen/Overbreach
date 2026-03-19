@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Core.Data
 {
-    public class TowerDB : MonoBehaviour
+    [CreateAssetMenu(fileName = "TowerDB", menuName = "Overbreach/Tower DB")]
+    public class TowerDB : ScriptableObject
     {
         [Header("Towers")]
         [Tooltip("Inspector'dan kule verilerini buraya sürükleyin. Sıra TowerType enum'u ile eşleşmelidir.")]

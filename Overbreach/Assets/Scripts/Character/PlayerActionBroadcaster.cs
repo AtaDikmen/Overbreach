@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Character
 {
-    public enum GameActionType { BuildTower = 1, UpgradeTower = 2, DestroyTower = 3 }
+    public enum GameActionType { BuildTower = 1, UpgradeTower = 2, DestroyTower = 3, SpawnSpecialMinion = 4 }
 
     [RequireComponent(typeof(RealtimeView))]
     public class PlayerActionBroadcaster : RealtimeComponent<PlayerActionModel>
@@ -15,7 +15,7 @@ namespace Character
         public static event PlayerActionHandler OnGlobalActionRequested;
 
         private int _lastTriggerValue = 0;
-        
+
         public void RequestBuildTower(int socketID, TowerType type)
         {
             SendAction(GameActionType.BuildTower, socketID, (int)type);
@@ -31,13 +31,18 @@ namespace Character
             SendAction(GameActionType.DestroyTower, socketID, 0);
         }
 
+        public void RequestSpawnSpecialMinion(MinionType minionType)
+        {
+            SendAction(GameActionType.SpawnSpecialMinion, 0, (int)minionType);
+        }
+
         private void SendAction(GameActionType actionType, int targetNetworkID, int extraData)
         {
-            if (!realtimeView.isOwnedLocallySelf) return;
+            if(!realtimeView.isOwnedLocallySelf) return;
 
             model.actionTypeID    = (int)actionType;
             model.targetNetworkID = targetNetworkID;
-            model.extraData       = extraData; 
+            model.extraData       = extraData;
             model.actionTrigger++;
         }
 

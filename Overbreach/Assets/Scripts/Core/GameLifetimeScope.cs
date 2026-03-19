@@ -31,13 +31,14 @@ namespace Core
         [SerializeField] private WaveManager waveManager;
 
         [Header("UI Component References")]
-        [SerializeField] private UIManager           uiManager;
+        [SerializeField] private UIManager uiManager;
         [SerializeField] private PlayerHUDPage       playerHUDPage;
         [SerializeField] private EndGamePage         endGamePage;
         [SerializeField] private TowerSelectionModal towerSelectionModal;
 
         [Header("Database References")]
         [SerializeField] private TowerDB towerDB;
+        [SerializeField] private MinionDB minionDB;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -71,9 +72,10 @@ namespace Core
             builder.RegisterComponent(playerHUDPage);
             builder.RegisterComponent(endGamePage);
             builder.RegisterComponent(towerSelectionModal);
-            
+
             // --- Database ---
-            builder.RegisterComponent(towerDB);
+            builder.RegisterInstance(towerDB);
+            builder.RegisterInstance(minionDB);
         }
     }
 }
