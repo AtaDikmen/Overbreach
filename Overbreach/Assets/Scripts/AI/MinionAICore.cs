@@ -1,5 +1,6 @@
 using AI.StateMachine;
 using Character;
+using Character.Combat;
 using Core;
 using Enums;
 using Interfaces;
@@ -17,6 +18,8 @@ namespace AI
     [RequireComponent(typeof(HealthController))]
     [RequireComponent(typeof(NetworkDependencyInjector))]
     [RequireComponent(typeof(NavMeshAgent))]
+    [RequireComponent(typeof(CombatBroadcaster))]
+    [RequireComponent(typeof(CombatListener))]
     public class MinionAICore : MonoBehaviour
     {
         [Header("AI Settings")]

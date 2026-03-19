@@ -20,6 +20,7 @@ namespace AI
         [Header("Minion Data")]
         [SerializeField] private MinionData meleeMinionData;
         [SerializeField] private MinionData rangedMinionData;
+        [SerializeField] private MinionData golemData;
 
         private MinionPool       _minionPool;
         private Realtime         _realtime;
@@ -41,6 +42,30 @@ namespace AI
         {
             if(_matchManager != null)
                 _matchManager.OnMatchStateChanged += HandleMatchStateChanged;
+        }
+
+        private void Update()
+        {
+            if(_realtime != null && _realtime.clientID != 0) return;
+
+            if(Input.GetKeyDown(KeyCode.T))
+            {
+                SpawnBlueGoliath();
+            }
+        }
+
+        private void SpawnBlueGoliath()
+        {
+            if(_minionPool == null || _waypointService == null || golemData == null) return;
+
+            int waypointCount = _waypointService.GetWaypointCount(LaneType.Mid);
+            if(waypointCount < 4) return;
+
+            Vector3 blueSpawnPos = _waypointService.GetWaypoint(LaneType.Mid, 1) ?? Vector3.zero;
+
+            Debug.Log("<color=magenta>[WaveManager]</color> T Tuşuna basıldı: Mavi Takım için GOLIATH sahaya sürüldü!");
+
+            _minionPool.SpawnMinion(MinionType.Golem, Team.Blue, LaneType.Mid, blueSpawnPos, golemData);
         }
 
         private void OnDisable()
@@ -67,7 +92,7 @@ namespace AI
 
         private void StartWaveSpawner()
         {
-            StopWaveSpawner(); 
+            StopWaveSpawner();
             _waveCts = new CancellationTokenSource();
 
             Debug.Log($"<color=green>[WaveManager]</color> Otomatik minyon dalgaları başlatıldı. Hedef süre: {waveInterval} saniye.");
@@ -99,7 +124,7 @@ namespace AI
             if(_minionPool == null || _waypointService == null) return;
 
             int waypointCount = _waypointService.GetWaypointCount(lane);
-            
+
             if(waypointCount < 4)
             {
                 Debug.LogError($"{lane} koridorunda yeterli Waypoint yok! En az 4 nokta gereklidir.");

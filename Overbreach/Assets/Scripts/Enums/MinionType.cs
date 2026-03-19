@@ -3,6 +3,7 @@ namespace Enums
     public enum MinionType
     {
         Melee,
-        Ranged
+        Ranged,
+        Golem
     }
 }

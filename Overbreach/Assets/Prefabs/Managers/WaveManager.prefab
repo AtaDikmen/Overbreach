@@ -45,9 +45,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f30500966614774bed43f740e12ffc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  waveInterval: 30
   spawnInterval: 1
   meleeMinionData: {fileID: 11400000, guid: d187931c163cbc64ca65633ba1f47775, type: 2}
   rangedMinionData: {fileID: 11400000, guid: 6dbdec4622ec5e446b9e2a0e7faff3f8, type: 2}
+  golemData: {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
 --- !u!114 &2282661448064780316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67,3 +69,6 @@ MonoBehaviour:
   - Type: 1
     Prefab: {fileID: 2378669680232637074, guid: 3fd6480c73291db4ea3cee73db3a084a, type: 3}
     InitialPoolSize: 6
+  - Type: 2
+    Prefab: {fileID: 8801344785888733379, guid: edc706e74389074428f960149a91e41a, type: 3}
+    InitialPoolSize: 1

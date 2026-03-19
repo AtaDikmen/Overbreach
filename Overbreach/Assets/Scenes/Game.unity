@@ -5523,22 +5523,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1031040278372085565, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 9.1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1031040278372085565, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 199.23
-      objectReference: {fileID: 0}
-    - target: {fileID: 1315083459408370946, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 9.15
-      objectReference: {fileID: 0}
-    - target: {fileID: 1315083459408370946, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 204.79
-      objectReference: {fileID: 0}
     - target: {fileID: 3455010867972413133, guid: 3a013ffc534d9c448b70504aa27e00b3, type: 3}
       propertyPath: m_Name
       value: WaypointManager
@@ -5727,10 +5711,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: NavMesh Surface
       objectReference: {fileID: 0}
-    - target: {fileID: 9187832380905751300, guid: f75aefac9facb0f4caa516d3593d4eef, type: 3}
-      propertyPath: m_NavMeshData
-      value: 
-      objectReference: {fileID: 23800000, guid: eb1e54973e3766045829c66c33c4f124, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

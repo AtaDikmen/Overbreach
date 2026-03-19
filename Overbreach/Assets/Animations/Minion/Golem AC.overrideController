@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Golem AC
+  m_Controller: {fileID: 9100000, guid: 856902ea767c44f47bec19944a35c674, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: d2fa6cc158d1d8e4da35dba21ab4395d, type: 3}
+    m_OverrideClip: {fileID: -2462987048499481074, guid: 59435bb7fa43b4744aae4cdf33284fac, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 30ea09f4973091c4d96cebd7c631b537, type: 3}
+    m_OverrideClip: {fileID: -2462987048499481074, guid: 706ffdd5ab8045a488fac8d82541bb95, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: e8b6ae497645a274e98d76a6e407ce8b, type: 3}
+    m_OverrideClip: {fileID: -2462987048499481074, guid: fdcce2b0ab67fd34b9c6c320eca5ae52, type: 3}

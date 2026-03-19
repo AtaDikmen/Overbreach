@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f794327155f4db591b53bf00637df23, type: 3}
+  m_Name: Golem Data
+  m_EditorClassIdentifier: 
+  MinionName: Golem
+  Type: 0
+  Prefab: {fileID: 8801344785888733379, guid: edc706e74389074428f960149a91e41a, type: 3}
+  MaxHealth: 3000
+  BaseDamage: 300
+  BaseAttackSpeed: 1
+  BaseMoveSpeed: 3.5
+  BaseArmor: 0
+  AttackRange: 2.5
+  DetectionRadius: 12
+  MaxChaseDistance: 12
