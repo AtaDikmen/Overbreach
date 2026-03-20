@@ -4,6 +4,7 @@ using Enums;
 using Models;
 using Normal.Realtime;
 using UnityEngine;
+using VContainer;
 
 namespace Core.Managers
 {
@@ -16,12 +17,40 @@ namespace Core.Managers
         public event Action<MatchState> OnMatchStateChanged;
         public event Action<Team>       OnGameEnded;
 
-        public MatchState CurrentState => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
+        public MatchState CurrentState   => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
+        public int        WarmupDuration => warmupDuration;
 
-        public int WarmupDuration => warmupDuration;
+        private Realtime _realtime;
 
-        // Odayı kuran kişi Host kabul ediliyor (Geçici çözümün).
-        private bool IsHost => realtime.clientID == 0;
+        // Odayı kuran kişi Host kabul ediliyor (İleride Host Migration eklenecek).
+        private bool IsHost => _realtime != null && _realtime.clientID == 0;
+
+        [Inject]
+        public void Construct(Realtime realtime)
+        {
+            _realtime                       =  realtime;
+            _realtime.didDisconnectFromRoom += HandleDisconnected;
+        }
+
+        protected void OnDestroy()
+        {
+            if(_realtime != null)
+                _realtime.didDisconnectFromRoom -= HandleDisconnected;
+        }
+
+        private void HandleDisconnected(Realtime realtime)
+        {
+            ResetLocalState();
+        }
+
+        private void ResetLocalState()
+        {
+            Debug.Log("<color=red>[MatchManager]</color> Bağlantı koptu. Önceki maç verileri ve event abonelikleri temizleniyor...");
+
+            // Eventleri dışarıdan dinleyenleri temizliyoruz ki memory leak (bellek sızıntısı) olmasın.
+            OnMatchStateChanged = null;
+            OnGameEnded         = null;
+        }
 
         protected override void OnRealtimeModelReplaced(MatchStateModel previousModel, MatchStateModel currentModel)
         {
@@ -36,7 +65,7 @@ namespace Core.Managers
                 if(currentModel.isFreshModel && IsHost)
                 {
                     currentModel.matchStateID   = (int)MatchState.Lobby;
-                    currentModel.stateStartTime = (float)realtime.room.time;
+                    currentModel.stateStartTime = (float)_realtime.room.time;
                     currentModel.winningTeamID  = (int)Team.Neutral;
                 }
 
@@ -47,14 +76,13 @@ namespace Core.Managers
             }
         }
 
-        private void HandleStateChangedNetworked(MatchStateModel model, int value)
+        private void HandleStateChangedNetworked(MatchStateModel currentModel, int value)
         {
             MatchState newState = (MatchState)value;
             Debug.Log($"<color=yellow>[MatchManager]</color> State Changed to: {newState}");
 
             OnMatchStateChanged?.Invoke(newState);
 
-            // Durumlara göre lokal (her client için) yapılacak işlemler
             switch(newState)
             {
                 case MatchState.Lobby:
@@ -65,7 +93,6 @@ namespace Core.Managers
                     break;
                 case MatchState.Syncing:
                     // Sahne yüklendikten sonra herkes karakterini Instantiate eder.
-                    // İşlemi biten oyuncu sunucuya "Ben hazırım (ReadyForGame)" sinyali gönderir.
                     break;
                 case MatchState.Warmup:
                     ProcessWarmupAsync().Forget();
@@ -74,7 +101,7 @@ namespace Core.Managers
                     // Karakter inputları açılır, WaveManager minion üretmeye başlar.
                     break;
                 case MatchState.EndGame:
-                    OnGameEnded?.Invoke((Team)model.winningTeamID);
+                    OnGameEnded?.Invoke((Team)currentModel.winningTeamID);
                     break;
             }
         }
@@ -85,28 +112,26 @@ namespace Core.Managers
 
             var asyncLoad = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Game");
 
-            await UniTask.WaitUntil(() => asyncLoad.isDone);
+            // CancellationToken ile güvenli asenkron bekleyiş (Obje yok olursa task iptal olur)
+            await UniTask.WaitUntil(() => asyncLoad.isDone, cancellationToken: this.GetCancellationTokenOnDestroy());
 
-            // Normcore'un odayı yeni sahneye bağlaması ve verileri senkronize etmesi için kısa bir bekleme süresi ver.
-            await UniTask.Delay(3000);
+            // Normcore'un odayı yeni sahneye bağlaması ve verileri senkronize etmesi için bekleme
+            await UniTask.Delay(3000, cancellationToken: this.GetCancellationTokenOnDestroy());
 
-            // Sahne yüklendikten sonra State'i Syncing'e (Herkesin kendi karakterini ürettiği state'e) geçir
             if(IsHost)
+            {
                 ChangeState(MatchState.Syncing);
+            }
         }
 
         private async UniTaskVoid ProcessWarmupAsync()
         {
-            Debug.Log("<color=cyan>[Warmup]</color> Karakterler sahnede, 10 saniye geri sayım başladı...");
-
-            // Burada UI UIManager üzerinden herkese geri sayım gösterilecek
+            Debug.Log("<color=cyan>[Warmup]</color> Karakterler sahnede, geri sayım başladı...");
 
             if(!IsHost) return;
 
-            // Sadece Host süreyi sayar
-            await UniTask.Delay(TimeSpan.FromSeconds(WarmupDuration));
+            await UniTask.Delay(TimeSpan.FromSeconds(WarmupDuration), cancellationToken: this.GetCancellationTokenOnDestroy());
 
-            // Eğer oyun hala Warmup'taysa InGame'e geçir
             if(CurrentState == MatchState.Warmup)
             {
                 ChangeState(MatchState.InGame);
@@ -123,14 +148,30 @@ namespace Core.Managers
                 return;
             }
 
+            // Modelin ağ üzerinden yüklenmeme ihtimaline karşı asenkron güvenlik sarmalayıcısı çağırıyoruz.
+            ChangeStateSafeAsync(newState).Forget();
+        }
+
+        private async UniTaskVoid ChangeStateSafeAsync(MatchState newState)
+        {
+            // Edge Case: Lobiye yeniden dönüldüğünde modelin initialize olmasını frame dondurmadan bekliyoruz.
+            await UniTask.WaitUntil(() => model != null, cancellationToken: this.GetCancellationTokenOnDestroy());
+
             model.matchStateID   = (int)newState;
-            model.stateStartTime = (float)realtime.room.time;
+            model.stateStartTime = (float)_realtime.room.time;
         }
 
         public void EndGameNetworked(Team winningTeam)
         {
             if(!IsHost) return;
             if(CurrentState == MatchState.EndGame) return;
+
+            EndGameSafeAsync(winningTeam).Forget();
+        }
+
+        private async UniTaskVoid EndGameSafeAsync(Team winningTeam)
+        {
+            await UniTask.WaitUntil(() => model != null, cancellationToken: this.GetCancellationTokenOnDestroy());
 
             model.winningTeamID = (int)winningTeam;
             ChangeState(MatchState.EndGame);

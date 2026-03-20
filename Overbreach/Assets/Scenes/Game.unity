@@ -3405,7 +3405,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1105830548
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3433,7 +3433,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_PanelSettings: {fileID: 11400000, guid: cc458ba43a5937c4c8246214143948cb, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 72f6f3468e4cf334f80b4fc46bdc5486, type: 3}
   m_SortingOrder: 0
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
@@ -5343,6 +5343,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   registeredPages:
   - {fileID: 1571518974}
+  - {fileID: 1105830548}
   registeredModals:
   - {fileID: 37794140}
   - {fileID: 1943677329}

@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
 using UnityEngine;
@@ -35,7 +36,7 @@ namespace UI.Pages
             _returnMenuButton = root.Q<Button>("Btn_ReturnMenu");
 
             if(_returnMenuButton != null)
-                _returnMenuButton.clicked += ReturnToMainMenu;
+                _returnMenuButton.clicked += OnReturnToMainMenuClicked;
 
             Hide();
         }
@@ -59,12 +60,20 @@ namespace UI.Pages
             Show();
         }
 
-        private void ReturnToMainMenu()
-        {
-            if(_realtime != null && _realtime.connected)
-                _realtime.Disconnect();
+        // Click eventini doğrudan asenkron metoda bağlamamak (Fire and Forget) için aracı metot
+        private void OnReturnToMainMenuClicked() => ReturnToMainMenuAsync().Forget();
 
-            SceneManager.LoadSceneAsync("MainMenu");
+        private async UniTaskVoid ReturnToMainMenuAsync()
+        {
+            _returnMenuButton.SetEnabled(false);
+
+            if(_realtime != null && _realtime.connected)
+            {
+                _realtime.Disconnect();
+                await UniTask.WaitUntil(() => _realtime.disconnected);
+            }
+
+            await SceneManager.LoadSceneAsync("MainMenu").ToUniTask();
         }
 
         public override void Show() => _pageRoot.style.display = DisplayStyle.Flex;
