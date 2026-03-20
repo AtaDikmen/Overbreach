@@ -1,5 +1,6 @@
 using Classes;
 using Core.Data;
+using Enums;
 using Models;
 using Normal.Realtime;
 using UnityEngine;
@@ -41,31 +42,39 @@ namespace Stats
             IsInitialized = true;
         }
 
-        public void AddModifier(string statName, StatModifier modifier)
+        // Perk sistemi buradan beslenecek! String yerine Enum kullanıyoruz.
+        public void AddModifier(StatType statType, StatModifier modifier)
         {
             if(!IsInitialized) return;
+            GetStat(statType)?.AddModifier(modifier);
+        }
 
-            switch(statName)
-            {
-                case "Health":
-                    Health.AddModifier(modifier);
-                    break;
-                case "Armor":
-                    Armor.AddModifier(modifier);
-                    break;
-                case "Damage":
-                    Damage.AddModifier(modifier);
-                    break;
-                case "AttackSpeed":
-                    AttackSpeed.AddModifier(modifier);
-                    break;
-                case "MoveSpeed":
-                    MoveSpeed.AddModifier(modifier);
-                    break;
-                default:
-                    Debug.LogWarning($"[StatsController] Tanımsız stat modifiyesi: {statName}");
-                    break;
-            }
+        // Perk silinmesi/sıfırlanması veya geçici Buff'ların bitişi için eklendi.
+        public void RemoveModifier(StatType statType, StatModifier modifier)
+        {
+            if(!IsInitialized) return;
+            GetStat(statType)?.RemoveModifier(modifier);
+        }
+
+        // Belirli bir kaynaktan gelen (Örn: Sadece X perk'inden gelen) tüm modifier'ları silmek için.
+        public void RemoveAllModifiersFromSource(StatType statType, object source)
+        {
+            if(!IsInitialized) return;
+            GetStat(statType)?.RemoveAllModifiersFromSource(source);
+        }
+
+        // Kod tekrarını önlemek için Helper metod
+        public CharacterStat GetStat(StatType type)
+        {
+            return type switch
+                   {
+                       StatType.Health      => Health,
+                       StatType.Armor       => Armor,
+                       StatType.Damage      => Damage,
+                       StatType.AttackSpeed => AttackSpeed,
+                       StatType.MoveSpeed   => MoveSpeed,
+                       _                    => null
+                   };
         }
     }
 }
