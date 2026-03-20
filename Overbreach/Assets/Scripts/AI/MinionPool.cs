@@ -103,14 +103,15 @@ namespace AI
             minionToSpawn.transform.position = spawnPosition;
 
             var syncComp = minionToSpawn.GetComponent<MinionSync>();
-            syncComp?.SetupSpawnData(team, lane, data.MaxHealth, MinionStateEnum.Walking);
+            syncComp?.SetupSpawnData(team, lane, data.Stats.MaxHealth, MinionStateEnum.Walking);
 
             var brain = minionToSpawn.GetComponent<MinionAICore>();
+            brain?.InitializeStaticData(data);
             brain?.ResetBrain();
 
             var stats = minionToSpawn.GetComponent<StatsController>();
             if(stats != null && !stats.IsInitialized)
-                stats.InitializeFromMinion(data);
+                stats.Initialize(data.Stats);
 
             var combat = minionToSpawn.GetComponent<MinionCombat>();
             combat?.InitializeCombat(data);

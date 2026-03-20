@@ -15,8 +15,10 @@ MonoBehaviour:
   NexusName: Main Nexus
   Description: "Tak\u0131m\u0131n kalbi. Y\u0131k\u0131l\u0131rsa oyun biter."
   ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
-  MaxHealth: 5000
-  BaseDamage: 1
-  BaseAttackSpeed: 1
-  BaseArmor: 0
+  Stats:
+    MaxHealth: 3000
+    BaseDamage: 100
+    BaseAttackSpeed: 1
+    BaseMoveSpeed: 0
+    BaseArmor: 0
   AttackRange: 20

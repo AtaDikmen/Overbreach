@@ -117,7 +117,7 @@ namespace Character
             ClassData = data;
 
             if(StatsController != null)
-                StatsController.InitializeFromData(data);
+                StatsController.Initialize(data.Stats);
 
             if(HealthController != null)
                 HealthController.Initialize();

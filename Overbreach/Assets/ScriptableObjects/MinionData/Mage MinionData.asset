@@ -16,14 +16,15 @@ MonoBehaviour:
   Category: 0
   AttackType: 1
   MinionName: Ranged
-  Description: 
   Icon: {fileID: 0}
   Cost: 0
-  MaxHealth: 60
-  BaseDamage: 20
-  BaseAttackSpeed: 1
-  BaseMoveSpeed: 5
-  BaseArmor: 0
+  Description: 
+  Stats:
+    MaxHealth: 60
+    BaseDamage: 25
+    BaseAttackSpeed: 1
+    BaseMoveSpeed: 5
+    BaseArmor: 0
   AttackRange: 8
   DetectionRadius: 12
   MaxChaseDistance: 12

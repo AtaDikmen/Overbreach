@@ -48,13 +48,13 @@ namespace AI.StateMachine.States
             {
                 float distanceToSurface = GetDistanceToTargetCached();
 
-                if(distanceToSurface <= _ctx.Stats.AttackRange)
+                if(distanceToSurface <= _ctx.AttackRange)
                 {
                     SwitchState(_factory.Attack());
                     return;
                 }
 
-                if(Vector3.Distance(_ctx.transform.position, _ctx.LeashAnchor) > _ctx.Stats.MaxChaseDistance)
+                if(Vector3.Distance(_ctx.transform.position, _ctx.LeashAnchor) > _ctx.MaxChaseDistance)
                 {
                     _ctx.CurrentTarget     = null;
                     _currentTargetCollider = null;
@@ -110,7 +110,7 @@ namespace AI.StateMachine.States
                 var health = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
                 float currentSurfaceDist = GetDistanceToTargetCached();
 
-                if(health == null || health.IsDead || currentSurfaceDist > _ctx.Stats.DetectionRadius)
+                if(health == null || health.IsDead || currentSurfaceDist > _ctx.DetectionRadius)
                 {
                     _ctx.CurrentTarget     = null;
                     _currentTargetCollider = null;
@@ -120,7 +120,7 @@ namespace AI.StateMachine.States
                 return; 
             }
 
-            int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.Stats.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
+            int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
             float     closestDist = Mathf.Infinity;
             Transform bestTarget  = null;
             Collider  bestCollider = null;

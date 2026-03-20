@@ -13,10 +13,9 @@ namespace Core.Data
         public GameObject ProjectilePrefab;
 
         [Header("Core Stats")]
-        public float MaxHealth = 5000f;
-        public float BaseDamage      = 150f;
-        public float BaseAttackSpeed = 1.0f;
-        public float BaseArmor       = 50f;
-        public float AttackRange     = 20f;
+        public BaseStats Stats;
+
+        [Header("Combat (Static)")]
+        public float AttackRange = 20f;
     }
 }

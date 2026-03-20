@@ -39,7 +39,7 @@ namespace AI.StateMachine.States
 
             float distanceToSurface = GetSolidDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
 
-            if(distanceToSurface > _ctx.Stats.AttackRange + 0.5f)
+            if(distanceToSurface > _ctx.AttackRange + 0.5f)
             {
                 SwitchState(_factory.Move());
                 return;

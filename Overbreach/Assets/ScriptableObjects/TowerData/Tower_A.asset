@@ -19,24 +19,30 @@ MonoBehaviour:
   - Cost: 100
     Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
-    MaxHealth: 1000
-    BaseDamage: 60
-    BaseAttackSpeed: 1
-    BaseArmor: 0
+    Stats:
+      MaxHealth: 1000
+      BaseDamage: 50
+      BaseAttackSpeed: 1
+      BaseMoveSpeed: 0
+      BaseArmor: 0
     AttackRange: 15
   - Cost: 200
     Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
-    MaxHealth: 1200
-    BaseDamage: 65
-    BaseAttackSpeed: 1
-    BaseArmor: 0
-    AttackRange: 16
+    Stats:
+      MaxHealth: 1100
+      BaseDamage: 55
+      BaseAttackSpeed: 1
+      BaseMoveSpeed: 0
+      BaseArmor: 0
+    AttackRange: 15
   - Cost: 300
     Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
-    MaxHealth: 1500
-    BaseDamage: 70
-    BaseAttackSpeed: 1.1
-    BaseArmor: 2
-    AttackRange: 17
+    Stats:
+      MaxHealth: 1250
+      BaseDamage: 60
+      BaseAttackSpeed: 1.1
+      BaseMoveSpeed: 0
+      BaseArmor: 0
+    AttackRange: 15

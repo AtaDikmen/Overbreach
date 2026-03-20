@@ -2,6 +2,7 @@ using AI.StateMachine;
 using Character;
 using Character.Combat;
 using Core;
+using Core.Data;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
@@ -40,6 +41,10 @@ namespace AI
         public Transform CurrentTarget        { get; set; }
         public Vector3   LeashAnchor          { get; set; }
         public bool      IsReturningToLane    { get; set; }
+        
+        public float DetectionRadius  { get; private set; } = 8f;
+        public float AttackRange      { get; private set; } = 1.5f;
+        public float MaxChaseDistance { get; private set; } = 12f;
 
         private bool _isRouteInitialized = false;
 
@@ -80,6 +85,14 @@ namespace AI
 
             var health = GetComponent<HealthController>();
             health.OnDeath.RemoveListener(TriggerDeath);
+        }
+        
+        // MinionPool içerisinden MinionData gönderildiğinde çağrılır
+        public void InitializeStaticData(MinionData data)
+        {
+            DetectionRadius  = data.DetectionRadius;
+            AttackRange      = data.AttackRange;
+            MaxChaseDistance = data.MaxChaseDistance;
         }
 
         private void Update()
@@ -139,7 +152,7 @@ namespace AI
         {
             Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
 
-            float radius = Stats != null && Stats.IsInitialized ? Stats.DetectionRadius : 15f;
+            float radius = Stats != null && Stats.IsInitialized ? DetectionRadius : 15f;
             Gizmos.DrawSphere(transform.position, radius);
         }
     }

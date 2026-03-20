@@ -13,16 +13,13 @@ namespace Core.Data
 
         [Header("UI Information")]
         public string MinionName;
-        [TextArea] public string Description;
-        public            Sprite Icon;
-        public            int    Cost;
+        public Sprite Icon;
+        public int    Cost;
+        [TextArea]
+        public string Description;
 
-        [Header("Stats")]
-        public float MaxHealth = 100f;
-        public float BaseDamage      = 10f;
-        public float BaseAttackSpeed = 1.0f;
-        public float BaseMoveSpeed   = 3.5f;
-        public float BaseArmor       = 0f;
+        [Header("Core Stats")]
+        public BaseStats Stats;
 
         [Header("AI & Targeting")]
         public float AttackRange = 1.5f;

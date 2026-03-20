@@ -15,81 +15,28 @@ namespace Stats
         public CharacterStat AttackSpeed { get; private set; }
         public CharacterStat Armor       { get; private set; }
 
-        // Minion AI için eklenen istatistikler
-        public float AttackRange      { get; private set; }
-        public float DetectionRadius  { get; private set; }
-        public float MaxChaseDistance { get; private set; }
-
         public bool IsInitialized { get; private set; } = false;
 
-        public void InitializeFromData(CharacterClassData data)
+        public void Initialize(BaseStats baseStats)
         {
-            if(data == null)
+            Health      = new CharacterStat(baseStats.MaxHealth);
+            MoveSpeed   = new CharacterStat(baseStats.BaseMoveSpeed);
+            Damage      = new CharacterStat(baseStats.BaseDamage);
+            Armor       = new CharacterStat(baseStats.BaseArmor);
+            AttackSpeed = new CharacterStat(baseStats.BaseAttackSpeed > 0 ? baseStats.BaseAttackSpeed : 1.0f);
+
+            if(realtimeView.isOwnedLocallySelf && model != null)
             {
-                Debug.LogError("StatsController'a null data geldi!");
-                return;
+                model.maxHealth    = Health.Value;
+                model.moveSpeed    = MoveSpeed.Value;
+                model.attackDamage = Damage.Value;
+                model.attackSpeed  = AttackSpeed.Value;
+
+                Health.OnValueChanged      += (val) => model.maxHealth    = val;
+                MoveSpeed.OnValueChanged   += (val) => model.moveSpeed    = val;
+                Damage.OnValueChanged      += (val) => model.attackDamage = val;
+                AttackSpeed.OnValueChanged += (val) => model.attackSpeed  = val;
             }
-
-            Health      = new CharacterStat(data.MaxHealth);
-            MoveSpeed   = new CharacterStat(data.BaseMoveSpeed);
-            Damage      = new CharacterStat(data.BaseDamage);
-            Armor       = new CharacterStat(data.BaseArmor);
-            AttackSpeed = new CharacterStat(data.BaseAttackSpeed > 0 ? data.BaseAttackSpeed : 1.0f);
-
-            IsInitialized = true;
-        }
-
-        public void InitializeFromTower(TowerLevelData levelData)
-        {
-            if(levelData == null)
-            {
-                Debug.LogError("StatsController'a null TowerLevelData geldi!");
-                return;
-            }
-
-            Health      = new CharacterStat(levelData.MaxHealth);
-            MoveSpeed   = new CharacterStat(0f);
-            Damage      = new CharacterStat(levelData.BaseDamage);
-            Armor       = new CharacterStat(levelData.BaseArmor);
-            AttackSpeed = new CharacterStat(levelData.BaseAttackSpeed > 0 ? levelData.BaseAttackSpeed : 1.0f);
-
-            IsInitialized = true;
-        }
-        
-        public void InitializeFromNexus(NexusData data)
-        {
-            if(data == null)
-            {
-                Debug.LogError("StatsController'a null NexusData geldi!");
-                return;
-            }
-
-            Health      = new CharacterStat(data.MaxHealth);
-            MoveSpeed   = new CharacterStat(0f);
-            Damage      = new CharacterStat(data.BaseDamage);
-            Armor       = new CharacterStat(data.BaseArmor);
-            AttackSpeed = new CharacterStat(data.BaseAttackSpeed > 0 ? data.BaseAttackSpeed : 1.0f);
-
-            IsInitialized = true;
-        }
-
-        public void InitializeFromMinion(MinionData data)
-        {
-            if(data == null)
-            {
-                Debug.LogError("StatsController'a null MinionData geldi!");
-                return;
-            }
-
-            Health      = new CharacterStat(data.MaxHealth);
-            MoveSpeed   = new CharacterStat(data.BaseMoveSpeed);
-            Damage      = new CharacterStat(data.BaseDamage);
-            Armor       = new CharacterStat(data.BaseArmor);
-            AttackSpeed = new CharacterStat(data.BaseAttackSpeed > 0 ? data.BaseAttackSpeed : 1.0f);
-
-            AttackRange      = data.AttackRange;
-            DetectionRadius  = data.DetectionRadius;
-            MaxChaseDistance = data.MaxChaseDistance;
 
             IsInitialized = true;
         }
@@ -114,6 +61,9 @@ namespace Stats
                     break;
                 case "MoveSpeed":
                     MoveSpeed.AddModifier(modifier);
+                    break;
+                default:
+                    Debug.LogWarning($"[StatsController] Tanımsız stat modifiyesi: {statName}");
                     break;
             }
         }

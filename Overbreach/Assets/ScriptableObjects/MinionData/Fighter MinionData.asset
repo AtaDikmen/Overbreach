@@ -16,14 +16,15 @@ MonoBehaviour:
   Category: 0
   AttackType: 0
   MinionName: Melee
-  Description: 
   Icon: {fileID: 0}
   Cost: 0
-  MaxHealth: 100
-  BaseDamage: 10
-  BaseAttackSpeed: 1
-  BaseMoveSpeed: 5
-  BaseArmor: 0
+  Description: 
+  Stats:
+    MaxHealth: 100
+    BaseDamage: 20
+    BaseAttackSpeed: 1
+    BaseMoveSpeed: 5
+    BaseArmor: 0
   AttackRange: 2
   DetectionRadius: 12
   MaxChaseDistance: 12

@@ -120,10 +120,10 @@ namespace UI.Modals
             _txtLevelInfo.text   = $"Level: {_currentLevel} / {_currentTowerData.MaxLevel}";
             _txtDestroyCost.text = $"-{_currentDestroyCost} Gold";
 
-            UpdateStatRow(_rowHealth, currentData.MaxHealth.ToString("F0"), nextData?.MaxHealth.ToString("F0"));
-            UpdateStatRow(_rowDamage, currentData.BaseDamage.ToString("F0"), nextData?.BaseDamage.ToString("F0"));
-            UpdateStatRow(_rowAttackSpeed, currentData.BaseAttackSpeed.ToString("F1"), nextData?.BaseAttackSpeed.ToString("F1"));
-            UpdateStatRow(_rowArmor, currentData.BaseArmor.ToString("F0"), nextData?.BaseArmor.ToString("F0"));
+            UpdateStatRow(_rowHealth, currentData.Stats.MaxHealth.ToString("F0"), nextData?.Stats.MaxHealth.ToString("F0"));
+            UpdateStatRow(_rowDamage, currentData.Stats.BaseDamage.ToString("F0"), nextData?.Stats.BaseDamage.ToString("F0"));
+            UpdateStatRow(_rowAttackSpeed, currentData.Stats.BaseAttackSpeed.ToString("F1"), nextData?.Stats.BaseAttackSpeed.ToString("F1"));
+            UpdateStatRow(_rowArmor, currentData.Stats.BaseArmor.ToString("F0"), nextData?.Stats.BaseArmor.ToString("F0"));
             UpdateStatRow(_rowRange, currentData.AttackRange.ToString("F0"), nextData?.AttackRange.ToString("F0"));
 
             _txtUpgradeCost.text = isMaxLevel ? "MAX LEVEL" : $"{nextData?.Cost} Gold";

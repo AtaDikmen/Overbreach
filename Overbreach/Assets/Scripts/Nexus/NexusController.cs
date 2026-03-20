@@ -96,7 +96,7 @@ namespace Nexus
 
             if(nexusData != null)
             {
-                _stats.InitializeFromNexus(nexusData);
+                _stats.Initialize(nexusData.Stats);
                 _health.Initialize();
                 _attackRange = nexusData.AttackRange;
             }

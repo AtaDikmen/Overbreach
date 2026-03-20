@@ -105,7 +105,7 @@ namespace TowerSystem
 
                 if(currentLevelData != null)
                 {
-                    _stats.InitializeFromTower(currentLevelData);
+                    _stats.Initialize(currentLevelData.Stats);
                     _health.Initialize();
                     _attackRange = currentLevelData.AttackRange;
                 }
