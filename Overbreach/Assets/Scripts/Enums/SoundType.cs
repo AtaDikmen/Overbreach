@@ -1,0 +1,45 @@
+namespace Enums
+{
+    public enum SoundType
+    {
+        None = 0,
+
+        // --- SFX (100 - 199) ---
+        Sfx_Cast_Fireball   = 100,
+        Sfx_Tower_Build     = 101,
+        Sfx_Tower_Destroy   = 102,
+        Sfx_Minion_Death    = 103,
+        Sfx_Minion_Spawn    = 104,
+        Sfx_Player_Spawn    = 105,
+        Sfx_Golem_Footsteps = 106,
+        Sfx_Golem_Growl     = 107,
+        Sfx_Dash            = 108,
+        Sfx_Golem_Attack    = 109,
+
+        // --- UI (200 - 299) ---
+        Ui_Click       = 200,
+        Ui_BtnCancel   = 201,
+        Ui_BtnConfirm  = 202,
+        Ui_Page_Open   = 203,
+        Ui_Page_Close  = 204,
+        Ui_Modal_Open  = 205,
+        Ui_Modal_Close = 206,
+        Ui_CardSelect  = 207,
+
+        // --- Music & Ambience (300 - 399) ---
+        Music_MainMenu  = 300,
+        Amb_Battlefield = 301,
+
+        // --- Narrator (400 - 499) ---
+        Narrator_OnStart      = 400,
+        Narrator_OnDeath      = 401,
+        Narrator_OnVictory    = 402,
+        Narrator_OnDefeat     = 403,
+        Narrator_OnGolemSpawn = 404,
+        Narrator_OnTowerBuild = 405,
+
+        // ---  WarLord (500 - 599) ---
+        WarLord_Idle       = 500,
+        Warlord_OnInteract = 501
+    }
+}

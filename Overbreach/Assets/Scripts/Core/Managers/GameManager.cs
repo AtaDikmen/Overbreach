@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Audio;
 using Character;
 using Character.Network;
 using Core.Data;
@@ -44,23 +45,25 @@ namespace Core.Managers
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
 
-        private Realtime       _realtime;
-        private LobbyManager   _lobbyManager;
-        private MatchManager   _matchManager;
-        private UIManager      _uiManager;
-        private EconomyManager _economyManager;
+        private Realtime         _realtime;
+        private LobbyManager     _lobbyManager;
+        private MatchManager     _matchManager;
+        private UIManager        _uiManager;
+        private EconomyManager   _economyManager;
+        private AudioPoolManager _audioPool;
 
         private bool _isCharacterSpawned = false;
         private Team _localPlayerTeam    = Team.Neutral;
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager)
+        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager, AudioPoolManager audioPool)
         {
             _lobbyManager   = lobbyManager;
             _matchManager   = matchManager;
             _realtime       = realtimeInstance;
             _uiManager      = uiManager;
             _economyManager = economyManager;
+            _audioPool      = audioPool;
         }
 
         private void OnEnable()
@@ -109,6 +112,8 @@ namespace Core.Managers
 
             if(newState == MatchState.Warmup)
             {
+                _audioPool.PlayLocalSound(SoundType.Narrator_OnStart, Vector3.zero);
+
                 var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
                 hud?.ShowCountdown(_matchManager.WarmupDuration);
             }
@@ -116,6 +121,8 @@ namespace Core.Managers
 
         private void HandleGameEnded(Team winningTeam)
         {
+            _audioPool.PlayLocalSound(winningTeam == _localPlayerTeam ? SoundType.Narrator_OnVictory : SoundType.Narrator_OnDefeat, Vector3.zero);
+
             var endPage = _uiManager.GetPage<EndGamePage>(UIPageType.EndGame);
             if(endPage != null)
             {

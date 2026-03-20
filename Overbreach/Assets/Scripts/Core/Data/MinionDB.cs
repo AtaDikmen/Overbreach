@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Core.Data
 {
-    [CreateAssetMenu(fileName = "MinionDB", menuName = "Overbreach/Minion DB")]
+    [CreateAssetMenu(fileName = "MinionDB", menuName = "Overbreach/Database/Minion DB")]
     public class MinionDB : ScriptableObject
     {
         [SerializeField] private List<MinionData> allMinions;

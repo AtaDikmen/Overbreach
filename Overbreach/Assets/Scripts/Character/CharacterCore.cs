@@ -1,3 +1,4 @@
+using Audio;
 using Character.Combat;
 using Character.Network;
 using Character.StateMachine;
@@ -27,9 +28,11 @@ namespace Character
         [SerializeField] private CharacterClassData embeddedData;
 
         // --- INJECTED SERVICES ---
-        public  IInputService     InputService { get; private set; }
-        public  NetworkVfxManager VfxManager   { get; private set; }
-        private GameManager       _gameManager;
+        public  IInputService       InputService { get; private set; }
+        public  NetworkVfxManager   VfxManager   { get; private set; }
+        public  NetworkAudioManager NetworkAudio { get; private set; }
+        public  AudioPoolManager    AudioPool    { get; private set; }
+        private GameManager         _gameManager;
 
         // --- COMPONENTS (Public Read-Only) ---
         public RealtimeView        RealtimeView        { get; private set; }
@@ -56,11 +59,13 @@ namespace Character
         private bool _isRespawning = false;
 
         [Inject]
-        public void Construct(IInputService inputService, GameManager gameManager, NetworkVfxManager vfxManager)
+        public void Construct(IInputService inputService, GameManager gameManager, NetworkVfxManager vfxManager, NetworkAudioManager networkAudio, AudioPoolManager audioPool)
         {
             InputService = inputService;
             _gameManager = gameManager;
             VfxManager   = vfxManager;
+            NetworkAudio = networkAudio;
+            AudioPool    = audioPool;
         }
 
         private void Awake()

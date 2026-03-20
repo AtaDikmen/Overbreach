@@ -10,7 +10,7 @@ namespace AI.StateMachine.States
 
         public override void EnterState()
         {
-            _ctx.SyncComp.SetState(MinionStateEnum.Idle);
+            _ctx.MinionSync.SetState(MinionStateEnum.Idle);
         }
 
         public override void UpdateState()

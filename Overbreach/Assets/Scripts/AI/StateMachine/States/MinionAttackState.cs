@@ -12,7 +12,7 @@ namespace AI.StateMachine.States
 
         public override void EnterState()
         {
-            _ctx.SyncComp.SetState(MinionStateEnum.Attacking);
+            _ctx.MinionSync.SetState(MinionStateEnum.Attacking);
 
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
             {

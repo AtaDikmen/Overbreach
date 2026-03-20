@@ -1,0 +1,213 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1c5cd057ebd4af2882d5af3ba062380, type: 3}
+  m_Name: SoundDB
+  m_EditorClassIdentifier: 
+  soundEntries:
+  - Type: 100
+    Clips:
+    - {fileID: 8300000, guid: 39b2dc61deea08c43aba1d8065534dcc, type: 3}
+    - {fileID: 8300000, guid: 268294b9c3145084e89f1f5ca4594711, type: 3}
+    - {fileID: 8300000, guid: 905d70549748f694fbcbf8b2b331538f, type: 3}
+    - {fileID: 8300000, guid: 3beaa210b06786345a4043ab890db042, type: 3}
+    - {fileID: 8300000, guid: bc65fa8899e252c45987f4e943402e26, type: 3}
+    - {fileID: 8300000, guid: 2efec82b0e9ca284f94b6c8a37892dac, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.5, y: 0.8}
+    Is3D: 1
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 106
+    Clips:
+    - {fileID: 8300000, guid: 97164ff49a171824da5554db88d4f75f, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.9, y: 1}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.18, y: 0.33}
+    Is3D: 1
+    MinDistance: 0
+    MaxDistance: 60
+  - Type: 107
+    Clips:
+    - {fileID: 8300000, guid: 6baedb0796716c7479962edc39efbaaa, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 1
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 400
+    Clips:
+    - {fileID: 8300000, guid: 715c46c3d3a99ce498b9151496f3ed8d, type: 3}
+    - {fileID: 8300000, guid: 449488a6b93af0e4eb5b70ad1f50e953, type: 3}
+    - {fileID: 8300000, guid: 88aec96930595184d9d5eb8c0ba8bfd4, type: 3}
+    - {fileID: 8300000, guid: 8042f60271724f549aa12bce99c2afcd, type: 3}
+    - {fileID: 8300000, guid: 2bb08727ca2ea9448af9e9cd13fe6d5d, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 401
+    Clips:
+    - {fileID: 8300000, guid: aba675ad854c40c4fa889e4098197840, type: 3}
+    - {fileID: 8300000, guid: 772820c07095d2743a2215acba37150b, type: 3}
+    - {fileID: 8300000, guid: f35484540a2be084cbed6b5830af09dd, type: 3}
+    - {fileID: 8300000, guid: c0a63f22928174c42b92f7ee63ede88d, type: 3}
+    - {fileID: 8300000, guid: e5598d8d1f4e4e1499fef93751401964, type: 3}
+    - {fileID: 8300000, guid: 9b5b771c6259ab941baf93eaf0d9db9d, type: 3}
+    - {fileID: 8300000, guid: e12ad08d1e68326488c9ba6203531c5a, type: 3}
+    - {fileID: 8300000, guid: 428a505a5ce99444eb42741dd53ab757, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 402
+    Clips:
+    - {fileID: 8300000, guid: 1a7f6e8bd003260498abb6116d441880, type: 3}
+    - {fileID: 8300000, guid: 3f778b5c0f9cd5a4ab8d34c4e57b664a, type: 3}
+    - {fileID: 8300000, guid: 5885622f36e9a2f418e9462d52b6816e, type: 3}
+    - {fileID: 8300000, guid: 59425c6cb4dcfe945a80e3a33b3e4334, type: 3}
+    - {fileID: 8300000, guid: e8f6b20f8b3155b4d85f6d2ff8996ffb, type: 3}
+    - {fileID: 8300000, guid: 064a3e6614014024a905656e0aeb1b2e, type: 3}
+    - {fileID: 8300000, guid: 16ef01d991e1b7d40ba422799eaa2814, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 403
+    Clips:
+    - {fileID: 8300000, guid: c9578414ba9a27a499e4ca20462eb560, type: 3}
+    - {fileID: 8300000, guid: 5b9040e9cf488ac47b6de75a015a98aa, type: 3}
+    - {fileID: 8300000, guid: 5a69d2c215a60844da3c6a17bb855403, type: 3}
+    - {fileID: 8300000, guid: bd20ac9a72351384982722e2ee05d962, type: 3}
+    - {fileID: 8300000, guid: 240f13fbaf416b5428380a2595b85315, type: 3}
+    - {fileID: 8300000, guid: 89b5a87ba4816994895e4fc1d9e39cff, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 404
+    Clips:
+    - {fileID: 8300000, guid: d9f987f6eaeaf984a946202f37e1fb64, type: 3}
+    - {fileID: 8300000, guid: 913d280911768854f84705d5c6873e17, type: 3}
+    - {fileID: 8300000, guid: f65c5fa4f91246843b998b8cde10d5f7, type: 3}
+    - {fileID: 8300000, guid: bc32fa50cf761744da404fcd8e38ceda, type: 3}
+    - {fileID: 8300000, guid: 2f1b8b0368c9c89448ec935d12ee23c3, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 405
+    Clips:
+    - {fileID: 8300000, guid: 39dedb2234c1fb24aa76cc85cd57594f, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 500
+    Clips:
+    - {fileID: 8300000, guid: 7a944765729b0cc4cb25f2a6f634b513, type: 3}
+    - {fileID: 8300000, guid: 4d60d45e356ee3f46ab60db586e54839, type: 3}
+    - {fileID: 8300000, guid: 0b5aaf7aa58950340b49bfa0fb580350, type: 3}
+    - {fileID: 8300000, guid: 3e8465c54a05f3c4f9cb4a28d2be777e, type: 3}
+    - {fileID: 8300000, guid: 847a9a5425373b74eab418e9c4ca697a, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 501
+    Clips:
+    - {fileID: 8300000, guid: 79dca79569385e94a8ea4ca7351f2869, type: 3}
+    - {fileID: 8300000, guid: ab272826021686947878204a1f0a4479, type: 3}
+    - {fileID: 8300000, guid: dc4dc3dc8022aa34c81ed38e15cea6b5, type: 3}
+    - {fileID: 8300000, guid: 344cebe5d9cf82d42a8b41a097726275, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 108
+    Clips:
+    - {fileID: 8300000, guid: b829208ef55454c4db3c4bdc4bb9fb1f, type: 3}
+    - {fileID: 8300000, guid: 6266dfbae08cc794d940a840469f2fcb, type: 3}
+    - {fileID: 8300000, guid: 03f2d09fd7d22d04eb063c0f832b35d0, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 1
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 109
+    Clips:
+    - {fileID: 8300000, guid: 421f431b043976d4187fab1b8e756233, type: 3}
+    - {fileID: 8300000, guid: 5568f7bd7c5f14745bbc248b36e8d315, type: 3}
+    - {fileID: 8300000, guid: b8b16e02bae8f2a47acc47944455bdad, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0, y: 0}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.1, y: 0.1}
+    Is3D: 1
+    MinDistance: 0
+    MaxDistance: 50

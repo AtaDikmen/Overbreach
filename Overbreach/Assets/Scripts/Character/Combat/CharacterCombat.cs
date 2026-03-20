@@ -292,7 +292,6 @@ namespace Character.Combat
             if(Core.StateMachine != null)
             {
                 Core.StateMachine.TriggerDash();
-                Debug.Log("DASH!");
             }
         }
 
@@ -312,7 +311,7 @@ namespace Character.Combat
         {
             IsInvulnerable = state;
         }
-        
+
         public void CancelAllActions()
         {
             _isMainAttackPressed = false;

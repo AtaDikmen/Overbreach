@@ -798,7 +798,7 @@ GameObject:
   - component: {fileID: 865050898816612679}
   - component: {fileID: 3984363205717812264}
   m_Layer: 7
-  m_Name: RangedMinion
+  m_Name: MageMinion
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1007,7 +1007,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74bf17792d7b448f992b7d3c65c4816f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minionType: 1
   projectilePrefab: {fileID: 3150079483935662583, guid: 355823b068babcf4cbc28c39ad35cc78, type: 3}
   projectileSpawnPoint: {fileID: 3628475579566284540}
 --- !u!114 &-7825351667506905932
@@ -3117,8 +3116,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a9a8eae898d4836abc5eaf9593dc73c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minionSync: {fileID: 6122568474161309253}
-  minionCombat: {fileID: 2669639034186705214}
+  minionAICore: {fileID: 2654207607349983440}
+  attack: 100
+  footstep: 0
 --- !u!1 &7934914336535666415
 GameObject:
   m_ObjectHideFlags: 0

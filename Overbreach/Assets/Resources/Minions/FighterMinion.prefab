@@ -528,7 +528,7 @@ GameObject:
   - component: {fileID: 100216974678037052}
   - component: {fileID: 1700842072354940287}
   m_Layer: 7
-  m_Name: MeleeMinion
+  m_Name: FighterMinion
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -736,7 +736,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74bf17792d7b448f992b7d3c65c4816f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minionType: 0
   projectilePrefab: {fileID: 0}
   projectileSpawnPoint: {fileID: 0}
 --- !u!114 &-435572768936327348
@@ -1859,8 +1858,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a9a8eae898d4836abc5eaf9593dc73c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minionSync: {fileID: 3405430472421201039}
-  minionCombat: {fileID: 9133245269547087544}
+  minionAICore: {fileID: 8392636288972443793}
 --- !u!1 &6362372903663059678
 GameObject:
   m_ObjectHideFlags: 0

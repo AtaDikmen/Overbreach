@@ -1,4 +1,5 @@
 using AI.StateMachine;
+using Audio;
 using Character;
 using Character.Combat;
 using Core;
@@ -28,9 +29,11 @@ namespace AI
         public LayerMask TargetLayer;
 
         public RealtimeView     RealtimeView    { get; private set; }
-        public MinionSync       SyncComp        { get; private set; }
+        public MinionSync       MinionSync        { get; private set; }
         public IWaypointService WaypointService { get; private set; }
+        public AudioPoolManager AudioPool       { get; private set; }
         public StatsController  Stats           { get; private set; }
+        public MinionCombat     MinionCombat    { get; private set; }
         public NavMeshAgent     Agent           { get; private set; }
 
         // FSM
@@ -41,7 +44,7 @@ namespace AI
         public Transform CurrentTarget        { get; set; }
         public Vector3   LeashAnchor          { get; set; }
         public bool      IsReturningToLane    { get; set; }
-        
+
         public float DetectionRadius  { get; private set; } = 8f;
         public float AttackRange      { get; private set; } = 1.5f;
         public float MaxChaseDistance { get; private set; } = 12f;
@@ -49,17 +52,19 @@ namespace AI
         private bool _isRouteInitialized = false;
 
         [Inject]
-        public void Construct(IWaypointService waypointService)
+        public void Construct(IWaypointService waypointService, AudioPoolManager audioPool)
         {
             WaypointService = waypointService;
+            AudioPool       = audioPool;
         }
 
         private void Awake()
         {
             RealtimeView = GetComponent<RealtimeView>();
-            SyncComp     = GetComponent<MinionSync>();
+            MinionSync     = GetComponent<MinionSync>();
             Agent        = GetComponent<NavMeshAgent>();
             Stats        = GetComponent<StatsController>();
+            MinionCombat = GetComponent<MinionCombat>();
 
             Agent.stoppingDistance = 0f;
             Agent.updateRotation   = false;
@@ -86,7 +91,7 @@ namespace AI
             var health = GetComponent<HealthController>();
             health.OnDeath.RemoveListener(TriggerDeath);
         }
-        
+
         // MinionPool içerisinden MinionData gönderildiğinde çağrılır
         public void InitializeStaticData(MinionData data)
         {
@@ -97,16 +102,16 @@ namespace AI
 
         private void Update()
         {
-            if(!RealtimeView.isOwnedLocallySelf || !SyncComp.IsActive || !Stats.IsInitialized)
+            if(!RealtimeView.isOwnedLocallySelf || !MinionSync.IsActive || !Stats.IsInitialized)
                 return;
 
-            if(!_isRouteInitialized && SyncComp.Team != Team.Neutral)
+            if(!_isRouteInitialized && MinionSync.Team != Team.Neutral)
             {
-                int wpCount = WaypointService.GetWaypointCount(SyncComp.CurrentLane);
+                int wpCount = WaypointService.GetWaypointCount(MinionSync.CurrentLane);
 
                 // Mavi takım Index 1'den doğduğu için hedefi zaten 1 olarak ayarlanır (Hemen Index 2'ye geçerler)
                 // Kırmızı takım Index N-2'den doğduğu için hedefi N-2 olarak ayarlanır (Hemen Index N-3'e geçerler)
-                CurrentWaypointIndex = SyncComp.Team == Team.Red ? wpCount - 2 : 1;
+                CurrentWaypointIndex = MinionSync.Team == Team.Red ? wpCount - 2 : 1;
 
                 _isRouteInitialized = true;
                 Agent.speed         = Stats.MoveSpeed.Value;

@@ -9,8 +9,11 @@ namespace AI
     public class MinionAnimator : MonoBehaviour
     {
         [Header("References")]
-        [SerializeField] private MinionSync minionSync;
-        [SerializeField] private MinionCombat minionCombat;
+        [SerializeField] private MinionAICore minionAICore;
+
+        [Header("SFX")]
+        [SerializeField] private SoundType attack;
+        [SerializeField] private SoundType footstep;
 
         private Animator _animator;
 
@@ -24,20 +27,13 @@ namespace AI
 
         private void OnEnable()
         {
-            if(minionSync != null)
-            {
-                // SyncComp üzerinden durum değişimlerini dinle
-                minionSync.OnStateChanged += HandleStateChanged;
-                HandleStateChanged(minionSync.CurrentStateEnum);
-            }
+            minionAICore.MinionSync.OnStateChanged += HandleStateChanged;
+            HandleStateChanged(minionAICore.MinionSync.CurrentStateEnum);
         }
 
         private void OnDisable()
         {
-            if(minionSync != null)
-            {
-                minionSync.OnStateChanged -= HandleStateChanged;
-            }
+            minionAICore.MinionSync.OnStateChanged -= HandleStateChanged;
         }
 
         /// <summary>
@@ -64,8 +60,13 @@ namespace AI
         /// </summary>
         public void OnAttackAction()
         {
-            if(minionCombat != null)
-                minionCombat.ExecuteAttack();
+            minionAICore.AudioPool.PlayLocalSound(attack, transform.position);
+            minionAICore.MinionCombat.ExecuteAttack();
+        }
+
+        public void PlayFootstepSFX()
+        {
+            minionAICore.AudioPool.PlayLocalSound(footstep, transform.position);
         }
     }
 }

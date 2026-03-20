@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace VFX
 {
-    [CreateAssetMenu(fileName = "VfxDatabase", menuName = "Overbreach/Vfx Database")]
+    [CreateAssetMenu(fileName = "VfxDB", menuName = "Overbreach/Database/Vfx DB")]
     public class VfxDatabase : ScriptableObject
     {
         [SerializeField] private List<VfxEntry> entries;

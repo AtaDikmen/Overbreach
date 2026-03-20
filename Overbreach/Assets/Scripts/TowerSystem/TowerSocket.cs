@@ -25,16 +25,14 @@ namespace TowerSystem
         [SerializeField] private GameObject socketVisual;
         [SerializeField] private GameObject destroyedVisual;
 
-        private UIManager      _uiManager;
-        private EconomyManager _economyManager;
+        private UIManager _uiManager;
 
         public int SocketID => socketID;
 
         [Inject]
-        public void Construct(UIManager uiManager, EconomyManager economyManager)
+        public void Construct(UIManager uiManager)
         {
-            _uiManager      = uiManager;
-            _economyManager = economyManager;
+            _uiManager = uiManager;
         }
 
         private void Start()
@@ -94,13 +92,13 @@ namespace TowerSystem
 
         private async UniTaskVoid OpenTowerModalAsync(CharacterCore instigator)
         {
-            if(_uiManager == null || _economyManager == null) return;
+            if(_uiManager == null) return;
 
             var modal = _uiManager.GetModal<TowerSelectionModal>(UIModalType.TowerSelection);
             if(modal != null)
             {
                 // Seçimi bekle
-                var selectedType = await modal.ShowAndAwaitSelectionAsync(_economyManager, instigator.PlayerTeam);
+                var selectedType = await modal.ShowAndAwaitSelectionAsync(instigator.PlayerTeam);
 
                 // Eğer oyuncu Cancel yapmadıysa inşa emrini gönder
                 if(selectedType.HasValue)

@@ -1,3 +1,4 @@
+using Enums;
 using UnityEngine;
 
 namespace Character.StateMachine.States
@@ -13,6 +14,7 @@ namespace Character.StateMachine.States
 
         public override void EnterState()
         {
+            _ctx.Core.AudioPool.PlayLocalSound(SoundType.Narrator_OnDeath, _ctx.transform.position);
             _ctx.Animator.SetTrigger(Die);
             _ctx.CurrentMovement = Vector3.zero;
             _ctx.Core.CombatSystem.CancelAllActions();

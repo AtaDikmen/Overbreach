@@ -24,7 +24,7 @@ namespace AI.StateMachine.States
 
         public override void EnterState()
         {
-            _ctx.SyncComp.SetState(MinionStateEnum.Walking);
+            _ctx.MinionSync.SetState(MinionStateEnum.Walking);
             _pathUpdateTimer = PATH_UPDATE_INTERVAL; // Girer girmez rotayı hesaplaması için
 
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
@@ -124,7 +124,7 @@ namespace AI.StateMachine.States
             float     closestDist = Mathf.Infinity;
             Transform bestTarget  = null;
             Collider  bestCollider = null;
-            Team      myTeam      = _ctx.SyncComp.Team;
+            Team      myTeam      = _ctx.MinionSync.Team;
 
             for(int i = 0; i < hitCount; i++)
             {
@@ -161,10 +161,10 @@ namespace AI.StateMachine.States
         {
             if(_ctx.WaypointService == null) return;
 
-            int count = _ctx.WaypointService.GetWaypointCount(_ctx.SyncComp.CurrentLane);
+            int count = _ctx.WaypointService.GetWaypointCount(_ctx.MinionSync.CurrentLane);
             if(count == 0) return;
 
-            int step     = _ctx.SyncComp.Team == Team.Red ? -1 : 1;
+            int step     = _ctx.MinionSync.Team == Team.Red ? -1 : 1;
             int oldIndex = _ctx.CurrentWaypointIndex;
 
             float minDistance  = float.MaxValue;
@@ -172,7 +172,7 @@ namespace AI.StateMachine.States
 
             for(int i = 0; i < count; i++)
             {
-                Vector3? wp = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, i);
+                Vector3? wp = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, i);
                 if(wp.HasValue)
                 {
                     float dist = Vector3.Distance(_ctx.transform.position, wp.Value);
@@ -184,8 +184,8 @@ namespace AI.StateMachine.States
                 }
             }
 
-            Vector3? closestWp = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, closestIndex);
-            Vector3? nextWp    = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, closestIndex + step);
+            Vector3? closestWp = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, closestIndex);
+            Vector3? nextWp    = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, closestIndex + step);
 
             int finalIndex = closestIndex;
 
@@ -252,8 +252,8 @@ namespace AI.StateMachine.States
 
             _ctx.LeashAnchor = _ctx.transform.position;
 
-            int      step           = _ctx.SyncComp.Team == Team.Red ? -1 : 1;
-            Vector3? targetWaypoint = _ctx.WaypointService.GetWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex);
+            int      step           = _ctx.MinionSync.Team == Team.Red ? -1 : 1;
+            Vector3? targetWaypoint = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, _ctx.CurrentWaypointIndex);
 
             if(targetWaypoint.HasValue)
             {
@@ -266,7 +266,7 @@ namespace AI.StateMachine.States
 
                 if(flatDistance < _ctx.WaypointThreshold)
                 {
-                    bool isLastNode = (step == 1 && _ctx.WaypointService.IsLastWaypoint(_ctx.SyncComp.CurrentLane, _ctx.CurrentWaypointIndex)) ||
+                    bool isLastNode = (step == 1 && _ctx.WaypointService.IsLastWaypoint(_ctx.MinionSync.CurrentLane, _ctx.CurrentWaypointIndex)) ||
                                       (step == -1 && _ctx.CurrentWaypointIndex == 0);
 
                     if(isLastNode)

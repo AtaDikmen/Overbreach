@@ -1,18 +1,22 @@
-using Character.Combat;
+using Enums;
 using UnityEngine;
 
 namespace Character.Animation
 {
     public class CharacterAnimationEvents : MonoBehaviour
     {
-        private CharacterCombat _combatSystem;
+        private CharacterCore _core;
+
+        [SerializeField] private SoundType basicAttackSound;
+        [SerializeField] private SoundType secondarySound;
+        [SerializeField] private SoundType ultimateSound;
 
         private void Awake()
         {
-            _combatSystem = GetComponentInParent<CharacterCombat>();
+            _core = GetComponentInParent<CharacterCore>();
 
-            if(_combatSystem == null)
-                Debug.LogError("CharacterAnimationEvents: CharacterCombat bulunamadı! Lütfen hiyerarşiyi kontrol et.");
+            if(_core == null)
+                Debug.LogError("CharacterAnimationEvents: CharacterCore bulunamadı!");
         }
 
         // ----------------------------------------------------------------
@@ -22,22 +26,22 @@ namespace Character.Animation
         // Basic Attack (Sol Tık) animasyonunun tam "vuruş/ateş" anında çağrılmalı.
         public void OnAttackTrigger(int side)
         {
-            if (_combatSystem != null) 
-                _combatSystem.PerformAttackLogic(side);
+            _core.NetworkAudio.BroadcastPlaySound(basicAttackSound, transform.position);
+            _core.CombatSystem.PerformAttackLogic(side);
         }
 
         // Secondary Attack (Sağ Tık / Skill 1) için
         public void OnSecondaryAttackTrigger()
         {
-            if(_combatSystem != null)
-                _combatSystem.PerformSecondaryLogic();
+            _core.NetworkAudio.BroadcastPlaySound(secondarySound, transform.position);
+            _core.CombatSystem.PerformSecondaryLogic();
         }
 
         // Ultimate (Skill 2) için
         public void OnUltimateTrigger()
         {
-            if(_combatSystem != null)
-                _combatSystem.PerformUltimateLogic();
+            _core.NetworkAudio.BroadcastPlaySound(ultimateSound, transform.position);
+            _core.CombatSystem.PerformUltimateLogic();
         }
 
         // İsteğe bağlı: Okçu yayını çekerken ses çalmak vb. için

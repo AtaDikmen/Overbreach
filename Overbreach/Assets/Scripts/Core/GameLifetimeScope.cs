@@ -1,5 +1,6 @@
 using AI;
 using AI.Navigation;
+using Audio;
 using Core.Data;
 using Core.Managers;
 using Core.Systems;
@@ -24,6 +25,7 @@ namespace Core
         [SerializeField] private GameplayActionManager gameplayActionManager;
         [SerializeField] private VfxPoolManager        vfxPoolManager;
         [SerializeField] private NetworkVfxManager     networkVfxManager;
+        [SerializeField] private NetworkAudioManager   networkAudioManager;
 
         [Header("AI & Navigation")]
         [SerializeField] private WaypointManager waypointManager;
@@ -42,16 +44,17 @@ namespace Core
 
         protected override void Configure(IContainerBuilder builder)
         {
-            //TODO: Persistent objeleri RootLifetimeScope üzerinden yönet
             // Önceki sahneden gelen (Persistent) Network yöneticilerini bul
             var realtime     = FindAnyObjectByType<Realtime>();
             var lobbyManager = FindAnyObjectByType<LobbyManager>();
             var matchManager = FindAnyObjectByType<MatchManager>();
+            var audioPool    = FindAnyObjectByType<AudioPoolManager>();
 
             // Bulunan bu yöneticileri VContainer'a kaydet ki GameManager bunlara erişebilsin
-            if(realtime != null) builder.RegisterComponent(realtime);
-            if(lobbyManager != null) builder.RegisterComponent(lobbyManager);
-            if(matchManager != null) builder.RegisterComponent(matchManager);
+            builder.RegisterComponent(realtime);
+            builder.RegisterComponent(lobbyManager);
+            builder.RegisterComponent(matchManager);
+            builder.RegisterComponent(audioPool);
 
             // --- Core Services ---
             builder.Register<InputManager>(Lifetime.Singleton).As<IInputService>();
@@ -65,6 +68,7 @@ namespace Core
             builder.RegisterComponent(gameplayActionManager);
             builder.RegisterComponent(vfxPoolManager);
             builder.RegisterComponent(networkVfxManager);
+            builder.RegisterComponent(networkAudioManager);
             builder.RegisterComponent(minionPool);
             builder.RegisterComponent(waveManager);
 

@@ -1,3 +1,4 @@
+using Audio;
 using Core.Managers;
 using Normal.Realtime;
 using UI;
@@ -23,11 +24,13 @@ namespace Core
             var realtime     = GetPersistentInstance<Realtime>();
             var lobbyManager = GetPersistentInstance<LobbyManager>();
             var matchManager = GetPersistentInstance<MatchManager>();
+            var audioPool    = GetPersistentInstance<AudioPoolManager>();
 
             // --- Network Component'leri ---
             builder.RegisterComponent(realtime);
             builder.RegisterComponent(lobbyManager);
             builder.RegisterComponent(matchManager);
+            builder.RegisterComponent(audioPool);
 
             // --- UI Component'leri ---
             builder.RegisterComponent(uiManager);
@@ -46,15 +49,10 @@ namespace Core
 
             foreach(var instance in instances)
             {
-                // Eğer obje "DontDestroyOnLoad" sahnesindeyse kalıcı (doğru) objedir.
-                // (buildIndex -1 kontrolü de aynı işe yarar)
                 if(instance.gameObject.scene.name == "DontDestroyOnLoad" || instance.gameObject.scene.buildIndex == -1)
-                {
                     return instance;
-                }
             }
 
-            // Eğer oyun ilk defa açılıyorsa (henüz Awake çalışıp DontDestroyOnLoad'a geçmemişse), dizideki ilk elemanı al.
             return instances.Length > 0 ? instances[0] : null;
         }
     }

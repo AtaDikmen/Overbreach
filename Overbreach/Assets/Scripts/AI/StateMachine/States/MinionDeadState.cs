@@ -12,7 +12,7 @@ namespace AI.StateMachine.States
 
         public override void EnterState()
         {
-            _ctx.SyncComp.SetState(MinionStateEnum.Dead);
+            _ctx.MinionSync.SetState(MinionStateEnum.Dead);
 
             var col                     = _ctx.GetComponent<Collider>();
             if(col != null) col.enabled = false;

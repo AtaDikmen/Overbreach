@@ -30,6 +30,7 @@ namespace Character.StateMachine.States
                 _ctx.Core.CombatSystem.SetInvulnerability(true);
 
             _ctx.Core.VfxManager.BroadcastVfx(VfxType.Skill_Dash, _ctx.transform.position, Quaternion.identity);
+            _ctx.Core.NetworkAudio.BroadcastPlaySound(SoundType.Sfx_Dash, _ctx.transform.position, _ctx.Core.HealthController.EntityID);
         }
 
         public override void UpdateState()

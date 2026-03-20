@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using Audio;
 using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using UnityEngine;
 using UnityEngine.UIElements;
+using VContainer;
 using Cursor = UnityEngine.Cursor;
 
 namespace UI.Modals
@@ -25,8 +27,18 @@ namespace UI.Modals
 
         private TowerType? _selectedTowerType = null;
 
-        private EconomyManager _economyManager;
-        private Team           _playerTeam;
+        private EconomyManager      _economyManager;
+        private NetworkAudioManager _networkAudio;
+        private AudioPoolManager    _audioPool;
+        private Team                _playerTeam;
+
+        [Inject]
+        public void Construct(EconomyManager economyManager, NetworkAudioManager networkAudio, AudioPoolManager audioPool)
+        {
+            _economyManager = economyManager;
+            _networkAudio   = networkAudio;
+            _audioPool      = audioPool;
+        }
 
         private void Awake()
         {
@@ -68,10 +80,9 @@ namespace UI.Modals
             card.RegisterCallback<ClickEvent>(ev => OnCardClicked(card, type));
         }
 
-        public async UniTask<TowerType?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam)
+        public async UniTask<TowerType?> ShowAndAwaitSelectionAsync(Team playerTeam)
         {
-            _economyManager = economyManager;
-            _playerTeam     = playerTeam;
+            _playerTeam = playerTeam;
 
             DeselectAllCards();
             _selectedTowerType = null;
@@ -92,20 +103,30 @@ namespace UI.Modals
         {
             if(_economyManager == null) return;
 
-            if(_playerTeam == Team.Blue)
-                _economyManager.OnBlueTeamGoldChanged += OnGoldChanged;
-            else if(_playerTeam == Team.Red)
-                _economyManager.OnRedTeamGoldChanged += OnGoldChanged;
+            switch(_playerTeam)
+            {
+                case Team.Blue:
+                    _economyManager.OnBlueTeamGoldChanged += OnGoldChanged;
+                    break;
+                case Team.Red:
+                    _economyManager.OnRedTeamGoldChanged += OnGoldChanged;
+                    break;
+            }
         }
 
         private void UnsubscribeFromEconomyEvents()
         {
             if(_economyManager == null) return;
 
-            if(_playerTeam == Team.Blue)
-                _economyManager.OnBlueTeamGoldChanged -= OnGoldChanged;
-            else if(_playerTeam == Team.Red)
-                _economyManager.OnRedTeamGoldChanged -= OnGoldChanged;
+            switch(_playerTeam)
+            {
+                case Team.Blue:
+                    _economyManager.OnBlueTeamGoldChanged -= OnGoldChanged;
+                    break;
+                case Team.Red:
+                    _economyManager.OnRedTeamGoldChanged -= OnGoldChanged;
+                    break;
+            }
         }
 
         private void OnGoldChanged(int newGold)
@@ -182,6 +203,7 @@ namespace UI.Modals
             if(_selectedTowerType.HasValue)
             {
                 _tcs?.TrySetResult(_selectedTowerType.Value);
+                _audioPool.PlayLocalSound(SoundType.Narrator_OnTowerBuild, transform.position);
                 CloseModal();
             }
         }

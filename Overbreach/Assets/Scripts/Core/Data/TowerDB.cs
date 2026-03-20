@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Core.Data
 {
-    [CreateAssetMenu(fileName = "TowerDB", menuName = "Overbreach/Tower DB")]
+    [CreateAssetMenu(fileName = "TowerDB", menuName = "Overbreach/Database/Tower DB")]
     public class TowerDB : ScriptableObject
     {
         [Header("Towers")]

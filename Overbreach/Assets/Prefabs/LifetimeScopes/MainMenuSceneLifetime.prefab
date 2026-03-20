@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &4817473224867187010
+--- !u!1 &3733445283818819182
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,47 +8,51 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3518913466097542474}
-  - component: {fileID: 6631205435364717806}
+  - component: {fileID: 853709175496531736}
+  - component: {fileID: 2238591992055381436}
   m_Layer: 0
-  m_Name: LifetimeManager
+  m_Name: MainMenuSceneLifetime
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3518913466097542474
+--- !u!4 &853709175496531736
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4817473224867187010}
+  m_GameObject: {fileID: 3733445283818819182}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.0709796, y: 3.6098864, z: 9.103157}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6631205435364717806
+--- !u!114 &2238591992055381436
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4817473224867187010}
+  m_GameObject: {fileID: 3733445283818819182}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1758efbb815a448eb1b74c2a4df9d151, type: 3}
+  m_Script: {fileID: 11500000, guid: f22a2a8770034e1e9f1e3ecd5a618f40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   parentReference:
     TypeName: 
   autoRun: 1
   autoInjectGameObjects: []
-  gameManager: {fileID: 0}
   realtime: {fileID: 0}
+  lobbyManager: {fileID: 0}
+  matchManager: {fileID: 0}
   uiManager: {fileID: 0}
-  classSelectionUI: {fileID: 0}
+  mainMenuManager: {fileID: 0}
+  mainMenuPage: {fileID: 0}
+  lobbyPage: {fileID: 0}
+  confirmModal: {fileID: 0}

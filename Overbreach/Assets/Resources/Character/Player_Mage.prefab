@@ -3447,6 +3447,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebddec61e6fb4700b969b38420f90df0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  basicAttackSound: 100
+  secondarySound: 0
+  ultimateSound: 0
 --- !u!1 &2183781724288084316
 GameObject:
   m_ObjectHideFlags: 0
