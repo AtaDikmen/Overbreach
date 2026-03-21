@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Classes;
 using Core.Data;
 using Core.Managers;
@@ -17,8 +18,6 @@ namespace Audio
 
         private Dictionary<SoundType, Queue<AudioSource>> _poolDictionary;
         private Transform                                 _rootContainer;
-
-        // Loop olan sesleri takip etmek için (SoundType ve EntityID'ye göre)
         private Dictionary<(SoundType, int), AudioSource> _activeLoopingSounds;
 
         [Inject]
@@ -46,7 +45,6 @@ namespace Audio
 
             if(attachedEntityId != 0)
             {
-                // EntityRegistry senin projenin obje takip sistemi varsayımıyla
                 var targetTransform = EntityRegistry.GetTransform(attachedEntityId);
                 if(targetTransform != null)
                 {
@@ -69,8 +67,8 @@ namespace Audio
             }
             else
             {
-                // AudioClip uzunluğu kadar bekle ve havuza iade et
-                ReturnToPoolDelayed(audioSource, type, audioSource.clip.length).Forget();
+                // CancellationToken eklendi: Obje veya sistem yok olursa Task iptal edilir.
+                ReturnToPoolDelayed(audioSource, type, audioSource.clip.length, this.GetCancellationTokenOnDestroy()).Forget();
             }
         }
 
@@ -88,16 +86,14 @@ namespace Audio
 
         private void ConfigureAudioSource(AudioSource source, SoundEntry entry)
         {
-            // Rastgele Clip Seçimi
             source.clip = entry.Clips.Length > 1
                 ? entry.Clips[Random.Range(0, entry.Clips.Length)]
                 : entry.Clips[0];
 
             source.outputAudioMixerGroup = entry.MixerGroup;
             source.loop                  = entry.IsLoop;
-
-            source.volume = entry.RandomizeVolume ? Random.Range(entry.VolumeRange.x, entry.VolumeRange.y) : 1f;
-            source.pitch  = entry.RandomizePitch ? Random.Range(entry.PitchRange.x, entry.PitchRange.y) : 1f;
+            source.volume                = entry.RandomizeVolume ? Random.Range(entry.VolumeRange.x, entry.VolumeRange.y) : 1f;
+            source.pitch                 = entry.RandomizePitch ? Random.Range(entry.PitchRange.x, entry.PitchRange.y) : 1f;
 
             if(entry.Is3D)
             {
@@ -124,18 +120,17 @@ namespace Audio
                 return source;
             }
 
-            // Havuz boşsa yeni yarat
             var newGo = new GameObject($"AudioSource_{type}");
             newGo.transform.SetParent(_rootContainer);
             return newGo.AddComponent<AudioSource>();
         }
 
-        private async UniTaskVoid ReturnToPoolDelayed(AudioSource source, SoundType type, float duration)
+        private async UniTaskVoid ReturnToPoolDelayed(AudioSource source, SoundType type, float duration, CancellationToken token)
         {
-            // CancellationToken eklenebilir ancak ses bitiminde kapanacağı için UniTask.Delay genelde yeterlidir.
-            await UniTask.Delay(TimeSpan.FromSeconds(duration));
+            // SuppressCancellationThrow ile iptal durumunda hata fırlatmasını engelliyoruz.
+            bool isCanceled = await UniTask.Delay(TimeSpan.FromSeconds(duration), cancellationToken: token).SuppressCancellationThrow();
 
-            if(source == null || source.gameObject == null) return;
+            if(isCanceled || source == null || source.gameObject == null) return;
 
             source.Stop();
             source.gameObject.SetActive(false);
@@ -143,6 +138,15 @@ namespace Audio
 
             if(_poolDictionary.ContainsKey(type))
                 _poolDictionary[type].Enqueue(source);
+        }
+
+        public AudioClip GetClipFromType(SoundType type)
+        {
+            var entry = soundDatabase.GetEntry(type);
+            if(entry?.Clips == null || entry.Clips.Length == 0) return null;
+            return entry.Clips.Length > 1
+                ? entry.Clips[Random.Range(0, entry.Clips.Length)]
+                : entry.Clips[0];
         }
     }
 }

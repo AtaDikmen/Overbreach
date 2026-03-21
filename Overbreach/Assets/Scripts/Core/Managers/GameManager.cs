@@ -45,25 +45,25 @@ namespace Core.Managers
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
 
-        private Realtime         _realtime;
-        private LobbyManager     _lobbyManager;
-        private MatchManager     _matchManager;
-        private UIManager        _uiManager;
-        private EconomyManager   _economyManager;
-        private AudioPoolManager _audioPool;
+        private Realtime        _realtime;
+        private LobbyManager    _lobbyManager;
+        private MatchManager    _matchManager;
+        private UIManager       _uiManager;
+        private EconomyManager  _economyManager;
+        private NarratorManager _narrator;
 
         private bool _isCharacterSpawned = false;
-        private Team _localPlayerTeam    = Team.Neutral;
+        public  Team LocalPlayerTeam { get; private set; }
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager, AudioPoolManager audioPool)
+        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager, NarratorManager narrator)
         {
             _lobbyManager   = lobbyManager;
             _matchManager   = matchManager;
             _realtime       = realtimeInstance;
             _uiManager      = uiManager;
             _economyManager = economyManager;
-            _audioPool      = audioPool;
+            _narrator       = narrator;
         }
 
         private void OnEnable()
@@ -112,7 +112,7 @@ namespace Core.Managers
 
             if(newState == MatchState.Warmup)
             {
-                _audioPool.PlayLocalSound(SoundType.Narrator_OnStart, Vector3.zero);
+                _narrator.QueueAnnouncement(SoundType.Narrator_OnStart);
 
                 var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
                 hud?.ShowCountdown(_matchManager.WarmupDuration);
@@ -121,12 +121,13 @@ namespace Core.Managers
 
         private void HandleGameEnded(Team winningTeam)
         {
-            _audioPool.PlayLocalSound(winningTeam == _localPlayerTeam ? SoundType.Narrator_OnVictory : SoundType.Narrator_OnDefeat, Vector3.zero);
+            bool isVictory = winningTeam == LocalPlayerTeam;
+            _narrator.QueueAnnouncement(isVictory ? SoundType.Narrator_OnVictory : SoundType.Narrator_OnDefeat, true);
 
             var endPage = _uiManager.GetPage<EndGamePage>(UIPageType.EndGame);
             if(endPage != null)
             {
-                endPage.ShowResult(winningTeam, _localPlayerTeam);
+                endPage.ShowResult(winningTeam, LocalPlayerTeam);
                 _uiManager.OpenPage(UIPageType.EndGame);
             }
         }
@@ -203,7 +204,7 @@ namespace Core.Managers
                 if(_matchManager.CurrentState != MatchState.InGame)
                     core.StateMachine?.DisableInput();
 
-                _localPlayerTeam = teamToAssign;
+                LocalPlayerTeam = teamToAssign;
 
                 var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
                 if(hud != null)

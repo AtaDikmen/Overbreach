@@ -1,3 +1,4 @@
+using System.Threading;
 using Audio;
 using Character.Combat;
 using Character.Network;
@@ -32,6 +33,7 @@ namespace Character
         public  NetworkVfxManager   VfxManager   { get; private set; }
         public  NetworkAudioManager NetworkAudio { get; private set; }
         public  AudioPoolManager    AudioPool    { get; private set; }
+        public  NarratorManager     Narrator     { get; private set; }
         private GameManager         _gameManager;
 
         // --- COMPONENTS (Public Read-Only) ---
@@ -59,13 +61,14 @@ namespace Character
         private bool _isRespawning = false;
 
         [Inject]
-        public void Construct(IInputService inputService, GameManager gameManager, NetworkVfxManager vfxManager, NetworkAudioManager networkAudio, AudioPoolManager audioPool)
+        public void Construct(IInputService inputService, GameManager gameManager, NetworkVfxManager vfxManager, NetworkAudioManager networkAudio, AudioPoolManager audioPool, NarratorManager narrator)
         {
             InputService = inputService;
             _gameManager = gameManager;
             VfxManager   = vfxManager;
             NetworkAudio = networkAudio;
             AudioPool    = audioPool;
+            Narrator     = narrator;
         }
 
         private void Awake()
@@ -169,7 +172,7 @@ namespace Character
             if(RealtimeView.isOwnedLocallySelf && !_isRespawning)
             {
                 StateMachine.DisableInput();
-                RespawnRoutine().Forget();
+                RespawnRoutine(this.GetCancellationTokenOnDestroy()).Forget();
             }
         }
 
@@ -185,11 +188,13 @@ namespace Character
                 StateMachine.EnableInput();
         }
 
-        private async UniTaskVoid RespawnRoutine()
+        private async UniTaskVoid RespawnRoutine(CancellationToken token)
         {
             _isRespawning = true;
 
-            await UniTask.Delay(3000);
+            // İptal edilirse fonksiyonu güvenli bir şekilde terk et
+            bool isCanceled = await UniTask.Delay(3000, cancellationToken: token).SuppressCancellationThrow();
+            if(isCanceled) return;
 
             uint myClientId = (uint)RealtimeView.ownerIDSelf;
 
@@ -200,7 +205,7 @@ namespace Character
             transform.rotation = spawnRot;
             Physics.SyncTransforms();
 
-            await UniTask.Yield(PlayerLoopTiming.FixedUpdate);
+            await UniTask.Yield(PlayerLoopTiming.FixedUpdate, cancellationToken: token);
 
             if(HealthController != null)
                 HealthController.Resurrect();

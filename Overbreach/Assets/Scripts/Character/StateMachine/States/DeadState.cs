@@ -14,7 +14,7 @@ namespace Character.StateMachine.States
 
         public override void EnterState()
         {
-            _ctx.Core.AudioPool.PlayLocalSound(SoundType.Narrator_OnDeath, _ctx.transform.position);
+            _ctx.Core.Narrator.QueueAnnouncement(SoundType.Narrator_OnDeath);
             _ctx.Animator.SetTrigger(Die);
             _ctx.CurrentMovement = Vector3.zero;
             _ctx.Core.CombatSystem.CancelAllActions();

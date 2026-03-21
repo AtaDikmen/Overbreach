@@ -165,9 +165,9 @@ MonoBehaviour:
     PitchRange: {x: 0, y: 0}
     RandomizeVolume: 0
     VolumeRange: {x: 0.1, y: 0.1}
-    Is3D: 0
+    Is3D: 1
     MinDistance: 0
-    MaxDistance: 50
+    MaxDistance: 40
   - Type: 501
     Clips:
     - {fileID: 8300000, guid: 79dca79569385e94a8ea4ca7351f2869, type: 3}

@@ -27,17 +27,15 @@ namespace UI.Modals
 
         private TowerType? _selectedTowerType = null;
 
-        private EconomyManager      _economyManager;
-        private NetworkAudioManager _networkAudio;
-        private AudioPoolManager    _audioPool;
-        private Team                _playerTeam;
+        private EconomyManager  _economyManager;
+        private NarratorManager _narrator;
+        private Team            _playerTeam;
 
         [Inject]
-        public void Construct(EconomyManager economyManager, NetworkAudioManager networkAudio, AudioPoolManager audioPool)
+        public void Construct(EconomyManager economyManager, NarratorManager narrator)
         {
             _economyManager = economyManager;
-            _networkAudio   = networkAudio;
-            _audioPool      = audioPool;
+            _narrator       = narrator;
         }
 
         private void Awake()
@@ -203,7 +201,7 @@ namespace UI.Modals
             if(_selectedTowerType.HasValue)
             {
                 _tcs?.TrySetResult(_selectedTowerType.Value);
-                _audioPool.PlayLocalSound(SoundType.Narrator_OnTowerBuild, transform.position);
+                _narrator.QueueAnnouncement(SoundType.Narrator_OnTowerBuild);
                 CloseModal();
             }
         }

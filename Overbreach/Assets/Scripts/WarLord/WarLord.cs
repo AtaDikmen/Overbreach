@@ -1,3 +1,4 @@
+using Audio;
 using Character;
 using Core;
 using Core.Data;
@@ -10,6 +11,7 @@ using UI.Modals;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
+using Random = UnityEngine.Random;
 
 namespace WarLord
 {
@@ -18,16 +20,25 @@ namespace WarLord
         [Header("War Table Settings")]
         [SerializeField] private Team tableTeam;
 
-        private UIManager      _uiManager;
-        private EconomyManager _economyManager;
-        private MinionDB       _minionDB;
+        [Header("Audio Settings")]
+        [SerializeField] private float minIdleTime = 15f;
+        [SerializeField] private float maxIdleTime = 30f;
+
+        private UIManager        _uiManager;
+        private EconomyManager   _economyManager;
+        private MinionDB         _minionDB;
+        private AudioPoolManager _audioPool;
+
+        private float _idleTimer;
+        private float _nextIdleTime;
 
         [Inject]
-        public void Construct(UIManager uiManager, EconomyManager economyManager, MinionDB minionDB)
+        public void Construct(UIManager uiManager, EconomyManager economyManager, MinionDB minionDB, AudioPoolManager audioPool)
         {
             _uiManager      = uiManager;
             _economyManager = economyManager;
             _minionDB       = minionDB;
+            _audioPool      = audioPool;
         }
 
         private void Start()
@@ -37,6 +48,30 @@ namespace WarLord
                 scope.Container.Inject(this);
             else
                 Debug.LogError("[WarLord] GameLifetimeScope bulunamadı!");
+
+            ResetIdleTimer();
+        }
+
+        private void Update()
+        {
+            // Sadece yerel istemcide çalışır (Ağ trafiği yok)
+            _idleTimer += Time.deltaTime;
+            if(_idleTimer >= _nextIdleTime)
+            {
+                PlayIdleSound();
+                ResetIdleTimer();
+            }
+        }
+
+        private void ResetIdleTimer()
+        {
+            _idleTimer    = 0f;
+            _nextIdleTime = Random.Range(minIdleTime, maxIdleTime);
+        }
+
+        private void PlayIdleSound()
+        {
+            _audioPool.PlayLocalSound(SoundType.WarLord_Idle, transform.position);
         }
 
         // --- IInteractable Implementation ---
@@ -45,12 +80,17 @@ namespace WarLord
 
         public bool CanInteract(Team playerTeam)
         {
-            // Sadece kendi takımının masasını açabilir
             return playerTeam == tableTeam;
         }
 
         public void Interact(CharacterCore instigator)
         {
+            // Etkileşime girildiğinde Idle sayacını sıfırla ki konuşma üst üste binmesin
+            ResetIdleTimer();
+
+            // Etkileşim sesini çal
+            _audioPool.PlayLocalSound(SoundType.Warlord_OnInteract, transform.position);
+
             OpenWarLordModalAsync(instigator).Forget();
         }
 

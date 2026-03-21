@@ -21,11 +21,13 @@ namespace Core
     {
         [Header("System References")]
         [SerializeField] private GameManager gameManager;
-        [SerializeField] private EconomyManager        economyManager;
-        [SerializeField] private GameplayActionManager gameplayActionManager;
-        [SerializeField] private VfxPoolManager        vfxPoolManager;
-        [SerializeField] private NetworkVfxManager     networkVfxManager;
-        [SerializeField] private NetworkAudioManager   networkAudioManager;
+        [SerializeField] private EconomyManager             economyManager;
+        [SerializeField] private GameplayActionManager      gameplayActionManager;
+        [SerializeField] private VfxPoolManager             vfxPoolManager;
+        [SerializeField] private NetworkVfxManager          networkVfxManager;
+        [SerializeField] private NetworkAudioManager        networkAudioManager;
+        [SerializeField] private NarratorManager            narratorManager;
+        [SerializeField] private NetworkNotificationManager notificationManager;
 
         [Header("AI & Navigation")]
         [SerializeField] private WaypointManager waypointManager;
@@ -71,6 +73,8 @@ namespace Core
             builder.RegisterComponent(networkAudioManager);
             builder.RegisterComponent(minionPool);
             builder.RegisterComponent(waveManager);
+            builder.RegisterComponent(narratorManager);
+            builder.RegisterComponent(notificationManager);
 
             // --- UI ---
             builder.RegisterComponent(uiManager);

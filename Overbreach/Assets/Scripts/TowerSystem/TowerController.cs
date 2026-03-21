@@ -39,15 +39,16 @@ namespace TowerSystem
         [SerializeField] private LayerMask enemyLayer;
 
         // --- Dependencies ---
-        private StatsController   _stats;
-        private HealthController  _health;
-        private CombatBroadcaster _broadcaster;
-        private RealtimeView      _realtimeView;
-        private NetworkVfxManager _vfxManager;
-        private TowerDB           _towerDB;
-        private UIManager         _uiManager;
-        private TowerNetworkData  _networkData;
-        private EconomyManager    _economyManager;
+        private StatsController            _stats;
+        private HealthController           _health;
+        private CombatBroadcaster          _broadcaster;
+        private RealtimeView               _realtimeView;
+        private NetworkVfxManager          _vfxManager;
+        private TowerDB                    _towerDB;
+        private UIManager                  _uiManager;
+        private TowerNetworkData           _networkData;
+        private EconomyManager             _economyManager;
+        private NetworkNotificationManager _notificationManager;
 
         // --- State ---
         private Team        _myTeam;
@@ -61,12 +62,13 @@ namespace TowerSystem
         private readonly Collider[] _hitResults        = new Collider[20];
 
         [Inject]
-        public void Construct(NetworkVfxManager vfxManager, TowerDB towerDB, UIManager uiManager, EconomyManager economyManager)
+        public void Construct(NetworkVfxManager vfxManager, TowerDB towerDB, UIManager uiManager, EconomyManager economyManager, NetworkNotificationManager notificationManager)
         {
-            _vfxManager     = vfxManager;
-            _towerDB        = towerDB;
-            _uiManager      = uiManager;
-            _economyManager = economyManager;
+            _vfxManager          = vfxManager;
+            _towerDB             = towerDB;
+            _uiManager           = uiManager;
+            _economyManager      = economyManager;
+            _notificationManager = notificationManager;
         }
 
         public void SetSocket(TowerSocket socket)
@@ -250,11 +252,11 @@ namespace TowerSystem
 
             Debug.Log($"<color=red>[Tower Destroyed]</color> {_myTeam} takımının kulesi yıkıldı!");
 
-            if(_mySocket != null)
-                _mySocket.MarkAsDestroyed();
+            _notificationManager.BroadcastNotification(NotificationType.TowerDestroyed, _myTeam);
 
-            if(_vfxManager != null)
-                _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
+            _mySocket?.MarkAsDestroyed();
+
+            _vfxManager?.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
 
             Realtime.Destroy(gameObject);
         }

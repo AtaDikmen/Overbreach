@@ -49,6 +49,19 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects: []
   gameManager: {fileID: 0}
-  realtime: {fileID: 0}
+  economyManager: {fileID: 0}
+  gameplayActionManager: {fileID: 0}
+  vfxPoolManager: {fileID: 0}
+  networkVfxManager: {fileID: 0}
+  networkAudioManager: {fileID: 0}
+  narratorManager: {fileID: 0}
+  notificationManager: {fileID: 0}
+  waypointManager: {fileID: 0}
+  minionPool: {fileID: 0}
+  waveManager: {fileID: 0}
   uiManager: {fileID: 0}
-  classSelectionUI: {fileID: 0}
+  playerHUDPage: {fileID: 0}
+  endGamePage: {fileID: 0}
+  towerSelectionModal: {fileID: 0}
+  towerDB: {fileID: 11400000, guid: 6a0b15cae1e770c449eb3e6bfdecded1, type: 2}
+  minionDB: {fileID: 11400000, guid: 5e398fff0ac2d7b45b03ea2fa8a61faf, type: 2}

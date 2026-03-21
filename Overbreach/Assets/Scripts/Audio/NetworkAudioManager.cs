@@ -61,5 +61,15 @@ namespace Audio
         {
             _poolManager.StopLocalSound((SoundType)model.soundTypeId, model.attachedEntityId);
         }
+        
+        public void BroadcastSpecialMinionSpawn(Team spawnerTeam, MinionType type)
+        {
+            if (model == null) return;
+    
+            // Modeli güncelle (Team ID ve Minion Type'ı cast ederek veya property ekleyerek tutabilirsin)
+            // Örnek basit kullanım için sadece Golem trigger'ı varsayalım:
+            model.attachedEntityId = (int)spawnerTeam; // Geçici olarak team id'yi burada tutuyoruz
+            model.playTriggerCounter++;                // Bunu Golem trigger'ına çevirmelisin
+        }
     }
 }

@@ -22,20 +22,22 @@ namespace AI
         [SerializeField] private MinionData rangedMinionData;
         [SerializeField] private MinionData golemData;
 
-        private MinionPool       _minionPool;
-        private Realtime         _realtime;
-        private IWaypointService _waypointService;
-        private MatchManager     _matchManager;
+        private MinionPool                 _minionPool;
+        private Realtime                   _realtime;
+        private IWaypointService           _waypointService;
+        private MatchManager               _matchManager;
+        private NetworkNotificationManager _notificationManager;
 
         private CancellationTokenSource _waveCts;
 
         [Inject]
-        public void Construct(MinionPool minionPool, Realtime realtime, IWaypointService waypointService, MatchManager matchManager)
+        public void Construct(MinionPool minionPool, Realtime realtime, IWaypointService waypointService, MatchManager matchManager, NetworkNotificationManager notificationManager)
         {
-            _minionPool      = minionPool;
-            _realtime        = realtime;
-            _waypointService = waypointService;
-            _matchManager    = matchManager;
+            _minionPool          = minionPool;
+            _realtime            = realtime;
+            _waypointService     = waypointService;
+            _matchManager        = matchManager;
+            _notificationManager = notificationManager;
         }
 
         private void OnEnable()
@@ -164,6 +166,9 @@ namespace AI
             Debug.Log($"<color=magenta>[WaveManager]</color> {team} Takımı için {type} ({lane}) sahaya sürüldü!");
 
             _minionPool.SpawnMinion(type, team, lane, spawnPos, golemData);
+
+            if(type == MinionType.Golem)
+                _notificationManager.BroadcastNotification(NotificationType.GolemSpawned, team);
         }
     }
 }
