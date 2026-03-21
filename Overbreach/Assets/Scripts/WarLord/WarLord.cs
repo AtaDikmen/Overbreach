@@ -1,4 +1,3 @@
-using Audio;
 using Character;
 using Core;
 using Core.Data;
@@ -15,6 +14,7 @@ using Random = UnityEngine.Random;
 
 namespace WarLord
 {
+    [RequireComponent(typeof(AudioSource))]
     public class WarLord : MonoBehaviour, IInteractable
     {
         [Header("War Table Settings")]
@@ -24,21 +24,34 @@ namespace WarLord
         [SerializeField] private float minIdleTime = 15f;
         [SerializeField] private float maxIdleTime = 30f;
 
-        private UIManager        _uiManager;
-        private EconomyManager   _economyManager;
-        private MinionDB         _minionDB;
-        private AudioPoolManager _audioPool;
+        private UIManager              _uiManager;
+        private EconomyManager         _economyManager;
+        private MinionDB               _minionDB;
+        private Audio.AudioPoolManager _audioPool;
 
-        private float _idleTimer;
-        private float _nextIdleTime;
+        private AudioSource _voiceSource;
+        private float       _idleTimer;
+        private float       _nextIdleTime;
 
         [Inject]
-        public void Construct(UIManager uiManager, EconomyManager economyManager, MinionDB minionDB, AudioPoolManager audioPool)
+        public void Construct(UIManager uiManager, EconomyManager economyManager, MinionDB minionDB, Audio.AudioPoolManager audioPool)
         {
             _uiManager      = uiManager;
             _economyManager = economyManager;
             _minionDB       = minionDB;
             _audioPool      = audioPool;
+        }
+
+        private void Awake()
+        {
+            _voiceSource = GetComponent<AudioSource>();
+
+            // 3D Ses ayarları: Sadece WarLord'un yanına yaklaşanlar duyabilsin
+            _voiceSource.spatialBlend = 1f;
+            _voiceSource.rolloffMode  = AudioRolloffMode.Linear;
+            _voiceSource.minDistance  = 5f;
+            _voiceSource.maxDistance  = 20f;
+            _voiceSource.playOnAwake  = false;
         }
 
         private void Start()
@@ -54,11 +67,10 @@ namespace WarLord
 
         private void Update()
         {
-            // Sadece yerel istemcide çalışır (Ağ trafiği yok)
             _idleTimer += Time.deltaTime;
             if(_idleTimer >= _nextIdleTime)
             {
-                PlayIdleSound();
+                PlayVoice(SoundType.WarLord_Idle);
                 ResetIdleTimer();
             }
         }
@@ -69,9 +81,16 @@ namespace WarLord
             _nextIdleTime = Random.Range(minIdleTime, maxIdleTime);
         }
 
-        private void PlayIdleSound()
+        private void PlayVoice(SoundType type)
         {
-            _audioPool.PlayLocalSound(SoundType.WarLord_Idle, transform.position);
+            _voiceSource.Stop();
+
+            var clip = _audioPool.GetClipFromType(type);
+            if(clip != null)
+            {
+                _voiceSource.clip = clip;
+                _voiceSource.Play();
+            }
         }
 
         // --- IInteractable Implementation ---
@@ -85,11 +104,9 @@ namespace WarLord
 
         public void Interact(CharacterCore instigator)
         {
-            // Etkileşime girildiğinde Idle sayacını sıfırla ki konuşma üst üste binmesin
             ResetIdleTimer();
 
-            // Etkileşim sesini çal
-            _audioPool.PlayLocalSound(SoundType.Warlord_OnInteract, transform.position);
+            PlayVoice(SoundType.Warlord_OnInteract);
 
             OpenWarLordModalAsync(instigator).Forget();
         }
