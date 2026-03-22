@@ -48,13 +48,13 @@ namespace UI.Pages
 
             if(winningTeam == playerTeam)
             {
-                _loseText.SetEnabled(false);
-                _winText.SetEnabled(true);
+                _loseText.style.display = DisplayStyle.None;
+                _winText.style.display  = DisplayStyle.Flex;
             }
             else
             {
-                _loseText.SetEnabled(true);
-                _winText.SetEnabled(false);
+                _loseText.style.display = DisplayStyle.Flex;
+                _winText.style.display  = DisplayStyle.None;
             }
 
             Show();

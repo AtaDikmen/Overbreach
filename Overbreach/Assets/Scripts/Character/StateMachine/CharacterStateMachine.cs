@@ -51,6 +51,8 @@ namespace Character.StateMachine
 
         public void EnableInput()
         {
+            DisableInput();
+            
             if(_core.InputService != null)
             {
                 _core.InputService.OnMovement        += OnMoveInput;

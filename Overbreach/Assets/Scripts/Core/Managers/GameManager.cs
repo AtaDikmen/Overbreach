@@ -53,6 +53,7 @@ namespace Core.Managers
         private NarratorManager _narrator;
 
         private bool _isCharacterSpawned = false;
+        private bool _isSpawning         = false;
         public  Team LocalPlayerTeam { get; private set; }
 
         [Inject]
@@ -134,32 +135,40 @@ namespace Core.Managers
 
         private async UniTaskVoid SpawnLocalPlayerAsync()
         {
-            if(_isCharacterSpawned) return;
+            if(_isCharacterSpawned || _isSpawning) return;
+            _isSpawning = true;
 
-            // 1. KORUMA: Realtime'ın odaya tam bağlanmasını bekle
-            await UniTask.WaitUntil(() => _realtime != null && _realtime.connected && _realtime.room != null);
-
-            // 2. KORUMA: Lobi verilerinin sunucudan gelmesini bekle
-            await UniTask.WaitUntil(() => _lobbyManager != null && _lobbyManager.AllPlayers != null);
-
-            uint localId = (uint)_realtime.clientID;
-
-            foreach(var kvp in _lobbyManager.AllPlayers)
+            try
             {
-                if(kvp.Key == localId)
+                // 1. KORUMA: Realtime'ın odaya tam bağlanmasını bekle
+                await UniTask.WaitUntil(() => _realtime != null && _realtime.connected && _realtime.room != null);
+
+                // 2. KORUMA: Lobi verilerinin sunucudan gelmesini bekle
+                await UniTask.WaitUntil(() => _lobbyManager != null && _lobbyManager.AllPlayers != null);
+
+                uint localId = (uint)_realtime.clientID;
+
+                foreach(var kvp in _lobbyManager.AllPlayers)
                 {
-                    var myData    = kvp.Value;
-                    var myTeam    = (Team)myData.teamID;
-                    int myClassId = myData.classID;
+                    if(kvp.Key == localId)
+                    {
+                        var myData    = kvp.Value;
+                        var myTeam    = (Team)myData.teamID;
+                        int myClassId = myData.classID;
 
-                    Debug.Log($"<color=cyan>[GameManager]</color> Lobi verisi bulundu. Team: {myTeam}, Class: {myClassId}");
-                    SpawnPlayer(myClassId, myTeam, localId);
-                    return;
+                        Debug.Log($"<color=cyan>[GameManager]</color> Lobi verisi bulundu. Team: {myTeam}, Class: {myClassId}");
+                        SpawnPlayer(myClassId, myTeam, localId);
+                        return;
+                    }
                 }
-            }
 
-            Debug.LogWarning("[GameManager] Lobi verisi bulunamadı! Varsayılan ayarlarla (Tarafsız) spawn ediliyor.");
-            SpawnPlayer(0, Team.Neutral, localId);
+                Debug.LogWarning("[GameManager] Lobi verisi bulunamadı! Varsayılan ayarlarla (Tarafsız) spawn ediliyor.");
+                SpawnPlayer(0, Team.Neutral, localId);
+            }
+            finally
+            {
+                _isSpawning = false;
+            }
         }
 
         private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId)

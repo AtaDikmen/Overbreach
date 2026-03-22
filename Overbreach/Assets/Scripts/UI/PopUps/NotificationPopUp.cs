@@ -13,7 +13,7 @@ namespace UI.PopUps
 
         [Header("Notification Settings")]
         [SerializeField] private VisualTreeAsset notificationTemplate;
-        [SerializeField] private float displayDuration = 3f;
+        [SerializeField] private float displayDuration   = 3f;
         [SerializeField] private float animationDuration = 0.5f;
 
         private VisualElement        _container;
@@ -21,44 +21,36 @@ namespace UI.PopUps
 
         private void Awake()
         {
-            if (uiDocument == null) return;
-            
+            if(uiDocument == null) return;
+
             var root = uiDocument.rootVisualElement;
-            // Bildirimlerin alt alta dizileceği ana konteyner
             _container = root.Q<VisualElement>("Con_Notification");
-            
-            // Konteyner her zaman açık olmalı, öğeler dinamik olarak eklenip çıkarılacak
-            Show(); 
+
+            Show();
         }
 
         public void TriggerNotification(NotificationType type, Team team)
         {
-            if (_container == null || notificationTemplate == null) return;
+            if(_container == null || notificationTemplate == null) return;
 
-            // Havuzdan eleman al
             VisualElement notificationItem = GetFromPool();
             SetupNotificationItem(notificationItem, type, team);
-            
-            // Ekrana ekle
+
             _container.Add(notificationItem);
-            
-            // Asenkron animasyon döngüsünü başlat (Fire and Forget)
+
             AnimateNotificationAsync(notificationItem).Forget();
         }
 
         private void SetupNotificationItem(VisualElement item, NotificationType type, Team team)
         {
-            // Önceki stil class'larını temizle (havuzdan geldiği için eski renk kalabilir)
             item.RemoveFromClassList("notification-red");
             item.RemoveFromClassList("notification-blue");
 
-            // Yeni class'ı ekle
             string teamClass = team == Team.Red ? "notification-red" : "notification-blue";
             item.AddToClassList(teamClass);
 
-            // Metni güncelle
             var label = item.Q<Label>("Txt_Message");
-            if (label != null)
+            if(label != null)
             {
                 label.text = GetNotificationText(type, team);
             }
@@ -68,56 +60,49 @@ namespace UI.PopUps
         {
             string teamName = team == Team.Red ? "Kırmızı Takım" : "Mavi Takım";
             return type switch
-            {
-                NotificationType.TowerDestroyed   => $"{teamName} bir kuleyi yıktı!",
-                NotificationType.GolemSpawned     => $"{teamName} sahaya Golem çağırdı!",
-                NotificationType.ResourceCaptured => $"{teamName} kaynak noktasını ele geçirdi!",
-                _ => $"{teamName} bir eylem gerçekleştirdi!"
-            };
+                   {
+                       NotificationType.TowerDestroyed   => $"{teamName}'ın bir kulesi yıkıldı!",
+                       NotificationType.GolemSpawned     => $"{teamName} sahaya Golem çağırdı!",
+                       NotificationType.ResourceCaptured => $"{teamName} kaynak noktasını ele geçirdi!",
+                       _                                 => $"{teamName} bir eylem gerçekleştirdi!"
+                   };
         }
 
         private async UniTaskVoid AnimateNotificationAsync(VisualElement item)
         {
-            // --- BAŞLANGIÇ DURUMU ---
-            // scale 0, opacity 0, biraz aşağıda (Y) başlasın
-            item.style.scale = new StyleScale(new Scale(Vector3.zero));
-            item.style.opacity = 0f;
+            item.style.scale     = new StyleScale(new Scale(Vector3.zero));
+            item.style.opacity   = 0f;
             item.style.translate = new StyleTranslate(new Translate(0f, 30f, 0f));
 
-            // --- GİRİŞ ANİMASYONU --- (İçten dışa doğru büyüme)
-            Sequence enterSeq = Sequence.Create();
-            enterSeq.Group(Tween.Custom(0f, 1f, animationDuration, onValueChange: val => 
+            var enterSeq = Sequence.Create();
+            enterSeq.Group(Tween.Custom(0f, 1f, animationDuration, onValueChange: val =>
                 item.style.scale = new StyleScale(new Scale(new Vector3(val, val, 1f))), ease: Ease.OutBack));
-            
-            enterSeq.Group(Tween.Custom(0f, 1f, animationDuration, onValueChange: val => 
+
+            enterSeq.Group(Tween.Custom(0f, 1f, animationDuration, onValueChange: val =>
                 item.style.opacity = val, ease: Ease.OutQuad));
-                
-            enterSeq.Group(Tween.Custom(30f, 0f, animationDuration, onValueChange: val => 
+
+            enterSeq.Group(Tween.Custom(30f, 0f, animationDuration, onValueChange: val =>
                 item.style.translate = new StyleTranslate(new Translate(0f, val, 0f)), ease: Ease.OutQuad));
 
             await enterSeq.ToYieldInstruction();
 
-            // --- BEKLEME ---
             await UniTask.WaitForSeconds(displayDuration);
 
-            // --- ÇIKIŞ ANİMASYONU --- (Yukarı doğru kayıp silinme)
-            Sequence exitSeq = Sequence.Create();
-            exitSeq.Group(Tween.Custom(1f, 0f, animationDuration, onValueChange: val => 
+            var exitSeq = Sequence.Create();
+            exitSeq.Group(Tween.Custom(1f, 0f, animationDuration, onValueChange: val =>
                 item.style.opacity = val, ease: Ease.InQuad));
-                
-            exitSeq.Group(Tween.Custom(0f, -50f, animationDuration, onValueChange: val => 
+
+            exitSeq.Group(Tween.Custom(0f, -50f, animationDuration, onValueChange: val =>
                 item.style.translate = new StyleTranslate(new Translate(0f, val, 0f)), ease: Ease.InQuad));
 
             await exitSeq.ToYieldInstruction();
 
-            // --- TEMİZLİK (HAVUZA İADE) ---
             item.RemoveFromHierarchy();
             _elementPool.Enqueue(item);
         }
 
         private VisualElement GetFromPool()
         {
-            // Havuzda eleman varsa onu kullan, yoksa yenisini (Instantiate) üret
             return _elementPool.Count > 0 ? _elementPool.Dequeue() : notificationTemplate.Instantiate();
         }
     }
