@@ -120,3 +120,11 @@
 .unity-text-element {
     -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
 }
+
+.notification-red {
+    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/red.png?fileID=2800000&guid=608ec639210145a49b1d3d2b4f37db02&type=3#red");
+}
+
+.notification-blue {
+    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/blue.png?fileID=2800000&guid=74dcde99b6a133e4197c64a230476a32&type=3#blue");
+}

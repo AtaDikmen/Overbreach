@@ -3,6 +3,8 @@ using Audio;
 using Enums;
 using Models;
 using Normal.Realtime;
+using UI;
+using UI.PopUps;
 using VContainer;
 
 namespace Core.Managers
@@ -14,12 +16,14 @@ namespace Core.Managers
 
         private NarratorManager _narrator;
         private GameManager     _gameManager;
+        private UIManager       _uiManager;
 
         [Inject]
-        public void Construct(NarratorManager narrator, GameManager gameManager)
+        public void Construct(NarratorManager narrator, GameManager gameManager, UIManager uiManager)
         {
             _narrator    = narrator;
             _gameManager = gameManager;
+            _uiManager   = uiManager;
         }
 
         // --- SENDER (Sadece Olayı Yapan / Host Çağırır) ---
@@ -47,10 +51,11 @@ namespace Core.Managers
             var type = (NotificationType)model.notificationType;
             var team = (Team)model.teamId;
 
-            // 1. UI'ı tetikle (Ekranda yazı ve renk çıksın)
             OnNotificationReceived?.Invoke(type, team);
+            
+            var notificationPopUp = _uiManager.GetPopUp<NotificationPopUp>(UIPopUpType.Notification);
+            notificationPopUp?.TriggerNotification(type, team);
 
-            // 2. Narrator'u konuştur (Kendi takımına veya rakibe göre karar ver)
             TriggerNarrator(type, team);
         }
 
