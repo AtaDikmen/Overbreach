@@ -16,6 +16,8 @@ namespace UI
         private Dictionary<UIPopUpType, UIPopUp> _popUpDict = new();
 
         private UIPage _currentPage;
+        
+        private Stack<UIPageType> _pageHistory = new Stack<UIPageType>();
 
         private void Awake()
         {
@@ -45,11 +47,41 @@ namespace UI
                 Debug.LogError($"[UIManager] {pageType} bulunamadı!");
                 return;
             }
+            
+            // Mevcut bir sayfa varsa ve açılmak istenen sayfadan farklıysa, Stack'e ekle
+            if (_currentPage != null && _currentPage.PageType != pageType)
+                _pageHistory.Push(_currentPage.PageType);
 
+            SwitchToPage(pageType);
+        }
+        
+        /// <summary>
+        /// Stack'teki bir önceki sayfaya döner. Sol üstteki Back butonu buna bağlanmalıdır.
+        /// </summary>
+        public void GoBack()
+        {
+            if (_pageHistory.Count > 0)
+            {
+                var previousPageType = _pageHistory.Pop();
+                SwitchToPage(previousPageType);
+            }
+            else
+            {
+                Debug.LogWarning("[UIManager] Geri dönülecek bir sayfa yok. (Stack boş)");
+            }
+        }
+
+        /// <summary>
+        /// Sadece sayfayı değiştirir, History Stack'ine dokunmaz.
+        /// </summary>
+        private void SwitchToPage(UIPageType pageType)
+        {
             _currentPage?.Hide();
             _currentPage = _pageDict[pageType];
             _currentPage.Show();
         }
+
+        public void ClearHistory() => _pageHistory.Clear();
 
         public T GetPage<T>(UIPageType pageType) where T : UIPage
         {

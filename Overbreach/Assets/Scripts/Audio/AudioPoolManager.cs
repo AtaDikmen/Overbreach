@@ -7,6 +7,7 @@ using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using UnityEngine;
+using UnityEngine.Audio;
 using VContainer;
 using Random = UnityEngine.Random;
 
@@ -14,7 +15,9 @@ namespace Audio
 {
     public class AudioPoolManager : MonoBehaviour
     {
+        [Header("References")]
         [SerializeField] private SoundDB soundDatabase;
+        [SerializeField] private AudioMixer mainMixer;
 
         private Dictionary<SoundType, Queue<AudioSource>> _poolDictionary;
         private Transform                                 _rootContainer;
@@ -31,6 +34,11 @@ namespace Audio
             DontDestroyOnLoad(rootGo);
 
             soundDatabase.Initialize();
+        }
+
+        private void Start()
+        {
+            LoadSavedVolumes();
         }
 
         public void PlayLocalSound(SoundType type, Vector3 position, int attachedEntityId = 0)
@@ -147,6 +155,32 @@ namespace Audio
             return entry.Clips.Length > 1
                 ? entry.Clips[Random.Range(0, entry.Clips.Length)]
                 : entry.Clips[0];
+        }
+
+        // --- AUDIO SETTINGS (UI ENTEGRASYONU) ---
+
+        /// <summary>
+        /// Slider değerini (0.0001f - 1f arası) alır, Mixer'in beklediği Logaritmik dB (-80 ile 0) değerine çevirir.
+        /// </summary>
+        public void SetGroupVolume(string exposedParamName, float sliderValue)
+        {
+            if(mainMixer == null) return;
+
+            // Slider değeri 0'a çok yakınsa sesi tamamen kapat (-80dB)
+            float dB = sliderValue > 0.0001f ? Mathf.Log10(sliderValue) * 20f : -80f;
+            mainMixer.SetFloat(exposedParamName, dB);
+        }
+
+        private void LoadSavedVolumes()
+        {
+            // Oyun açıldığında PlayerPrefs'teki kayıtlı sesleri Mixer'e uygular
+            SetGroupVolume("MasterVol", PlayerPrefs.GetFloat("MasterVol", 1f));
+            SetGroupVolume("SFXVol", PlayerPrefs.GetFloat("SFXVol", 1f));
+            SetGroupVolume("UIVol", PlayerPrefs.GetFloat("UIVol", 1f));
+            SetGroupVolume("MusicVol", PlayerPrefs.GetFloat("MusicVol", 1f));
+            SetGroupVolume("AmbienceVol", PlayerPrefs.GetFloat("AmbienceVol", 1f));
+            SetGroupVolume("VoiceChatVol", PlayerPrefs.GetFloat("VoiceChatVol", 1f));
+            SetGroupVolume("NarratorVol", PlayerPrefs.GetFloat("NarratorVol", 1f));
         }
     }
 }

@@ -4,8 +4,9 @@ namespace Enums
     {
         MainMenu,
         Lobby,
+        Settings,
         PlayerHUD,
-        EndGame
+        EndGame,
     }
 
     public enum UIModalType

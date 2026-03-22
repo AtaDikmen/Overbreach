@@ -22,22 +22,29 @@ namespace UI
         {
             _uiManager.OpenPage(UIPageType.MainMenu);
 
-            _mainMenuPage.OnLobbyJoinRequested += GoToLobby;
-            _mainMenuPage.OnQuitButtonClicked  += HandleQuitSequence;
+            _mainMenuPage.OnLobbyJoinRequested    += GoToLobby;
+            _mainMenuPage.OnSettingsButtonClicked += GoToSettings;
+            _mainMenuPage.OnQuitButtonClicked     += HandleQuitSequence;
         }
 
         private void OnDestroy()
         {
             if(_mainMenuPage != null)
             {
-                _mainMenuPage.OnLobbyJoinRequested -= GoToLobby;
-                _mainMenuPage.OnQuitButtonClicked  -= HandleQuitSequence;
+                _mainMenuPage.OnLobbyJoinRequested    -= GoToLobby;
+                _mainMenuPage.OnSettingsButtonClicked -= GoToSettings;
+                _mainMenuPage.OnQuitButtonClicked     -= HandleQuitSequence;
             }
         }
 
         private void GoToLobby()
         {
             _uiManager.OpenPage(UIPageType.Lobby);
+        }
+
+        private void GoToSettings()
+        {
+            _uiManager.OpenPage(UIPageType.Settings);
         }
 
         private async void HandleQuitSequence()

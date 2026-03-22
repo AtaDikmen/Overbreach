@@ -48,7 +48,21 @@ AudioMixerController:
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
   m_UpdateMode: 0
-  m_ExposedParameters: []
+  m_ExposedParameters:
+  - guid: 992cbe62043402d4fbfe8b3636e03018
+    name: AmbienceVol
+  - guid: 1044d7300d92ec24ba53d2f63edbdc70
+    name: MasterVol
+  - guid: bb6b277792f8db14b899019664af5c33
+    name: MusicVol
+  - guid: 651518ffc6a5fe74c908055b89fe7e9c
+    name: NarratorVol
+  - guid: a1d76de1f59962b45aee92a58a687792
+    name: SFXVol
+  - guid: 3f6272ffefb056d44aca0b2dbe95b944
+    name: UIVol
+  - guid: 51c075c8ecc7181439162225e65a31d8
+    name: VoiceChatVol
   m_AudioMixerGroupViews:
   - guids:
     - 6eb69db79f7a9e14dbf46af1a22e4294
@@ -110,7 +124,7 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: e04aaa4d67fb12449b9f8a906267bd31
   m_FloatValues:
-    651518ffc6a5fe74c908055b89fe7e9c: -22.71404
+    651518ffc6a5fe74c908055b89fe7e9c: 0
   m_TransitionOverrides: {}
 --- !u!243 &161592376910959614
 AudioMixerGroupController:

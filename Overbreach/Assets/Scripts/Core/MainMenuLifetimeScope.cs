@@ -17,6 +17,7 @@ namespace Core
         [SerializeField] private MainMenuManager mainMenuManager;
         [SerializeField] private MainMenuPage    mainMenuPage;
         [SerializeField] private LobbyPage       lobbyPage;
+        [SerializeField] private SettingsPage    settingsPage;
         [SerializeField] private ConfirmModal    confirmModal;
 
         protected override void Configure(IContainerBuilder builder)
@@ -38,6 +39,7 @@ namespace Core
             builder.RegisterComponent(mainMenuPage);
             builder.RegisterComponent(confirmModal);
             builder.RegisterComponent(lobbyPage);
+            builder.RegisterComponent(settingsPage);
         }
 
         /// <summary>

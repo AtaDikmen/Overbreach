@@ -520,6 +520,7 @@ Transform:
   m_Children:
   - {fileID: 864001198}
   - {fileID: 2103242260}
+  - {fileID: 818472572}
   m_Father: {fileID: 1683564791}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &603931244
@@ -584,6 +585,71 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 308ed948f08042b7b923e8184ac5dfd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &818472569
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 818472572}
+  - component: {fileID: 818472571}
+  - component: {fileID: 818472570}
+  m_Layer: 0
+  m_Name: Settings
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &818472570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818472569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbcddfa4ef9e4fbca2dbef94afc96f20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  uiDocument: {fileID: 818472571}
+--- !u!114 &818472571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818472569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_PanelSettings: {fileID: 11400000, guid: cc458ba43a5937c4c8246214143948cb, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: a2d781b316f327c4b9972ab5ecd453a1, type: 3}
+  m_SortingOrder: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+--- !u!4 &818472572
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818472569}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 516691128}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -828,8 +894,10 @@ MonoBehaviour:
   registeredPages:
   - {fileID: 864001199}
   - {fileID: 2103242261}
+  - {fileID: 818472570}
   registeredModals:
   - {fileID: 1479644667}
+  registeredPopUps: []
 --- !u!1 &1708456696
 GameObject:
   m_ObjectHideFlags: 0
@@ -956,6 +1024,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: AudioPoolManager
       objectReference: {fileID: 0}
+    - target: {fileID: 5530471819011854467, guid: 4bbd5d1567a25004d8cd574f694c2a9c, type: 3}
+      propertyPath: mainMixer
+      value: 
+      objectReference: {fileID: 24100000, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
     - target: {fileID: 8652769725980172959, guid: 4bbd5d1567a25004d8cd574f694c2a9c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1199,6 +1271,10 @@ PrefabInstance:
       propertyPath: matchManager
       value: 
       objectReference: {fileID: 787367583}
+    - target: {fileID: 2238591992055381436, guid: 55a507432b7730b4bbaea00972cad1d4, type: 3}
+      propertyPath: settingsPage
+      value: 
+      objectReference: {fileID: 818472570}
     - target: {fileID: 2238591992055381436, guid: 55a507432b7730b4bbaea00972cad1d4, type: 3}
       propertyPath: mainMenuManager
       value: 
