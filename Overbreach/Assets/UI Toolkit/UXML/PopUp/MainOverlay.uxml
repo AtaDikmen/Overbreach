@@ -1,3 +1,15 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="Con_Notification" picking-mode="Ignore" style="flex-grow: 1; align-self: stretch; align-content: stretch; align-items: center; top: 0; margin-top: 25px;" />
+    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
+    <ui:VisualElement name="Root" picking-mode="Ignore" style="flex-grow: 1; flex-direction: column; justify-content: flex-start; align-items: center; align-self: stretch;">
+        <ui:VisualElement name="Con_Notification" picking-mode="Ignore" style="flex-grow: 1; align-self: stretch; align-content: stretch; align-items: center; top: 0; margin-top: 25px; position: absolute; width: 100%; height: 100%;" />
+        <ui:VisualElement name="Con_Narrator" picking-mode="Ignore" style="flex-grow: 0; align-self: center; align-content: center; align-items: center; width: 900px; height: 100px; justify-content: center; overflow: visible; top: 150px;">
+            <ui:VisualElement name="Con_TextBackground" style="flex-grow: 1; align-self: stretch; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/message_slot_1.png?fileID=2800000&amp;guid=1b8e191969c144242b012de815e03a10&amp;type=3#message_slot_1&quot;);">
+                <ui:Label text="Welcome to the breach. Try not to make a mess... dusting this place takes centuries." name="Txt_Subtitle" style="flex-grow: 1; color: rgb(89, 12, 3); white-space: normal; width: 760px; align-self: flex-end; -unity-text-align: middle-left; font-size: 25px; padding-left: 15px; padding-bottom: 15px; padding-right: 15px; padding-top: 15px;" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Con_Avatar" style="flex-grow: 0; position: absolute; width: 125px; height: 125px; align-self: flex-start; justify-content: center;">
+                <ui:VisualElement name="Img_AvatarIcon" style="background-image: url(&quot;project://database/Assets/Sprites/Icon/Icon_DragonAvatar.jpg?fileID=2800000&amp;guid=2a53d7308738f5b409fc02ebae7a0c51&amp;type=3#Icon_DragonAvatar&quot;); align-self: center; width: 80px; height: 80px; justify-content: space-around; align-items: stretch;" />
+                <ui:VisualElement name="Img_AvatarFrame" style="flex-grow: 1; position: absolute; top: 0; left: 0; bottom: 0; right: 0; background-image: url(&quot;project://database/Assets/Sprites/avatar_frame.png?fileID=2800000&amp;guid=c8df5af5ed6300a4d8196684b4313bea&amp;type=3#avatar_frame&quot;);" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

@@ -151,10 +151,23 @@ namespace Audio
         public AudioClip GetClipFromType(SoundType type)
         {
             var entry = soundDatabase.GetEntry(type);
-            if(entry?.Clips == null || entry.Clips.Length == 0) return null;
+
+            if(entry?.Clips == null || entry.Clips.Length == 0)
+                return null;
+
             return entry.Clips.Length > 1
                 ? entry.Clips[Random.Range(0, entry.Clips.Length)]
                 : entry.Clips[0];
+        }
+
+        // Narrator için hem klibi hem de seçilen index'i döner.
+        public (AudioClip clip, int index) GetClipAndIndex(SoundType type)
+        {
+            var entry = soundDatabase.GetEntry(type);
+            if(entry?.Clips == null || entry.Clips.Length == 0) return (null, -1);
+
+            int randomIndex = entry.Clips.Length > 1 ? Random.Range(0, entry.Clips.Length) : 0;
+            return (entry.Clips[randomIndex], randomIndex);
         }
 
         // --- AUDIO SETTINGS (UI ENTEGRASYONU) ---

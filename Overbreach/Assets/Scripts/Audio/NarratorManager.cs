@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Classes;
 using Cysharp.Threading.Tasks;
 using Enums;
+using UI;
+using UI.PopUps;
 using UnityEngine;
 using VContainer;
 
@@ -13,19 +16,25 @@ namespace Audio
     {
         [SerializeField] private float defaultCooldown = 8f; // Aynı sesin arka arkaya çalma engeli
 
+        [Header("Subtitles")]
+        [SerializeField] private List<NarratorSubtitleData> subtitleDatabase;
+
         private AudioSource      _audioSource;
         private AudioPoolManager _audioPool;
+        private UIManager        _uiManager;
 
-        private readonly Queue<SoundType>             _announcementQueue = new Queue<SoundType>();
-        private readonly Dictionary<SoundType, float> _lastPlayedTimes   = new Dictionary<SoundType, float>();
+        private readonly Queue<SoundType>                _announcementQueue = new Queue<SoundType>();
+        private readonly Dictionary<SoundType, float>    _lastPlayedTimes   = new Dictionary<SoundType, float>();
+        private          Dictionary<SoundType, string[]> _subtitleDict      = new Dictionary<SoundType, string[]>();
 
         private CancellationTokenSource _queueCts;
         private bool                    _isPlayingQueue = false;
 
         [Inject]
-        public void Construct(AudioPoolManager audioPool)
+        public void Construct(AudioPoolManager audioPool, UIManager uiManager)
         {
             _audioPool = audioPool;
+            _uiManager = uiManager;
         }
 
         private void Awake()
@@ -33,6 +42,9 @@ namespace Audio
             _audioSource              = GetComponent<AudioSource>();
             _audioSource.spatialBlend = 0f; // Anlatıcı sesi her zaman 2D (Global) olmalı
             _audioSource.playOnAwake  = false;
+
+            foreach(var data in subtitleDatabase)
+                _subtitleDict[data.Type] = data.Subtitles;
         }
 
         private void OnDestroy()
@@ -40,31 +52,25 @@ namespace Audio
             CancelQueue();
         }
 
-        /// <summary>
-        /// Anlatıcıdan bir ses çalmasını talep eder.
-        /// </summary>
         public void QueueAnnouncement(SoundType type, bool isHighPriority = false)
         {
-            // Cooldown Kontrolü (Aynı sesin spamlanmasını engeller)
             if(!isHighPriority && _lastPlayedTimes.TryGetValue(type, out float lastTime))
             {
                 if(Time.time - lastTime < defaultCooldown)
                 {
                     Debug.Log($"[Narrator] {type} cooldown'da. İptal edildi.");
-                    return; // Çok yakın zamanda çalınmış, reddet.
+                    return;
                 }
             }
 
             if(isHighPriority)
             {
-                // Yüksek öncelikli ses (Oyun bitişi vb.) gelirse her şeyi durdur ve hemen çal
                 CancelQueue();
                 _announcementQueue.Clear();
-                PlaySoundImmediately(type);
+                PlaySoundAndShowUIAsync(type, new CancellationTokenSource().Token).Forget();
             }
             else
             {
-                // Normal sesleri kuyruğa ekle
                 _announcementQueue.Enqueue(type);
                 if(!_isPlayingQueue)
                 {
@@ -83,18 +89,12 @@ namespace Audio
                 while(_announcementQueue.Count > 0 && !_queueCts.IsCancellationRequested)
                 {
                     var nextSound = _announcementQueue.Dequeue();
-                    PlaySoundImmediately(nextSound);
 
-                    // Sesin bitmesini bekle
-                    if(_audioSource.clip != null)
-                    {
-                        // +0.2 saniye nefes alma boşluğu ekleyebiliriz
-                        await UniTask.Delay(TimeSpan.FromSeconds(_audioSource.clip.length + 0.2f), cancellationToken: _queueCts.Token);
-                    }
-                    else
-                    {
-                        await UniTask.Yield(_queueCts.Token); // Hata durumunda sonsuz döngüyü önle
-                    }
+                    // UI Animasyonunu ve sesi senkron bekle
+                    await PlaySoundAndShowUIAsync(nextSound, _queueCts.Token);
+
+                    // Sesler arasına minik bir nefes alma ve Fade-Out'un bitişini hissettirme payı (0.2s)
+                    await UniTask.WaitForSeconds(0.2f, cancellationToken: _queueCts.Token);
                 }
             }
             catch(OperationCanceledException)
@@ -107,15 +107,28 @@ namespace Audio
             }
         }
 
-        private void PlaySoundImmediately(SoundType type)
+        private async UniTask PlaySoundAndShowUIAsync(SoundType type, CancellationToken token)
         {
-            var clip = _audioPool.GetClipFromType(type);
+            // Hem klibi hem de rastgele seçilen index'i alıyoruz
+            var (clip, index) = _audioPool.GetClipAndIndex(type);
 
             if(clip != null)
             {
                 _audioSource.clip = clip;
                 _audioSource.Play();
                 _lastPlayedTimes[type] = Time.time;
+
+                var    popUp        = _uiManager.GetPopUp<NarratorPopUp>(UIPopUpType.Narrator);
+                string subtitleText = string.Empty;
+
+                // Seçilen sesin Index numarasına karşılık gelen metni buluyoruz
+                if(_subtitleDict.TryGetValue(type, out var subtitles) && index < subtitles.Length)
+                    subtitleText = subtitles[index];
+
+                if(popUp != null && !string.IsNullOrWhiteSpace(subtitleText))
+                    await popUp.ShowNarratorAsync(subtitleText, clip.length).AttachExternalCancellation(token);
+                else
+                    await UniTask.WaitForSeconds(clip.length, cancellationToken: token);
             }
         }
 
@@ -128,6 +141,9 @@ namespace Audio
                 _queueCts = null;
             }
             _audioSource.Stop();
+
+            // Sesi kestiğimizde ekrandaki PopUp'ı da anında kapatalım
+            _uiManager.GetPopUp<NarratorPopUp>(UIPopUpType.Narrator)?.HideImmediately();
         }
     }
 }

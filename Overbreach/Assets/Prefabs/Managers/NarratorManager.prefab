@@ -9,8 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5182706912087627516}
-  - component: {fileID: 8138936566131467599}
   - component: {fileID: 8906393276712792774}
+  - component: {fileID: 8138936566131467599}
   m_Layer: 0
   m_Name: NarratorManager
   m_TagString: Untagged
@@ -33,6 +33,76 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8906393276712792774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8558651518628768500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 881936a784a346b6b9fb0ecd7d709078, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  defaultCooldown: 8
+  subtitleDatabase:
+  - Type: 400
+    Subtitles:
+    - "The Nexus hums with energy... or perhaps it\u2019s just my old bones aching.
+      Begin the charade, little ones!"
+    - Welcome to the breach. Try not to make a mess... dusting this place takes centuries.
+    - Two teams, one Nexus... Let the pointless slaughter begin
+    - The battle begins! Please, do try to finish quickly. I have a nap scheduled.
+  - Type: 401
+    Subtitles:
+    - "I\u2019ve lived ten thousand years, and that... that was the most pathetic
+      display I\u2019ve ever seen. Bravo."
+    - Did you really think that was a good idea? Even my hatchlings fight better
+      than that.
+    - Oh, that looked incredibly painful. Good thing I am immortal.
+    - You died? Again? I've seen kobolds with better survival instincts.
+    - Oh, you died. Let me pretend to be shocked... Oh no.
+    - Was that part of your grand strategy? Because it looked terrible.
+    - Another corpse to sweep up. Do try to die closer to the trash bin next time.
+    - I have seen wooden training dummies put up a better fight.
+  - Type: 402
+    Subtitles:
+    - The dust settles. You actually won? I suppose even a blind dragon finds a gold
+      coin eventually.
+    - Wait, you actually won? I mean... acceptable work, mortal.
+    - I owe the War Lord five gold. Ahem, victory is yours. Don't let it go to your
+      head.
+    - I suppose congratulations are in order. Now, take your gold and leave
+    - Not entirely incompetent, are you? Don't expect a medal from me, fleshling.
+    - The enemy Nexus is shattered. Fine, you have my mildest approval. Now leave
+      my sight before I toast you.
+    - You actually won? In my arena? I mean... beginner's luck. Nothing more
+  - Type: 403
+    Subtitles:
+    - "The Nexus is in ruins. How... predictable. I\u2019d offer my sympathies, but
+      I simply don't care."
+    - The Nexus falls! Honestly, with you defending it, I am not surprised.
+    - Better luck next century. Now, shoo.
+    - Crushed! Just as I predicted a millennium ago. Better luck next lifetime.
+    - Your Nexus has fallen. How entirely predictable. Wake me up when real warriors
+      arrive.
+    - You call that defending? I've seen goblins build sturdier forts. Truly pathetic
+  - Type: 404
+    Subtitles:
+    - The War Lord sends a Golem? Oh, how terrifying. A walking pile of rubble. It
+      matches your intellect.
+    - Look at that Golem waddle. It has the grace of a three-legged goat. But it
+      will crush those towers, I suppose.
+    - Ah, a Golem. So much stone, so little brain. Just point it at the enemy, mortals.
+    - The War Lord sent a Golem. Big, slow, and obsessed with towers... reminds me
+      of my brother.
+    - A walking boulder is on the field. Do try to stay out of its way, it isn't
+      very bright.
+  - Type: 405
+    Subtitles:
+    - Constructing a tower? How... adorable. Let's see if it stands longer than a
+      sandcastle.
 --- !u!82 &8138936566131467599
 AudioSource:
   m_ObjectHideFlags: 0
@@ -130,16 +200,3 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &8906393276712792774
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8558651518628768500}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 881936a784a346b6b9fb0ecd7d709078, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  defaultCooldown: 8

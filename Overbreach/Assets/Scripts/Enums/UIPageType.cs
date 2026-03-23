@@ -19,7 +19,8 @@ namespace Enums
 
     public enum UIPopUpType
     {
-        Notification
+        Notification,
+        Narrator
     }
 
     public enum NotificationType
