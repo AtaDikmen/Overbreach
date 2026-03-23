@@ -50,6 +50,7 @@ MonoBehaviour:
   meleeMinionData: {fileID: 11400000, guid: d187931c163cbc64ca65633ba1f47775, type: 2}
   rangedMinionData: {fileID: 11400000, guid: 6dbdec4622ec5e446b9e2a0e7faff3f8, type: 2}
   golemData: {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
+  healerData: {fileID: 11400000, guid: 5236c0ce8180e2742a091bb281574e59, type: 2}
 --- !u!114 &2282661448064780316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71,4 +72,7 @@ MonoBehaviour:
     InitialPoolSize: 6
   - Type: 3
     Prefab: {fileID: 8801344785888733379, guid: edc706e74389074428f960149a91e41a, type: 3}
+    InitialPoolSize: 1
+  - Type: 4
+    Prefab: {fileID: 168884613287732314, guid: 2731c603b3bbe0346840c9c232ce5ce5, type: 3}
     InitialPoolSize: 1

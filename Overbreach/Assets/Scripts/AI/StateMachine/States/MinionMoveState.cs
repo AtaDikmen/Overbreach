@@ -9,13 +9,13 @@ namespace AI.StateMachine.States
     public class MinionMoveState : MinionState
     {
         private readonly Collider[] _nearbyTargets = new Collider[15];
-        private Collider            _currentTargetCollider; 
+        private          Collider   _currentTargetCollider;
 
         private          Vector3 _lastDestination;
         private readonly float   _destinationUpdateThreshold = 0.5f;
-        
+
         // --- NavMesh Spam Koruması ---
-        private float _pathUpdateTimer = 0f;
+        private       float _pathUpdateTimer     = 0f;
         private const float PATH_UPDATE_INTERVAL = 0.25f; // Saniyede maksimum 4 kez rota hesapla
 
         public MinionMoveState(MinionAICore currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
@@ -85,13 +85,13 @@ namespace AI.StateMachine.States
 
         private float GetDistanceToTargetCached()
         {
-            if (_currentTargetCollider != null)
+            if(_currentTargetCollider != null)
             {
                 Vector3 closestPoint = _currentTargetCollider.ClosestPoint(_ctx.transform.position);
                 closestPoint.y = _ctx.transform.position.y;
                 return Vector3.Distance(_ctx.transform.position, closestPoint);
             }
-            
+
             return Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position);
         }
 
@@ -99,7 +99,7 @@ namespace AI.StateMachine.States
         {
             if(_ctx.CurrentTarget != null)
             {
-                if (_ctx.CurrentTarget.gameObject == null)
+                if(_ctx.CurrentTarget.gameObject == null)
                 {
                     _ctx.CurrentTarget     = null;
                     _currentTargetCollider = null;
@@ -107,7 +107,7 @@ namespace AI.StateMachine.States
                     return;
                 }
 
-                var health = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
+                var   health             = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
                 float currentSurfaceDist = GetDistanceToTargetCached();
 
                 if(health == null || health.IsDead || currentSurfaceDist > _ctx.DetectionRadius)
@@ -117,14 +117,14 @@ namespace AI.StateMachine.States
                     RecalculateNextWaypoint();
                     return;
                 }
-                return; 
+                return;
             }
 
-            int       hitCount    = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
-            float     closestDist = Mathf.Infinity;
-            Transform bestTarget  = null;
+            int       hitCount     = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
+            float     closestDist  = Mathf.Infinity;
+            Transform bestTarget   = null;
             Collider  bestCollider = null;
-            Team      myTeam      = _ctx.MinionSync.Team;
+            Team      myTeam       = _ctx.MinionSync.Team;
 
             for(int i = 0; i < hitCount; i++)
             {
@@ -138,11 +138,15 @@ namespace AI.StateMachine.States
                     var targetHealth = hitCollider.GetComponentInParent<HealthController>();
                     if(targetHealth != null && !targetHealth.IsDead)
                     {
+                        var targetCore = hitCollider.GetComponentInParent<MinionAICore>();
+                        if(targetCore != null && targetCore.IsFlying && _ctx.MinionCombat.AttackType == MinionAttackType.Melee)
+                            continue; // Ben yakıncıyım, hedef uçuyor. Vuramam, o yüzden radarımdan çıkar!
+
                         Vector3 closestSurfacePoint = hitCollider.ClosestPoint(_ctx.transform.position);
                         closestSurfacePoint.y = _ctx.transform.position.y;
-                        
+
                         float distToSurface = Vector3.Distance(_ctx.transform.position, closestSurfacePoint);
-                        
+
                         if(distToSurface < closestDist)
                         {
                             closestDist  = distToSurface;
@@ -152,7 +156,7 @@ namespace AI.StateMachine.States
                     }
                 }
             }
-            
+
             _ctx.CurrentTarget     = bestTarget;
             _currentTargetCollider = bestCollider;
         }
@@ -220,19 +224,19 @@ namespace AI.StateMachine.States
 
             _pathUpdateTimer += Time.deltaTime;
 
-            bool targetMoved = Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold);
+            bool targetMoved  = Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold);
             bool needsNewPath = !_ctx.Agent.hasPath && !_ctx.Agent.pathPending;
 
             // KRİTİK ÇÖZÜM: Saniyede sadece 4 kez SetDestination çağırılır. Böylece ajan felç olmaz.
             if((needsNewPath || targetMoved) && _pathUpdateTimer >= PATH_UPDATE_INTERVAL)
             {
                 _pathUpdateTimer = 0f;
-                
+
                 Vector3 finalDest = targetPosition;
-                
+
                 // Eğer hedef NavMesh'in dışındaysa (Merkezin veya bir engelin içindeyse)
                 // NavMesh üzerinde o hedefe en yakın dış yüzeyi bul ve oraya yürü!
-                if (NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 20f, NavMesh.AllAreas))
+                if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 20f, NavMesh.AllAreas))
                 {
                     finalDest = hit.position;
                 }
@@ -241,7 +245,7 @@ namespace AI.StateMachine.States
                 _lastDestination = targetPosition;
             }
 
-            if (_ctx.Agent.isStopped) _ctx.Agent.isStopped = false;
+            if(_ctx.Agent.isStopped) _ctx.Agent.isStopped = false;
 
             _ctx.Agent.speed = _ctx.Stats.MoveSpeed.Value;
         }
@@ -260,7 +264,7 @@ namespace AI.StateMachine.States
                 Vector3 desiredPosition = targetWaypoint.Value;
 
                 float flatDistance = Vector2.Distance(
-                    new Vector2(_ctx.transform.position.x, _ctx.transform.position.z), 
+                    new Vector2(_ctx.transform.position.x, _ctx.transform.position.z),
                     new Vector2(desiredPosition.x, desiredPosition.z)
                 );
 

@@ -21,6 +21,7 @@ namespace AI
         [SerializeField] private MinionData meleeMinionData;
         [SerializeField] private MinionData rangedMinionData;
         [SerializeField] private MinionData golemData;
+        [SerializeField] private MinionData healerData;
 
         private MinionPool                 _minionPool;
         private Realtime                   _realtime;
@@ -109,11 +110,8 @@ namespace AI
                 return;
             }
 
-            // Mavi takım 1. Waypoint'ten (Üssün hemen önünden) başlar
             Vector3 blueSpawnPos = _waypointService.GetWaypoint(lane, 1) ?? Vector3.zero;
-
-            // Kırmızı takım N-2 Waypoint'ten (Üssün hemen önünden) başlar
-            Vector3 redSpawnPos = _waypointService.GetWaypoint(lane, waypointCount - 2) ?? Vector3.zero;
+            Vector3 redSpawnPos  = _waypointService.GetWaypoint(lane, waypointCount - 2) ?? Vector3.zero;
 
             Debug.Log($"<color=cyan>[WaveManager]</color> {lane} koridorunda çarpışma dalgası başlatılıyor...");
 
@@ -145,13 +143,25 @@ namespace AI
         {
             if(type == MinionType.Golem && golemData != null)
                 return golemData.Cost;
+            if(type == MinionType.Healer && healerData != null)
+                return healerData.Cost;
+
             return 0;
         }
 
         public void SpawnSpecialMinionHost(Team team, MinionType type, LaneType lane)
         {
-            if(_minionPool == null || _waypointService == null || golemData == null) return;
+            if(_minionPool == null || _waypointService == null) return;
             if(_realtime.clientID != 0) return;
+
+            var dataToSpawn = type switch
+                              {
+                                  MinionType.Golem  => golemData,
+                                  MinionType.Healer => healerData,
+                                  _                 => null
+                              };
+
+            if(dataToSpawn == null) return;
 
             int waypointCount = _waypointService.GetWaypointCount(lane);
             if(waypointCount < 4) return;
@@ -165,7 +175,7 @@ namespace AI
 
             Debug.Log($"<color=magenta>[WaveManager]</color> {team} Takımı için {type} ({lane}) sahaya sürüldü!");
 
-            _minionPool.SpawnMinion(type, team, lane, spawnPos, golemData);
+            _minionPool.SpawnMinion(type, team, lane, spawnPos, dataToSpawn);
 
             if(type == MinionType.Golem)
                 _notificationManager.BroadcastNotification(NotificationType.GolemSpawned, team);

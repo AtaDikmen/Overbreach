@@ -24,17 +24,18 @@ namespace AI
         private RealtimeView      _realtimeView;
         private CombatBroadcaster _broadcaster;
         private StatsController   _stats;
-        private MinionAICore     _core;
-        
+        private MinionAICore      _core;
+
         private MinionAttackType _attackType;
-        public  MinionType MinionType { get; private set; }
+        public  MinionType       MinionType { get; private set; }
+        public  MinionAttackType AttackType => _attackType;
 
         private void Awake()
         {
             _realtimeView = GetComponent<RealtimeView>();
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _stats        = GetComponent<StatsController>();
-            _core        = GetComponent<MinionAICore>();
+            _core         = GetComponent<MinionAICore>();
         }
         public void InitializeCombat(MinionData data)
         {

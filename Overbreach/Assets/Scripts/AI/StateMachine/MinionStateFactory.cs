@@ -10,6 +10,7 @@ namespace AI.StateMachine
         private MinionState _attackState;
         private MinionState _idleState;
         private MinionState _deadState;
+        private MinionState _healerState;
 
         public MinionStateFactory(MinionAICore currentContext)
         {
@@ -20,5 +21,7 @@ namespace AI.StateMachine
         public MinionState Attack() => _attackState ??= new MinionAttackState(_context, this);
         public MinionState Idle()   => _idleState ??= new MinionIdleState(_context, this);
         public MinionState Dead()   => _deadState ??= new MinionDeadState(_context, this);
+
+        public MinionState Healer() => _deadState ??= new MinionHealerState(_context, this);
     }
 }

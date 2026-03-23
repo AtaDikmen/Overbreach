@@ -8,9 +8,11 @@ using Enums;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 using VContainer;
+using VFX;
 
 namespace AI
 {
@@ -20,6 +22,7 @@ namespace AI
     [RequireComponent(typeof(HealthController))]
     [RequireComponent(typeof(NetworkDependencyInjector))]
     [RequireComponent(typeof(NavMeshAgent))]
+    [RequireComponent(typeof(MinionCombat))]
     [RequireComponent(typeof(CombatBroadcaster))]
     [RequireComponent(typeof(CombatListener))]
     public class MinionAICore : MonoBehaviour
@@ -28,13 +31,14 @@ namespace AI
         public float WaypointThreshold = 1f;
         public LayerMask TargetLayer;
 
-        public RealtimeView     RealtimeView    { get; private set; }
-        public MinionSync       MinionSync        { get; private set; }
-        public IWaypointService WaypointService { get; private set; }
-        public AudioPoolManager AudioPool       { get; private set; }
-        public StatsController  Stats           { get; private set; }
-        public MinionCombat     MinionCombat    { get; private set; }
-        public NavMeshAgent     Agent           { get; private set; }
+        public RealtimeView      RealtimeView    { get; private set; }
+        public MinionSync        MinionSync      { get; private set; }
+        public IWaypointService  WaypointService { get; private set; }
+        public AudioPoolManager  AudioPool       { get; private set; }
+        public NetworkVfxManager VfxManager      { get; private set; }
+        public StatsController   Stats           { get; private set; }
+        public MinionCombat      MinionCombat    { get; private set; }
+        public NavMeshAgent      Agent           { get; private set; }
 
         // FSM
         private MinionStateFactory _states;
@@ -49,19 +53,25 @@ namespace AI
         public float AttackRange      { get; private set; } = 1.5f;
         public float MaxChaseDistance { get; private set; } = 12f;
 
+        // Healer & Flying Data
+        public bool  IsFlying     { get; private set; }
+        public float HealAmount   { get; private set; }
+        public float HealCooldown { get; private set; }
+
         private bool _isRouteInitialized = false;
 
         [Inject]
-        public void Construct(IWaypointService waypointService, AudioPoolManager audioPool)
+        public void Construct(IWaypointService waypointService, AudioPoolManager audioPool, NetworkVfxManager vfxManager)
         {
             WaypointService = waypointService;
             AudioPool       = audioPool;
+            VfxManager      = vfxManager;
         }
 
         private void Awake()
         {
             RealtimeView = GetComponent<RealtimeView>();
-            MinionSync     = GetComponent<MinionSync>();
+            MinionSync   = GetComponent<MinionSync>();
             Agent        = GetComponent<NavMeshAgent>();
             Stats        = GetComponent<StatsController>();
             MinionCombat = GetComponent<MinionCombat>();
@@ -77,8 +87,11 @@ namespace AI
             CurrentWaypointIndex = 0;
             CurrentTarget        = null;
 
-            _currentState = _states.Move();
-            _currentState?.EnterState();
+            if(_states != null && MinionCombat != null)
+            {
+                _currentState = MinionCombat.MinionType == MinionType.Healer ? _states.Healer() : _states.Move();
+                _currentState?.EnterState();
+            }
 
             var health = GetComponent<HealthController>();
             health.OnDeath.AddListener(TriggerDeath);
@@ -92,12 +105,18 @@ namespace AI
             health.OnDeath.RemoveListener(TriggerDeath);
         }
 
-        // MinionPool içerisinden MinionData gönderildiğinde çağrılır
         public void InitializeStaticData(MinionData data)
         {
             DetectionRadius  = data.DetectionRadius;
             AttackRange      = data.AttackRange;
             MaxChaseDistance = data.MaxChaseDistance;
+            IsFlying         = data.IsFlying;
+            HealAmount       = data.HealAmount;
+            HealCooldown     = data.HealCooldown;
+
+            _currentState = data.Type == MinionType.Healer ? _states.Healer() : _states.Move();
+
+            _currentState?.EnterState();
         }
 
         private void Update()
@@ -108,9 +127,6 @@ namespace AI
             if(!_isRouteInitialized && MinionSync.Team != Team.Neutral)
             {
                 int wpCount = WaypointService.GetWaypointCount(MinionSync.CurrentLane);
-
-                // Mavi takım Index 1'den doğduğu için hedefi zaten 1 olarak ayarlanır (Hemen Index 2'ye geçerler)
-                // Kırmızı takım Index N-2'den doğduğu için hedefi N-2 olarak ayarlanır (Hemen Index N-3'e geçerler)
                 CurrentWaypointIndex = MinionSync.Team == Team.Red ? wpCount - 2 : 1;
 
                 _isRouteInitialized = true;
@@ -150,13 +166,39 @@ namespace AI
             if(Agent.isOnNavMesh)
                 Agent.isStopped = false;
 
-            SwitchState(_states.Move());
+            SwitchState(MinionCombat.MinionType == MinionType.Healer ? _states.Healer() : _states.Move());
         }
+
+#if UNITY_EDITOR
+        private void OnDrawGizmos()
+        {
+            if(_currentState != null)
+            {
+                // Mevcut State'in ismini alıyoruz (Örn: "MinionMoveState" veya "MinionHealerState")
+                string stateName = _currentState.GetType().Name.Replace("Minion", "").Replace("State", "");
+
+                var style = new GUIStyle
+                            {
+                                normal =
+                                {
+                                    textColor = MinionCombat != null && MinionCombat.MinionType == MinionType.Healer ? Color.green : Color.white
+                                },
+                                alignment = TextAnchor.MiddleCenter,
+                                fontSize  = 14,
+                                fontStyle = FontStyle.Bold
+                            };
+
+                // Karakterin kökünden Y ekseninde yukarıya doğru (örneğin 3 birim) kaldırarak yazdırıyoruz
+                var labelPosition = transform.position + Vector3.up * 3.0f;
+
+                Handles.Label(labelPosition, $"[{stateName}]", style);
+            }
+        }
+#endif
 
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
-
             float radius = Stats != null && Stats.IsInitialized ? DetectionRadius : 15f;
             Gizmos.DrawSphere(transform.position, radius);
         }

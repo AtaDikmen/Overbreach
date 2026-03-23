@@ -105,10 +105,6 @@ namespace AI
             var syncComp = minionToSpawn.GetComponent<MinionSync>();
             syncComp?.SetupSpawnData(team, lane, data.Stats.MaxHealth, MinionStateEnum.Walking);
 
-            var brain = minionToSpawn.GetComponent<MinionAICore>();
-            brain?.InitializeStaticData(data);
-            brain?.ResetBrain();
-
             var stats = minionToSpawn.GetComponent<StatsController>();
             if(stats != null && !stats.IsInitialized)
                 stats.Initialize(data.Stats);
@@ -118,6 +114,10 @@ namespace AI
 
             var health = minionToSpawn.GetComponent<HealthController>();
             health?.Initialize();
+
+            var brain = minionToSpawn.GetComponent<MinionAICore>();
+            brain?.InitializeStaticData(data);
+            brain?.ResetBrain();
 
             return minionToSpawn;
         }

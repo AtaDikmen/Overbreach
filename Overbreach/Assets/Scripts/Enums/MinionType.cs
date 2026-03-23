@@ -4,13 +4,15 @@ namespace Enums
     {
         Fighter = 1,
         Mage    = 2,
-        Golem   = 3
+        Golem   = 3,
+        Healer = 4,
     }
 
     public enum MinionAttackType
     {
         Melee,
-        Ranged
+        Ranged,
+        None
     }
 
     public enum MinionCategory
