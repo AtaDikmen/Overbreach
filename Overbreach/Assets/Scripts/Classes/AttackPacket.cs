@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Enums;
 
 namespace Classes
 {
@@ -13,9 +14,9 @@ namespace Classes
     [Serializable]
     public struct CombatHitData
     {
-        public int   TargetEntityID; // Vurulan objenin Unique ID'si (Bizim ürettiğimiz)
-        public float Damage;         // Hasar miktarı
-        public int   DamageType;     // 0: Physical, 1: Magical vs.
-        public bool  IsCritical;     // Kritik vuruş mu?
+        public int        TargetEntityID; // Vurulan objenin Unique ID'si 
+        public float      Damage;         // Hasar miktarı
+        public DamageType DamageType;     // Hasarın kaynağı/türü
+        public bool       IsCritical;     // Kritik vuruş mu?
     }
 }

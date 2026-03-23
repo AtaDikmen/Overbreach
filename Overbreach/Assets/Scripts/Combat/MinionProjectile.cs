@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Character.Combat;
 using Classes;
+using Enums;
 using UnityEngine;
 
 namespace Combat
@@ -84,7 +85,7 @@ namespace Combat
                               {
                                   TargetEntityID = _targetEntityID,
                                   Damage         = _damage,
-                                  DamageType     = 0,
+                                  DamageType     = DamageType.Default,
                                   IsCritical     = false
                               };
 

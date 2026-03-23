@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using Normal.Realtime;
 using UnityEngine;
 using System.Threading;
 using Character.Combat.Projectile;
+using Classes;
 using Cysharp.Threading.Tasks;
 using Enums;
 
@@ -12,6 +14,16 @@ namespace Character.Combat
         [Header("Mage Settings")]
         [SerializeField] private GameObject magicOrbPrefab;
         [SerializeField] private GameObject meteorPrefab;
+
+        [Header("Passive Mark Settings")]
+        [SerializeField] private float markDuration = 6.0f; // Yüklerin silinme süresi
+        [SerializeField] private int   maxMarks      = 10;  // Max birikebilecek yük
+        [SerializeField] private float damagePerMark = 5f;  // Yük başına eklenecek ekstra hasar
+
+        [Tooltip("Düşmana her basic attack vurduğunda hedefte çıkacak KISA SÜRELİ (One-Shot) efekt.")]
+        [SerializeField] private VfxType statusVfxType;
+        [Tooltip("Sağ tık ile yükleri patlattığında hedefte çıkacak BÜYÜK patlama efekti.")]
+        [SerializeField] private VfxType detonateVfxType;
 
         [Header("Ultimate Settings")]
         [SerializeField] private float ultimateRange = 20f;
@@ -26,11 +38,61 @@ namespace Character.Combat
 
         private bool _useRightHand = false;
 
+        private CombatMarkTracker _passiveMarks;
+
         private readonly static int IsRightHand     = Animator.StringToHash("IsRightHand");
         private readonly static int Attack          = Animator.StringToHash("Attack");
         private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
         private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
         private readonly static int Mobility        = Animator.StringToHash("Mobility");
+
+        protected override void Awake()
+        {
+            base.Awake();
+            _passiveMarks = new CombatMarkTracker(markDuration, maxMarks);
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if(Core != null && Core.CombatBroadcaster != null)
+                Core.CombatBroadcaster.OnLocalHitCaused += OnTargetHit;
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            if(Core != null && Core.CombatBroadcaster != null)
+                Core.CombatBroadcaster.OnLocalHitCaused -= OnTargetHit;
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+
+            // Zamanı geçen yükleri temizle ve onlardaki VFX'i kapat
+            if(Core.RealtimeView.isOwnedLocallySelf && _passiveMarks != null)
+            {
+                var expiredMarks = _passiveMarks.UpdateAndGetExpired();
+                foreach(int targetId in expiredMarks)
+                {
+                    if(statusVfxType != VfxType.None && Core.VfxManager != null)
+                        Core.VfxManager.BroadcastStopVfx(statusVfxType, targetId);
+                }
+            }
+        }
+
+        // Broadcaster düşmana mermi/hasar çarptığında bize haber verir.
+        private void OnTargetHit(CombatHitData hit)
+        {
+            if(hit.DamageType == DamageType.BasicAttack)
+            {
+                int currentStacks = _passiveMarks.AddMark(hit.TargetEntityID);
+
+                if(currentStacks == 1 && statusVfxType != VfxType.None && Core.VfxManager != null)
+                    Core.VfxManager.BroadcastVfx(statusVfxType, Vector3.zero, Quaternion.identity, hit.TargetEntityID);
+            }
+        }
 
         protected override SkillTargetType GetSkillTargetType(SkillType type)
         {
@@ -87,14 +149,48 @@ namespace Character.Combat
 
         protected override void SpawnSecondaryAttack()
         {
-            Debug.Log("Mage: Detonating Stacks!");
+            // Haritadaki Yükü Olan TÜM hedefleri getir ve tüket
+            var consumedTargets = _passiveMarks.ConsumeAllMarks();
+
+            if(consumedTargets.Count == 0)
+            {
+                Debug.Log("Mage: Hedeflerde yük bulunamadı, skill boşa gitti.");
+                return;
+            }
+
+            var   detonationHits  = new List<CombatHitData>();
+            float baseStatsDamage = Core.StatsController != null ? Core.StatsController.Damage.Value : 0f;
+
+            foreach((int targetId, int stacks) in consumedTargets)
+            {
+                float totalDetonationDamage = (stacks * damagePerMark) + (baseStatsDamage * 0.5f);
+
+                detonationHits.Add(new CombatHitData
+                                   {
+                                       TargetEntityID = targetId,
+                                       Damage         = totalDetonationDamage,
+                                       DamageType     = DamageType.Detonation,
+                                       IsCritical     = false
+                                   });
+
+
+                // Önce hedefin üzerinde duran kalıcı pasif efektini durdur
+                if(statusVfxType != VfxType.None)
+                    Core.VfxManager.BroadcastStopVfx(statusVfxType, targetId);
+
+                // Sonra patlama efektini başlat
+                if(detonateVfxType != VfxType.None)
+                    Core.VfxManager.BroadcastVfx(detonateVfxType, Vector3.zero, Quaternion.identity, targetId);
+            }
+
+            // Toplu hasarı Network'e gönder!
+            Core.CombatBroadcaster.BroadcastHits(detonationHits);
+            Debug.Log($"Mage: {consumedTargets.Count} adet hedefin yükleri patlatıldı!");
         }
 
         protected override void SpawnUltimate()
         {
             var token = this.GetCancellationTokenOnDestroy();
-
-            // LastAimedPosition değerini CharacterCombat sınıfından alıp hedef merkez yapıyoruz.
             MeteorShowerAsync(LastAimedPosition, token).Forget();
         }
 

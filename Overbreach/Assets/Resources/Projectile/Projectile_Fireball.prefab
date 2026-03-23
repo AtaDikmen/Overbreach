@@ -371,6 +371,7 @@ MonoBehaviour:
   castVfxType: 100
   impactVfxType: 200
   attachedStatusVfxType: 0
+  damageType: 1
   explosionRadius: 2
 --- !u!1 &6024185615599553339
 GameObject:

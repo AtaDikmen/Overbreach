@@ -29,6 +29,8 @@ namespace Character.Combat.Projectile
         [Tooltip("Mermi bir karaktere hasar verdiğinde O KARAKTERE YAPIŞACAK durum efekti (Yanma, Elektrik vs.)")]
         [SerializeField] protected VfxType attachedStatusVfxType = VfxType.None;
 
+        [SerializeField] protected DamageType damageType = DamageType.Default;
+
         protected CombatBroadcaster OwnerBroadcaster;
         protected NetworkVfxManager VfxManager;
 
@@ -103,7 +105,7 @@ namespace Character.Combat.Projectile
                               {
                                   TargetEntityID = targetHealth.EntityID,
                                   Damage         = finalDmg,
-                                  DamageType     = 0,
+                                  DamageType     = damageType,
                                   IsCritical     = false
                               }
                           };

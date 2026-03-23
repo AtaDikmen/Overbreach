@@ -13,19 +13,21 @@ namespace VFX
     {
         [SerializeField] private VfxDatabase vfxDatabase;
 
-        private Dictionary<VfxType, Queue<GameObject>> _poolDictionary;
-        private Transform                              _rootContainer;
+        private Dictionary<VfxType, Queue<GameObject>> _poolDictionary      = new Dictionary<VfxType, Queue<GameObject>>();
+        private Dictionary<string, GameObject>         _activePersistentVfx = new Dictionary<string, GameObject>();
 
-        [Inject]
-        public void Construct()
+        private Transform _rootContainer;
+
+        private void Awake()
         {
-            _poolDictionary = new Dictionary<VfxType, Queue<GameObject>>();
-
             var rootGo = new GameObject("--- VFX POOL ---");
             _rootContainer = rootGo.transform;
             DontDestroyOnLoad(rootGo);
 
-            vfxDatabase.Initialize();
+            if(vfxDatabase != null)
+                vfxDatabase.Initialize();
+            else
+                Debug.LogError("[VfxPoolManager] VfxDatabase atanmamış! Lütfen Inspector'dan atayın.");
         }
 
         public void PlayVfx(VfxType type, Vector3 position, Quaternion rotation, int attachedEntityId = 0)
@@ -33,15 +35,24 @@ namespace VFX
             if(type == VfxType.None) return;
 
             var entry = vfxDatabase.GetEntry(type);
-            if(entry.Prefab == null) return;
+            if(entry.Prefab == null)
+            {
+                Debug.LogError($"<color=red>[VfxPoolManager]</color> <b>{type}</b> için veritabanında kayıt yok veya Prefab atanmamış!");
+                return;
+            }
 
-            var vfxInstance = GetFromPool(entry);
+            // Eğer bu kalıcı bir efektse ve zaten bu adamda oynuyorsa, tekrar oynatma!
+            string persistentKey = GetPersistentKey(type, attachedEntityId);
+            if(entry.Duration <= 0 && attachedEntityId != 0 && _activePersistentVfx.ContainsKey(persistentKey))
+            {
+                return;
+            }
 
+            var vfxInstance     = GetFromPool(entry);
             var targetTransform = EntityRegistry.GetTransform(attachedEntityId);
 
             if(targetTransform != null)
             {
-                // Hedef obje varsa ona yapıştır
                 vfxInstance.transform.SetParent(targetTransform);
                 vfxInstance.transform.localPosition = Vector3.up * 1.0f;
                 vfxInstance.transform.localRotation = Quaternion.identity;
@@ -54,8 +65,32 @@ namespace VFX
             }
             vfxInstance.SetActive(true);
 
-            // Asenkron olarak belirtilen süre sonunda havuza geri al
-            ReturnToPoolDelayed(vfxInstance, entry.Type, entry.Duration).Forget();
+            if(entry.Duration <= 0)
+            {
+                if(attachedEntityId != 0)
+                    _activePersistentVfx[persistentKey] = vfxInstance;
+            }
+            else
+                ReturnToPoolDelayed(vfxInstance, entry.Type, entry.Duration).Forget();
+        }
+
+        public void StopVfx(VfxType type, int attachedEntityId)
+        {
+            if(type == VfxType.None || attachedEntityId == 0) return;
+
+            string persistentKey = GetPersistentKey(type, attachedEntityId);
+
+            if(_activePersistentVfx.Remove(persistentKey, out var vfxInstance))
+            {
+                if(vfxInstance != null)
+                {
+                    vfxInstance.SetActive(false);
+                    vfxInstance.transform.SetParent(_rootContainer);
+
+                    if(_poolDictionary.ContainsKey(type))
+                        _poolDictionary[type].Enqueue(vfxInstance);
+                }
+            }
         }
 
         private GameObject GetFromPool(VfxEntry entry)
@@ -81,5 +116,8 @@ namespace VFX
             if(_poolDictionary.ContainsKey(type))
                 _poolDictionary[type].Enqueue(obj);
         }
+
+        // Dictionary key'i üretmek için helper method (Örn: "VfxType.Poison_EntityID12345")
+        private string GetPersistentKey(VfxType type, int entityId) => $"{type}_{entityId}";
     }
 }

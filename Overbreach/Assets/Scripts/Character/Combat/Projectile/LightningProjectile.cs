@@ -106,7 +106,7 @@ namespace Character.Combat.Projectile
                               {
                                   TargetEntityID = targetHealth.EntityID,
                                   Damage         = damage,
-                                  DamageType     = 2,
+                                  DamageType     = damageType,
                                   IsCritical     = false
                               }
                           };

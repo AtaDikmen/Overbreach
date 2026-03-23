@@ -14,10 +14,11 @@ namespace Enums
         Hit_Meteor   = 202,
 
         // Status: 300 - 399
-        Status_Lightning = 300,
-        Status_Fire      = 301,
-        Status_Slow      = 302,
-        Status_Healing   = 303,
+        Status_Lightning     = 300,
+        Status_Fire          = 301,
+        Status_Slow          = 302,
+        Status_Healing       = 303,
+        Status_MageSecondary = 304,
 
         // Destroy: 400 - 499
         Destroy_Tower = 400,
@@ -31,6 +32,7 @@ namespace Enums
         LvlUp_Tower  = 601,
 
         //Skills 700 - 799
-        Skill_Dash = 700,
+        Skill_Dash       = 700,
+        Skill_Detonation = 701,
     }
 }

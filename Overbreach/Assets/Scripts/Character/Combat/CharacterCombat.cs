@@ -67,7 +67,7 @@ namespace Character.Combat
                 InitializeCombatStats();
         }
 
-        private void OnEnable()
+        protected virtual void OnEnable()
         {
             if(Core.StatsController != null && Core.StatsController.IsInitialized)
             {
@@ -76,7 +76,7 @@ namespace Character.Combat
             }
         }
 
-        private void OnDisable()
+        protected virtual void OnDisable()
         {
             if(Core.StatsController != null && Core.StatsController.IsInitialized)
                 Core.StatsController.AttackSpeed.OnValueChanged -= UpdateAttackSpeed;

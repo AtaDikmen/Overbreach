@@ -61,7 +61,7 @@ namespace AI
                                   {
                                       TargetEntityID = targetHealth.EntityID,
                                       Damage         = damageAmount,
-                                      DamageType     = 0,
+                                      DamageType     = DamageType.Default,
                                       IsCritical     = false
                                   };
                     _broadcaster.BroadcastHits(new List<CombatHitData> { hitData });

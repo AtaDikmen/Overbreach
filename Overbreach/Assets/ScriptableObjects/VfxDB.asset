@@ -37,3 +37,9 @@ MonoBehaviour:
   - Type: 700
     Prefab: {fileID: 1377508070371730371, guid: 93d2ae524dc188d448b8956ab689044c, type: 3}
     Duration: 1.5
+  - Type: 701
+    Prefab: {fileID: 8974203713140315807, guid: 709b0bd6b0b625249a98409dd7a87343, type: 3}
+    Duration: 1.5
+  - Type: 304
+    Prefab: {fileID: 6063518424537689786, guid: bad5794a53f5c3645bb444b3a040ba01, type: 3}
+    Duration: 0

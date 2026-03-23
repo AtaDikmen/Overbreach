@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Classes;
@@ -16,10 +17,11 @@ namespace Character.Combat
         public delegate void DamageReceivedHandler(int attackerID, int targetID, float damage, bool isCritical);
 
         public static event DamageReceivedHandler OnGlobalDamageEvent;
+        public event        Action<CombatHitData> OnLocalHitCaused;
 
         private HealthController _myHealthController;
         private int              _lastTriggerValue = 0;
-        
+
         private CancellationTokenSource _broadcastCts;
 
         private void Awake()
@@ -34,20 +36,20 @@ namespace Character.Combat
 
             BroadcastHitsAsync(hits).Forget();
         }
-        
+
         private async UniTaskVoid BroadcastHitsAsync(List<CombatHitData> hits)
         {
-            if (this == null || gameObject == null) return;
+            if(this == null || gameObject == null) return;
 
             int myEntityID = _myHealthController != null ? _myHealthController.EntityID : 0;
 
-            foreach (var hit in hits)
+            foreach(var hit in hits)
             {
                 SendSingleHit(myEntityID, hit);
 
-                // 2. KRİTİK NOKTA: Bir sonraki frame'i bekle!
-                // Böylece Normcore bu değişikliği paketleyip göndermeye zaman bulur.
-                // Yield() bir frame atlatır.
+                // Lokal sistemlere (Pasif yetenekler, Yük biriktirme vs.) haber ver
+                OnLocalHitCaused?.Invoke(hit);
+
                 await UniTask.Yield(PlayerLoopTiming.Update);
             }
         }
@@ -77,7 +79,7 @@ namespace Character.Combat
 
         private void OnAttackTriggerChanged(CombatModel model, int value)
         {
-            if (value == _lastTriggerValue) return;
+            if(value == _lastTriggerValue) return;
             _lastTriggerValue = value;
 
             OnGlobalDamageEvent?.Invoke(
