@@ -302,6 +302,75 @@ MonoBehaviour:
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
   m_WorldSpaceHeight: 1080
+--- !u!1001 &203773237
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 814107911596237895, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_Name
+      value: WarLord_Red
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 478.7491
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 20.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 700.4007
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.3709861
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.9286384
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -136.447
+      objectReference: {fileID: 0}
+    - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3166098333743714980, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: tableTeam
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3166098333743714980, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: maxIdleTime
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 3166098333743714980, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: minIdleTime
+      value: 30
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
 --- !u!1 &203898058
 GameObject:
   m_ObjectHideFlags: 0
@@ -1734,7 +1803,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 814107911596237895, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
       propertyPath: m_Name
-      value: WarLord
+      value: WarLord_Blue
       objectReference: {fileID: 0}
     - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1775,6 +1844,14 @@ PrefabInstance:
     - target: {fileID: 2471021424675988093, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3166098333743714980, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: maxIdleTime
+      value: 60
+      objectReference: {fileID: 0}
+    - target: {fileID: 3166098333743714980, guid: 5b9e1b27ce0129f40b883ce526173485, type: 3}
+      propertyPath: minIdleTime
+      value: 30
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3413,3 +3490,4 @@ SceneRoots:
   - {fileID: 358551588}
   - {fileID: 2144855549}
   - {fileID: 881706685}
+  - {fileID: 203773237}

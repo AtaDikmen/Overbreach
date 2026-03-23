@@ -1,4 +1,5 @@
-﻿#if UNITY_2020_2_OR_NEWER
+﻿#if UNITY_EDITOR
+#if UNITY_2020_2_OR_NEWER
 using UnityEditor;
 using UnityEngine;
 
@@ -52,4 +53,5 @@ namespace Normal {
         public bool devMode => _devMode;
     }
 }
+#endif
 #endif
