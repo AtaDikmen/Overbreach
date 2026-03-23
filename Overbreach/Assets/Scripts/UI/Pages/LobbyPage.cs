@@ -1,4 +1,5 @@
 using Core.Managers;
+using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
 using PrimeTween;
@@ -21,17 +22,20 @@ namespace UI.Pages
         private VisualElement _neutralList;
         private Button        _startGameBtn;
         private Button        _readyBtn;
+        private Button        _btnBack;
 
         private LobbyManager _lobbyManager;
         private MatchManager _matchManager;
         private Realtime     _realtime;
+        private UIManager    _uiManager;
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtime)
+        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtime, UIManager uiManager)
         {
             _lobbyManager = lobbyManager;
             _matchManager = matchManager;
             _realtime     = realtime;
+            _uiManager    = uiManager;
         }
 
         private void Awake()
@@ -44,6 +48,7 @@ namespace UI.Pages
             _neutralList   = root.Q<VisualElement>("Con_NeutralPlayerList");
             _startGameBtn  = root.Q<Button>("Btn_StartGame");
             _readyBtn      = root.Q<Button>("Btn_ToggleReady");
+            _btnBack       = root.Q<Button>("Btn_Back");
 
             root.Q<Button>("Btn_SelectBlue")?.RegisterCallback<ClickEvent>(ev => SelectBlueTeam());
             root.Q<Button>("Btn_SelectRed")?.RegisterCallback<ClickEvent>(ev => SelectRedTeam());
@@ -53,6 +58,7 @@ namespace UI.Pages
 
             if(_startGameBtn != null) _startGameBtn.clicked += StartGame;
             if(_readyBtn != null) _readyBtn.clicked         += ToggleReady;
+            if(_btnBack != null) _btnBack.clicked           += OnBackClicked;
 
             base.Hide();
         }
@@ -142,6 +148,19 @@ namespace UI.Pages
             {
                 _matchManager.ChangeState(MatchState.Loading);
             }
+        }
+
+
+        private void OnBackClicked() => ReturnToMainMenuAsync().Forget();
+
+        private async UniTaskVoid ReturnToMainMenuAsync()
+        {
+            if(_realtime != null && _realtime.connected)
+            {
+                _realtime.Disconnect();
+                await UniTask.WaitUntil(() => _realtime.disconnected);
+            }
+            _uiManager.GoBack();
         }
 
         // --- UIPage OVERRIDE METOTLARI ---

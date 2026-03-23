@@ -14,7 +14,8 @@ namespace Character.Combat
         [SerializeField] private GameObject meteorPrefab;
 
         [Header("Ultimate Settings")]
-        [SerializeField] private float meteorDuration = 3.0f;
+        [SerializeField] private float ultimateRange = 20f;
+        [SerializeField] private float meteorDuration   = 3.0f;
         [SerializeField] private int   meteorsPerSecond = 4;
         [SerializeField] private float meteorHeight     = 15f;
         [SerializeField] private float spawnRadius      = 8f;
@@ -24,22 +25,12 @@ namespace Character.Combat
         [SerializeField] private Transform rightHandFirePoint;
 
         private bool _useRightHand = false;
-        private bool _isUltActive  = false;
-
-        private CancellationTokenSource _meteorCts;
 
         private readonly static int IsRightHand     = Animator.StringToHash("IsRightHand");
         private readonly static int Attack          = Animator.StringToHash("Attack");
         private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
-        private readonly static int IsChanneling    = Animator.StringToHash("IsChanneling");
         private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
         private readonly static int Mobility        = Animator.StringToHash("Mobility");
-
-        private void OnDestroy()
-        {
-            _meteorCts?.Cancel();
-            _meteorCts?.Dispose();
-        }
 
         protected override SkillTargetType GetSkillTargetType(SkillType type)
         {
@@ -57,9 +48,9 @@ namespace Character.Combat
         {
             return type switch
                    {
-                       SkillType.Basic    => new IndicatorData { Range = 0f, Radius = 0f },
-                       SkillType.Ultimate => new IndicatorData { Range = 0f, Radius = spawnRadius },
-                       _                  => new IndicatorData { Range = 0f, Radius = 0f }
+                       SkillType.Basic    => new IndicatorData { Range = 0f, Radius            = 0f },
+                       SkillType.Ultimate => new IndicatorData { Range = ultimateRange, Radius = spawnRadius },
+                       _                  => new IndicatorData { Range = 0f, Radius            = 0f }
                    };
         }
 
@@ -77,8 +68,6 @@ namespace Character.Combat
 
         protected override void StartUltimateAnimation()
         {
-            if(_isUltActive) return;
-            Core.Animator.SetBool(IsChanneling, true);
             Core.Animator.SetTrigger(Ultimate);
         }
 
@@ -103,13 +92,10 @@ namespace Character.Combat
 
         protected override void SpawnUltimate()
         {
-            if(_isUltActive) return;
-            _isUltActive = true;
+            var token = this.GetCancellationTokenOnDestroy();
 
-            _meteorCts?.Cancel();
-            _meteorCts = new CancellationTokenSource();
-
-            MeteorShowerAsync(_meteorCts.Token).Forget();
+            // LastAimedPosition değerini CharacterCombat sınıfından alıp hedef merkez yapıyoruz.
+            MeteorShowerAsync(LastAimedPosition, token).Forget();
         }
 
         protected override void ExecuteMobility()
@@ -117,48 +103,39 @@ namespace Character.Combat
             base.ExecuteMobility();
         }
 
-        private async UniTaskVoid MeteorShowerAsync(CancellationToken token)
+        private async UniTaskVoid MeteorShowerAsync(Vector3 targetCenter, CancellationToken token)
         {
             float timer   = 0;
             int   delayMs = (int)(1000f / meteorsPerSecond);
 
-            // Hedeflenen noktayı almak için kamera raycast kullanıyoruz
-            var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
-            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
-            var centerPos = Physics.Raycast(ray, out RaycastHit hit, 100f, layerMask) ? hit.point : transform.position + (transform.forward * 10f);
+            // Eğer bir şekilde hedef alınmamışsa (Fallback)
+            if(targetCenter == Vector3.zero)
+                targetCenter = transform.position + transform.forward * ultimateRange;
 
-            try
+            while(timer < meteorDuration)
             {
-                while(timer < meteorDuration)
+                if(token.IsCancellationRequested) return;
+
+                var randomCircle = Random.insideUnitCircle * spawnRadius;
+                var spawnPos     = targetCenter + new Vector3(randomCircle.x, meteorHeight, randomCircle.y);
+
+                var options = new Realtime.InstantiateOptions
+                              {
+                                  ownedByClient = true,
+                                  useInstance   = Core.RealtimeView.realtime
+                              };
+
+                if(meteorPrefab != null)
                 {
-                    if(token.IsCancellationRequested) return;
+                    var meteorObj = Realtime.Instantiate("Projectile/" + meteorPrefab.name, spawnPos, Quaternion.Euler(90, 0, 0), options);
+                    var meteor    = meteorObj.GetComponent<MeteorProjectile>();
 
-                    var randomCircle = Random.insideUnitCircle * spawnRadius;
-                    var spawnPos     = centerPos + new Vector3(randomCircle.x, meteorHeight, randomCircle.y);
-
-                    var options = new Realtime.InstantiateOptions
-                                  {
-                                      ownedByClient = true,
-                                      useInstance   = Core.RealtimeView.realtime
-                                  };
-
-                    if(meteorPrefab != null)
-                    {
-                        var meteorObj = Realtime.Instantiate("Projectile/" + meteorPrefab.name, spawnPos, Quaternion.Euler(90, 0, 0), options);
-                        var meteor    = meteorObj.GetComponent<MeteorProjectile>();
+                    if(meteor != null)
                         meteor.Initialize(Core.CombatBroadcaster, Core.VfxManager, Vector3.down);
-                    }
-
-                    await UniTask.Delay(delayMs, cancellationToken: token);
-                    timer += (delayMs / 1000f);
                 }
-            }
-            finally
-            {
-                if(Core != null && Core.Animator != null)
-                    Core.Animator.SetBool(IsChanneling, false);
 
-                _isUltActive = false;
+                await UniTask.Delay(delayMs, cancellationToken: token);
+                timer += (delayMs / 1000f);
             }
         }
 

@@ -740,7 +740,7 @@ GameObject:
   - component: {fileID: 358551592}
   - component: {fileID: 358551591}
   - component: {fileID: 358551590}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Terrain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1361,6 +1361,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 5b3184522dc5e5041810df0af22f4b47, type: 2}
+    - target: {fileID: 471249688745706630, guid: ec58aabd0a38814498aac5f14ec09550, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 479664876076877983, guid: ec58aabd0a38814498aac5f14ec09550, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -3102,6 +3106,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f806521b69283c046a40f43fa2679d40, type: 2}
+    - target: {fileID: 471249688745706630, guid: ec58aabd0a38814498aac5f14ec09550, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 479664876076877983, guid: ec58aabd0a38814498aac5f14ec09550, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -3138,6 +3146,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 4a8b820c98c7b4540bab4e4f3d70d7fb, type: 2}
+    - target: {fileID: 4663780642358889385, guid: ec58aabd0a38814498aac5f14ec09550, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5681139544454151646, guid: ec58aabd0a38814498aac5f14ec09550, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
