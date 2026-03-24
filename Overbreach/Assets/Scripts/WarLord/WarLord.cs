@@ -106,7 +106,7 @@ namespace WarLord
         {
             ResetIdleTimer();
 
-            PlayVoice(SoundType.Warlord_OnInteract);
+            //PlayVoice(SoundType.Warlord_OnInteract);
 
             OpenWarLordModalAsync(instigator).Forget();
         }

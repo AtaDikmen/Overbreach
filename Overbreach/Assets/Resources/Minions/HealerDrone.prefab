@@ -22,7 +22,7 @@ GameObject:
   - component: {fileID: 4401392484957152346}
   - component: {fileID: -6720588969375704574}
   - component: {fileID: 4981962121458239773}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: HealerDrone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -296,7 +296,7 @@ GameObject:
   - component: {fileID: 3814662806528500174}
   - component: {fileID: 1057111296401693558}
   - component: {fileID: 4172586906380717965}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Drone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -407,6 +407,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WorldCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 3750609128543441407, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 5386692912341790376, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -486,6 +490,14 @@ PrefabInstance:
     - target: {fileID: 5386692912341790376, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7407668309035038110, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005729625959116438, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

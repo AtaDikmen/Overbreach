@@ -101,7 +101,7 @@ namespace Nexus
                 _attackRange = nexusData.AttackRange;
             }
 
-            SetTeamColor(team);
+            //SetTeamColor(team);
         }
 
         private void SetTeamColor(Team team)
