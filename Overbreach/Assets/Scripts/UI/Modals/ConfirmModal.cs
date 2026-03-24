@@ -8,7 +8,6 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.Confirm;
 
-        private VisualElement _root;
         private Label         _titleLabel;
         private Label         _messageLabel;
         private Button        _yesButton;
@@ -20,8 +19,6 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
-            // UI Builder'da Modal'ın ana div'i
-            _root         = root.Q<VisualElement>("Root");
             _titleLabel   = root.Q<Label>("ConfirmTitle");
             _messageLabel = root.Q<Label>("ConfirmMessage");
             _yesButton    = root.Q<Button>("Btn_Confirm");
@@ -30,7 +27,7 @@ namespace UI.Modals
             _yesButton.clicked += OnYesClicked;
             _noButton.clicked  += OnNoClicked;
 
-            Hide(); // Başlangıçta gizli
+            base.Hide();
         }
 
         private void OnDestroy()
@@ -44,7 +41,7 @@ namespace UI.Modals
             if(_titleLabel != null) _titleLabel.text     = title;
             if(_messageLabel != null) _messageLabel.text = message;
 
-            Show();
+            base.Show();
 
             _tcs = new UniTaskCompletionSource<bool>();
             return await _tcs.Task;
@@ -60,16 +57,6 @@ namespace UI.Modals
         {
             _tcs?.TrySetResult(false);
             Hide();
-        }
-
-        public override void Show()
-        {
-            if(_root != null) _root.style.display = DisplayStyle.Flex;
-        }
-
-        public override void Hide()
-        {
-            if(_root != null) _root.style.display = DisplayStyle.None;
         }
     }
 }

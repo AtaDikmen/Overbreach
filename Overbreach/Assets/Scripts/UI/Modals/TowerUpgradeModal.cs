@@ -14,7 +14,6 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.TowerUpgrade;
 
-        private VisualElement _modalRoot;
         private Button        _btnUpgrade;
         private Button        _btnDestroy;
         private Button        _btnCancel;
@@ -43,7 +42,6 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
-            _modalRoot  = root.Q<VisualElement>("Root");
             _btnUpgrade = root.Q<Button>("Btn_Upgrade");
             _btnDestroy = root.Q<Button>("Btn_Destroy");
             _btnCancel  = root.Q<Button>("Btn_Cancel");
@@ -63,7 +61,7 @@ namespace UI.Modals
             _btnDestroy.clicked += () => CloseWithResult(TowerModalAction.Destroy);
             _btnCancel.clicked  += () => CloseWithResult(TowerModalAction.None);
 
-            Hide();
+            base.Hide();
         }
 
         public async UniTask<TowerModalAction> ShowAndAwaitSelectionAsync(TowerData towerData, int currentLevel, int destroyCost, EconomyManager economyManager, Team playerTeam)
@@ -81,7 +79,8 @@ namespace UI.Modals
 
             SubscribeToEconomyEvents();
 
-            Show();
+            base.Show();
+            
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
 
@@ -191,12 +190,9 @@ namespace UI.Modals
             UnsubscribeFromEconomyEvents();
 
             _tcs?.TrySetResult(result);
-            Hide();
+            base.Hide();
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible   = false;
         }
-
-        public override void Show() => _modalRoot.style.display = DisplayStyle.Flex;
-        public override void Hide() => _modalRoot.style.display = DisplayStyle.None;
     }
 }

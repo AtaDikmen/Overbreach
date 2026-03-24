@@ -13,7 +13,6 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.WarLord;
 
-        private VisualElement       _modalRoot;
         private Button              _btnSpawn;
         private Button              _btnCancel;
         private List<VisualElement> _minionCards = new List<VisualElement>();
@@ -31,7 +30,6 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
-            _modalRoot = root.Q<VisualElement>("Root");
             _btnSpawn  = root.Q<Button>("Btn_Spawn");
             _btnCancel = root.Q<Button>("Btn_Cancel");
 
@@ -40,7 +38,7 @@ namespace UI.Modals
 
             _minionCards = root.Query<VisualElement>("Card_Minion").ToList();
 
-            Hide();
+            base.Hide();
         }
 
         public async UniTask<MinionType?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam, MinionDB minionDB)
@@ -58,7 +56,7 @@ namespace UI.Modals
             UpdateSpawnButtonState();
             SubscribeToEconomyEvents();
 
-            Show();
+            base.Show();
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
@@ -191,12 +189,9 @@ namespace UI.Modals
         private void CloseModal()
         {
             UnsubscribeFromEconomyEvents();
-            Hide();
+            base.Hide();
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible   = false;
         }
-
-        public override void Show() => _modalRoot.style.display = DisplayStyle.Flex;
-        public override void Hide() => _modalRoot.style.display = DisplayStyle.None;
     }
 }

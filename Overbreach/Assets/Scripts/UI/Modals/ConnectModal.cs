@@ -8,11 +8,10 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.ConnectRoom;
 
-        private VisualElement _root;
-        private TextField     _roomNameInput;
-        private Toggle        _offlineModeToggle;
-        private Button        _btnConfirm;
-        private Button        _btnCancel;
+        private TextField _roomNameInput;
+        private Toggle    _offlineModeToggle;
+        private Button    _btnConfirm;
+        private Button    _btnCancel;
 
         private UniTaskCompletionSource<(bool isConfirmed, string roomId, bool isOffline)> _tcs;
 
@@ -20,7 +19,6 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
-            _root              = root.Q<VisualElement>("Root");
             _roomNameInput     = root.Q<TextField>("Input_RoomID");
             _offlineModeToggle = root.Q<Toggle>("Toggle_OfflineMode");
             _btnConfirm        = root.Q<Button>("Btn_Connect");
@@ -29,7 +27,7 @@ namespace UI.Modals
             _btnConfirm.clicked += OnConfirmClicked;
             _btnCancel.clicked  += OnCancelClicked;
 
-            Hide();
+            base.Hide();
         }
 
         private void OnDestroy()
@@ -43,7 +41,8 @@ namespace UI.Modals
             if(_roomNameInput != null) _roomNameInput.value         = "";
             if(_offlineModeToggle != null) _offlineModeToggle.value = true;
 
-            Show();
+            base.Show();
+
             _tcs = new UniTaskCompletionSource<(bool, string, bool)>();
             return await _tcs.Task;
         }
@@ -54,23 +53,13 @@ namespace UI.Modals
             bool   isOffline = _offlineModeToggle?.value ?? false;
 
             _tcs?.TrySetResult((true, roomId, isOffline));
-            Hide();
+            base.Hide();
         }
 
         private void OnCancelClicked()
         {
             _tcs?.TrySetResult((false, "", false));
-            Hide();
-        }
-
-        public override void Show()
-        {
-            if(_root != null) _root.style.display = DisplayStyle.Flex;
-        }
-
-        public override void Hide()
-        {
-            if(_root != null) _root.style.display = DisplayStyle.None;
+            base.Hide();
         }
     }
 }

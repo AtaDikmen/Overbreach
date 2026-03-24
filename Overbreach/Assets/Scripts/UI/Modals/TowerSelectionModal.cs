@@ -18,7 +18,6 @@ namespace UI.Modals
         [Header("Tower Database")]
         [SerializeField] private List<TowerData> availableTowers;
 
-        private VisualElement       _modalRoot;
         private Button              _btnBuild;
         private Button              _btnCancel;
         private List<VisualElement> _towerCards = new List<VisualElement>();
@@ -42,7 +41,6 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
-            _modalRoot = root.Q<VisualElement>("Root");
             _btnBuild  = root.Q<Button>("Btn_TowerBuild");
             _btnCancel = root.Q<Button>("Btn_TowerCancel");
 
@@ -58,7 +56,7 @@ namespace UI.Modals
                 }
             }
 
-            Hide();
+            base.Hide();
         }
 
         private void SetupTowerCard(VisualElement card, TowerData data, TowerType type)
@@ -88,7 +86,7 @@ namespace UI.Modals
 
             SubscribeToEconomyEvents();
 
-            Show();
+            base.Show();
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
@@ -219,8 +217,5 @@ namespace UI.Modals
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible   = false;
         }
-
-        public override void Show() => _modalRoot.style.display = DisplayStyle.Flex;
-        public override void Hide() => _modalRoot.style.display = DisplayStyle.None;
     }
 }

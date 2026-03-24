@@ -15,7 +15,6 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.Quit;
 
-        private VisualElement _root;
         private Label         _titleLabel;
         private Button        _btnQuitGame;
         private Button        _btnQuitAccount;
@@ -27,7 +26,6 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
-            _root       = root.Q<VisualElement>("Root");
             _titleLabel = root.Q<Label>("Txt_Title");
 
             _btnQuitGame    = root.Q<Button>("Btn_QuitGame");
@@ -38,12 +36,12 @@ namespace UI.Modals
             _btnQuitAccount.clicked += () => ResolveAction(QuitAction.QuitAccount);
             _btnCancel.clicked      += () => ResolveAction(QuitAction.Cancel);
 
-            Hide();
+            base.Hide();
         }
 
         public async UniTask<QuitAction> ShowAsync()
         {
-            Show();
+            base.Show();
             _tcs = new UniTaskCompletionSource<QuitAction>();
             return await _tcs.Task;
         }
@@ -51,17 +49,7 @@ namespace UI.Modals
         private void ResolveAction(QuitAction action)
         {
             _tcs?.TrySetResult(action);
-            Hide();
-        }
-
-        public override void Show()
-        {
-            if(_root != null) _root.style.display = DisplayStyle.Flex;
-        }
-
-        public override void Hide()
-        {
-            if(_root != null) _root.style.display = DisplayStyle.None;
+            base.Hide();
         }
     }
 }
