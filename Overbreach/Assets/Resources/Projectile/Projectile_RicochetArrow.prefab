@@ -25038,16 +25038,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 20
   lifeTime: 5
-  damageMultiplier: 1
   castVfxType: 101
   impactVfxType: 0
   attachedStatusVfxType: 0
-  maxBounces: 5
+  damageType: 0
+  maxBounces: 3
   bounceRadius: 10
   enemyLayer:
     serializedVersion: 2
     m_Bits: 392
-  damageFalloff: 1
+  damageFalloff: 0.7
 --- !u!1 &6468491189806681923
 GameObject:
   m_ObjectHideFlags: 0
