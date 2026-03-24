@@ -16,13 +16,10 @@ namespace UI.Pages
     {
         public override UIPageType PageType => UIPageType.MainMenu;
 
-        private VisualElement _pageContainer;
-
-        // --- Profil Alanı ---
         private Label         _lblUsername;
         private VisualElement _imgClassIcon;
+        private Label         _lblVersion;
 
-        // --- Ana Butonlar ---
         private Button _btnConnect;
         private Button _btnSettings;
         private Button _btnLogout;
@@ -44,13 +41,11 @@ namespace UI.Pages
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
-            _pageContainer = root.Q<VisualElement>("Root");
 
-            // Profil Elemanları
             _lblUsername  = root.Q<Label>("Txt_Username");
             _imgClassIcon = root.Q<VisualElement>("Img_ClassIcon");
+            _lblVersion   = root.Q<Label>("Lbl_Version");
 
-            // Ana Butonlar
             _btnConnect  = root.Q<Button>("Btn_ConnectToRoom");
             _btnSettings = root.Q<Button>("Btn_Settings");
             _btnLogout   = root.Q<Button>("Btn_Logout");
@@ -61,6 +56,8 @@ namespace UI.Pages
             if(_btnLogout != null) _btnLogout.clicked     += () => OnLogoutButtonClicked?.Invoke();
 
             if(_realtime != null) _realtime.didConnectToRoom += OnConnectedToRoom;
+
+            if(_lblVersion != null) _lblVersion.text = $"v({Application.version})";
 
             base.Hide();
         }
@@ -95,7 +92,7 @@ namespace UI.Pages
 
             if(_lblUsername != null) _lblUsername.text = _playFabDisplayName;
         }
-        
+
         public void ExecuteConnection(string roomID, bool isOffline)
         {
             if(string.IsNullOrEmpty(roomID)) return;
