@@ -7,6 +7,7 @@ namespace Enums
         Settings,
         PlayerHUD,
         EndGame,
+        Login,
     }
 
     public enum UIModalType
@@ -14,7 +15,9 @@ namespace Enums
         Confirm,
         TowerSelection,
         TowerUpgrade,
-        WarLord
+        WarLord,
+        Quit,
+        ConnectRoom,
     }
 
     public enum UIPopUpType

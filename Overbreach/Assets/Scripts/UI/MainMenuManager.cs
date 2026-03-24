@@ -2,38 +2,57 @@ using Enums;
 using UI.Modals;
 using UI.Pages;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using VContainer;
+using Services.PlayFab;
 
 namespace UI
 {
     public class MainMenuManager : MonoBehaviour
     {
-        private UIManager    _uiManager;
-        private MainMenuPage _mainMenuPage;
+        private UIManager          _uiManager;
+        private MainMenuPage       _mainMenuPage;
+        private PlayFabAuthService _authService;
 
         [Inject]
-        public void Construct(UIManager uiManager, MainMenuPage mainMenuPage)
+        public void Construct(UIManager uiManager, MainMenuPage mainMenuPage, PlayFabAuthService authService)
         {
             _uiManager    = uiManager;
             _mainMenuPage = mainMenuPage;
+            _authService  = authService;
         }
 
         private void Start()
         {
             _uiManager.OpenPage(UIPageType.MainMenu);
 
+            _mainMenuPage.OnConnectButtonClicked  += OpenConnectModal;
             _mainMenuPage.OnLobbyJoinRequested    += GoToLobby;
             _mainMenuPage.OnSettingsButtonClicked += GoToSettings;
-            _mainMenuPage.OnQuitButtonClicked     += HandleQuitSequence;
+            _mainMenuPage.OnLogoutButtonClicked   += HandleLogoutSequence;
         }
 
         private void OnDestroy()
         {
             if(_mainMenuPage != null)
             {
+                _mainMenuPage.OnConnectButtonClicked  -= OpenConnectModal;
                 _mainMenuPage.OnLobbyJoinRequested    -= GoToLobby;
                 _mainMenuPage.OnSettingsButtonClicked -= GoToSettings;
-                _mainMenuPage.OnQuitButtonClicked     -= HandleQuitSequence;
+                _mainMenuPage.OnLogoutButtonClicked   -= HandleLogoutSequence;
+            }
+        }
+
+        private async void OpenConnectModal()
+        {
+            var connectModal = _uiManager.GetModal<ConnectModal>(UIModalType.ConnectRoom);
+
+            if(connectModal != null)
+            {
+                var result = await connectModal.ShowAsync();
+
+                if(result.isConfirmed && !string.IsNullOrEmpty(result.roomId))
+                    _mainMenuPage.ExecuteConnection(result.roomId, result.isOffline);
             }
         }
 
@@ -47,22 +66,33 @@ namespace UI
             _uiManager.OpenPage(UIPageType.Settings);
         }
 
-        private async void HandleQuitSequence()
+        private async void HandleLogoutSequence()
         {
-            var confirmModal = _uiManager.GetModal<ConfirmModal>(UIModalType.Confirm);
+            var quitModal = _uiManager.GetModal<QuitModal>(UIModalType.Quit);
 
-            if(confirmModal != null)
+            if(quitModal != null)
             {
-                bool isConfirmed = await confirmModal.ShowAsync("Oyundan Çık", "Masaüstüne dönmek istediğinize emin misiniz?");
-                if(isConfirmed)
-                {
-                    Debug.Log("<color=red>[MainMenuController]</color> Oyundan çıkılıyor...");
+                QuitAction selectedAction = await quitModal.ShowAsync();
 
+                switch(selectedAction)
+                {
+                    case QuitAction.QuitGame:
+                        Debug.Log("<color=red>[MainMenuManager]</color> Oyundan çıkılıyor...");
 #if UNITY_EDITOR
-                    UnityEditor.EditorApplication.isPlaying = false;
+                        UnityEditor.EditorApplication.isPlaying = false;
 #else
-                    Application.Quit();
+                        Application.Quit();
 #endif
+                        break;
+
+                    case QuitAction.QuitAccount:
+                        Debug.Log("<color=yellow>[MainMenuManager]</color> Hesaptan çıkılıyor...");
+                        _authService.Logout();
+                        SceneManager.LoadSceneAsync("Login");
+                        break;
+
+                    case QuitAction.Cancel:
+                        break;
                 }
             }
         }

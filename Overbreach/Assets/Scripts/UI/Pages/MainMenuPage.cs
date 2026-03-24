@@ -1,12 +1,14 @@
 using System;
+using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
+using PlayFab;
+using PlayFab.ClientModels;
 using PrimeTween;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
 using Cursor = UnityEngine.Cursor;
-using Random = UnityEngine.Random;
 
 namespace UI.Pages
 {
@@ -15,18 +17,23 @@ namespace UI.Pages
         public override UIPageType PageType => UIPageType.MainMenu;
 
         private VisualElement _pageContainer;
-        private TextField     _playerNameInput;
-        private TextField     _roomNameInput;
-        private Toggle        _offlineModeToggle;
-        private Button        _connectButton;
-        private Button        _settingsButton;
-        private Button        _quitButton;
+
+        // --- Profil Alanı ---
+        private Label         _lblUsername;
+        private VisualElement _imgClassIcon;
+
+        // --- Ana Butonlar ---
+        private Button _btnConnect;
+        private Button _btnSettings;
+        private Button _btnLogout;
 
         private Realtime _realtime;
+        private string   _playFabDisplayName = "Username";
 
+        public event Action OnConnectButtonClicked;
         public event Action OnLobbyJoinRequested;
         public event Action OnSettingsButtonClicked;
-        public event Action OnQuitButtonClicked;
+        public event Action OnLogoutButtonClicked;
 
         [Inject]
         public void Construct(Realtime realtime)
@@ -37,86 +44,83 @@ namespace UI.Pages
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
+            _pageContainer = root.Q<VisualElement>("Root");
 
-            _pageContainer     = root.Q<VisualElement>("Root");
-            _playerNameInput   = root.Q<TextField>("PlayerNameInput");
-            _roomNameInput     = root.Q<TextField>("RoomNameInput");
-            _offlineModeToggle = root.Q<Toggle>("OfflineModeToggle");
-            _connectButton     = root.Q<Button>("Btn_Connect");
-            _settingsButton    = root.Q<Button>("Btn_Settings"); // YENİ
-            _quitButton        = root.Q<Button>("Btn_Quit");
+            // Profil Elemanları
+            _lblUsername  = root.Q<Label>("Txt_Username");
+            _imgClassIcon = root.Q<VisualElement>("Img_ClassIcon");
 
-            if(_connectButton != null) _connectButton.clicked   += ConnectToRoom;
-            if(_settingsButton != null) _settingsButton.clicked += OnSettingsClicked; // YENİ
-            if(_quitButton != null) _quitButton.clicked         += OnQuitClicked;
+            // Ana Butonlar
+            _btnConnect  = root.Q<Button>("Btn_ConnectToRoom");
+            _btnSettings = root.Q<Button>("Btn_Settings");
+            _btnLogout   = root.Q<Button>("Btn_Logout");
 
-            if(_playerNameInput != null)
-                _playerNameInput.value = PlayerPrefs.GetString("PlayerName", "Player_" + Random.Range(100, 999));
+            // Event Atamaları
+            if(_btnConnect != null) _btnConnect.clicked   += () => OnConnectButtonClicked?.Invoke();
+            if(_btnSettings != null) _btnSettings.clicked += () => OnSettingsButtonClicked?.Invoke();
+            if(_btnLogout != null) _btnLogout.clicked     += () => OnLogoutButtonClicked?.Invoke();
 
-            if(_realtime != null)
-                _realtime.didConnectToRoom += OnConnectedToRoom;
+            if(_realtime != null) _realtime.didConnectToRoom += OnConnectedToRoom;
 
             base.Hide();
         }
 
         private void OnDestroy()
         {
-            if(_connectButton != null) _connectButton.clicked   -= ConnectToRoom;
-            if(_settingsButton != null) _settingsButton.clicked -= OnSettingsClicked; // YENİ
-            if(_quitButton != null) _quitButton.clicked         -= OnQuitClicked;
-
-            if(_realtime != null)
-                _realtime.didConnectToRoom -= OnConnectedToRoom;
+            if(_realtime != null) _realtime.didConnectToRoom -= OnConnectedToRoom;
         }
-
-        private void ConnectToRoom()
-        {
-            if(string.IsNullOrEmpty(_playerNameInput.value) || string.IsNullOrEmpty(_roomNameInput.value)) return;
-
-            PlayerPrefs.SetString("PlayerName", _playerNameInput.value);
-            PlayerPrefs.Save();
-
-            if(_offlineModeToggle != null && _offlineModeToggle.value)
-                _realtime.Connect(_roomNameInput.value, new Room.ConnectOptions { offlineMode = true });
-            else
-                _realtime.Connect(_roomNameInput.value);
-        }
-
-        private void OnSettingsClicked() => OnSettingsButtonClicked?.Invoke();
-
-        private void OnQuitClicked() => OnQuitButtonClicked?.Invoke();
-
-        private void OnConnectedToRoom(Realtime realtime) => OnLobbyJoinRequested?.Invoke();
 
         public override void Show()
         {
             base.Show();
-
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
 
-            if(_connectButton == null || _quitButton == null) return;
+            AnimateButtons();
+            FetchPlayFabDisplayNameAsync().Forget(); // PlayFab'den ismi çek
+        }
 
-            _connectButton.style.scale = new StyleScale(new Scale(Vector3.zero));
-            if(_settingsButton != null) _settingsButton.style.scale = new StyleScale(new Scale(Vector3.zero));
-            _quitButton.style.scale = new StyleScale(new Scale(Vector3.zero));
-
-            Tween.Custom(Vector3.zero, Vector3.one, duration: 0.4f,
-                onValueChange: val => _connectButton.style.scale = new StyleScale(new Scale(val)),
-                ease: Ease.OutBack);
-
-            if(_settingsButton != null)
+        // --- PLAYFAB & NETWORK ---
+        private async UniTaskVoid FetchPlayFabDisplayNameAsync()
+        {
+            if(PlayFabClientAPI.IsClientLoggedIn())
             {
-                Tween.Custom(Vector3.zero, Vector3.one, duration: 0.4f,
-                    onValueChange: val => _settingsButton.style.scale = new StyleScale(new Scale(val)),
-                    ease: Ease.OutBack,
-                    startDelay: 0.075f); // Arada açılsın diye hafif gecikme eklendi
+                var tcs = new UniTaskCompletionSource<string>();
+                PlayFabClientAPI.GetAccountInfo(new GetAccountInfoRequest(),
+                    result => tcs.TrySetResult(result.AccountInfo.TitleInfo.DisplayName),
+                    error => tcs.TrySetResult("Bilinmeyen_Oyuncu"));
+
+                _playFabDisplayName = await tcs.Task;
             }
 
-            Tween.Custom(Vector3.zero, Vector3.one, duration: 0.4f,
-                onValueChange: val => _quitButton.style.scale = new StyleScale(new Scale(val)),
-                ease: Ease.OutBack,
-                startDelay: 0.15f);
+            if(_lblUsername != null) _lblUsername.text = _playFabDisplayName;
+        }
+        
+        public void ExecuteConnection(string roomID, bool isOffline)
+        {
+            if(string.IsNullOrEmpty(roomID)) return;
+
+            PlayerPrefs.SetString("PlayerName", _playFabDisplayName);
+            PlayerPrefs.Save();
+
+            if(isOffline)
+                _realtime.Connect(roomID, new Room.ConnectOptions { offlineMode = true });
+            else
+                _realtime.Connect(roomID);
+        }
+
+        private void OnConnectedToRoom(Realtime realtime) => OnLobbyJoinRequested?.Invoke();
+
+        // --- ANİMASYON ---
+        private void AnimateButtons()
+        {
+            if(_btnConnect != null)
+            {
+                _btnConnect.style.scale = new StyleScale(new Scale(Vector3.zero));
+                Tween.Custom(Vector3.zero, Vector3.one, duration: 0.4f,
+                    onValueChange: val => _btnConnect.style.scale = new StyleScale(new Scale(val)),
+                    ease: Ease.OutBack);
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 using Audio;
 using Core.Managers;
 using Normal.Realtime;
+using Services.PlayFab;
 using UI;
 using UI.Modals;
 using UI.Pages;
@@ -22,6 +23,9 @@ namespace Core
 
         protected override void Configure(IContainerBuilder builder)
         {
+            // --- Services ---
+            builder.Register<PlayFabAuthService>(Lifetime.Singleton);
+
             var realtime     = GetPersistentInstance<Realtime>();
             var lobbyManager = GetPersistentInstance<LobbyManager>();
             var matchManager = GetPersistentInstance<MatchManager>();
