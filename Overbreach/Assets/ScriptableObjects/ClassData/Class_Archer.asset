@@ -18,8 +18,8 @@ MonoBehaviour:
   ClassIcon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   Description: Uzak menzil
   Stats:
-    MaxHealth: 500
-    BaseDamage: 50
+    MaxHealth: 650
+    BaseDamage: 85
     BaseAttackSpeed: 1
     BaseMoveSpeed: 8
-    BaseArmor: 0
+    BaseArmor: 5

@@ -63,18 +63,16 @@ namespace Character.Combat.Projectile
         {
             _damagedEntities.Clear();
 
-            var   stats             = OwnerBroadcaster.GetComponent<StatsController>();
-            float baseDmg           = stats != null ? stats.Damage.Value : 10f;
-            float currentMultiplier = damageMultiplier;
+            float currentDamage = FinalDamage;
 
             var currentPos    = initialCollider.bounds.center;
             var initialHealth = initialCollider.GetComponentInParent<HealthController>();
 
             if(initialHealth != null)
             {
-                HitTarget(initialHealth, currentPos, baseDmg * currentMultiplier);
+                HitTarget(initialHealth, currentPos, currentDamage);
                 _damagedEntities.Add(initialHealth.EntityID);
-                currentMultiplier *= damageFalloff;
+                currentDamage *= damageFalloff;
             }
 
             for(int i = 0; i < maxBounces; i++)
@@ -85,10 +83,11 @@ namespace Character.Combat.Projectile
 
                 if(nextTarget == null) break;
 
-                HitTarget(nextTarget, nextPos, baseDmg * currentMultiplier);
+                HitTarget(nextTarget, nextPos, currentDamage);
                 _damagedEntities.Add(nextTarget.EntityID);
-                currentMultiplier *= damageFalloff;
-                currentPos        =  nextPos;
+
+                currentDamage *= damageFalloff;
+                currentPos    =  nextPos;
             }
 
             NetworkDestroy();

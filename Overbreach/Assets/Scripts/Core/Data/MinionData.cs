@@ -28,7 +28,14 @@ namespace Core.Data
 
         [Header("Flying & Healer Settings")]
         public bool IsFlying = false; // Melee birimler vuramasın diye
-        public float HealAmount   = 15f;
+        public float HealAmount   = 50f;
         public float HealCooldown = 2f;
+        public float HealRadius   = 10f;
+
+        [Header("Rewards")]
+        [Tooltip("Bu minyon öldüğünde takıma kazandıracağı altın miktarı.")]
+        public int RewardGold = 15;
+        [Tooltip("Bu minyon öldüğünde oyunculara kazandıracağı XP miktarı.")]
+        public int RewardXP = 15;
     }
 }

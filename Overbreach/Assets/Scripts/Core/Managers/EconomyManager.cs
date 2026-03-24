@@ -146,6 +146,24 @@ namespace Core.Managers
 
             return false;
         }
+        
+        public bool TryRefundGoldHost(Team team, int amount)
+        {
+            if(!IsHost) return false;
+
+            switch(team)
+            {
+                case Team.Blue:
+                    model.blueTeamGold += amount;
+                    return true;
+                case Team.Red:
+                    model.redTeamGold += amount;
+                    return true;
+                default:
+                    return false;
+            }
+
+        }
 
         //Helpers
 

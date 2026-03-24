@@ -219,7 +219,7 @@ namespace TowerSystem
             var currentLvlData = towerData.GetLevelData(_realtimeView.GetComponent<TowerNetworkData>().Level);
             if(currentLvlData == null || currentLvlData.ProjectilePrefab == null || _currentTarget == null) return;
 
-            Vector3 targetCenter = _currentTarget.position;
+            var targetCenter = _currentTarget.position;
 
             var targetCollider = _currentTarget.GetComponent<Collider>()
                                  ?? _currentTarget.GetComponentInChildren<Collider>()
@@ -233,6 +233,8 @@ namespace TowerSystem
             var fireDirection      = (targetCenter - firePoint.position).normalized;
             var projectileRotation = Quaternion.LookRotation(fireDirection);
 
+            float absoluteDamage = _stats.Damage.Value;
+
             var options = new Realtime.InstantiateOptions
                           {
                               ownedByClient = true,
@@ -242,7 +244,7 @@ namespace TowerSystem
             var projectileObj = Realtime.Instantiate("Projectile/" + currentLvlData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
 
             var projectile = projectileObj.GetComponent<BaseProjectile>();
-            projectile.Initialize(_broadcaster, _vfxManager, fireDirection);
+            projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
         }
 
         // Düşman kuleyi öldürdüğünde tetiklenen normal akış
@@ -304,10 +306,13 @@ namespace TowerSystem
             var modal = _uiManager.GetModal<TowerUpgradeModal>(UIModalType.TowerUpgrade); // Enum'a TowerUpgrade eklemelisin
             if(modal != null)
             {
-                var towerData   = _towerDB.GetTowerData(_networkData.TowerType);
-                int destroyCost = _towerDB.DestroyCost;
+                var data = _towerDB.GetTowerData(_networkData.TowerType);
 
-                var result = await modal.ShowAndAwaitSelectionAsync(towerData, _networkData.Level, destroyCost, _economyManager, instigator.PlayerTeam);
+                int   totalInvested    = data.GetTotalCost(_networkData.Level);
+                float healthPercentage = _health.CurrentHealth / _health.MaxHealth;
+                int   refundAmount     = Mathf.FloorToInt((totalInvested * 0.5f) * healthPercentage);
+
+                var result = await modal.ShowAndAwaitSelectionAsync(data, _networkData.Level, refundAmount, _economyManager, instigator.PlayerTeam);
 
                 var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();
                 if(actionBroadcaster != null)

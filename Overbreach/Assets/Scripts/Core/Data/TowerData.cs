@@ -27,5 +27,17 @@ namespace Core.Data
         }
 
         public int MaxLevel => Levels?.Count ?? 1;
+
+        // O seviyeye kadar harcanan TOPLAM altını hesaplar
+        public int GetTotalCost(int currentLevel)
+        {
+            int totalCost = 0;
+            for(int i = 0; i < currentLevel; i++)
+            {
+                if(i < Levels.Count)
+                    totalCost += Levels[i].Cost;
+            }
+            return totalCost;
+        }
     }
 }

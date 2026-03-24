@@ -101,13 +101,31 @@ namespace Core.Systems
 
         private void HandleDestroyTower(Team playerTeam, int socketID)
         {
-            int destroyCost = _towerDB.DestroyCost;
+            var towerNetData = FindTowerNetDataBySocketID(socketID);
+            if(towerNetData == null) return;
 
-            if(_economyManager.TrySpendGoldHost(playerTeam, destroyCost))
+            var controller = towerNetData.GetComponent<TowerController>();
+            var healthCtrl = towerNetData.GetComponent<HealthController>();
+            var towerData  = _towerDB.GetTowerData(towerNetData.TowerType);
+
+            if(controller != null && healthCtrl != null && towerData != null)
             {
-                var towerNetData = FindTowerNetDataBySocketID(socketID);
-                var controller   = towerNetData?.GetComponent<TowerController>();
-                controller?.DemolishTower();
+                // 1. Toplam yatırımı bul
+                int totalInvested = towerData.GetTotalCost(towerNetData.Level);
+
+                // 2. Can yüzdesini hesapla
+                float healthPercentage = healthCtrl.CurrentHealth / healthCtrl.MaxHealth;
+
+                // 3. İade miktarını hesapla (%50 * Can Yüzdesi)
+                int refundAmount = Mathf.FloorToInt((totalInvested * 0.5f) * healthPercentage);
+
+                // 4. Parayı takıma iade et
+                _economyManager.TryRefundGoldHost(playerTeam, refundAmount);
+
+                // 5. Kuleyi yık
+                controller.DemolishTower();
+
+                Debug.Log($"<color=cyan>[Refund]</color> {playerTeam} takımı kuleyi yıktı ve {refundAmount} Gold iade aldı. (Can: %{healthPercentage * 100})");
             }
         }
 

@@ -20,14 +20,16 @@ MonoBehaviour:
   Cost: 150
   Description: AOE Heal on every 2 seconds
   Stats:
-    MaxHealth: 1000
+    MaxHealth: 800
     BaseDamage: 0
     BaseAttackSpeed: 0
     BaseMoveSpeed: 7
-    BaseArmor: 0
+    BaseArmor: 15
   AttackRange: 2.5
   DetectionRadius: 15
   MaxChaseDistance: 12
   IsFlying: 1
-  HealAmount: 15
+  HealAmount: 50
   HealCooldown: 2
+  HealRadius: 10
+  RewardGold: 50

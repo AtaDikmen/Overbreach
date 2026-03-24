@@ -85,17 +85,14 @@ namespace Character.Combat.Projectile
 
             PlayAttachedStatusVfx(targetHealth.EntityID);
 
-            var   stats   = OwnerBroadcaster.GetComponent<StatsController>();
-            float baseDmg = stats != null ? stats.Damage.Value : 10f;
-
-            float finalDamage = (baseDmg * damageMultiplier) * Mathf.Pow(damageFalloff, _currentBounces);
+            float currentHitDamage = FinalDamage * Mathf.Pow(damageFalloff, _currentBounces);
 
             var hitList = new List<CombatHitData>
                           {
                               new CombatHitData
                               {
                                   TargetEntityID = targetHealth.EntityID,
-                                  Damage         = finalDamage,
+                                  Damage         = currentHitDamage,
                                   DamageType     = DamageType.Default,
                                   IsCritical     = false
                               }

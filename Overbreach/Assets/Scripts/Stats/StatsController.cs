@@ -63,8 +63,7 @@ namespace Stats
             GetStat(statType)?.RemoveAllModifiersFromSource(source);
         }
 
-        // Kod tekrarını önlemek için Helper metod
-        public CharacterStat GetStat(StatType type)
+        private CharacterStat GetStat(StatType type)
         {
             return type switch
                    {

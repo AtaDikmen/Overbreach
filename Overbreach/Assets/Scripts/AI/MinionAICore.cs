@@ -57,6 +57,7 @@ namespace AI
         public bool  IsFlying     { get; private set; }
         public float HealAmount   { get; private set; }
         public float HealCooldown { get; private set; }
+        public float HealRadius   { get; private set; }
 
         private bool _isRouteInitialized = false;
 
@@ -113,6 +114,7 @@ namespace AI
             IsFlying         = data.IsFlying;
             HealAmount       = data.HealAmount;
             HealCooldown     = data.HealCooldown;
+            HealRadius       = data.HealRadius;
 
             _currentState = data.Type == MinionType.Healer ? _states.Healer() : _states.Move();
 

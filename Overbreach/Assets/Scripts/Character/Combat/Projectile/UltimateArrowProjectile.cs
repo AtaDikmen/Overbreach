@@ -48,18 +48,12 @@ namespace Character.Combat.Projectile
             // Hedefe yapışan bir durum efekti (Örn: Zırh kırılma efekti) varsa oynat
             PlayAttachedStatusVfx(targetHealth.EntityID);
 
-            var   stats   = OwnerBroadcaster.GetComponent<StatsController>();
-            float baseDmg = stats != null ? stats.Damage.Value : 10f;
-
-            // Ultimate olduğu için base damage üzerinden multiplier uygulanır
-            float finalDamage = baseDmg * damageMultiplier;
-
             var hitList = new List<CombatHitData>
                           {
                               new CombatHitData
                               {
                                   TargetEntityID = targetHealth.EntityID,
-                                  Damage         = finalDamage,
+                                  Damage         = FinalDamage,
                                   DamageType     = DamageType.TrueDamage,
                                   IsCritical     = false
                               }

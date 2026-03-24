@@ -18,8 +18,8 @@ MonoBehaviour:
   ClassIcon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   Description: "\xD6n hatlarda sava\u015F\u0131r"
   Stats:
-    MaxHealth: 500
-    BaseDamage: 50
+    MaxHealth: 900
+    BaseDamage: 80
     BaseAttackSpeed: 1
     BaseMoveSpeed: 8
-    BaseArmor: 0
+    BaseArmor: 25

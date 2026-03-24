@@ -205,7 +205,7 @@ namespace Nexus
         {
             if(nexusData.ProjectilePrefab == null || _currentTarget == null) return;
 
-            Vector3 targetCenter = _currentTarget.position;
+            var targetCenter = _currentTarget.position;
 
             var targetCollider = _currentTarget.GetComponent<Collider>()
                                  ?? _currentTarget.GetComponentInChildren<Collider>()
@@ -216,8 +216,10 @@ namespace Nexus
             else
                 targetCenter += Vector3.up * 1.0f;
 
-            Vector3    fireDirection      = (targetCenter - firePoint.position).normalized;
-            Quaternion projectileRotation = Quaternion.LookRotation(fireDirection);
+            var fireDirection      = (targetCenter - firePoint.position).normalized;
+            var projectileRotation = Quaternion.LookRotation(fireDirection);
+
+            float absoluteDamage = _stats.Damage.Value;
 
             var options = new Realtime.InstantiateOptions
                           {
@@ -228,7 +230,7 @@ namespace Nexus
             var projectileObj = Realtime.Instantiate("Projectile/" + nexusData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
 
             var projectile = projectileObj.GetComponent<BaseProjectile>();
-            projectile.Initialize(_broadcaster, _vfxManager, fireDirection);
+            projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
         }
 
         private void HandleNexusDeath()

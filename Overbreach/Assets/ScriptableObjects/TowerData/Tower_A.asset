@@ -12,37 +12,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2087fab890794ead82b9b922065d090f, type: 3}
   m_Name: Tower_A
   m_EditorClassIdentifier: 
-  TowerName: Tower_A
-  Description: "Ate\u015F kulesi"
+  TowerName: Fire Tower
+  Description: Fires fire :)
   Icon: {fileID: 21300000, guid: 73509260a793a8f4dac44be84ce9ec4a, type: 3}
   Levels:
-  - Cost: 100
+  - Cost: 400
     Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
     Stats:
-      MaxHealth: 1000
-      BaseDamage: 50
+      MaxHealth: 2000
+      BaseDamage: 90
       BaseAttackSpeed: 1
       BaseMoveSpeed: 0
-      BaseArmor: 0
+      BaseArmor: 30
     AttackRange: 15
-  - Cost: 200
+  - Cost: 800
     Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
     Stats:
-      MaxHealth: 1100
-      BaseDamage: 55
-      BaseAttackSpeed: 1
-      BaseMoveSpeed: 0
-      BaseArmor: 0
-    AttackRange: 15
-  - Cost: 300
-    Prefab: {fileID: 0}
-    ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
-    Stats:
-      MaxHealth: 1250
-      BaseDamage: 60
+      MaxHealth: 3500
+      BaseDamage: 130
       BaseAttackSpeed: 1.1
       BaseMoveSpeed: 0
-      BaseArmor: 0
+      BaseArmor: 45
+    AttackRange: 15
+  - Cost: 1500
+    Prefab: {fileID: 0}
+    ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
+    Stats:
+      MaxHealth: 5500
+      BaseDamage: 180
+      BaseAttackSpeed: 1.2
+      BaseMoveSpeed: 0
+      BaseArmor: 60
     AttackRange: 15

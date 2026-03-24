@@ -22,11 +22,16 @@ MonoBehaviour:
 
     Targets only Towers and Nexus'
   Stats:
-    MaxHealth: 3000
-    BaseDamage: 300
+    MaxHealth: 3500
+    BaseDamage: 60
     BaseAttackSpeed: 1
     BaseMoveSpeed: 3.5
-    BaseArmor: 0
+    BaseArmor: 40
   AttackRange: 2.5
   DetectionRadius: 12
   MaxChaseDistance: 12
+  IsFlying: 0
+  HealAmount: 0
+  HealCooldown: 0
+  HealRadius: 0
+  RewardGold: 100

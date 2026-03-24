@@ -3,7 +3,6 @@ using Classes;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
-using Stats;
 using UnityEngine;
 using VFX;
 
@@ -16,17 +15,11 @@ namespace Character.Combat.Projectile
     {
         [Header("Base Settings")]
         [SerializeField] protected float speed = 20f;
-        [SerializeField] protected float lifeTime         = 5f;
-        [SerializeField] protected float damageMultiplier = 1.0f;
+        [SerializeField] protected float lifeTime = 5f;
 
         [Header("VFX Settings")]
-        [Tooltip("Mermi YARATILDIĞINDA (fırlatılırken) çıkış noktasında oynayacak efekt.")]
         [SerializeField] protected VfxType castVfxType = VfxType.None;
-
-        [Tooltip("Mermi bir şeye çarptığında O NOKTADA oluşacak serbest patlama efekti.")]
-        [SerializeField] protected VfxType impactVfxType = VfxType.None;
-
-        [Tooltip("Mermi bir karaktere hasar verdiğinde O KARAKTERE YAPIŞACAK durum efekti (Yanma, Elektrik vs.)")]
+        [SerializeField] protected VfxType impactVfxType         = VfxType.None;
         [SerializeField] protected VfxType attachedStatusVfxType = VfxType.None;
 
         [SerializeField] protected DamageType damageType = DamageType.Default;
@@ -38,6 +31,8 @@ namespace Character.Combat.Projectile
         protected RealtimeView RealtimeView;
         protected bool         HasHit;
 
+        protected float FinalDamage;
+
         protected virtual void Awake()
         {
             Rb           = GetComponent<Rigidbody>();
@@ -46,16 +41,17 @@ namespace Character.Combat.Projectile
 
         /// <summary>
         /// Mermi yaratıldıktan hemen sonra bu fonksiyon çağırılmalı.
+        /// absoluteDamage parametresi, oyuncunun perk/level etkileri hesaplanmış NET hasarıdır.
         /// </summary>
-        public void Initialize(CombatBroadcaster owner, NetworkVfxManager vfxManager, Vector3 direction)
+        public void Initialize(CombatBroadcaster owner, NetworkVfxManager vfxManager, Vector3 direction, float absoluteDamage)
         {
             OwnerBroadcaster = owner;
             VfxManager       = vfxManager;
+            FinalDamage      = absoluteDamage;
 
             if(RealtimeView.isOwnedLocallySelf)
             {
                 PlayCastVfx();
-
                 Rb.linearVelocity = direction * speed;
                 Invoke(nameof(NetworkDestroy), lifeTime);
             }
@@ -81,7 +77,6 @@ namespace Character.Combat.Projectile
             if(isDamageable)
             {
                 ApplyDamage(targetHealth);
-                // Hasar alan karaktere yapışan efekti gönder (Eğer tanımlanmışsa)
                 PlayAttachedStatusVfx(targetHealth.EntityID);
             }
 
@@ -95,18 +90,14 @@ namespace Character.Combat.Projectile
 
         private void ApplyDamage(HealthController targetHealth)
         {
-            var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
-            float baseDmg  = stats != null ? stats.Damage.Value : 10f;
-            float finalDmg = baseDmg * damageMultiplier;
-
             var hitList = new List<CombatHitData>
                           {
                               new CombatHitData
                               {
                                   TargetEntityID = targetHealth.EntityID,
-                                  Damage         = finalDmg,
+                                  Damage         = FinalDamage,
                                   DamageType     = damageType,
-                                  IsCritical     = false
+                                  IsCritical     = false // İleride Critical Hit perk'i eklersen burayı da dışarıdan alabiliriz.
                               }
                           };
 

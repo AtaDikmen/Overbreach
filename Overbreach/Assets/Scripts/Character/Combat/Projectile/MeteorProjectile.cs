@@ -50,10 +50,6 @@ namespace Character.Combat.Projectile
             _damagedEntities.Clear();
             var hitList = new List<CombatHitData>();
 
-            var   stats    = OwnerBroadcaster.GetComponent<StatsController>();
-            float baseDmg  = stats != null ? stats.Damage.Value : 10f;
-            float finalDmg = baseDmg * damageMultiplier;
-
             int hitCount = Physics.OverlapSphereNonAlloc(transform.position, explosionRadius, _hitColliders, damageLayer);
 
             for(int i = 0; i < hitCount; i++)
@@ -76,7 +72,7 @@ namespace Character.Combat.Projectile
                 hitList.Add(new CombatHitData
                             {
                                 TargetEntityID = targetHealth.EntityID,
-                                Damage         = finalDmg,
+                                Damage         = FinalDamage,
                                 DamageType     = damageType,
                                 IsCritical     = false
                             });

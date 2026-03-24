@@ -42,8 +42,10 @@ namespace Character.Combat
             _ultimateSlowModifier = new StatModifier(0.2f, StatModType.PercentMult, 1, this);
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
+            base.OnDisable();
+
             _ultCts?.Cancel();
             spineCorrection.SetAiming(false);
             if(Core != null && Core.StatsController != null)
@@ -121,19 +123,19 @@ namespace Character.Combat
         protected override void SpawnBasicAttack(int side)
         {
             spineCorrection.SetAiming(false);
-            SpawnProjectile(normalArrowPrefab);
+            SpawnProjectile(normalArrowPrefab, 1f);
         }
 
         protected override void SpawnSecondaryAttack()
         {
             spineCorrection.SetAiming(false);
-            SpawnProjectile(ricochetArrowPrefab);
+            SpawnProjectile(ricochetArrowPrefab, 1f);
         }
 
         protected override void SpawnUltimate()
         {
             spineCorrection.SetAiming(false);
-            SpawnProjectile(piercingArrowPrefab);
+            SpawnProjectile(piercingArrowPrefab, 2.5f);
 
             if(Core.StatsController != null)
                 Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
@@ -144,27 +146,31 @@ namespace Character.Combat
             base.ExecuteMobility();
         }
 
-        private void SpawnProjectile(GameObject prefab)
+        private void SpawnProjectile(GameObject prefab, float skillDamageMultiplier)
         {
             if(prefab == null || Core.MainCameraTransform == null) return;
 
-            Ray ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
+            float baseDamage     = Core.StatsController != null ? Core.StatsController.Damage.Value : 0f;
+            float absoluteDamage = baseDamage * skillDamageMultiplier;
+
+            var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
             int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
 
-            Vector3    targetPoint  = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
-            Vector3    direction    = (targetPoint - firePoint.position).normalized;
-            Quaternion lookRotation = Quaternion.LookRotation(direction);
+            var targetPoint  = Physics.Raycast(ray, out var hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
+            var direction    = (targetPoint - firePoint.position).normalized;
+            var lookRotation = Quaternion.LookRotation(direction);
 
-            Realtime.InstantiateOptions options = new Realtime.InstantiateOptions
-                                                  {
-                                                      ownedByClient = true,
-                                                      useInstance   = Core.RealtimeView.realtime
-                                                  };
+            var options = new Realtime.InstantiateOptions
+                          {
+                              ownedByClient = true,
+                              useInstance   = Core.RealtimeView.realtime
+                          };
+
             var newProjectileObj = Realtime.Instantiate("Projectile/" + prefab.name, firePoint.position, lookRotation, options);
             var projectile       = newProjectileObj.GetComponent<BaseProjectile>();
 
             if(projectile != null)
-                projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction);
+                projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction, absoluteDamage);
         }
     }
 }

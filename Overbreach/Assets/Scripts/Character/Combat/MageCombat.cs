@@ -17,8 +17,11 @@ namespace Character.Combat
 
         [Header("Passive Mark Settings")]
         [SerializeField] private float markDuration = 6.0f; // Yüklerin silinme süresi
-        [SerializeField] private int   maxMarks      = 10;  // Max birikebilecek yük
-        [SerializeField] private float damagePerMark = 5f;  // Yük başına eklenecek ekstra hasar
+        [SerializeField] private int maxMarks = 5;          // Max birikebilecek yük 
+        [Tooltip("Patlamanın taban hasar çarpanı (Örn: 0.5 = Temel hasarın %50'si)")]
+        [SerializeField] private float baseDetonationMultiplier = 0.5f;
+        [Tooltip("Hedefteki her bir yük için eklenecek hasar çarpanı (Örn: 0.25 = Temel hasarın %25'i)")]
+        [SerializeField] private float damageMultiplierPerMark = 0.25f;
 
         [Tooltip("Düşmana her basic attack vurduğunda hedefte çıkacak KISA SÜRELİ (One-Shot) efekt.")]
         [SerializeField] private VfxType statusVfxType;
@@ -163,7 +166,11 @@ namespace Character.Combat
 
             foreach((int targetId, int stacks) in consumedTargets)
             {
-                float totalDetonationDamage = (stacks * damagePerMark) + (baseStatsDamage * 0.5f);
+                //Taban Patlama Hasarı + (Yük Sayısı * Yük Çarpanı)
+                float baseDetonationDamage = baseStatsDamage * baseDetonationMultiplier;
+                float markDamage           = stacks * (baseStatsDamage * damageMultiplierPerMark);
+
+                float totalDetonationDamage = baseDetonationDamage + markDamage;
 
                 detonationHits.Add(new CombatHitData
                                    {
@@ -208,6 +215,8 @@ namespace Character.Combat
             if(targetCenter == Vector3.zero)
                 targetCenter = transform.position + transform.forward * ultimateRange;
 
+            float meteorDamage = Core.StatsController.Damage.Value * 1.5f;
+
             while(timer < meteorDuration)
             {
                 if(token.IsCancellationRequested) return;
@@ -227,7 +236,7 @@ namespace Character.Combat
                     var meteor    = meteorObj.GetComponent<MeteorProjectile>();
 
                     if(meteor != null)
-                        meteor.Initialize(Core.CombatBroadcaster, Core.VfxManager, Vector3.down);
+                        meteor.Initialize(Core.CombatBroadcaster, Core.VfxManager, Vector3.down, meteorDamage);
                 }
 
                 await UniTask.Delay(delayMs, cancellationToken: token);
@@ -238,6 +247,8 @@ namespace Character.Combat
         private void SpawnProjectileWithAim(GameObject prefab, Transform originPoint)
         {
             if(prefab == null || Core.MainCameraTransform == null) return;
+
+            float absoluteDamage = Core.StatsController.Damage.Value;
 
             var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
             int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
@@ -257,7 +268,7 @@ namespace Character.Combat
             var projectile       = newProjectileObj.GetComponent<BaseProjectile>();
 
             if(projectile != null)
-                projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction);
+                projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction, absoluteDamage);
         }
     }
 }

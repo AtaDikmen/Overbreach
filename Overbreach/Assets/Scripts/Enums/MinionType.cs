@@ -1,5 +1,6 @@
 namespace Enums
 {
+    //Fighter ve Mage 30 saniyede bir 3'erli olarak 6 kişilik gruplar halinde koridora yönelir
     public enum MinionType
     {
         Fighter = 1,

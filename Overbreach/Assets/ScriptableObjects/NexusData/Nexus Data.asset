@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77c2d5643ce341f3b7341b14a2484a39, type: 3}
   m_Name: Nexus Data
   m_EditorClassIdentifier: 
-  NexusName: Main Nexus
+  NexusName: Nexus
   Description: "Tak\u0131m\u0131n kalbi. Y\u0131k\u0131l\u0131rsa oyun biter."
   ProjectilePrefab: {fileID: 5176849774088024594, guid: cc9caafb6f7b4004f907decfa44a3cb2, type: 3}
   Stats:
-    MaxHealth: 3000
-    BaseDamage: 100
+    MaxHealth: 12000
+    BaseDamage: 200
     BaseAttackSpeed: 1
     BaseMoveSpeed: 0
-    BaseArmor: 0
+    BaseArmor: 50
   AttackRange: 20

@@ -37,7 +37,7 @@ namespace UI.Modals
         private Team           _playerTeam;
         private TowerData      _currentTowerData;
         private int            _currentLevel;
-        private int            _currentDestroyCost;
+        private int            _currentRefundAmount;
 
         private void Awake()
         {
@@ -70,7 +70,7 @@ namespace UI.Modals
         {
             _currentTowerData   = towerData;
             _currentLevel       = currentLevel;
-            _currentDestroyCost = destroyCost;
+            _currentRefundAmount = destroyCost;
             _economyManager     = economyManager;
             _playerTeam         = playerTeam;
 
@@ -118,7 +118,7 @@ namespace UI.Modals
 
             _txtTowerName.text   = _currentTowerData.TowerName;
             _txtLevelInfo.text   = $"Level: {_currentLevel} / {_currentTowerData.MaxLevel}";
-            _txtDestroyCost.text = $"-{_currentDestroyCost} Gold";
+            _txtDestroyCost.text = $"-{_currentRefundAmount} Gold";
 
             UpdateStatRow(_rowHealth, currentData.Stats.MaxHealth.ToString("F0"), nextData?.Stats.MaxHealth.ToString("F0"));
             UpdateStatRow(_rowDamage, currentData.Stats.BaseDamage.ToString("F0"), nextData?.Stats.BaseDamage.ToString("F0"));
@@ -132,20 +132,10 @@ namespace UI.Modals
         private void UpdateButtonsDynamic(int playerGold)
         {
             bool isMaxLevel = _currentLevel >= _currentTowerData.MaxLevel;
+            
+            _btnDestroy.SetEnabled(true);
+            _btnDestroy.style.opacity = 1f;
 
-            // 1. Destroy Butonu Kontrolü
-            if(playerGold >= _currentDestroyCost)
-            {
-                _btnDestroy.SetEnabled(true);
-                _btnDestroy.style.opacity = 1f;
-            }
-            else
-            {
-                _btnDestroy.SetEnabled(false);
-                _btnDestroy.style.opacity = 0.5f;
-            }
-
-            // 2. Upgrade Butonu Kontrolü
             if(!isMaxLevel)
             {
                 var nextData = _currentTowerData.GetLevelData(_currentLevel + 1);

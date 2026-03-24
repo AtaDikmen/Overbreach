@@ -20,11 +20,15 @@ MonoBehaviour:
   Cost: 0
   Description: 
   Stats:
-    MaxHealth: 100
-    BaseDamage: 20
+    MaxHealth: 300
+    BaseDamage: 15
     BaseAttackSpeed: 1
     BaseMoveSpeed: 5
-    BaseArmor: 0
+    BaseArmor: 10
   AttackRange: 2
   DetectionRadius: 12
   MaxChaseDistance: 12
+  IsFlying: 0
+  HealAmount: 0
+  HealCooldown: 0
+  HealRadius: 0
