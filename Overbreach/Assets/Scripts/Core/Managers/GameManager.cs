@@ -240,7 +240,8 @@ namespace Core.Managers
 
             var options = new Realtime.InstantiateOptions
                           {
-                              ownedByClient = true,
+                              ownedByClient          = true,
+                              destroyWhenOwnerLeaves = false,
                               useInstance   = _realtime
                           };
 
