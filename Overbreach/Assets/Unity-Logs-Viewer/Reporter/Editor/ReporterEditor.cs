@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿#if UNITY_EDITOR
+using UnityEngine;
 using UnityEditor;
 using UnityEditor.Callbacks;
 
@@ -92,3 +93,4 @@ public class ReporterModificationProcessor : UnityEditor.AssetModificationProces
 		}
 	}
 }
+#endif
