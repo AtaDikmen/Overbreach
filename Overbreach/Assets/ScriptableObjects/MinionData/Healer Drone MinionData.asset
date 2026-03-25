@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Type: 4
   Category: 1
-  AttackType: 2
+  AttackType: 0
   MinionName: Healer Drone
   Icon: {fileID: 21300000, guid: 7581770047f7eff41999218cf72a77f5, type: 3}
   Cost: 600
@@ -32,7 +32,7 @@ MonoBehaviour:
   HealAmount: 50
   HealCooldown: 2
   HealRadius: 10
-  AoeConeAngle: 45
-  AoeTickRate: 0.5
+  AoeConeAngle: 0
+  AoeTickRate: 0
   RewardGold: 50
   RewardXP: 15

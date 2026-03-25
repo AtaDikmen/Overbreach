@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Type: 1
   Category: 0
-  AttackType: 0
-  MinionName: Melee
+  AttackType: 1
+  MinionName: Fighter
   Icon: {fileID: 0}
   Cost: 0
   Description: 
@@ -32,3 +32,7 @@ MonoBehaviour:
   HealAmount: 0
   HealCooldown: 0
   HealRadius: 0
+  AoeConeAngle: 0
+  AoeTickRate: 0
+  RewardGold: 15
+  RewardXP: 15

@@ -528,7 +528,7 @@ GameObject:
   - component: {fileID: 100216974678037052}
   - component: {fileID: 1700842072354940287}
   m_Layer: 7
-  m_Name: FighterMinion
+  m_Name: Minion_Fighter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -736,8 +736,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74bf17792d7b448f992b7d3c65c4816f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  minionData: {fileID: 11400000, guid: d187931c163cbc64ca65633ba1f47775, type: 2}
   projectilePrefab: {fileID: 0}
   projectileSpawnPoint: {fileID: 0}
+  aoeOriginPoint: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  drawAoEGizmo: 1
 --- !u!114 &-435572768936327348
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1859,6 +1865,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   minionAICore: {fileID: 8392636288972443793}
+  attack: 0
+  footstep: 0
+  dragonBreathVFX: {fileID: 0}
 --- !u!1 &6362372903663059678
 GameObject:
   m_ObjectHideFlags: 0

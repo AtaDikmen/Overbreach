@@ -201,7 +201,7 @@ namespace Core.Managers
                 cc.enabled                   = true;
             }
 
-            var netData = playerObj.GetComponent<PlayerNetworkData>();
+            var netData = playerObj.GetComponent<PlayerSync>();
             if(netData != null) netData.SetInitialTeam(teamToAssign);
 
             var core = playerObj.GetComponent<CharacterCore>();

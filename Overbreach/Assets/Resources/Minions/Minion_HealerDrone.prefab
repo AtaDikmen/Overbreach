@@ -23,7 +23,7 @@ GameObject:
   - component: {fileID: -6720588969375704574}
   - component: {fileID: 4981962121458239773}
   m_Layer: 7
-  m_Name: HealerDrone
+  m_Name: Minion_HealerDrone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -260,6 +260,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74bf17792d7b448f992b7d3c65c4816f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  minionData: {fileID: 11400000, guid: 5236c0ce8180e2742a091bb281574e59, type: 2}
   projectilePrefab: {fileID: 0}
   projectileSpawnPoint: {fileID: 0}
   aoeOriginPoint: {fileID: 0}

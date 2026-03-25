@@ -167,7 +167,7 @@ namespace Core.Systems
 
             var towerObj = Realtime.Instantiate("Towers/" + towerPrefab.name, socket.towerAttachPoint.position, socket.towerAttachPoint.rotation, options);
 
-            var netData = towerObj.GetComponent<TowerNetworkData>();
+            var netData = towerObj.GetComponent<TowerSync>();
             if(netData != null)
             {
                 netData.Team      = team;
@@ -192,9 +192,9 @@ namespace Core.Systems
             return null;
         }
 
-        private TowerNetworkData FindTowerNetDataBySocketID(int socketID)
+        private TowerSync FindTowerNetDataBySocketID(int socketID)
         {
-            var towers = FindObjectsByType<TowerNetworkData>(FindObjectsSortMode.None);
+            var towers = FindObjectsByType<TowerSync>(FindObjectsSortMode.None);
             foreach(var t in towers)
                 if(t.SocketID == socketID)
                     return t;

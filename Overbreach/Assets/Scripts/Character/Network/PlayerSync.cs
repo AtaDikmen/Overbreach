@@ -5,7 +5,7 @@ using Models;
 
 namespace Character.Network
 {
-    public class PlayerNetworkData : RealtimeComponent<PlayerModel>, ITeamable
+    public class PlayerSync : RealtimeComponent<PlayerModel>, ITeamable
     {
         public Team Team
         {

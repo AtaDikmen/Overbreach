@@ -3,6 +3,7 @@ using Character.Combat;
 using Classes;
 using Enums;
 using UnityEngine;
+using VFX;
 
 namespace Combat
 {
@@ -10,8 +11,10 @@ namespace Combat
     {
         [Header("Settings")]
         [SerializeField] private float speed = 15f;
-        [SerializeField] private GameObject castVfx; // Fırlatılırken çıkacak efekt
-        [SerializeField] private GameObject hitVFX;  // Çarpma anında çıkacak efekt
+        
+        [Header("VFX Pool Settings")]
+        [SerializeField] private VfxType castVfxType = VfxType.None;
+        [SerializeField] private VfxType hitVfxType  = VfxType.None;
 
         private Transform         _target;
         private Collider          _targetCollider;
@@ -20,17 +23,19 @@ namespace Combat
         private CombatBroadcaster _broadcaster;
         private bool              _hasAuthority;
         private bool              _isHit = false;
+        private VfxPoolManager    _vfxPool;
 
         /// <summary>
         /// Mermi üretildiği anda gerekli verilerle başlatılır.
         /// </summary>
-        public void Initialize(Transform target, int targetEntityID, float damage, CombatBroadcaster broadcaster, bool hasAuthority)
+        public void Initialize(Transform target, int targetEntityID, float damage, CombatBroadcaster broadcaster, bool hasAuthority, VfxPoolManager vfxPool)
         {
             _target         = target;
             _targetEntityID = targetEntityID;
             _damage         = damage;
             _broadcaster    = broadcaster;
             _hasAuthority   = hasAuthority;
+            _vfxPool        = vfxPool;
 
             // Hedefin asıl fiziksel merkezini bulmak için katı (Solid) collider'ını bulup önbelleğe alıyoruz
             if(_target != null)
@@ -46,8 +51,8 @@ namespace Combat
                 }
             }
 
-            if(castVfx != null)
-                Instantiate(castVfx, transform.position, Quaternion.identity);
+            if (_vfxPool != null && castVfxType != VfxType.None)
+                _vfxPool.PlayVfx(castVfxType, transform.position, transform.rotation);
 
             Destroy(gameObject, 3f);
         }
@@ -92,8 +97,8 @@ namespace Combat
                 _broadcaster.BroadcastHits(new List<CombatHitData> { hitData });
             }
 
-            if(hitVFX != null)
-                Instantiate(hitVFX, transform.position, Quaternion.identity);
+            if (_vfxPool != null && hitVfxType != VfxType.None)
+                _vfxPool.PlayVfx(hitVfxType, transform.position, Quaternion.identity);
 
             Destroy(gameObject);
         }

@@ -138,7 +138,7 @@ namespace Character.Combat
 
         protected override void StartMobilityAnimation()
         {
-            Core.Animator.SetTrigger(Mobility);
+            //Core.Animator.SetTrigger(Mobility);
         }
 
         protected override void SpawnBasicAttack(int side)

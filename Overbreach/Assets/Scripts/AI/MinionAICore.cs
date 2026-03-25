@@ -83,6 +83,15 @@ namespace AI
             _states = new MinionStateFactory(this);
         }
 
+        private void Start()
+        {
+            // Eğer bu minyon benim değilse (Remote Client isem), NavMeshAgent'ı tamamen kapat!
+            if(!RealtimeView.isOwnedLocallySelf)
+            {
+                if(Agent != null) Agent.enabled = false;
+            }
+        }
+
         private void OnEnable()
         {
             CurrentWaypointIndex = 0;
@@ -161,7 +170,8 @@ namespace AI
             var col = GetComponent<Collider>();
             col.enabled = true;
 
-            Agent.enabled = true;
+            if(RealtimeView.isOwnedLocallySelf)
+                Agent.enabled = true;
 
             if(Agent.isActiveAndEnabled && Agent.isOnNavMesh)
             {

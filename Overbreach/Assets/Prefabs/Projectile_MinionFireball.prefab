@@ -270,8 +270,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 15
-  castVfx: {fileID: 8184599392683462342, guid: 819d56d561992c744896fe3e31c3a13c, type: 3}
-  hitVFX: {fileID: 3911334593277181048, guid: 252e45bbff96e814b8cc8641fe650525, type: 3}
+  castVfxType: 100
+  hitVfxType: 200
 --- !u!1 &7312542632359744841
 GameObject:
   m_ObjectHideFlags: 0

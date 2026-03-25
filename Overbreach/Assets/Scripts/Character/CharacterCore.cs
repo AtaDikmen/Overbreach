@@ -41,7 +41,7 @@ namespace Character
         public RealtimeTransform   RealtimeTransform   { get; private set; }
         public Animator            Animator            { get; private set; }
         public CharacterController CharacterController { get; private set; }
-        public PlayerNetworkData   NetworkData         { get; private set; }
+        public PlayerSync          Sync                { get; private set; }
         public PlayerInteraction   Interaction         { get; private set; }
 
         // --- SUB-SYSTEMS ---
@@ -56,7 +56,7 @@ namespace Character
         public CharacterClassData ClassData           { get; private set; }
         public Transform          MainCameraTransform { get; private set; }
 
-        public Team PlayerTeam => NetworkData != null ? NetworkData.Team : Team.Neutral;
+        public Team PlayerTeam => Sync != null ? Sync.Team : Team.Neutral;
 
         private bool _isRespawning = false;
 
@@ -83,7 +83,7 @@ namespace Character
             StatsController   = GetComponent<StatsController>();
             CombatSystem      = GetComponent<CharacterCombat>();
             CombatBroadcaster = GetComponent<CombatBroadcaster>();
-            NetworkData       = GetComponent<PlayerNetworkData>();
+            Sync              = GetComponent<PlayerSync>();
             Interaction       = GetComponent<PlayerInteraction>();
 
             if(cameraRoot != null) cameraRoot.SetActive(false);
@@ -198,8 +198,8 @@ namespace Character
 
             uint myClientId = (uint)RealtimeView.ownerIDSelf;
 
-            var spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition(NetworkData.Team, myClientId) : Vector3.zero;
-            var spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation(NetworkData.Team, myClientId) : Quaternion.identity;
+            var spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition(Sync.Team, myClientId) : Vector3.zero;
+            var spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation(Sync.Team, myClientId) : Quaternion.identity;
 
             transform.position = spawnPos;
             transform.rotation = spawnRot;

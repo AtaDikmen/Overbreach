@@ -24,6 +24,14 @@ namespace AI
         public MinionStateEnum CurrentStateEnum => model != null ? (MinionStateEnum)model.state : MinionStateEnum.Idle;
         public LaneType        CurrentLane      => model != null ? (LaneType)model.lane : LaneType.Mid;
         public Team            Team             => model != null ? (Team)model.team : Team.Neutral;
+        public int TargetEntityID
+        {
+            get { return model?.targetEntityID ?? 0; }
+            set
+            {
+                if(model != null) model.targetEntityID = value;
+            }
+        }
 
         protected override void OnRealtimeModelReplaced(MinionModel previousModel, MinionModel currentModel)
         {

@@ -993,6 +993,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74bf17792d7b448f992b7d3c65c4816f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  minionData: {fileID: 11400000, guid: 7e2e7c8ae0e387a4f9e3570f1ea74882, type: 2}
   projectilePrefab: {fileID: 0}
   projectileSpawnPoint: {fileID: 0}
   aoeOriginPoint: {fileID: 2993028726113194198}

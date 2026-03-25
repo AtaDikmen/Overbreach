@@ -5,12 +5,14 @@ using Character.Combat;
 using Classes;
 using Combat;
 using Core.Data;
+using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
 using UnityEngine;
+using VFX;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -23,6 +25,9 @@ namespace AI
     [RequireComponent(typeof(StatsController))]
     public class MinionCombat : MonoBehaviour
     {
+        [Header("Core Data")]
+        [SerializeField] private MinionData minionData;
+
         [Header("Ranged Settings (If Applicable)")]
         [SerializeField] private MinionProjectile projectilePrefab;
         [SerializeField] private Transform projectileSpawnPoint;
@@ -40,6 +45,7 @@ namespace AI
         private CombatBroadcaster _broadcaster;
         private StatsController   _stats;
         private MinionAICore      _core;
+        private VfxPoolManager    _vfxPool;
 
         private MinionAttackType _attackType;
         public  MinionType       MinionType { get; private set; }
@@ -57,7 +63,17 @@ namespace AI
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _stats        = GetComponent<StatsController>();
             _core         = GetComponent<MinionAICore>();
+            _vfxPool      = FindFirstObjectByType<VfxPoolManager>();
         }
+
+        // Client objeyi ağdan aldığında kendi datasını okur ve başlatır.
+        private void Start()
+        {
+            // MinionData verilerini model'de senkronlamak yerine statik veri olduğu için remote client manuel setliyor
+            if(minionData != null)
+                InitializeCombat(minionData);
+        }
+
         public void InitializeCombat(MinionData data)
         {
             MinionType    = data.Type;
@@ -68,34 +84,42 @@ namespace AI
 
         public void ExecuteAttack()
         {
-            if(_core.CurrentTarget == null) return;
+            bool isHost       = _realtimeView.isOwnedLocallySelf;
+            var  actualTarget = _core.CurrentTarget;
 
-            var targetHealth = _core.CurrentTarget.GetComponentInParent<HealthController>();
-            if(targetHealth == null || targetHealth.EntityID == 0 || targetHealth.IsDead) return;
+            // --- Yapay zeka bende çalışmıyorsa hedefi ağdan bul ---
+            if(!isHost)
+            {
+                int targetID = _core.MinionSync.TargetEntityID;
+                if(targetID != 0)
+                    actualTarget = EntityRegistry.GetTransform(targetID);
+            }
+
+            // Hem host hem de client için geçerli bir hedef yoksa dön
+            if(actualTarget == null) return;
+
+            var targetHealth = actualTarget.GetComponentInParent<HealthController>();
+
+            if(targetHealth == null || targetHealth.IsDead) return;
 
             float damageAmount = _stats.Damage?.Value ?? 10f;
-            bool  isHost       = _realtimeView.isOwnedLocallySelf;
 
             switch(_attackType)
             {
                 case MinionAttackType.Melee:
-                    {
-                        if(isHost)
-                            SendDirectDamage(damageAmount);
-                        break;
-                    }
+                    if(isHost && targetHealth.EntityID != 0)
+                        SendDirectDamage(targetHealth, damageAmount);
+                    break;
                 case MinionAttackType.Ranged:
-                    FireProjectile(damageAmount, isHost);
+                    FireProjectile(damageAmount, isHost, actualTarget, targetHealth);
                     break;
                 case MinionAttackType.AoE:
+                    if(_aoeCts == null || _aoeCts.IsCancellationRequested)
                     {
-                        if(_aoeCts == null || _aoeCts.IsCancellationRequested)
-                        {
-                            _aoeCts = new CancellationTokenSource();
-                            if(isHost) DragonBreathDamageRoutineAsync(damageAmount, _aoeCts.Token).Forget();
-                        }
-                        break;
+                        _aoeCts = new CancellationTokenSource();
+                        if(isHost) DragonBreathDamageRoutineAsync(damageAmount, _aoeCts.Token).Forget();
                     }
+                    break;
             }
         }
 
@@ -110,9 +134,8 @@ namespace AI
         }
 
 
-        private void SendDirectDamage(float damageAmount)
+        private void SendDirectDamage(HealthController targetHealth, float damageAmount)
         {
-            var targetHealth = _core.CurrentTarget.GetComponentInParent<HealthController>();
             if(targetHealth == null || targetHealth.EntityID == 0 || targetHealth.IsDead) return;
 
             var hitData = new CombatHitData
@@ -125,16 +148,13 @@ namespace AI
             _broadcaster.BroadcastHits(new List<CombatHitData> { hitData });
         }
 
-        private void FireProjectile(float damageAmount, bool isHost)
+        private void FireProjectile(float damageAmount, bool isHost, Transform targetTransform, HealthController targetHealth)
         {
-            if(projectilePrefab != null && projectileSpawnPoint != null)
-            {
-                var targetHealth = _core.CurrentTarget.GetComponentInParent<HealthController>();
-                if(targetHealth == null) return;
+            if(projectilePrefab == null || projectileSpawnPoint == null || targetTransform == null)
+                return;
 
-                var proj = Instantiate(projectilePrefab, projectileSpawnPoint.position, projectileSpawnPoint.rotation);
-                proj.Initialize(_core.CurrentTarget, targetHealth.EntityID, damageAmount, _broadcaster, isHost);
-            }
+            var proj = Instantiate(projectilePrefab, projectileSpawnPoint.position, projectileSpawnPoint.rotation);
+            proj.Initialize(targetTransform, targetHealth.EntityID, damageAmount, _broadcaster, isHost, _vfxPool);
         }
 
         private async UniTaskVoid DragonBreathDamageRoutineAsync(float damageAmount, CancellationToken token)
@@ -142,7 +162,6 @@ namespace AI
             while(!token.IsCancellationRequested && _core.CurrentTarget != null)
             {
                 ApplyAoEDamage(damageAmount);
-                // Inspector'dan ayarlanan süre kadar bekle (Örn: 0.5s)
                 await UniTask.Delay(System.TimeSpan.FromSeconds(_aoeTickRate), cancellationToken: token);
             }
         }

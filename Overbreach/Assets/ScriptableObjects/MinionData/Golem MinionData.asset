@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Type: 3
   Category: 1
-  AttackType: 0
+  AttackType: 1
   MinionName: Golem
   Icon: {fileID: 21300000, guid: 7581770047f7eff41999218cf72a77f5, type: 3}
   Cost: 800
@@ -34,7 +34,7 @@ MonoBehaviour:
   HealAmount: 0
   HealCooldown: 0
   HealRadius: 0
-  AoeConeAngle: 45
-  AoeTickRate: 0.5
+  AoeConeAngle: 0
+  AoeTickRate: 0
   RewardGold: 100
   RewardXP: 15

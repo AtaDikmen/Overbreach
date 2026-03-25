@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Type: 2
   Category: 0
-  AttackType: 1
-  MinionName: Ranged
+  AttackType: 2
+  MinionName: Mage
   Icon: {fileID: 0}
   Cost: 0
   Description: 
@@ -32,4 +32,7 @@ MonoBehaviour:
   HealAmount: 0
   HealCooldown: 0
   HealRadius: 0
+  AoeConeAngle: 0
+  AoeTickRate: 0
   RewardGold: 20
+  RewardXP: 15

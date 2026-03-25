@@ -46,7 +46,7 @@ namespace TowerSystem
         private NetworkVfxManager          _vfxManager;
         private TowerDB                    _towerDB;
         private UIManager                  _uiManager;
-        private TowerNetworkData           _networkData;
+        private TowerSync                  _sync;
         private EconomyManager             _economyManager;
         private NetworkNotificationManager _notificationManager;
 
@@ -82,7 +82,7 @@ namespace TowerSystem
             _health       = GetComponent<HealthController>();
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _realtimeView = GetComponent<RealtimeView>();
-            _networkData  = GetComponent<TowerNetworkData>();
+            _sync         = GetComponent<TowerSync>();
         }
 
         private void OnEnable()
@@ -216,7 +216,7 @@ namespace TowerSystem
 
         private void Fire()
         {
-            var currentLvlData = towerData.GetLevelData(_realtimeView.GetComponent<TowerNetworkData>().Level);
+            var currentLvlData = towerData.GetLevelData(_sync.Level);
             if(currentLvlData == null || currentLvlData.ProjectilePrefab == null || _currentTarget == null) return;
 
             var targetCenter = _currentTarget.position;
@@ -306,13 +306,13 @@ namespace TowerSystem
             var modal = _uiManager.GetModal<TowerUpgradeModal>(UIModalType.TowerUpgrade); // Enum'a TowerUpgrade eklemelisin
             if(modal != null)
             {
-                var data = _towerDB.GetTowerData(_networkData.TowerType);
+                var data = _towerDB.GetTowerData(_sync.TowerType);
 
-                int   totalInvested    = data.GetTotalCost(_networkData.Level);
+                int   totalInvested    = data.GetTotalCost(_sync.Level);
                 float healthPercentage = _health.CurrentHealth / _health.MaxHealth;
                 int   refundAmount     = Mathf.FloorToInt((totalInvested * 0.5f) * healthPercentage);
 
-                var result = await modal.ShowAndAwaitSelectionAsync(data, _networkData.Level, refundAmount, _economyManager, instigator.PlayerTeam);
+                var result = await modal.ShowAndAwaitSelectionAsync(data, _sync.Level, refundAmount, _economyManager, instigator.PlayerTeam);
 
                 var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();
                 if(actionBroadcaster != null)
@@ -320,10 +320,10 @@ namespace TowerSystem
                     switch(result)
                     {
                         case TowerModalAction.Upgrade:
-                            actionBroadcaster.RequestUpgradeTower(_networkData.SocketID);
+                            actionBroadcaster.RequestUpgradeTower(_sync.SocketID);
                             break;
                         case TowerModalAction.Destroy:
-                            actionBroadcaster.RequestDestroyTower(_networkData.SocketID);
+                            actionBroadcaster.RequestDestroyTower(_sync.SocketID);
                             break;
                     }
                 }

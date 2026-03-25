@@ -5,7 +5,7 @@ using Normal.Realtime;
 
 namespace TowerSystem
 {
-    public class TowerNetworkData : RealtimeComponent<TowerModel>, ITeamable
+    public class TowerSync : RealtimeComponent<TowerModel>, ITeamable
     {
         private TowerController _controller;
 

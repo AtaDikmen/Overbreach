@@ -20,7 +20,7 @@ MonoBehaviour:
   Cost: 1000
   Description: Flame Dragon
   Stats:
-    MaxHealth: 1600
+    MaxHealth: 1800
     BaseDamage: 55
     BaseAttackSpeed: 1
     BaseMoveSpeed: 5

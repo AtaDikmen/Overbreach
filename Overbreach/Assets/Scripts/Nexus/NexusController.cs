@@ -13,6 +13,7 @@ using VFX;
 using Cysharp.Threading.Tasks;
 using System.Threading;
 using Core.Data;
+using Models;
 
 namespace Nexus
 {
@@ -23,16 +24,11 @@ namespace Nexus
     [RequireComponent(typeof(CombatBroadcaster))]
     [RequireComponent(typeof(CombatListener))]
     [RequireComponent(typeof(NetworkDependencyInjector))]
-    public class NexusController : MonoBehaviour, ITeamable
+    public class NexusController : RealtimeComponent<NexusModel>, ITeamable
     {
         [Header("Data")]
         [SerializeField] private NexusData nexusData;
         [SerializeField] private Transform firePoint;
-
-        [Header("Visuals")]
-        [SerializeField] private MeshRenderer crystalRenderer;
-        [SerializeField] private Material blueTeamMaterial;
-        [SerializeField] private Material redTeamMaterial;
 
         [Header("Settings")]
         [SerializeField] private LayerMask enemyLayer;
@@ -56,7 +52,7 @@ namespace Nexus
         private readonly Collider[]              _hitResults        = new Collider[20];
         private          CancellationTokenSource _destroyCts;
 
-        public Team Team { get; private set; }
+        public Team Team => model != null ? (Team)model.team : Team.Neutral;
 
         [Inject]
         public void Construct(NetworkVfxManager vfxManager, MatchManager matchManager)
@@ -90,9 +86,16 @@ namespace Nexus
             _destroyCts?.Dispose();
         }
 
+        protected override void OnRealtimeModelReplaced(NexusModel previousModel, NexusModel currentModel)
+        {
+            if(currentModel is { isFreshModel: true })
+                currentModel.team = (uint)Team.Neutral;
+        }
+
         public void InitializeNexus(Team team)
         {
-            Team = team;
+            if(model != null)
+                model.team = (uint)team;
 
             if(nexusData != null)
             {
@@ -100,20 +103,6 @@ namespace Nexus
                 _health.Initialize();
                 _attackRange = nexusData.AttackRange;
             }
-
-            //SetTeamColor(team);
-        }
-
-        private void SetTeamColor(Team team)
-        {
-            if(crystalRenderer == null) return;
-
-            crystalRenderer.material = team switch
-                                       {
-                                           Team.Blue => blueTeamMaterial,
-                                           Team.Red  => redTeamMaterial,
-                                           _         => crystalRenderer.material
-                                       };
         }
 
         private void Update()

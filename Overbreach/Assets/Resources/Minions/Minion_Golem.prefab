@@ -1031,6 +1031,7 @@ MonoBehaviour:
   minionAICore: {fileID: 2025139524856906838}
   attack: 109
   footstep: 106
+  dragonBreathVFX: {fileID: 0}
 --- !u!1 &4633445780408357432
 GameObject:
   m_ObjectHideFlags: 0
@@ -2303,7 +2304,7 @@ GameObject:
   - component: {fileID: 5747683310539292214}
   - component: {fileID: 6313970826595687002}
   m_Layer: 7
-  m_Name: Golem
+  m_Name: Minion_Golem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2510,8 +2511,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74bf17792d7b448f992b7d3c65c4816f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  minionData: {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
   projectilePrefab: {fileID: 0}
   projectileSpawnPoint: {fileID: 0}
+  aoeOriginPoint: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  drawAoEGizmo: 1
 --- !u!114 &5198630884222458082
 MonoBehaviour:
   m_ObjectHideFlags: 0

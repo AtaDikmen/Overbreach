@@ -37,6 +37,9 @@ namespace AI.StateMachine.States
                 SwitchState(_factory.Move());
                 return;
             }
+            
+            if (_ctx.RealtimeView.isOwnedLocallySelf)
+                _ctx.MinionSync.TargetEntityID = targetHealth.EntityID;
 
             float distanceToSurface = GetSolidDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
 
