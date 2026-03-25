@@ -93,9 +93,14 @@ namespace Character
             if(!realtimeView.isOwnedLocallySelf) return;
             if(model.isDead) return;
 
-            float currentArmor = _stats.Armor.Value;
+            float currentArmor = Mathf.Max(_stats.Armor.Value, 0f);
 
-            float finalDamage = Mathf.Max(rawDamage - currentArmor, 0);
+            // Percentage Damage Reduction
+            float damageMultiplier = 100f / (100f + currentArmor);
+
+            // Çarpanı ham hasara uyguluyoruz
+            float finalDamage = rawDamage * damageMultiplier;
+
             model.currentHealth = Mathf.Max(model.currentHealth - finalDamage, 0f);
 
             if(model.currentHealth <= 0 && !model.isDead)
