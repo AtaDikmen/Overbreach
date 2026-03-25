@@ -186,7 +186,7 @@ MonoBehaviour:
   - {fileID: 8319887741678996645}
   - {fileID: 8743137075217835315}
   - {fileID: 6833572457993195173}
-  blueNexusPrefab: {fileID: 7879195880383081423, guid: d8b2cb95bdccb4c478740a61d19befee, type: 3}
+  blueNexusPrefab: {fileID: 7700428134861074244, guid: 6cde9a0f649a63f4da494e6ec6004644, type: 3}
   redNexusPrefab: {fileID: 7879195880383081423, guid: d8b2cb95bdccb4c478740a61d19befee, type: 3}
   blueNexusSpawnPoint: {fileID: 0}
   redNexusSpawnPoint: {fileID: 0}

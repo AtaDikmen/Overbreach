@@ -8,6 +8,7 @@ using VContainer;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
+using UnityEngine.Serialization;
 
 namespace AI
 {
@@ -22,6 +23,9 @@ namespace AI
         [SerializeField] private MinionData rangedMinionData;
         [SerializeField] private MinionData golemData;
         [SerializeField] private MinionData healerData;
+        [FormerlySerializedAs("caraxedData")]
+        [FormerlySerializedAs("dragonData")]
+        [SerializeField] private MinionData caraxesData;
 
         private MinionPool                 _minionPool;
         private Realtime                   _realtime;
@@ -145,6 +149,8 @@ namespace AI
                 return golemData.Cost;
             if(type == MinionType.Healer && healerData != null)
                 return healerData.Cost;
+            if(type == MinionType.Caraxes && caraxesData != null)
+                return caraxesData.Cost;
 
             return 0;
         }
@@ -156,9 +162,10 @@ namespace AI
 
             var dataToSpawn = type switch
                               {
-                                  MinionType.Golem  => golemData,
-                                  MinionType.Healer => healerData,
-                                  _                 => null
+                                  MinionType.Golem   => golemData,
+                                  MinionType.Healer  => healerData,
+                                  MinionType.Caraxes => caraxesData,
+                                  _                  => null
                               };
 
             if(dataToSpawn == null) return;

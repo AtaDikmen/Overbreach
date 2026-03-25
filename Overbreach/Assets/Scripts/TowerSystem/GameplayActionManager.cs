@@ -131,8 +131,6 @@ namespace Core.Systems
 
         private void HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType)
         {
-            if(requestedType != MinionType.Golem && requestedType != MinionType.Healer) return;
-
             var cooldownKey = (playerTeam, requestedType);
 
             if(_specialSpawnCooldowns.TryGetValue(cooldownKey, out float lastSpawnTime))

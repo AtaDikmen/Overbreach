@@ -17,7 +17,7 @@ MonoBehaviour:
   AttackType: 2
   MinionName: Healer Drone
   Icon: {fileID: 21300000, guid: 7581770047f7eff41999218cf72a77f5, type: 3}
-  Cost: 150
+  Cost: 600
   Description: AOE Heal on every 2 seconds
   Stats:
     MaxHealth: 800
@@ -32,4 +32,7 @@ MonoBehaviour:
   HealAmount: 50
   HealCooldown: 2
   HealRadius: 10
+  AoeConeAngle: 45
+  AoeTickRate: 0.5
   RewardGold: 50
+  RewardXP: 15

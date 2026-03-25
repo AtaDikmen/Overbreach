@@ -7,13 +7,15 @@ namespace Enums
         Mage    = 2,
         Golem   = 3,
         Healer = 4,
+        Caraxes = 5,
     }
 
     public enum MinionAttackType
     {
+        None,
         Melee,
         Ranged,
-        None
+        AoE,
     }
 
     public enum MinionCategory

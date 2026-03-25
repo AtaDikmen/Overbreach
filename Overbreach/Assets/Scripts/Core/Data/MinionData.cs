@@ -31,6 +31,12 @@ namespace Core.Data
         public float HealAmount   = 50f;
         public float HealCooldown = 2f;
         public float HealRadius   = 10f;
+        
+        [Header("Dragon AoE Settings (If AttackType is AoE)")]
+        [Tooltip("Ateşin vuracağı alanın açısı (Örn: 45 veya 60 derece)")]
+        public float AoeConeAngle = 45f;
+        [Tooltip("Hasarın saniyede kaç kere uygulanacağı (Örn: 0.5 = yarım saniyede bir vurur)")]
+        public float AoeTickRate = 0.5f;
 
         [Header("Rewards")]
         [Tooltip("Bu minyon öldüğünde takıma kazandıracağı altın miktarı.")]

@@ -28,7 +28,7 @@ namespace AI
     public class MinionAICore : MonoBehaviour
     {
         [Header("AI Settings")]
-        public float WaypointThreshold = 1f;
+        public float WaypointThreshold = 3f;
         public LayerMask TargetLayer;
 
         public RealtimeView      RealtimeView    { get; private set; }

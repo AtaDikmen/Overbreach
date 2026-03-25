@@ -38,7 +38,7 @@ Transform:
   m_GameObject: {fileID: 168884613287732314}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.36, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -262,6 +262,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   projectilePrefab: {fileID: 0}
   projectileSpawnPoint: {fileID: 0}
+  aoeOriginPoint: {fileID: 0}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  drawAoEGizmo: 1
 --- !u!195 &4981962121458239773
 NavMeshAgent:
   m_ObjectHideFlags: 0

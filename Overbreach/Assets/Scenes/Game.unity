@@ -2563,10 +2563,6 @@ PrefabInstance:
       value: GameManager
       objectReference: {fileID: 0}
     - target: {fileID: 3360661064572495610, guid: 9bdcef33aa4e85240a32aff9d2fe0f2b, type: 3}
-      propertyPath: blueNexusPrefab
-      value: 
-      objectReference: {fileID: 7700428134861074244, guid: 6cde9a0f649a63f4da494e6ec6004644, type: 3}
-    - target: {fileID: 3360661064572495610, guid: 9bdcef33aa4e85240a32aff9d2fe0f2b, type: 3}
       propertyPath: redNexusSpawnPoint
       value: 
       objectReference: {fileID: 727510829}

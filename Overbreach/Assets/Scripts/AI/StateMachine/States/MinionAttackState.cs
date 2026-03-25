@@ -55,12 +55,12 @@ namespace AI.StateMachine.States
 
         private float GetSolidDistanceToTarget(Transform me, Transform target)
         {
-            Collider[] colliders = target.GetComponentsInChildren<Collider>();
+            var      colliders     = target.GetComponentsInChildren<Collider>();
             Collider solidCollider = null;
-            
-            foreach (var col in colliders)
+
+            foreach(var col in colliders)
             {
-                if (!col.isTrigger) 
+                if(!col.isTrigger)
                 {
                     solidCollider = col;
                     break;
@@ -73,7 +73,7 @@ namespace AI.StateMachine.States
                 closestPoint.y = me.position.y;
                 return Vector3.Distance(me.position, closestPoint);
             }
-            
+
             return Vector3.Distance(me.position, target.position);
         }
 
@@ -81,6 +81,9 @@ namespace AI.StateMachine.States
         {
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
                 _ctx.Agent.isStopped = false;
+
+            // Ejderha için çok önemli: Saldırıdan çıktığımızda DoT hasar döngüsünü durdur.
+            _ctx.MinionCombat.StopAttack();
         }
 
         public override void CheckSwitchStates()
