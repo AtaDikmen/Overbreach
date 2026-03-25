@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4909634054594065893}
   - component: {fileID: 6832678272474119525}
   - component: {fileID: 6341228356888812115}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Flares
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4861,7 +4861,7 @@ GameObject:
   - component: {fileID: 6146248618523880461}
   - component: {fileID: 2443809276717228526}
   - component: {fileID: 4557468156118235274}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Crystal effect red
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9763,10 +9763,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.33958945
-  m_Height: 1.6126984
+  m_Radius: 0.24570413
+  m_Height: 1.6126994
   m_Direction: 1
-  m_Center: {x: 0.0067596436, y: -0.02073121, z: 0}
+  m_Center: {x: -0.009269476, y: -0.039049864, z: 0}
 --- !u!1 &3970365239118360321
 GameObject:
   m_ObjectHideFlags: 0
@@ -9778,7 +9778,7 @@ GameObject:
   - component: {fileID: 1503615744427064170}
   - component: {fileID: 7578278035068738439}
   - component: {fileID: 5549268564035289798}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Sparks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14618,7 +14618,7 @@ GameObject:
   - component: {fileID: 6384306847578918736}
   - component: {fileID: 8921075909670000937}
   - component: {fileID: 3589654016834692822}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19797,6 +19797,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: WorldCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 3750609128543441407, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 5386692912341790376, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -19880,6 +19884,14 @@ PrefabInstance:
     - target: {fileID: 6943026851089402237, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0.00000047683716
+      objectReference: {fileID: 0}
+    - target: {fileID: 7407668309035038110, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005729625959116438, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

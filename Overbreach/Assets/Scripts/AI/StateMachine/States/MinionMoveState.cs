@@ -14,9 +14,10 @@ namespace AI.StateMachine.States
         private          Vector3 _lastDestination;
         private readonly float   _destinationUpdateThreshold = 0.5f;
 
-        // --- NavMesh Spam Koruması ---
+        // --- NavMesh Spam Koruması & Force Update ---
         private       float _pathUpdateTimer     = 0f;
-        private const float PATH_UPDATE_INTERVAL = 0.25f; // Saniyede maksimum 4 kez rota hesapla
+        private       float _forceUpdateTimer    = 0f;
+        private const float PATH_UPDATE_INTERVAL = 0.25f;
 
         public MinionMoveState(MinionAICore currentContext, MinionStateFactory stateFactory) : base(currentContext, stateFactory)
         {
@@ -25,7 +26,8 @@ namespace AI.StateMachine.States
         public override void EnterState()
         {
             _ctx.MinionSync.SetState(MinionStateEnum.Walking);
-            _pathUpdateTimer = PATH_UPDATE_INTERVAL; // Girer girmez rotayı hesaplaması için
+            _pathUpdateTimer  = PATH_UPDATE_INTERVAL;
+            _forceUpdateTimer = 1.0f;
 
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
             {
@@ -62,7 +64,13 @@ namespace AI.StateMachine.States
                 }
                 else
                 {
-                    MoveTowards(_ctx.CurrentTarget.position);
+                    var moveDest = _currentTargetCollider != null
+                        ? _currentTargetCollider.ClosestPoint(_ctx.transform.position)
+                        : _ctx.CurrentTarget.position;
+
+                    moveDest.y = _ctx.transform.position.y;
+
+                    MoveTowards(moveDest);
                 }
             }
             else
@@ -222,21 +230,26 @@ namespace AI.StateMachine.States
         {
             if(!_ctx.Agent.isActiveAndEnabled || !_ctx.Agent.isOnNavMesh) return;
 
-            _pathUpdateTimer += Time.deltaTime;
+            _pathUpdateTimer  += Time.deltaTime;
+            _forceUpdateTimer += Time.deltaTime;
 
             bool targetMoved  = Vector3.SqrMagnitude(_lastDestination - targetPosition) > (_destinationUpdateThreshold * _destinationUpdateThreshold);
             bool needsNewPath = !_ctx.Agent.hasPath && !_ctx.Agent.pathPending;
 
-            // KRİTİK ÇÖZÜM: Saniyede sadece 4 kez SetDestination çağırılır. Böylece ajan felç olmaz.
-            if((needsNewPath || targetMoved) && _pathUpdateTimer >= PATH_UPDATE_INTERVAL)
+            //Ajanın yolu fiziksel bir engelden dolayı "Kısmi" (Partial) kaldıysa tazelemek şart.
+            bool isPathStale = _ctx.Agent.pathStatus is NavMeshPathStatus.PathPartial or NavMeshPathStatus.PathInvalid;
+
+            // Eğer minyon sıkıştıysa ve yukarıdaki bool'lar sahte pozitif üretiyorsa, her 1 saniyede bir kesin güncelle!
+            bool forceUpdate = _forceUpdateTimer >= 1.0f;
+
+            if((needsNewPath || targetMoved || isPathStale || forceUpdate) && _pathUpdateTimer >= PATH_UPDATE_INTERVAL)
             {
-                _pathUpdateTimer = 0f;
+                _pathUpdateTimer  = 0f;
+                _forceUpdateTimer = 0f;
 
                 Vector3 finalDest = targetPosition;
 
-                // Eğer hedef NavMesh'in dışındaysa (Merkezin veya bir engelin içindeyse)
-                // NavMesh üzerinde o hedefe en yakın dış yüzeyi bul ve oraya yürü!
-                if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 20f, NavMesh.AllAreas))
+                if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 5f, NavMesh.AllAreas))
                 {
                     finalDest = hit.position;
                 }

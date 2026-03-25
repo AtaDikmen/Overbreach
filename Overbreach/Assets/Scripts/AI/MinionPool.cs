@@ -8,6 +8,7 @@ using Enums;
 using Normal.Realtime;
 using Stats;
 using UnityEngine;
+using UnityEngine.AI;
 using VContainer;
 using VContainer.Unity;
 
@@ -101,6 +102,16 @@ namespace AI
             realtimeView.RequestOwnershipOfSelfAndChildren();
 
             minionToSpawn.transform.position = spawnPosition;
+            var agent = minionToSpawn.GetComponent<NavMeshAgent>();
+            if(agent != null)
+            {
+                agent.enabled                    = false;
+                minionToSpawn.transform.position = spawnPosition;
+                agent.enabled                    = true;
+                agent.Warp(spawnPosition);
+            }
+            else
+                minionToSpawn.transform.position = spawnPosition;
 
             var syncComp = minionToSpawn.GetComponent<MinionSync>();
             syncComp?.SetupSpawnData(team, lane, data.Stats.MaxHealth, MinionStateEnum.Walking);

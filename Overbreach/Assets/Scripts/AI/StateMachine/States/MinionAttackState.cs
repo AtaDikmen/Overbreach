@@ -18,6 +18,7 @@ namespace AI.StateMachine.States
             {
                 _ctx.Agent.isStopped = true;
                 _ctx.Agent.velocity  = Vector3.zero;
+                _ctx.Agent.ResetPath();
             }
         }
 
@@ -82,7 +83,6 @@ namespace AI.StateMachine.States
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
                 _ctx.Agent.isStopped = false;
 
-            // Ejderha için çok önemli: Saldırıdan çıktığımızda DoT hasar döngüsünü durdur.
             _ctx.MinionCombat.StopAttack();
         }
 

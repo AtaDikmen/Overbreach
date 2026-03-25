@@ -162,11 +162,15 @@ namespace AI
             col.enabled = true;
 
             Agent.enabled = true;
+
+            if(Agent.isActiveAndEnabled && Agent.isOnNavMesh)
+            {
+                Agent.ResetPath();
+                Agent.isStopped = false;
+            }
+
             if(Stats.IsInitialized)
                 Agent.speed = Stats.MoveSpeed.Value;
-
-            if(Agent.isOnNavMesh)
-                Agent.isStopped = false;
 
             SwitchState(MinionCombat.MinionType == MinionType.Healer ? _states.Healer() : _states.Move());
         }
