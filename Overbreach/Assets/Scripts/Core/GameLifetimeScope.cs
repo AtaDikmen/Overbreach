@@ -8,6 +8,7 @@ using Inputs;
 using Interfaces;
 using Normal.Realtime;
 using UI;
+using UI.Controllers;
 using UI.Modals;
 using UI.Pages;
 using UnityEngine;
@@ -39,6 +40,7 @@ namespace Core
         [SerializeField] private PlayerHUDPage       playerHUDPage;
         [SerializeField] private EndGamePage         endGamePage;
         [SerializeField] private TowerSelectionModal towerSelectionModal;
+        [SerializeField] private SettingsPage        settingsPage;
 
         [Header("Database References")]
         [SerializeField] private TowerDB towerDB;
@@ -76,11 +78,15 @@ namespace Core
             builder.RegisterComponent(narratorManager);
             builder.RegisterComponent(notificationManager);
 
+            //UI Settings Controller
+            builder.RegisterEntryPoint<GameSceneSettingsController>();
+
             // --- UI ---
             builder.RegisterComponent(uiManager);
             builder.RegisterComponent(playerHUDPage);
             builder.RegisterComponent(endGamePage);
             builder.RegisterComponent(towerSelectionModal);
+            builder.RegisterComponent(settingsPage);
 
             // --- Database ---
             builder.RegisterInstance(towerDB);

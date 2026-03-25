@@ -15,6 +15,7 @@ namespace UI.Pages
         private UIManager        _uiManager;
 
         private Button _btnBack;
+        private Button _btnDefaults;
 
         private Button _btnTabAudio;
         private Button _btnTabGraphics;
@@ -50,7 +51,8 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _btnBack = root.Q<Button>("Btn_Back");
+            _btnBack     = root.Q<Button>("Btn_Back");
+            _btnDefaults = root.Q<Button>("Btn_SetToDefault");
 
             _btnTabAudio    = root.Q<Button>("Btn_TabAudio");
             _btnTabGraphics = root.Q<Button>("Btn_TabGraphics");
@@ -103,6 +105,7 @@ namespace UI.Pages
             if(_btnTabAudio != null) _btnTabAudio.clicked       += () => SwitchTab(_conAudio, _imgAudioSelected);
             if(_btnTabGraphics != null) _btnTabGraphics.clicked += () => SwitchTab(_conGraphics, _imgGraphicsSelected);
             if(_btnTabControls != null) _btnTabControls.clicked += () => SwitchTab(_conControls, _imgControlsSelected);
+            if(_btnDefaults != null) _btnDefaults.clicked       += SetToDefaults;
 
             RegisterSlider(_sldMaster, "MasterVol");
             RegisterSlider(_sldSFX, "SFXVol");
@@ -136,17 +139,16 @@ namespace UI.Pages
             // Aynı sekmeye tekrar basılmışsa işlemi durdur
             if(targetContainer == null || _currentActiveContainer == targetContainer) return;
 
-            // --- İNDİKATÖR GÖRSELLERİNİ GÜNCELLE ---
             if(_currentActiveIndicator != null)
-                _currentActiveIndicator.style.display = DisplayStyle.None; // Eski olanı gizle
+                _currentActiveIndicator.style.display = DisplayStyle.None;
 
             _currentActiveIndicator = targetIndicator;
 
             if(_currentActiveIndicator != null)
-                _currentActiveIndicator.style.display = DisplayStyle.Flex; // Yeni olanı göster
+                _currentActiveIndicator.style.display = DisplayStyle.Flex;
 
 
-            // --- İÇERİKLERİ DEĞİŞTİR (FADE İLE) ---
+            // --- İÇERİKLERİ DEĞİŞTİR ---
             var previousContainer = _currentActiveContainer;
             _currentActiveContainer = targetContainer;
 
@@ -174,6 +176,29 @@ namespace UI.Pages
             if(_sldAmbience != null) _sldAmbience.value   = PlayerPrefs.GetFloat("AmbienceVol", 1f);
             if(_sldVoiceChat != null) _sldVoiceChat.value = PlayerPrefs.GetFloat("VoiceChatVol", 1f);
             if(_sldNarrator != null) _sldNarrator.value   = PlayerPrefs.GetFloat("NarratorVol", 1f);
+        }
+
+        private void SetToDefaults()
+        {
+            const float defaultVol = 0.5f;
+
+            ApplyDefaultValue(_sldMaster, "MasterVol", defaultVol);
+            ApplyDefaultValue(_sldSFX, "SFXVol", defaultVol);
+            ApplyDefaultValue(_sldUI, "UIVol", defaultVol);
+            ApplyDefaultValue(_sldMusic, "MusicVol", defaultVol);
+            ApplyDefaultValue(_sldAmbience, "AmbienceVol", defaultVol);
+            ApplyDefaultValue(_sldVoiceChat, "VoiceChatVol", defaultVol);
+            ApplyDefaultValue(_sldNarrator, "NarratorVol", defaultVol);
+
+            PlayerPrefs.Save();
+        }
+
+        private void ApplyDefaultValue(Slider slider, string prefKey, float value)
+        {
+            if(slider == null) return;
+            slider.value = value;
+            PlayerPrefs.SetFloat(prefKey, value);
+            _audioManager?.SetGroupVolume(prefKey, value);
         }
 
         private void OnDestroy()

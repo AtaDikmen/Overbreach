@@ -16,6 +16,7 @@ namespace Inputs
         public event Action<bool>    OnSecondaryAttack;
         public event Action<bool>    OnUltimate;
         public event Action          OnMobilitySkill;
+        public event Action          OnEscape;
 
         public InputManager()
         {
@@ -41,9 +42,11 @@ namespace Inputs
             _inputActions.Player.Ultimate.canceled  += _ => OnUltimate?.Invoke(false);
 
             _inputActions.Player.MobilitySkill.performed += _ => OnMobilitySkill?.Invoke();
-            
+
             _inputActions.Player.Interact.performed += _ => OnInteract?.Invoke(true);
             _inputActions.Player.Interact.canceled  += _ => OnInteract?.Invoke(false);
+
+            _inputActions.Player.Escape.performed += _ => OnEscape?.Invoke();
         }
 
         public Vector2 GetLookDelta() => _inputActions.Player.Look.ReadValue<Vector2>();
