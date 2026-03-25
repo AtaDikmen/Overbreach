@@ -68,7 +68,6 @@ namespace Core.Managers
             switch(type)
             {
                 case NotificationType.TowerDestroyed:
-                    // Rakip kuleyi yıktıysak sevinç, bizim kulemiz yıkıldıysa uyarı
                     // SoundType towerSound = (actionTeam == myTeam) ? SoundType.Narrator_OnTowerBuild : SoundType.Narrator_OnDeath; // Uygun sesleri buraya bağlayabilirsin
                     // _narrator.QueueAnnouncement(towerSound);
                     break;

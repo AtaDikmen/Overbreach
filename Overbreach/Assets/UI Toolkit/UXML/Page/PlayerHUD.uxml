@@ -38,6 +38,6 @@
                 <ui:Label text="Shift" name="Txt_KeyBind" style="color: rgb(255, 255, 255); position: absolute; bottom: 2px; right: 5px; font-size: 12px;" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="Img_Crosshair" style="flex-grow: 1; position: absolute; width: 50px; height: 50px; align-self: center; align-items: center; justify-content: center; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/white/btn_target_1.png?fileID=2800000&amp;guid=60bb76c6efeb6f94baaec4e46e383184&amp;type=3#btn_target_1&quot;);" />
+        <ui:VisualElement name="Img_Crosshair" style="flex-grow: 1; position: absolute; width: 20px; height: 20px; align-self: center; align-items: center; justify-content: center; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/white/btn_target_1.png?fileID=2800000&amp;guid=60bb76c6efeb6f94baaec4e46e383184&amp;type=3#btn_target_1&quot;);" />
     </ui:VisualElement>
 </ui:UXML>
