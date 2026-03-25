@@ -19,12 +19,16 @@ namespace Core
         [SerializeField] private MainMenuPage    mainMenuPage;
         [SerializeField] private LobbyPage       lobbyPage;
         [SerializeField] private SettingsPage    settingsPage;
-        [SerializeField] private ConfirmModal    confirmModal;
+
+        [Header("Modal References")]
+        [SerializeField] private ConfirmModal confirmModal;
+        [SerializeField] private VersionCheckModal versionCheckModal;
 
         protected override void Configure(IContainerBuilder builder)
         {
             // --- Services ---
             builder.Register<PlayFabAuthService>(Lifetime.Singleton);
+            builder.Register<PlayFabTitleDataService>(Lifetime.Singleton);
 
             var realtime     = GetPersistentInstance<Realtime>();
             var lobbyManager = GetPersistentInstance<LobbyManager>();
@@ -41,9 +45,12 @@ namespace Core
             builder.RegisterComponent(uiManager);
             builder.RegisterComponent(mainMenuManager);
             builder.RegisterComponent(mainMenuPage);
-            builder.RegisterComponent(confirmModal);
             builder.RegisterComponent(lobbyPage);
             builder.RegisterComponent(settingsPage);
+
+            // --- Modal Component'leri ---
+            builder.RegisterComponent(confirmModal);
+            builder.RegisterComponent(versionCheckModal);
         }
 
         /// <summary>

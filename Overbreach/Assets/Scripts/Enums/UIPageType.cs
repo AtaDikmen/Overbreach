@@ -18,6 +18,7 @@ namespace Enums
         WarLord,
         Quit,
         ConnectRoom,
+        VersionCheck,
     }
 
     public enum UIPopUpType
