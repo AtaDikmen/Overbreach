@@ -1,3 +1,4 @@
+using Audio;
 using Enums;
 using Services.Localization;
 using UnityEngine;
@@ -14,7 +15,9 @@ namespace UI
         public abstract UIPageType PageType { get; }
 
         protected ILocalizationService LocalizationService;
-        private   VisualElement        _cachedRoot;
+        protected AudioPoolManager     AudioPool;
+
+        private VisualElement _cachedRoot;
 
         private VisualElement RootContainer
         {
@@ -28,9 +31,10 @@ namespace UI
         }
 
         [Inject]
-        public void Construct(ILocalizationService localizationService)
+        public void Construct(ILocalizationService localizationService, AudioPoolManager audioPool)
         {
             LocalizationService = localizationService;
+            AudioPool           = audioPool;
         }
 
         protected virtual void Start()
@@ -40,12 +44,28 @@ namespace UI
                 LocalizationService.OnLanguageChanged += HandleLanguageChanged;
                 TranslateUIAsync().Forget();
             }
+
+            //Tüm dökümanı dinliyoruz
+            if(uiDocument != null && uiDocument.rootVisualElement != null)
+            {
+                // ClickEvent sayfa içindeki HERHANGİ bir elemana tıklandığında tetiklenir
+                uiDocument.rootVisualElement.RegisterCallback<ClickEvent>(OnAnyButtonClicked);
+            }
         }
 
         protected virtual void OnDestroy()
         {
             if(LocalizationService != null)
                 LocalizationService.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void OnAnyButtonClicked(ClickEvent evt)
+        {
+            if(evt.target is Button)
+            {
+                if(AudioPool != null)
+                    AudioPool.PlayLocalSound(SoundType.UI_Click, Vector3.zero);
+            }
         }
 
         public virtual void Show()

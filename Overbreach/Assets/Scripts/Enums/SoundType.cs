@@ -17,14 +17,14 @@ namespace Enums
         Sfx_Golem_Attack    = 109,
 
         // --- UI (200 - 299) ---
-        Ui_Click       = 200,
-        Ui_BtnCancel   = 201,
-        Ui_BtnConfirm  = 202,
-        Ui_Page_Open   = 203,
-        Ui_Page_Close  = 204,
-        Ui_Modal_Open  = 205,
-        Ui_Modal_Close = 206,
-        Ui_CardSelect  = 207,
+        UI_Click       = 200,
+        UI_BtnCancel   = 201,
+        UI_BtnConfirm  = 202,
+        UI_Page_Open   = 203,
+        UI_Page_Close  = 204,
+        UI_Modal_Open  = 205,
+        UI_Modal_Close = 206,
+        UI_CardSelect  = 207,
 
         // --- Music & Ambience (300 - 399) ---
         Music_MainMenu  = 300,

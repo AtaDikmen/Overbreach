@@ -1,3 +1,4 @@
+using Audio;
 using Character;
 using Character.Combat;
 using Character.Combat.Projectile;
@@ -49,6 +50,7 @@ namespace TowerSystem
         private TowerSync                  _sync;
         private EconomyManager             _economyManager;
         private NetworkNotificationManager _notificationManager;
+        private NetworkAudioManager        _networkAudio;
 
         // --- State ---
         private Team        _myTeam;
@@ -62,13 +64,14 @@ namespace TowerSystem
         private readonly Collider[] _hitResults        = new Collider[20];
 
         [Inject]
-        public void Construct(NetworkVfxManager vfxManager, TowerDB towerDB, UIManager uiManager, EconomyManager economyManager, NetworkNotificationManager notificationManager)
+        public void Construct(NetworkVfxManager vfxManager, TowerDB towerDB, UIManager uiManager, EconomyManager economyManager, NetworkNotificationManager notificationManager, NetworkAudioManager audioManager)
         {
             _vfxManager          = vfxManager;
             _towerDB             = towerDB;
             _uiManager           = uiManager;
             _economyManager      = economyManager;
             _notificationManager = notificationManager;
+            _networkAudio        = audioManager;
         }
 
         public void SetSocket(TowerSocket socket)
@@ -251,6 +254,7 @@ namespace TowerSystem
         private void HandleTowerDeath()
         {
             if(!_realtimeView.isOwnedLocallySelf) return;
+            _networkAudio.BroadcastPlaySound(SoundType.Sfx_Tower_Destroy, gameObject.transform.position);
 
             Debug.Log($"<color=red>[Tower Destroyed]</color> {_myTeam} takımının kulesi yıkıldı!");
 
@@ -267,6 +271,7 @@ namespace TowerSystem
         public void DemolishTower()
         {
             if(!_realtimeView.isOwnedLocallySelf) return;
+            _networkAudio.BroadcastPlaySound(SoundType.Sfx_Tower_Destroy, gameObject.transform.position);
 
             Debug.Log($"<color=yellow>[Tower Demolished]</color> {_myTeam} takımının kulesi oyuncu tarafından yıkıldı!");
 

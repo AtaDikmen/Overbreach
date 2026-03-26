@@ -138,8 +138,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866baadf10244d5aa01b13d82af440ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 20
-  lifeTime: 5
+  speed: 40
+  lifeTime: 2
   castVfxType: 0
   impactVfxType: 0
   attachedStatusVfxType: 300

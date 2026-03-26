@@ -25036,14 +25036,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81dbcb3c7c5642be9400bcadeeabaae8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 20
-  lifeTime: 5
+  speed: 40
+  lifeTime: 2
   castVfxType: 101
   impactVfxType: 0
   attachedStatusVfxType: 0
   damageType: 0
-  maxBounces: 3
-  bounceRadius: 10
+  maxBounces: 5
+  bounceRadius: 12
   enemyLayer:
     serializedVersion: 2
     m_Bits: 392

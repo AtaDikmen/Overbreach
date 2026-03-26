@@ -23,10 +23,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 2efec82b0e9ca284f94b6c8a37892dac, type: 3}
     MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
     IsLoop: 0
-    RandomizePitch: 0
-    PitchRange: {x: 0, y: 0}
+    RandomizePitch: 1
+    PitchRange: {x: 0.9, y: 1.1}
     RandomizeVolume: 1
-    VolumeRange: {x: 0.5, y: 0.8}
+    VolumeRange: {x: 0.5, y: 0.7}
     Is3D: 1
     MinDistance: 0
     MaxDistance: 50
@@ -36,9 +36,9 @@ MonoBehaviour:
     MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
     IsLoop: 0
     RandomizePitch: 1
-    PitchRange: {x: 0.9, y: 1}
+    PitchRange: {x: 0.9, y: 1.1}
     RandomizeVolume: 1
-    VolumeRange: {x: 0.18, y: 0.33}
+    VolumeRange: {x: 0.7, y: 0.9}
     Is3D: 1
     MinDistance: 0
     MaxDistance: 60
@@ -192,8 +192,8 @@ MonoBehaviour:
     IsLoop: 0
     RandomizePitch: 0
     PitchRange: {x: 0, y: 0}
-    RandomizeVolume: 0
-    VolumeRange: {x: 0.1, y: 0.1}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.7, y: 1}
     Is3D: 1
     MinDistance: 0
     MaxDistance: 50
@@ -204,10 +204,34 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b8b16e02bae8f2a47acc47944455bdad, type: 3}
     MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
     IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.9, y: 1.1}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.7, y: 0.9}
+    Is3D: 1
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 102
+    Clips:
+    - {fileID: 8300000, guid: a405747cd34a2024088c9ca0d2092cc2, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
     RandomizePitch: 0
     PitchRange: {x: 0, y: 0}
-    RandomizeVolume: 0
-    VolumeRange: {x: 0.1, y: 0.1}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.4, y: 0.5}
     Is3D: 1
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 200
+    Clips:
+    - {fileID: 8300000, guid: e001cd3c6a2232741aeaca1a82e5da4d, type: 3}
+    MixerGroup: {fileID: 6567828323873900073, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.95, y: 1}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.7, y: 0.9}
+    Is3D: 0
     MinDistance: 0
     MaxDistance: 50

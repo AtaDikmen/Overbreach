@@ -81,8 +81,6 @@ namespace UI.Modals
         // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
-            Debug.Log(_lblDamage != null ? "Damage label is NOT NULL" : "Damage label is NULL");
-
             _lblHealth.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "MaxHealth");
             _lblDamage.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Damage");
             _lblAttackSpeed.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "AttackSpeed");
