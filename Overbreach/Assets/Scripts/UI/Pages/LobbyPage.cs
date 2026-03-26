@@ -20,9 +20,17 @@ namespace UI.Pages
         private VisualElement _blueTeamList;
         private VisualElement _redTeamList;
         private VisualElement _neutralList;
-        private Button        _startGameBtn;
-        private Button        _readyBtn;
-        private Button        _btnBack;
+
+        private Button _btnBlueTeam;
+        private Button _btnRedTeam;
+
+        private Button _btnWarrior;
+        private Button _btnArcher;
+        private Button _btnMage;
+
+        private Button _startGameBtn;
+        private Button _readyBtn;
+        private Button _btnBack;
 
         private LobbyManager _lobbyManager;
         private MatchManager _matchManager;
@@ -50,21 +58,45 @@ namespace UI.Pages
             _readyBtn      = root.Q<Button>("Btn_ToggleReady");
             _btnBack       = root.Q<Button>("Btn_Back");
 
-            root.Q<Button>("Btn_SelectBlue")?.RegisterCallback<ClickEvent>(ev => SelectBlueTeam());
-            root.Q<Button>("Btn_SelectRed")?.RegisterCallback<ClickEvent>(ev => SelectRedTeam());
-            root.Q<Button>("Btn_SelectWarrior")?.RegisterCallback<ClickEvent>(ev => SelectWarrior());
-            root.Q<Button>("Btn_SelectArcher")?.RegisterCallback<ClickEvent>(ev => SelectArcher());
-            root.Q<Button>("Btn_SelectMage")?.RegisterCallback<ClickEvent>(ev => SelectMage());
+            _btnBlueTeam = root.Q<Button>("Btn_SelectBlue");
+            _btnRedTeam  = root.Q<Button>("Btn_SelectRed");
+            _btnWarrior  = root.Q<Button>("Btn_SelectWarrior");
+            _btnArcher   = root.Q<Button>("Btn_SelectArcher");
+            _btnMage     = root.Q<Button>("Btn_SelectMage");
 
             if(_startGameBtn != null) _startGameBtn.clicked += StartGame;
             if(_readyBtn != null) _readyBtn.clicked         += ToggleReady;
             if(_btnBack != null) _btnBack.clicked           += OnBackClicked;
 
+            if(_btnBlueTeam != null) _btnBlueTeam.clicked += SelectBlueTeam;
+            if(_btnRedTeam != null) _btnRedTeam.clicked   += SelectRedTeam;
+            if(_btnWarrior != null) _btnWarrior.clicked   += SelectWarrior;
+            if(_btnArcher != null) _btnArcher.clicked     += SelectArcher;
+            if(_btnMage != null) _btnMage.clicked         += SelectMage;
+
             base.Hide();
         }
 
-        private void OnEnable()
+        // --- Lokalization ---
+        protected override async UniTaskVoid TranslateUIAsync()
         {
+            _startGameBtn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "StartGame");
+            _readyBtn.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Ready");
+            _btnBack.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
+
+            string blueTeam = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "BlueTeam");
+            _btnBlueTeam.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: blueTeam);
+            string redTeam = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "RedTeam");
+            _btnRedTeam.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: redTeam);
+
+            _btnWarrior.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Warrior");
+            _btnArcher.text  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Archer");
+            _btnMage.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Mage");
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
             if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated += RefreshUI;
         }
 

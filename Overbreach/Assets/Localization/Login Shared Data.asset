@@ -83,6 +83,10 @@ MonoBehaviour:
     m_Key: Password
     m_Metadata:
       m_Items: []
+  - m_Id: 49186555289600
+    m_Key: Username
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

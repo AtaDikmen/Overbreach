@@ -26,22 +26,38 @@ namespace UI.PopUps
             var root = uiDocument.rootVisualElement;
             _container = root.Q<VisualElement>("Con_Notification");
 
-            Show();
+            // Base Show()'u çağırmıyoruz, çünkü notificationlar tetiklendikçe çalışır.
         }
 
         public void TriggerNotification(NotificationType type, Team team)
         {
             if(_container == null || notificationTemplate == null) return;
 
-            VisualElement notificationItem = GetFromPool();
-            SetupNotificationItem(notificationItem, type, team);
-
-            _container.Add(notificationItem);
-
-            AnimateNotificationAsync(notificationItem).Forget();
+            // Çeviri ve animasyon işlemini fire-and-forget UniTaskVoid ile başlatıyoruz
+            ProcessAndShowNotificationAsync(type, team).Forget();
         }
 
-        private void SetupNotificationItem(VisualElement item, NotificationType type, Team team)
+        private async UniTaskVoid ProcessAndShowNotificationAsync(NotificationType type, Team team)
+        {
+            VisualElement notificationItem = GetFromPool();
+
+            // 1. Önce lokalizasyon metinlerini asenkron çöz
+            string teamKey  = team == Team.Red ? "team_red" : "team_blue";
+            string teamName = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, teamKey);
+
+            // Unity Localization Smart String ile {0} parametresine takım adını yolluyoruz.
+            // Örn: "{0} sahaya Golem çağırdı!" -> "Kırmızı Takım sahaya Golem çağırdı!"
+            string localizedMessage = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Notification, type.ToString(), TextCase.AsIs, teamName);
+
+            // 2. UI'ı Hazırla
+            SetupNotificationItem(notificationItem, localizedMessage, team);
+            _container.Add(notificationItem);
+
+            // 3. Animasyonu Oynat
+            await AnimateNotificationAsync(notificationItem);
+        }
+
+        private void SetupNotificationItem(VisualElement item, string message, Team team)
         {
             item.RemoveFromClassList("notification-red");
             item.RemoveFromClassList("notification-blue");
@@ -52,23 +68,11 @@ namespace UI.PopUps
             var label = item.Q<Label>("Txt_Message");
             if(label != null)
             {
-                label.text = GetNotificationText(type, team);
+                label.text = message;
             }
         }
 
-        private string GetNotificationText(NotificationType type, Team team)
-        {
-            string teamName = team == Team.Red ? "Kırmızı Takım" : "Mavi Takım";
-            return type switch
-                   {
-                       NotificationType.TowerDestroyed   => $"{teamName}'ın bir kulesi yıkıldı!",
-                       NotificationType.GolemSpawned     => $"{teamName} sahaya Golem çağırdı!",
-                       NotificationType.ResourceCaptured => $"{teamName} kaynak noktasını ele geçirdi!",
-                       _                                 => $"{teamName} bir eylem gerçekleştirdi!"
-                   };
-        }
-
-        private async UniTaskVoid AnimateNotificationAsync(VisualElement item)
+        private async UniTask AnimateNotificationAsync(VisualElement item)
         {
             item.style.scale     = new StyleScale(new Scale(Vector3.zero));
             item.style.opacity   = 0f;

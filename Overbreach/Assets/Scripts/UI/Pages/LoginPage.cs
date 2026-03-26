@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using Enums;
 using UnityEngine.UIElements;
 
@@ -24,6 +25,8 @@ namespace UI.Pages
 
         private Label _txtError;
 
+        private bool _isRegisteringMode;
+
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
@@ -48,6 +51,18 @@ namespace UI.Pages
             base.Hide();
         }
 
+        // --- Lokalization ---
+        protected override async UniTaskVoid TranslateUIAsync()
+        {
+            EmailInput.label    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Email");
+            PasswordInput.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Password");
+            UserNameInput.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Username");
+            BtnSubmitName.text  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Submit");
+            BtnLogin.text       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Login");
+            BtnSignUp.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "SignUp");
+            UpdateToggleModeTextAsync().Forget();
+        }
+
         public void SetError(string message)
         {
             if(_txtError == null) return;
@@ -57,10 +72,21 @@ namespace UI.Pages
 
         public void ToggleRegisterMode(bool isRegistering)
         {
+            _isRegisteringMode = isRegistering;
+
             SetError("");
             BtnLogin.style.display  = isRegistering ? DisplayStyle.None : DisplayStyle.Flex;
             BtnSignUp.style.display = isRegistering ? DisplayStyle.Flex : DisplayStyle.None;
-            BtnToggleMode.text      = isRegistering ? "Zaten hesabın var mı? Giriş Yap" : "Hesabın yok mu? Kayıt Ol";
+
+            UpdateToggleModeTextAsync().Forget();
+        }
+
+        private async UniTaskVoid UpdateToggleModeTextAsync()
+        {
+            if(BtnToggleMode == null) return;
+
+            string key = _isRegisteringMode ? "Have_Account" : "No_Account";
+            BtnToggleMode.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, key);
         }
 
         public void ShowAuthPanel()

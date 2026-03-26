@@ -1,4 +1,5 @@
 using Audio;
+using Cysharp.Threading.Tasks;
 using Enums;
 using PrimeTween;
 using UnityEngine;
@@ -14,8 +15,10 @@ namespace UI.Pages
         private AudioPoolManager _audioManager;
         private UIManager        _uiManager;
 
+        private Label _lblSettings;
+
         private Button _btnBack;
-        private Button _btnDefaults;
+        private Button _btnReset;
 
         private Button _btnTabAudio;
         private Button _btnTabGraphics;
@@ -51,8 +54,10 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _btnBack     = root.Q<Button>("Btn_Back");
-            _btnDefaults = root.Q<Button>("Btn_SetToDefault");
+            _lblSettings = root.Q<Label>("Txt_Settings");
+
+            _btnBack  = root.Q<Button>("Btn_Back");
+            _btnReset = root.Q<Button>("Btn_SetToDefault");
 
             _btnTabAudio    = root.Q<Button>("Btn_TabAudio");
             _btnTabGraphics = root.Q<Button>("Btn_TabGraphics");
@@ -97,6 +102,27 @@ namespace UI.Pages
             base.Hide();
         }
 
+        // --- Lokalization ---
+        protected override async UniTaskVoid TranslateUIAsync()
+        {
+            _lblSettings.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Settings");
+
+            _btnBack.text  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
+            _btnReset.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Reset");
+
+            _btnTabAudio.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Audio");
+            _btnTabGraphics.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Graphics");
+            _btnTabControls.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Controls");
+
+            _sldMaster.label    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Master");
+            _sldSFX.label       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_SFX");
+            _sldUI.label        = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_UI");
+            _sldMusic.label     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Music");
+            _sldAmbience.label  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Ambience");
+            _sldNarrator.label  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Narrator");
+            _sldVoiceChat.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_VoiceChat");
+        }
+
         private void RegisterCallbacks()
         {
             if(_btnBack != null) _btnBack.clicked += OnBackClicked;
@@ -105,7 +131,7 @@ namespace UI.Pages
             if(_btnTabAudio != null) _btnTabAudio.clicked       += () => SwitchTab(_conAudio, _imgAudioSelected);
             if(_btnTabGraphics != null) _btnTabGraphics.clicked += () => SwitchTab(_conGraphics, _imgGraphicsSelected);
             if(_btnTabControls != null) _btnTabControls.clicked += () => SwitchTab(_conControls, _imgControlsSelected);
-            if(_btnDefaults != null) _btnDefaults.clicked       += SetToDefaults;
+            if(_btnReset != null) _btnReset.clicked             += SetToReset;
 
             RegisterSlider(_sldMaster, "MasterVol");
             RegisterSlider(_sldSFX, "SFXVol");
@@ -178,7 +204,7 @@ namespace UI.Pages
             if(_sldNarrator != null) _sldNarrator.value   = PlayerPrefs.GetFloat("NarratorVol", 1f);
         }
 
-        private void SetToDefaults()
+        private void SetToReset()
         {
             const float defaultVol = 0.5f;
 

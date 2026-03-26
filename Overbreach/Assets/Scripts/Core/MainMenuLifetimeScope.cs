@@ -1,6 +1,7 @@
 using Audio;
 using Core.Managers;
 using Normal.Realtime;
+using Services.Localization;
 using Services.PlayFab;
 using UI;
 using UI.Modals;
@@ -22,6 +23,8 @@ namespace Core
 
         [Header("Modal References")]
         [SerializeField] private ConfirmModal confirmModal;
+        [SerializeField] private ConnectModal      connectModal;
+        [SerializeField] private QuitModal         quitModal;
         [SerializeField] private VersionCheckModal versionCheckModal;
 
         protected override void Configure(IContainerBuilder builder)
@@ -29,6 +32,7 @@ namespace Core
             // --- Services ---
             builder.Register<PlayFabAuthService>(Lifetime.Singleton);
             builder.Register<PlayFabTitleDataService>(Lifetime.Singleton);
+            builder.Register<UnityLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
 
             var realtime     = GetPersistentInstance<Realtime>();
             var lobbyManager = GetPersistentInstance<LobbyManager>();
@@ -50,6 +54,8 @@ namespace Core
 
             // --- Modal Component'leri ---
             builder.RegisterComponent(confirmModal);
+            builder.RegisterComponent(connectModal);
+            builder.RegisterComponent(quitModal);
             builder.RegisterComponent(versionCheckModal);
         }
 

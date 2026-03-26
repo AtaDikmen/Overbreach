@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Enums;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UI.Modals
@@ -8,9 +9,10 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.ConnectRoom;
 
+        private Label     _title;
         private TextField _roomNameInput;
         private Toggle    _offlineModeToggle;
-        private Button    _btnConfirm;
+        private Button    _btnConnect;
         private Button    _btnCancel;
 
         private UniTaskCompletionSource<(bool isConfirmed, string roomId, bool isOffline)> _tcs;
@@ -19,12 +21,13 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
+            _title             = root.Q<Label>("Lbl_Title");
             _roomNameInput     = root.Q<TextField>("Input_RoomID");
             _offlineModeToggle = root.Q<Toggle>("Toggle_OfflineMode");
-            _btnConfirm        = root.Q<Button>("Btn_Connect");
+            _btnConnect        = root.Q<Button>("Btn_Connect");
             _btnCancel         = root.Q<Button>("Btn_Cancel");
 
-            _btnConfirm.clicked += OnConfirmClicked;
+            _btnConnect.clicked += OnConnectClicked;
             _btnCancel.clicked  += OnCancelClicked;
 
             base.Hide();
@@ -32,8 +35,18 @@ namespace UI.Modals
 
         private void OnDestroy()
         {
-            _btnConfirm.clicked -= OnConfirmClicked;
+            _btnConnect.clicked -= OnConnectClicked;
             _btnCancel.clicked  -= OnCancelClicked;
+        }
+
+        // --- Lokalization ---
+        protected override async UniTaskVoid TranslateUIAsync()
+        {
+            _title.text              = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ConnectToRoom");
+            _btnCancel.text          = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
+            _roomNameInput.label     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "RoomID");
+            _offlineModeToggle.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "OfflineTest");
+            _btnConnect.text         = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Connect");
         }
 
         public async UniTask<(bool isConfirmed, string roomId, bool isOffline)> ShowAsync()
@@ -47,7 +60,7 @@ namespace UI.Modals
             return await _tcs.Task;
         }
 
-        private void OnConfirmClicked()
+        private void OnConnectClicked()
         {
             string roomId    = _roomNameInput?.value ?? "";
             bool   isOffline = _offlineModeToggle?.value ?? false;

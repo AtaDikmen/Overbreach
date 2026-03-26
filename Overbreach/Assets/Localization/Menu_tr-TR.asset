@@ -47,23 +47,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433987
-    m_Localized: Ana Ses?
+    m_Localized: Genel Ses
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433988
-    m_Localized: SFX?
+    m_Localized: Ses Efektleri
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433989
-    m_Localized: UI?
+    m_Localized: "Aray\xFCz Sesleri"
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433990
-    m_Localized: "M\xFCzik Sesi?"
+    m_Localized: "M\xFCzik"
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433991
-    m_Localized: Ambiyans?
+    m_Localized: Ortam Sesleri
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433992

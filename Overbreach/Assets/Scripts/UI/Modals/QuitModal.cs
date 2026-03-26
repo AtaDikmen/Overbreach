@@ -15,10 +15,10 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.Quit;
 
-        private Label         _titleLabel;
-        private Button        _btnQuitGame;
-        private Button        _btnQuitAccount;
-        private Button        _btnCancel;
+        private Label  _titleLabel;
+        private Button _btnQuitGame;
+        private Button _btnQuitAccount;
+        private Button _btnCancel;
 
         private UniTaskCompletionSource<QuitAction> _tcs;
 
@@ -37,6 +37,15 @@ namespace UI.Modals
             _btnCancel.clicked      += () => ResolveAction(QuitAction.Cancel);
 
             base.Hide();
+        }
+
+        // --- Lokalization ---
+        protected override async UniTaskVoid TranslateUIAsync()
+        {
+            _titleLabel.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit");
+            _btnQuitGame.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit_Game");
+            _btnQuitAccount.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit_Account");
+            _btnCancel.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
         }
 
         public async UniTask<QuitAction> ShowAsync()

@@ -40868,6 +40868,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2103242261}
     - target: {fileID: 2238591992055381436, guid: 55a507432b7730b4bbaea00972cad1d4, type: 3}
+      propertyPath: quitModal
+      value: 
+      objectReference: {fileID: 743463356}
+    - target: {fileID: 2238591992055381436, guid: 55a507432b7730b4bbaea00972cad1d4, type: 3}
       propertyPath: uiManager
       value: 
       objectReference: {fileID: 1683564792}
@@ -40875,6 +40879,10 @@ PrefabInstance:
       propertyPath: confirmModal
       value: 
       objectReference: {fileID: 1479644667}
+    - target: {fileID: 2238591992055381436, guid: 55a507432b7730b4bbaea00972cad1d4, type: 3}
+      propertyPath: connectModal
+      value: 
+      objectReference: {fileID: 1027830379}
     - target: {fileID: 2238591992055381436, guid: 55a507432b7730b4bbaea00972cad1d4, type: 3}
       propertyPath: lobbyManager
       value: 

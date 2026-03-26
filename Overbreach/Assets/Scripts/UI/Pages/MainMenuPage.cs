@@ -16,16 +16,17 @@ namespace UI.Pages
     {
         public override UIPageType PageType => UIPageType.MainMenu;
 
-        private Label         _lblUsername;
-        private VisualElement _imgClassIcon;
-        private Label         _lblVersion;
+        private Label _lblUsername;
+        private Label _lblVersion;
 
         private Button _btnConnect;
         private Button _btnSettings;
         private Button _btnLogout;
+        private Button _btnChangeLanguage;
 
         private Realtime _realtime;
         private string   _playFabDisplayName = "Username";
+        private int      _currentLocaleIndex = 0;
 
         public event Action OnConnectButtonClicked;
         public event Action OnLobbyJoinRequested;
@@ -42,18 +43,19 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _lblUsername  = root.Q<Label>("Txt_Username");
-            _imgClassIcon = root.Q<VisualElement>("Img_ClassIcon");
-            _lblVersion   = root.Q<Label>("Lbl_Version");
+            _lblUsername = root.Q<Label>("Txt_Username");
+            _lblVersion  = root.Q<Label>("Lbl_Version");
 
             _btnConnect  = root.Q<Button>("Btn_ConnectToRoom");
             _btnSettings = root.Q<Button>("Btn_Settings");
             _btnLogout   = root.Q<Button>("Btn_Logout");
 
-            // Event Atamaları
-            if(_btnConnect != null) _btnConnect.clicked   += () => OnConnectButtonClicked?.Invoke();
-            if(_btnSettings != null) _btnSettings.clicked += () => OnSettingsButtonClicked?.Invoke();
-            if(_btnLogout != null) _btnLogout.clicked     += () => OnLogoutButtonClicked?.Invoke();
+            _btnChangeLanguage = root.Q<Button>("Btn_ChangeLanguage");
+
+            if(_btnConnect != null) _btnConnect.clicked               += () => OnConnectButtonClicked?.Invoke();
+            if(_btnSettings != null) _btnSettings.clicked             += () => OnSettingsButtonClicked?.Invoke();
+            if(_btnLogout != null) _btnLogout.clicked                 += () => OnLogoutButtonClicked?.Invoke();
+            if(_btnChangeLanguage != null) _btnChangeLanguage.clicked += ToggleLanguage;
 
             if(_realtime != null) _realtime.didConnectToRoom += OnConnectedToRoom;
 
@@ -62,8 +64,9 @@ namespace UI.Pages
             base.Hide();
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             if(_realtime != null) _realtime.didConnectToRoom -= OnConnectedToRoom;
         }
 
@@ -74,7 +77,20 @@ namespace UI.Pages
             Cursor.visible   = true;
 
             AnimateButtons();
-            FetchPlayFabDisplayNameAsync().Forget(); // PlayFab'den ismi çek
+            FetchPlayFabDisplayNameAsync().Forget();
+        }
+
+        // --- Lokalization ---
+        protected override async UniTaskVoid TranslateUIAsync()
+        {
+            _btnConnect.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ConnectToRoom");
+        }
+
+        private void ToggleLanguage()
+        {
+            // Örnek: İngilizce (0) ve Türkçe (1) arasında geçiş yap.
+            _currentLocaleIndex = _currentLocaleIndex == 0 ? 1 : 0;
+            LocalizationService.ChangeLanguageAsync(_currentLocaleIndex).Forget();
         }
 
         // --- PLAYFAB & NETWORK ---
@@ -85,7 +101,7 @@ namespace UI.Pages
                 var tcs = new UniTaskCompletionSource<string>();
                 PlayFabClientAPI.GetAccountInfo(new GetAccountInfoRequest(),
                     result => tcs.TrySetResult(result.AccountInfo.TitleInfo.DisplayName),
-                    error => tcs.TrySetResult("Bilinmeyen_Oyuncu"));
+                    error => tcs.TrySetResult("UnknownPlayer"));
 
                 _playFabDisplayName = await tcs.Task;
             }

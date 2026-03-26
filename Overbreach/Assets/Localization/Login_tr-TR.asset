@@ -86,6 +86,10 @@ MonoBehaviour:
     m_Localized: "\u015Eifre"
     m_Metadata:
       m_Items: []
+  - m_Id: 49186555289600
+    m_Localized: "Kullan\u0131c\u0131 Ad\u0131"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
