@@ -11,8 +11,6 @@ using Services.Localization;
 using Services.PlayFab;
 using UI;
 using UI.Controllers;
-using UI.Modals;
-using UI.Pages;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -39,10 +37,6 @@ namespace Core
 
         [Header("UI Component References")]
         [SerializeField] private UIManager uiManager;
-        [SerializeField] private PlayerHUDPage       playerHUDPage;
-        [SerializeField] private EndGamePage         endGamePage;
-        [SerializeField] private TowerSelectionModal towerSelectionModal;
-        [SerializeField] private SettingsPage        settingsPage;
 
         [Header("Database References")]
         [SerializeField] private TowerDB towerDB;
@@ -83,19 +77,29 @@ namespace Core
             builder.RegisterComponent(narratorManager);
             builder.RegisterComponent(notificationManager);
 
-            //UI Settings Controller
             builder.RegisterEntryPoint<GameSceneSettingsController>();
-
-            // --- UI ---
-            builder.RegisterComponent(uiManager);
-            builder.RegisterComponent(playerHUDPage);
-            builder.RegisterComponent(endGamePage);
-            builder.RegisterComponent(towerSelectionModal);
-            builder.RegisterComponent(settingsPage);
 
             // --- Database ---
             builder.RegisterInstance(towerDB);
             builder.RegisterInstance(minionDB);
+
+            // AUTO-INJECTION
+            builder.RegisterComponent(uiManager);
+
+            builder.RegisterBuildCallback(resolver =>
+            {
+                foreach(var page in uiManager.RegisteredPages)
+                    if(page != null)
+                        resolver.Inject(page);
+
+                foreach(var modal in uiManager.RegisteredModals)
+                    if(modal != null)
+                        resolver.Inject(modal);
+
+                foreach(var popUp in uiManager.RegisteredPopUps)
+                    if(popUp != null)
+                        resolver.Inject(popUp);
+            });
         }
     }
 }

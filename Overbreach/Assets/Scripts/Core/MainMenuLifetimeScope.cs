@@ -4,8 +4,6 @@ using Normal.Realtime;
 using Services.Localization;
 using Services.PlayFab;
 using UI;
-using UI.Modals;
-using UI.Pages;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -14,18 +12,9 @@ namespace Core
 {
     public class MainMenuLifetimeScope : LifetimeScope
     {
-        [Header("UI Component References")]
+        [Header("System References")]
         [SerializeField] private UIManager uiManager;
         [SerializeField] private MainMenuManager mainMenuManager;
-        [SerializeField] private MainMenuPage    mainMenuPage;
-        [SerializeField] private LobbyPage       lobbyPage;
-        [SerializeField] private SettingsPage    settingsPage;
-
-        [Header("Modal References")]
-        [SerializeField] private ConfirmModal confirmModal;
-        [SerializeField] private ConnectModal      connectModal;
-        [SerializeField] private QuitModal         quitModal;
-        [SerializeField] private VersionCheckModal versionCheckModal;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -45,23 +34,28 @@ namespace Core
             builder.RegisterComponent(matchManager);
             builder.RegisterComponent(audioPool);
 
-            // --- UI Component'leri ---
-            builder.RegisterComponent(uiManager);
+            // Sahne Yöneticisi
             builder.RegisterComponent(mainMenuManager);
-            builder.RegisterComponent(mainMenuPage);
-            builder.RegisterComponent(lobbyPage);
-            builder.RegisterComponent(settingsPage);
 
-            // --- Modal Component'leri ---
-            builder.RegisterComponent(confirmModal);
-            builder.RegisterComponent(connectModal);
-            builder.RegisterComponent(quitModal);
-            builder.RegisterComponent(versionCheckModal);
+            // AUTO-INJECTION
+            builder.RegisterComponent(uiManager);
+
+            builder.RegisterBuildCallback(resolver =>
+            {
+                foreach(var page in uiManager.RegisteredPages)
+                    if(page != null)
+                        resolver.Inject(page);
+
+                foreach(var modal in uiManager.RegisteredModals)
+                    if(modal != null)
+                        resolver.Inject(modal);
+
+                foreach(var popUp in uiManager.RegisteredPopUps)
+                    if(popUp != null)
+                        resolver.Inject(popUp);
+            });
         }
 
-        /// <summary>
-        /// Sahnede silinecek olan klonları es geçip, DontDestroyOnLoad içindeki asıl kalıcı objeyi bulur.
-        /// </summary>
         private T GetPersistentInstance<T>() where T : MonoBehaviour
         {
             var instances = FindObjectsByType<T>(FindObjectsSortMode.None);

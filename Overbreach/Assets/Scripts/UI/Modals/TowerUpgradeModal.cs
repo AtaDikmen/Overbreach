@@ -48,28 +48,28 @@ namespace UI.Modals
             var root = uiDocument.rootVisualElement;
 
             _btnUpgrade = root.Q<Button>("Btn_Upgrade");
-            _btnSell    = root.Q<Button>("Btn_Destroy");
+            _btnSell    = root.Q<Button>("Btn_Sell");
             _btnCancel  = root.Q<Button>("Btn_Cancel");
 
-            _txtTowerName   = root.Q<Label>("Txt_TowerName");
-            _txtLevelInfo   = root.Q<Label>("Txt_LevelInfo");
-            _txtUpgradeCost = root.Q<Label>("Txt_UpgradeCost");
-            _txtDestroyCost = root.Q<Label>("Txt_DestroyCost");
+            _txtTowerName   = root.Q<Label>("Lbl_TowerName");
+            _txtLevelInfo   = root.Q<Label>("Lbl_LevelInfo");
+            _txtUpgradeCost = root.Q<Label>("Lbl_UpgradeCost");
+            _txtDestroyCost = root.Q<Label>("Lbl_Refund");
 
             _rowHealth = root.Q<VisualElement>("Row_Health");
-            _lblHealth = _rowHealth.Q<Label>("Txt_Stats");
+            _lblHealth = _rowHealth.Q<Label>("Lbl_Health");
 
             _rowDamage = root.Q<VisualElement>("Row_Damage");
-            _lblDamage = _rowDamage.Q<Label>("Txt_Stats");
+            _lblDamage = _rowDamage.Q<Label>("Lbl_Damage");
 
             _rowAttackSpeed = root.Q<VisualElement>("Row_AttackSpeed");
-            _lblAttackSpeed = _rowAttackSpeed.Q<Label>("Txt_Stats");
+            _lblAttackSpeed = _rowAttackSpeed.Q<Label>("Lbl_AttackSpeed");
 
             _rowArmor = root.Q<VisualElement>("Row_Armor");
-            _lblArmor = _rowArmor.Q<Label>("Txt_Stats");
+            _lblArmor = _rowArmor.Q<Label>("Lbl_Armor");
 
             _rowRange = root.Q<VisualElement>("Row_Range");
-            _lblRange = _rowRange.Q<Label>("Txt_Stats");
+            _lblRange = _rowRange.Q<Label>("Lbl_Range");
 
             _btnUpgrade.clicked += () => CloseWithResult(TowerModalAction.Upgrade);
             _btnSell.clicked    += () => CloseWithResult(TowerModalAction.Destroy);

@@ -11,12 +11,17 @@ namespace UI
         [SerializeField] private List<UIModal> registeredModals;
         [SerializeField] private List<UIPopUp> registeredPopUps;
 
+        // --- Otomatik kayıt için ---
+        public IReadOnlyList<UIPage>  RegisteredPages  => registeredPages;
+        public IReadOnlyList<UIModal> RegisteredModals => registeredModals;
+        public IReadOnlyList<UIPopUp> RegisteredPopUps => registeredPopUps;
+
         private Dictionary<UIPageType, UIPage>   _pageDict  = new();
         private Dictionary<UIModalType, UIModal> _modalDict = new();
         private Dictionary<UIPopUpType, UIPopUp> _popUpDict = new();
 
         private UIPage _currentPage;
-        
+
         private Stack<UIPageType> _pageHistory = new Stack<UIPageType>();
 
         private void Awake()
@@ -47,20 +52,20 @@ namespace UI
                 Debug.LogError($"[UIManager] {pageType} bulunamadı!");
                 return;
             }
-            
+
             // Mevcut bir sayfa varsa ve açılmak istenen sayfadan farklıysa, Stack'e ekle
-            if (_currentPage != null && _currentPage.PageType != pageType)
+            if(_currentPage != null && _currentPage.PageType != pageType)
                 _pageHistory.Push(_currentPage.PageType);
 
             SwitchToPage(pageType);
         }
-        
+
         /// <summary>
         /// Stack'teki bir önceki sayfaya döner. Sol üstteki Back butonu buna bağlanmalıdır.
         /// </summary>
         public void GoBack()
         {
-            if (_pageHistory.Count > 0)
+            if(_pageHistory.Count > 0)
             {
                 var previousPageType = _pageHistory.Pop();
                 SwitchToPage(previousPageType);

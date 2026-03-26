@@ -18,16 +18,17 @@ namespace UI
         private PlayFabTitleDataService _titleDataService;
 
         [Inject]
-        public void Construct(UIManager uiManager, MainMenuPage mainMenuPage, PlayFabAuthService authService, PlayFabTitleDataService titleDataService)
+        public void Construct(UIManager uiManager, PlayFabAuthService authService, PlayFabTitleDataService titleDataService)
         {
             _uiManager        = uiManager;
-            _mainMenuPage     = mainMenuPage;
             _authService      = authService;
             _titleDataService = titleDataService;
         }
 
         private void Start()
         {
+            _mainMenuPage = _uiManager.GetPage<MainMenuPage>(UIPageType.MainMenu);
+
             _uiManager.OpenPage(UIPageType.MainMenu);
 
             _mainMenuPage.OnConnectButtonClicked  += OpenConnectModal;

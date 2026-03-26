@@ -37,8 +37,8 @@ namespace UI.Modals
             _btnSpawn  = root.Q<Button>("Btn_Spawn");
             _btnCancel = root.Q<Button>("Btn_Cancel");
 
-            _btnSpawn.clicked  += OnSpawnClicked;
-            _btnCancel.clicked += OnCancelClicked;
+            if(_btnSpawn != null) _btnSpawn.clicked   += OnSpawnClicked;
+            if(_btnCancel != null) _btnCancel.clicked += OnCancelClicked;
 
             _minionCards = root.Query<VisualElement>("Card_Minion").ToList();
 
@@ -48,6 +48,8 @@ namespace UI.Modals
         // --- LOKALİZASYON ---
         protected override async UniTask TranslateUIAsync()
         {
+            if(LocalizationService == null) return;
+
             if(_title != null)
                 _title.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "SummonSpecialMinion");
 
@@ -57,7 +59,7 @@ namespace UI.Modals
             UpdateSpawnButtonTextAsync().Forget();
 
             if(_minionDB != null)
-                PopulateCardsFromDBAsync().Forget();
+                await PopulateCardsFromDBAsync(); // Bekliyoruz (await) ki kartlar asenkron dolmadan işlem geçmesin
         }
 
         public async UniTask<MinionType?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam, MinionDB minionDB)
@@ -84,7 +86,7 @@ namespace UI.Modals
             return await _tcs.Task;
         }
 
-        private async UniTaskVoid PopulateCardsFromDBAsync()
+        private async UniTask PopulateCardsFromDBAsync()
         {
             if(_minionDB == null) return;
 
@@ -111,15 +113,22 @@ namespace UI.Modals
             var priceLbl = card.Q<Label>("Txt_MinionPrice");
             var descLbl  = card.Q<Label>("Txt_MinionDesc");
 
-            if(data.Icon != null) iconRoot.style.backgroundImage = new StyleBackground(data.Icon);
+            if(data.Icon != null && iconRoot != null)
+                iconRoot.style.backgroundImage = new StyleBackground(data.Icon);
 
             if(LocalizationService != null)
             {
-                nameLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.NameKey);
-                descLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.DescriptionKey);
+                if(nameLbl != null)
+                    nameLbl.text = string.IsNullOrEmpty(data.NameKey) ? data.Type.ToString() :
+                        await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.NameKey);
+
+                if(descLbl != null)
+                    descLbl.text = string.IsNullOrEmpty(data.DescriptionKey) ? "No Description" :
+                        await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.DescriptionKey);
             }
 
-            priceLbl.text = $"{data.Cost} Gold";
+            if(priceLbl != null)
+                priceLbl.text = $"{data.Cost} Gold";
 
             card.UnregisterCallback<ClickEvent>(ev => OnCardClicked(card, data));
             card.RegisterCallback<ClickEvent>(ev => OnCardClicked(card, data));
@@ -173,21 +182,27 @@ namespace UI.Modals
             {
                 int currentGold = _economyManager != null ? _economyManager.GetTeamGold(_playerTeam) : 0;
 
-                if(currentGold >= _selectedMinionCost)
+                if(_btnSpawn != null)
                 {
-                    _btnSpawn.SetEnabled(true);
-                    _btnSpawn.style.opacity = 1f;
-                }
-                else
-                {
-                    _btnSpawn.SetEnabled(false);
-                    _btnSpawn.style.opacity = 0.5f;
+                    if(currentGold >= _selectedMinionCost)
+                    {
+                        _btnSpawn.SetEnabled(true);
+                        _btnSpawn.style.opacity = 1f;
+                    }
+                    else
+                    {
+                        _btnSpawn.SetEnabled(false);
+                        _btnSpawn.style.opacity = 0.5f;
+                    }
                 }
             }
             else
             {
-                _btnSpawn.SetEnabled(false);
-                _btnSpawn.style.opacity = 0.5f;
+                if(_btnSpawn != null)
+                {
+                    _btnSpawn.SetEnabled(false);
+                    _btnSpawn.style.opacity = 0.5f;
+                }
             }
 
             UpdateSpawnButtonTextAsync().Forget();
@@ -195,7 +210,7 @@ namespace UI.Modals
 
         private async UniTaskVoid UpdateSpawnButtonTextAsync()
         {
-            if(LocalizationService == null) return;
+            if(LocalizationService == null || _btnSpawn == null) return;
 
             if(_selectedMinionType.HasValue)
                 _btnSpawn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Summon");
