@@ -52,7 +52,7 @@ namespace UI.Pages
         }
 
         // --- Lokalization ---
-        protected override async UniTaskVoid TranslateUIAsync()
+        protected override async UniTask TranslateUIAsync()
         {
             EmailInput.label    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Email");
             PasswordInput.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Password");

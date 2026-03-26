@@ -77,8 +77,20 @@ namespace UI.Pages
             base.Hide();
         }
 
+        protected override void Start()
+        {
+            base.Start();
+            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated += RefreshUI;
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated -= RefreshUI;
+        }
+
         // --- Lokalization ---
-        protected override async UniTaskVoid TranslateUIAsync()
+        protected override async UniTask TranslateUIAsync()
         {
             _startGameBtn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "StartGame");
             _readyBtn.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Ready");
@@ -94,11 +106,6 @@ namespace UI.Pages
             _btnMage.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Mage");
         }
 
-        protected override void OnDestroy()
-        {
-            base.OnDestroy();
-            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated += RefreshUI;
-        }
 
         private void OnDisable()
         {
@@ -119,11 +126,11 @@ namespace UI.Pages
 
             foreach(var kvp in _lobbyManager.AllPlayers)
             {
-                var           playerModel = kvp.Value;
-                VisualElement targetList  = GetListForTeam((Team)playerModel.teamID);
+                var playerModel = kvp.Value;
+                var targetList  = GetListForTeam((Team)playerModel.teamID);
 
-                TemplateContainer templateContainer = playerEntryTemplate.Instantiate();
-                VisualElement     entryObj          = templateContainer.Q<VisualElement>("Con_PlayerEntry");
+                var templateContainer = playerEntryTemplate.Instantiate();
+                var entryObj          = templateContainer.Q<VisualElement>("Con_PlayerEntry");
 
                 targetList.Add(entryObj); // Önce listeye ekle, sonra animasyon ver.
 
@@ -133,9 +140,9 @@ namespace UI.Pages
                     onValueChange: val => entryObj.style.scale = new StyleScale(new Scale(val)),
                     ease: Ease.OutBack);
 
-                Label         txtName  = entryObj.Q<Label>("Txt_PlayerName");
-                Label         txtClass = entryObj.Q<Label>("Txt_Class");
-                VisualElement imgReady = entryObj.Q<VisualElement>("Img_ReadyIndicator");
+                var txtName  = entryObj.Q<Label>("Txt_PlayerName");
+                var txtClass = entryObj.Q<Label>("Txt_Class");
+                var imgReady = entryObj.Q<VisualElement>("Img_ReadyIndicator");
 
                 if(txtName != null) txtName.text   = playerModel.playerName;
                 if(txtClass != null) txtClass.text = "Class: " + playerModel.classID;

@@ -98,6 +98,23 @@ MonoBehaviour:
     m_Localized: Offline Test Mode
     m_Metadata:
       m_Items: []
+  - m_Id: 78573459726336
+    m_Localized: Return to Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920640
+    m_Localized: Update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920642
+    m_Localized: Version is Old
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920641
+    m_Localized: 'A new version of the game is available!\nPlease update the game.\n\nCurrent
+      Version: {0}\nRequired Version: {1}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

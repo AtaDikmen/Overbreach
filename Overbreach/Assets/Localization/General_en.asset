@@ -54,6 +54,30 @@ MonoBehaviour:
     m_Localized: Mage
     m_Metadata:
       m_Items: []
+  - m_Id: 83651772014592
+    m_Localized: Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986112
+    m_Localized: Attack Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986113
+    m_Localized: Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986114
+    m_Localized: Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986115
+    m_Localized: Max Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986116
+    m_Localized: Range
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

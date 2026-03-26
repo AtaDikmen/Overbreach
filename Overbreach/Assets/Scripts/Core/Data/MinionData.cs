@@ -6,17 +6,18 @@ namespace Core.Data
     [CreateAssetMenu(fileName = "New Minion Data", menuName = "Overbreach/Minion Data")]
     public class MinionData : ScriptableObject
     {
+        [Header("Localization Keys")]
+        public string NameKey;
+        public string DescriptionKey;
+
         [Header("Identity")]
         public MinionType Type;
         public MinionCategory   Category;
         public MinionAttackType AttackType;
 
         [Header("UI Information")]
-        public string MinionName;
         public Sprite Icon;
-        public int    Cost;
-        [TextArea]
-        public string Description;
+        public int Cost;
 
         [Header("Core Stats")]
         public BaseStats Stats;
@@ -31,7 +32,7 @@ namespace Core.Data
         public float HealAmount   = 50f;
         public float HealCooldown = 2f;
         public float HealRadius   = 10f;
-        
+
         [Header("Dragon AoE Settings (If AttackType is AoE)")]
         [Tooltip("Ateşin vuracağı alanın açısı (Örn: 45 veya 60 derece)")]
         public float AoeConeAngle = 45f;

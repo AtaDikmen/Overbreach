@@ -98,6 +98,23 @@ MonoBehaviour:
     m_Localized: "\xC7evrimd\u0131\u015F\u0131 Test Modu"
     m_Metadata:
       m_Items: []
+  - m_Id: 78573459726336
+    m_Localized: "Men\xFCye D\xF6n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920640
+    m_Localized: "G\xFCncelle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920641
+    m_Localized: "Oyunun yeni bir s\xFCr\xFCm\xFC mevcut!\\nL\xFCtfen oyunu g\xFCncelleyin.\\n\\nMevcut
+      S\xFCr\xFCm: {0}\\nGerekli S\xFCr\xFCm: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920642
+    m_Localized: Versiyon Eski
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

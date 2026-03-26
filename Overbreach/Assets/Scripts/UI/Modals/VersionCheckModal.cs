@@ -20,6 +20,9 @@ namespace UI.Modals
 
         private UniTaskCompletionSource<VersionCheckAction> _tcs;
 
+        private string _currentVersion;
+        private string _requiredVersion;
+
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
@@ -34,15 +37,30 @@ namespace UI.Modals
             base.Hide();
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             _btnUpdate.clicked -= OnUpdateClicked;
             _btnQuit.clicked   -= OnQuitClicked;
         }
 
-        public async UniTask<VersionCheckAction> ShowAsync(string message)
+        // --- Lokalization ---
+        protected override async UniTask TranslateUIAsync()
         {
-            if(_messageLabel != null) _messageLabel.text = message;
+            if(_btnUpdate != null)
+                _btnUpdate.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Update");
+
+            if(_btnQuit != null)
+                _btnQuit.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit");
+
+            if(!string.IsNullOrEmpty(_currentVersion) && !string.IsNullOrEmpty(_requiredVersion) && _messageLabel != null)
+                _messageLabel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "VersionCheck_Message", TextCase.AsIs, _currentVersion, _requiredVersion);
+        }
+
+        public async UniTask<VersionCheckAction> ShowAsync(string currentVersion, string requiredVersion)
+        {
+            _currentVersion  = currentVersion;
+            _requiredVersion = requiredVersion;
 
             base.Show();
 

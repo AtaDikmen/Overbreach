@@ -31,15 +31,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620994
-    m_Localized: Massive HP - Greate Damage \n Targets only Buildings
+    m_Localized: A massive siege unit that ignores enemies and exclusively targets
+      buildings
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620995
-    m_Localized: AOE Heal on every 2 seconds 50 HP
+    m_Localized: Follows an ally to periodically heal all nearby friendly units in
+      an area
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620996
-    m_Localized: '?'
+    m_Localized: A fearsome dragon that breathes fire down the lane, dealing massive
+      area damage to clear enemy waves
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620997
@@ -52,6 +55,64 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17697809620999
     m_Localized: Defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867438493696
+    m_Localized: Build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882304
+    m_Localized: Build Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882305
+    m_Localized: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882306
+    m_Localized: Summon Special Minion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882307
+    m_Localized: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882308
+    m_Localized: Fire Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882309
+    m_Localized: A single-target defense tower that scorches enemies with high-damage
+      fire attacks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882310
+    m_Localized: Lightning Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882311
+    m_Localized: Fires chain lightning that bounces up to 3 targets, dealing devastating
+      total damage to groups
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882312
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822464
+    m_Localized: Maxed Out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822465
+    m_Localized: Select a Minion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822466
+    m_Localized: Select a Tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 92285755187200
+    m_Localized: Don not build this tower (On Development)
     m_Metadata:
       m_Items: []
   references:

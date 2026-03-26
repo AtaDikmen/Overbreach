@@ -23,6 +23,10 @@ MonoBehaviour:
     m_Key: Creating_Account
     m_Metadata:
       m_Items: []
+  - m_Id: 12330488815616
+    m_Key: Email
+    m_Metadata:
+      m_Items: []
   - m_Id: 4056108490756
     m_Key: Error_Empty
     m_Metadata:
@@ -63,6 +67,10 @@ MonoBehaviour:
     m_Key: No_Account
     m_Metadata:
       m_Items: []
+  - m_Id: 12330509787136
+    m_Key: Password
+    m_Metadata:
+      m_Items: []
   - m_Id: 4056108490765
     m_Key: Saving_Name
     m_Metadata:
@@ -73,14 +81,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4056108490755
     m_Key: Submit
-    m_Metadata:
-      m_Items: []
-  - m_Id: 12330488815616
-    m_Key: Email
-    m_Metadata:
-      m_Items: []
-  - m_Id: 12330509787136
-    m_Key: Password
     m_Metadata:
       m_Items: []
   - m_Id: 49186555289600

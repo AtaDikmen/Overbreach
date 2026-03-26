@@ -14,8 +14,8 @@ namespace UI.Pages
         public override UIPageType PageType => UIPageType.EndGame;
 
         private VisualElement _pageRoot;
-        private Label         _winText;
-        private Label         _loseText;
+        private Label         _victoryText;
+        private Label         _defeatText;
         private Button        _returnMenuButton;
 
         private Realtime _realtime;
@@ -31,14 +31,23 @@ namespace UI.Pages
             var root = uiDocument.rootVisualElement;
 
             _pageRoot         = root.Q<VisualElement>("Root");
-            _winText          = root.Q<Label>("Txt_Victory");
-            _loseText         = root.Q<Label>("Txt_Lose");
+            _victoryText          = root.Q<Label>("Txt_Victory");
+            _defeatText         = root.Q<Label>("Txt_Lose");
             _returnMenuButton = root.Q<Button>("Btn_ReturnMenu");
 
             if(_returnMenuButton != null)
                 _returnMenuButton.clicked += OnReturnToMainMenuClicked;
 
             Hide();
+        }
+        
+        
+        // --- Lokalization ---
+        protected override async UniTask TranslateUIAsync()
+        {
+            _victoryText.text          = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Victory");
+            _defeatText.text         = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Defeat");
+            _returnMenuButton.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "ReturnMenu");
         }
 
         public void ShowResult(Team winningTeam, Team playerTeam)
@@ -48,13 +57,13 @@ namespace UI.Pages
 
             if(winningTeam == playerTeam)
             {
-                _loseText.style.display = DisplayStyle.None;
-                _winText.style.display  = DisplayStyle.Flex;
+                _defeatText.style.display = DisplayStyle.None;
+                _victoryText.style.display  = DisplayStyle.Flex;
             }
             else
             {
-                _loseText.style.display = DisplayStyle.Flex;
-                _winText.style.display  = DisplayStyle.None;
+                _defeatText.style.display = DisplayStyle.Flex;
+                _victoryText.style.display  = DisplayStyle.None;
             }
 
             Show();

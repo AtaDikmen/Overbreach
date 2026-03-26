@@ -31,15 +31,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620994
-    m_Localized: '?'
+    m_Localized: "D\xFC\u015Fmanlar\u0131 g\xF6rmezden gelerek sadece yap\u0131lara
+      sald\u0131ran, devasa canl\u0131 ku\u015Fatma birimi"
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620995
-    m_Localized: '?'
+    m_Localized: "Bir m\xFCttefiki takip ederek etraf\u0131ndaki dost birimleri d\xFCzenli
+      aral\u0131klarla iyile\u015Ftirir"
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620996
-    m_Localized: '?'
+    m_Localized: "Koridora alev p\xFCsk\xFCrterek devasa alan hasar\u0131 veren ve
+      d\xFC\u015Fman dalgalar\u0131n\u0131 yok eden korkutucu bir ejderha"
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620997
@@ -52,6 +55,64 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17697809620999
     m_Localized: Bozgun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867438493696
+    m_Localized: "\u0130n\u015Fa Et"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882304
+    m_Localized: "Kule \u0130n\u015Fa Et"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882305
+    m_Localized: Sat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882306
+    m_Localized: "\xD6zel Minyon \xC7a\u011F\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882307
+    m_Localized: "Bo\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882308
+    m_Localized: Alev Kulesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882309
+    m_Localized: "Tek bir hedefe odaklanarak d\xFC\u015Fmanlar\u0131 y\xFCksek hasarl\u0131
+      alev at\u0131\u015Flar\u0131yla kavuran savunma kulesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882310
+    m_Localized: "Y\u0131ld\u0131r\u0131m Kulesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882311
+    m_Localized: "At\u0131\u015Flar\u0131 3 hedefe kadar seken ve kalabal\u0131k
+      gruplara y\xFCksek toplam hasar \xE7\u0131karan y\u0131ld\u0131r\u0131m kulesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882312
+    m_Localized: "Geli\u015Ftir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822464
+    m_Localized: Maksimum Seviye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822465
+    m_Localized: "Minyon Se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822466
+    m_Localized: "Kule Se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 92285755187200
+    m_Localized: "Bu kuleyi in\u015Fa etmeyiniz (Geli\u015Ftirme s\xFCrecinde)"
     m_Metadata:
       m_Items: []
   references:

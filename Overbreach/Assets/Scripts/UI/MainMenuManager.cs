@@ -72,10 +72,7 @@ namespace UI
 
             if(versionModal != null)
             {
-                string message = $"Oyunun yeni bir sürümü mevcut!\nLütfen oyunu güncelleyin.\n\nMevcut Sürüm: {Application.version}\nGerekli Sürüm: {requiredVersionStr}";
-
-                // Oyuncu bir aksiyon alana kadar asenkron bekle
-                var selectedAction = await versionModal.ShowAsync(message);
+                var selectedAction = await versionModal.ShowAsync(Application.version, requiredVersionStr);
 
                 if(selectedAction == VersionCheckAction.Update)
                 {

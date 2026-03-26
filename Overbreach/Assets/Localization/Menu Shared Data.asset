@@ -15,36 +15,88 @@ MonoBehaviour:
   m_TableCollectionName: Menu
   m_TableCollectionNameGuidString: 4ed9a75a9bf78ce4cbf45b4056550499
   m_Entries:
+  - m_Id: 14467243433985
+    m_Key: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433998
+    m_Key: Connect
+    m_Metadata:
+      m_Items: []
   - m_Id: 14467226656768
     m_Key: ConnectToRoom
     m_Metadata:
       m_Items: []
-  - m_Id: 14467239239680
-    m_Key: Settings
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467239239681
-    m_Key: Quit
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467239239682
-    m_Key: Quit_Game
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433984
-    m_Key: Quit_Account
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433985
-    m_Key: Audio
+  - m_Id: 14467243433995
+    m_Key: Controls
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433986
     m_Key: Graphics
     m_Metadata:
       m_Items: []
+  - m_Id: 14467243433997
+    m_Key: Input_RoomID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433999
+    m_Key: OfflineTest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467239239681
+    m_Key: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433984
+    m_Key: Quit_Account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467239239682
+    m_Key: Quit_Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433994
+    m_Key: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573459726336
+    m_Key: ReturnMenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433996
+    m_Key: RoomID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467239239680
+    m_Key: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920640
+    m_Key: Update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920641
+    m_Key: VersionCheck_Message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78573463920642
+    m_Key: VersionOld
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433991
+    m_Key: Vol_Ambience
+    m_Metadata:
+      m_Items: []
   - m_Id: 14467243433987
     m_Key: Vol_Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433990
+    m_Key: Vol_Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433992
+    m_Key: Vol_Narrator
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433988
@@ -55,44 +107,8 @@ MonoBehaviour:
     m_Key: Vol_UI
     m_Metadata:
       m_Items: []
-  - m_Id: 14467243433990
-    m_Key: Vol_Music
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433991
-    m_Key: Vol_Ambience
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433992
-    m_Key: Vol_Narrator
-    m_Metadata:
-      m_Items: []
   - m_Id: 14467243433993
     m_Key: Vol_VoiceChat
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433994
-    m_Key: Reset
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433995
-    m_Key: Controls
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433996
-    m_Key: RoomID
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433997
-    m_Key: Input_RoomID
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433998
-    m_Key: Connect
-    m_Metadata:
-      m_Items: []
-  - m_Id: 14467243433999
-    m_Key: OfflineTest
     m_Metadata:
       m_Items: []
   m_Metadata:

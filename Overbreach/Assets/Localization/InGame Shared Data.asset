@@ -15,40 +15,96 @@ MonoBehaviour:
   m_TableCollectionName: InGame
   m_TableCollectionNameGuidString: 0598fc4d278585d4489d5bb4b4160326
   m_Entries:
-  - m_Id: 17697788649472
-    m_Key: Golem
+  - m_Id: 78867438493696
+    m_Key: Build
     m_Metadata:
       m_Items: []
-  - m_Id: 17697809620992
-    m_Key: HealerDrone
+  - m_Id: 78867446882304
+    m_Key: BuildTower
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620993
     m_Key: Caraxes
     m_Metadata:
       m_Items: []
+  - m_Id: 17697809620996
+    m_Key: Caraxes_Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620999
+    m_Key: Defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697788649472
+    m_Key: Golem
+    m_Metadata:
+      m_Items: []
   - m_Id: 17697809620994
     m_Key: Golem_Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620992
+    m_Key: HealerDrone
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620995
     m_Key: HealerDrone_Desc
     m_Metadata:
       m_Items: []
-  - m_Id: 17697809620996
-    m_Key: Caraxes_Desc
+  - m_Id: 88900389822464
+    m_Key: MaxedOut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822465
+    m_Key: SelectMinion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88900389822466
+    m_Key: SelectTower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882305
+    m_Key: Sell
     m_Metadata:
       m_Items: []
   - m_Id: 17697809620997
     m_Key: Summon
     m_Metadata:
       m_Items: []
-  - m_Id: 17697809620998
-    m_Key: Victory
+  - m_Id: 78867446882306
+    m_Key: SummonSpecialMinion
     m_Metadata:
       m_Items: []
-  - m_Id: 17697809620999
-    m_Key: Defeat
+  - m_Id: 78867446882307
+    m_Key: Tower_C
+    m_Metadata:
+      m_Items: []
+  - m_Id: 92285755187200
+    m_Key: Tower_CDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882308
+    m_Key: Tower_Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882309
+    m_Key: Tower_FireDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882310
+    m_Key: Tower_Lightning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882311
+    m_Key: Tower_LightningDesc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78867446882312
+    m_Key: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620998
+    m_Key: Victory
     m_Metadata:
       m_Items: []
   m_Metadata:

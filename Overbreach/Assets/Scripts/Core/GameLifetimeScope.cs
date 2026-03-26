@@ -7,6 +7,8 @@ using Core.Systems;
 using Inputs;
 using Interfaces;
 using Normal.Realtime;
+using Services.Localization;
+using Services.PlayFab;
 using UI;
 using UI.Controllers;
 using UI.Modals;
@@ -60,8 +62,11 @@ namespace Core
             builder.RegisterComponent(matchManager);
             builder.RegisterComponent(audioPool);
 
-            // --- Core Services ---
+            // --- Services ---
             builder.Register<InputManager>(Lifetime.Singleton).As<IInputService>();
+            builder.Register<PlayFabAuthService>(Lifetime.Singleton);
+            builder.Register<PlayFabTitleDataService>(Lifetime.Singleton);
+            builder.Register<UnityLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
 
             // --- AI & Navigation ---
             builder.RegisterComponent(waypointManager).As<IWaypointService>();

@@ -66,7 +66,7 @@ namespace UI
 
         private void HandleLanguageChanged() => TranslateUIAsync().Forget();
 
-        protected virtual async UniTaskVoid TranslateUIAsync()
+        protected virtual async UniTask TranslateUIAsync()
         {
             await UniTask.CompletedTask;
         }

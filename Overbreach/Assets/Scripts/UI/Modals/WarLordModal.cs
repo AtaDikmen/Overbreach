@@ -13,6 +13,8 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.WarLord;
 
+        private Label _title;
+
         private Button              _btnSpawn;
         private Button              _btnCancel;
         private List<VisualElement> _minionCards = new List<VisualElement>();
@@ -30,6 +32,8 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
+            _title = root.Q<Label>("Txt_ModalTitle");
+
             _btnSpawn  = root.Q<Button>("Btn_Spawn");
             _btnCancel = root.Q<Button>("Btn_Cancel");
 
@@ -41,13 +45,28 @@ namespace UI.Modals
             base.Hide();
         }
 
+        // --- LOKALİZASYON ---
+        protected override async UniTask TranslateUIAsync()
+        {
+            if(_title != null)
+                _title.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "SummonSpecialMinion");
+
+            if(_btnCancel != null)
+                _btnCancel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
+
+            UpdateSpawnButtonTextAsync().Forget();
+
+            if(_minionDB != null)
+                PopulateCardsFromDBAsync().Forget();
+        }
+
         public async UniTask<MinionType?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam, MinionDB minionDB)
         {
             _economyManager = economyManager;
             _playerTeam     = playerTeam;
             _minionDB       = minionDB;
 
-            PopulateCardsFromDB();
+            PopulateCardsFromDBAsync().Forget();
 
             DeselectAllCards();
             _selectedMinionType = null;
@@ -65,11 +84,10 @@ namespace UI.Modals
             return await _tcs.Task;
         }
 
-        private void PopulateCardsFromDB()
+        private async UniTaskVoid PopulateCardsFromDBAsync()
         {
             if(_minionDB == null) return;
 
-            // Veritabanından sadece "Special" kategorisindeki minyonları çekiyoruz
             var specialMinions = _minionDB.GetSpecialMinions();
 
             for(int i = 0; i < _minionCards.Count; i++)
@@ -77,7 +95,7 @@ namespace UI.Modals
                 if(i < specialMinions.Count)
                 {
                     _minionCards[i].style.display = DisplayStyle.Flex;
-                    SetupMinionCard(_minionCards[i], specialMinions[i]);
+                    await SetupMinionCardAsync(_minionCards[i], specialMinions[i]);
                 }
                 else
                 {
@@ -86,7 +104,7 @@ namespace UI.Modals
             }
         }
 
-        private void SetupMinionCard(VisualElement card, MinionData data)
+        private async UniTask SetupMinionCardAsync(VisualElement card, MinionData data)
         {
             var iconRoot = card.Q<VisualElement>("Img_MinionIcon");
             var nameLbl  = card.Q<Label>("Txt_MinionName");
@@ -95,8 +113,12 @@ namespace UI.Modals
 
             if(data.Icon != null) iconRoot.style.backgroundImage = new StyleBackground(data.Icon);
 
-            nameLbl.text  = !string.IsNullOrEmpty(data.MinionName) ? data.MinionName : data.Type.ToString();
-            descLbl.text  = data.Description;
+            if(LocalizationService != null)
+            {
+                nameLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.NameKey);
+                descLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.DescriptionKey);
+            }
+
             priceLbl.text = $"{data.Cost} Gold";
 
             card.UnregisterCallback<ClickEvent>(ev => OnCardClicked(card, data));
@@ -118,7 +140,6 @@ namespace UI.Modals
             UpdateSpawnButtonState();
         }
 
-        // ... Diğer ekonomi dinleyicileri ve update buton state kodları bir öncekiyle aynı kalacak ...
         private void DeselectAllCards()
         {
             foreach(var card in _minionCards)
@@ -151,7 +172,7 @@ namespace UI.Modals
             if(_selectedMinionType.HasValue)
             {
                 int currentGold = _economyManager != null ? _economyManager.GetTeamGold(_playerTeam) : 0;
-                _btnSpawn.text = "Spawn";
+
                 if(currentGold >= _selectedMinionCost)
                 {
                     _btnSpawn.SetEnabled(true);
@@ -167,8 +188,19 @@ namespace UI.Modals
             {
                 _btnSpawn.SetEnabled(false);
                 _btnSpawn.style.opacity = 0.5f;
-                _btnSpawn.text          = "Select Minion";
             }
+
+            UpdateSpawnButtonTextAsync().Forget();
+        }
+
+        private async UniTaskVoid UpdateSpawnButtonTextAsync()
+        {
+            if(LocalizationService == null) return;
+
+            if(_selectedMinionType.HasValue)
+                _btnSpawn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Summon");
+            else
+                _btnSpawn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "SelectMinion");
         }
 
         private void OnSpawnClicked()

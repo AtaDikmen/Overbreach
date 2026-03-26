@@ -14,9 +14,9 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.TowerUpgrade;
 
-        private Button        _btnUpgrade;
-        private Button        _btnDestroy;
-        private Button        _btnCancel;
+        private Button _btnUpgrade;
+        private Button _btnSell;
+        private Button _btnCancel;
 
         private Label _txtTowerName;
         private Label _txtLevelInfo;
@@ -25,10 +25,15 @@ namespace UI.Modals
 
         // Stat Satırları
         private VisualElement _rowHealth;
+        private Label         _lblHealth;
         private VisualElement _rowDamage;
+        private Label         _lblDamage;
         private VisualElement _rowAttackSpeed;
+        private Label         _lblAttackSpeed;
         private VisualElement _rowArmor;
+        private Label         _lblArmor;
         private VisualElement _rowRange;
+        private Label         _lblRange;
 
         private UniTaskCompletionSource<TowerModalAction> _tcs;
 
@@ -43,7 +48,7 @@ namespace UI.Modals
             var root = uiDocument.rootVisualElement;
 
             _btnUpgrade = root.Q<Button>("Btn_Upgrade");
-            _btnDestroy = root.Q<Button>("Btn_Destroy");
+            _btnSell    = root.Q<Button>("Btn_Destroy");
             _btnCancel  = root.Q<Button>("Btn_Cancel");
 
             _txtTowerName   = root.Q<Label>("Txt_TowerName");
@@ -51,36 +56,68 @@ namespace UI.Modals
             _txtUpgradeCost = root.Q<Label>("Txt_UpgradeCost");
             _txtDestroyCost = root.Q<Label>("Txt_DestroyCost");
 
-            _rowHealth      = root.Q<VisualElement>("Row_Health");
-            _rowDamage      = root.Q<VisualElement>("Row_Damage");
+            _rowHealth = root.Q<VisualElement>("Row_Health");
+            _lblHealth = _rowHealth.Q<Label>("Txt_Stats");
+
+            _rowDamage = root.Q<VisualElement>("Row_Damage");
+            _lblDamage = _rowDamage.Q<Label>("Txt_Stats");
+
             _rowAttackSpeed = root.Q<VisualElement>("Row_AttackSpeed");
-            _rowArmor       = root.Q<VisualElement>("Row_Armor");
-            _rowRange       = root.Q<VisualElement>("Row_Range");
+            _lblAttackSpeed = _rowAttackSpeed.Q<Label>("Txt_Stats");
+
+            _rowArmor = root.Q<VisualElement>("Row_Armor");
+            _lblArmor = _rowArmor.Q<Label>("Txt_Stats");
+
+            _rowRange = root.Q<VisualElement>("Row_Range");
+            _lblRange = _rowRange.Q<Label>("Txt_Stats");
 
             _btnUpgrade.clicked += () => CloseWithResult(TowerModalAction.Upgrade);
-            _btnDestroy.clicked += () => CloseWithResult(TowerModalAction.Destroy);
+            _btnSell.clicked    += () => CloseWithResult(TowerModalAction.Destroy);
             _btnCancel.clicked  += () => CloseWithResult(TowerModalAction.None);
 
             base.Hide();
         }
 
+        // --- Lokalization ---
+        protected override async UniTask TranslateUIAsync()
+        {
+            Debug.Log(_lblDamage != null ? "Damage label is NOT NULL" : "Damage label is NULL");
+
+            _lblHealth.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "MaxHealth");
+            _lblDamage.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Damage");
+            _lblAttackSpeed.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "AttackSpeed");
+            _lblArmor.text       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Armor");
+            _lblRange.text       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Range");
+
+            _btnSell.text   = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Sell");
+            _btnCancel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
+
+            if(_currentTowerData != null)
+            {
+                _txtTowerName.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, _currentTowerData.NameKey);
+                UpdateButtonsDynamicAsync(_economyManager.GetTeamGold(_playerTeam)).Forget();
+            }
+        }
+
         public async UniTask<TowerModalAction> ShowAndAwaitSelectionAsync(TowerData towerData, int currentLevel, int destroyCost, EconomyManager economyManager, Team playerTeam)
         {
-            _currentTowerData   = towerData;
-            _currentLevel       = currentLevel;
+            _currentTowerData    = towerData;
+            _currentLevel        = currentLevel;
             _currentRefundAmount = destroyCost;
-            _economyManager     = economyManager;
-            _playerTeam         = playerTeam;
+            _economyManager      = economyManager;
+            _playerTeam          = playerTeam;
 
-            // UI Statlarını ve başlangıç buton durumlarını ayarla
+            TranslateDynamicTextsAsync().Forget();
+
             SetupStaticUI();
             int currentGold = _economyManager.GetTeamGold(_playerTeam);
-            UpdateButtonsDynamic(currentGold);
+
+            UpdateButtonsDynamicAsync(currentGold).Forget();
 
             SubscribeToEconomyEvents();
 
             base.Show();
-            
+
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
 
@@ -88,14 +125,20 @@ namespace UI.Modals
             return await _tcs.Task;
         }
 
+        private async UniTaskVoid TranslateDynamicTextsAsync()
+        {
+            if(_currentTowerData != null && LocalizationService != null)
+                _txtTowerName.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, _currentTowerData.NameKey);
+        }
+
         private void SubscribeToEconomyEvents()
         {
             if(_economyManager == null) return;
 
             if(_playerTeam == Team.Blue)
-                _economyManager.OnBlueTeamGoldChanged += UpdateButtonsDynamic;
+                _economyManager.OnBlueTeamGoldChanged += OnGoldChanged;
             else if(_playerTeam == Team.Red)
-                _economyManager.OnRedTeamGoldChanged += UpdateButtonsDynamic;
+                _economyManager.OnRedTeamGoldChanged += OnGoldChanged;
         }
 
         private void UnsubscribeFromEconomyEvents()
@@ -103,10 +146,12 @@ namespace UI.Modals
             if(_economyManager == null) return;
 
             if(_playerTeam == Team.Blue)
-                _economyManager.OnBlueTeamGoldChanged -= UpdateButtonsDynamic;
+                _economyManager.OnBlueTeamGoldChanged -= OnGoldChanged;
             else if(_playerTeam == Team.Red)
-                _economyManager.OnRedTeamGoldChanged -= UpdateButtonsDynamic;
+                _economyManager.OnRedTeamGoldChanged -= OnGoldChanged;
         }
+
+        private void OnGoldChanged(int newGold) => UpdateButtonsDynamicAsync(newGold).Forget();
 
         private void SetupStaticUI()
         {
@@ -115,7 +160,6 @@ namespace UI.Modals
             var currentData = _currentTowerData.GetLevelData(_currentLevel);
             var nextData    = isMaxLevel ? null : _currentTowerData.GetLevelData(_currentLevel + 1);
 
-            _txtTowerName.text   = _currentTowerData.TowerName;
             _txtLevelInfo.text   = $"Level: {_currentLevel} / {_currentTowerData.MaxLevel}";
             _txtDestroyCost.text = $"-{_currentRefundAmount} Gold";
 
@@ -128,17 +172,21 @@ namespace UI.Modals
             _txtUpgradeCost.text = isMaxLevel ? "MAX LEVEL" : $"{nextData?.Cost} Gold";
         }
 
-        private void UpdateButtonsDynamic(int playerGold)
+        private async UniTaskVoid UpdateButtonsDynamicAsync(int playerGold)
         {
+            if(_currentTowerData == null || LocalizationService == null) return;
+
             bool isMaxLevel = _currentLevel >= _currentTowerData.MaxLevel;
-            
-            _btnDestroy.SetEnabled(true);
-            _btnDestroy.style.opacity = 1f;
+
+            _btnSell.SetEnabled(true);
+            _btnSell.style.opacity = 1f;
 
             if(!isMaxLevel)
             {
                 var nextData = _currentTowerData.GetLevelData(_currentLevel + 1);
-                _btnUpgrade.text = "Upgrade";
+
+                _btnUpgrade.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Upgrade");
+
                 if(playerGold >= nextData.Cost)
                 {
                     _btnUpgrade.SetEnabled(true);
@@ -154,7 +202,8 @@ namespace UI.Modals
             {
                 _btnUpgrade.SetEnabled(false);
                 _btnUpgrade.style.opacity = 0.5f;
-                _btnUpgrade.text          = "Maxed Out";
+
+                _btnUpgrade.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "MaxedOut");
             }
         }
 
@@ -168,7 +217,6 @@ namespace UI.Modals
 
             txtCurrent.text = currentVal;
 
-            // Eğer nextVal null ise (Max level) ok ikonunu ve yeşil yazıyı gizle
             if(string.IsNullOrEmpty(nextVal))
             {
                 iconArrow.style.display = DisplayStyle.None;
@@ -179,9 +227,7 @@ namespace UI.Modals
                 iconArrow.style.display = DisplayStyle.Flex;
                 txtNext.style.display   = DisplayStyle.Flex;
                 txtNext.text            = nextVal;
-
-                // Yeşil renk ataması (UI Builder'dan da yapabilirsin ama koddan garantiye alalım)
-                txtNext.style.color = new StyleColor(new Color(0.2f, 0.8f, 0.2f));
+                txtNext.style.color     = new StyleColor(new Color(0.2f, 0.8f, 0.2f));
             }
         }
 

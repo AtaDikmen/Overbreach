@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2087fab890794ead82b9b922065d090f, type: 3}
   m_Name: Tower_B
   m_EditorClassIdentifier: 
-  TowerName: Lightning Tower
-  Description: Damages multiple targets with one projectile
+  NameKey: Tower_Lightning
+  DescriptionKey: Tower_LightningDesc
   Icon: {fileID: 21300000, guid: 619331e1dfb27d44fbcf1b7975ee5f8f, type: 3}
   Levels:
   - Cost: 450

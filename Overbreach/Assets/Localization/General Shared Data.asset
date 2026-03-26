@@ -15,12 +15,16 @@ MonoBehaviour:
   m_TableCollectionName: General
   m_TableCollectionNameGuidString: a99e9d6dac6ceeb4f811ead29b99a114
   m_Entries:
-  - m_Id: 1056648454144
-    m_Key: Cancel
+  - m_Id: 22473905528835
+    m_Key: Archer
     m_Metadata:
       m_Items: []
-  - m_Id: 1186999033856
-    m_Key: No
+  - m_Id: 83651772014592
+    m_Key: Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986112
+    m_Key: AttackSpeed
     m_Metadata:
       m_Items: []
   - m_Id: 19639835287552
@@ -31,24 +35,44 @@ MonoBehaviour:
     m_Key: BlueTeam
     m_Metadata:
       m_Items: []
-  - m_Id: 22473905528832
-    m_Key: RedTeam
+  - m_Id: 1056648454144
+    m_Key: Cancel
     m_Metadata:
       m_Items: []
   - m_Id: 22473905528833
     m_Key: Class
     m_Metadata:
       m_Items: []
-  - m_Id: 22473905528834
-    m_Key: Warrior
+  - m_Id: 83651792986113
+    m_Key: Damage
     m_Metadata:
       m_Items: []
-  - m_Id: 22473905528835
-    m_Key: Archer
+  - m_Id: 83651792986114
+    m_Key: Health
     m_Metadata:
       m_Items: []
   - m_Id: 22473905528836
     m_Key: Mage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986115
+    m_Key: MaxHealth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1186999033856
+    m_Key: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83651792986116
+    m_Key: Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528832
+    m_Key: RedTeam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528834
+    m_Key: Warrior
     m_Metadata:
       m_Items: []
   m_Metadata:

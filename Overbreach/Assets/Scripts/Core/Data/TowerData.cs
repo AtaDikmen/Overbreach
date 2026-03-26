@@ -1,15 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Core.Data
 {
     [CreateAssetMenu(fileName = "New Tower Data", menuName = "Overbreach/Tower Data")]
     public class TowerData : ScriptableObject
     {
+        [Header("Localization Keys")]
+        public string NameKey;
+        public string DescriptionKey;
+
         [Header("Identity")]
-        public string TowerName;
-        [TextArea]
-        public string Description;
         public Sprite Icon;
 
         [Header("Progression")]

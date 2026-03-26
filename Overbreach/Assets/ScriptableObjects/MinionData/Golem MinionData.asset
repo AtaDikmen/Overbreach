@@ -12,15 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f794327155f4db591b53bf00637df23, type: 3}
   m_Name: Golem MinionData
   m_EditorClassIdentifier: 
+  NameKey: Golem
+  DescriptionKey: Golem_Desc
   Type: 3
   Category: 1
   AttackType: 1
-  MinionName: Golem
   Icon: {fileID: 21300000, guid: 7581770047f7eff41999218cf72a77f5, type: 3}
   Cost: 800
-  Description: 'Massive HP - Greate Damage
-
-    Targets only Towers and Nexus'
   Stats:
     MaxHealth: 3500
     BaseDamage: 60

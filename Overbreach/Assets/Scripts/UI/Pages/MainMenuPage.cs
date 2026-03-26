@@ -81,7 +81,7 @@ namespace UI.Pages
         }
 
         // --- Lokalization ---
-        protected override async UniTaskVoid TranslateUIAsync()
+        protected override async UniTask TranslateUIAsync()
         {
             _btnConnect.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ConnectToRoom");
         }

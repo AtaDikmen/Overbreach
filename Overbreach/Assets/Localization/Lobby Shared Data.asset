@@ -15,16 +15,16 @@ MonoBehaviour:
   m_TableCollectionName: Lobby
   m_TableCollectionNameGuidString: 17a2fad35d45e4b4d8162488322b4d15
   m_Entries:
-  - m_Id: 2767664439296
-    m_Key: TransferTo
+  - m_Id: 2767677022209
+    m_Key: Ready
     m_Metadata:
       m_Items: []
   - m_Id: 2767677022208
     m_Key: StartGame
     m_Metadata:
       m_Items: []
-  - m_Id: 2767677022209
-    m_Key: Ready
+  - m_Id: 2767664439296
+    m_Key: TransferTo
     m_Metadata:
       m_Items: []
   m_Metadata:

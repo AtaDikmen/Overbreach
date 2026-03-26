@@ -40,7 +40,7 @@ namespace UI.Modals
         }
 
         // --- Lokalization ---
-        protected override async UniTaskVoid TranslateUIAsync()
+        protected override async UniTask TranslateUIAsync()
         {
             _titleLabel.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit");
             _btnQuitGame.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit_Game");

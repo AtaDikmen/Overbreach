@@ -18,6 +18,7 @@ namespace UI.Modals
         [Header("Tower Database")]
         [SerializeField] private List<TowerData> availableTowers;
 
+        private Label               _title;
         private Button              _btnBuild;
         private Button              _btnCancel;
         private List<VisualElement> _towerCards = new List<VisualElement>();
@@ -41,6 +42,7 @@ namespace UI.Modals
         {
             var root = uiDocument.rootVisualElement;
 
+            _title     = root.Q<Label>("Lbl_Title");
             _btnBuild  = root.Q<Button>("Btn_TowerBuild");
             _btnCancel = root.Q<Button>("Btn_TowerCancel");
 
@@ -48,18 +50,28 @@ namespace UI.Modals
             _btnCancel.clicked += OnCancelClicked;
 
             _towerCards = root.Query<VisualElement>("Card_Tower").ToList();
-            for(int i = 0; i < _towerCards.Count; i++)
-            {
-                if(i < availableTowers.Count)
-                {
-                    SetupTowerCard(_towerCards[i], availableTowers[i], (TowerType)(i + 1));
-                }
-            }
 
             base.Hide();
         }
 
-        private void SetupTowerCard(VisualElement card, TowerData data, TowerType type)
+        // --- Lokalization ---
+        protected override async UniTask TranslateUIAsync()
+        {
+            _title.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "BuildTower"); 
+            _btnCancel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
+
+            await UpdateBuildButtonTextAsync();
+
+            for(int i = 0; i < _towerCards.Count; i++)
+            {
+                if(i < availableTowers.Count)
+                {
+                    SetupTowerCardAsync(_towerCards[i], availableTowers[i], (TowerType)(i + 1)).Forget();
+                }
+            }
+        }
+
+        private async UniTaskVoid SetupTowerCardAsync(VisualElement card, TowerData data, TowerType type)
         {
             var iconRoot = card.Q<VisualElement>("Img_TowerIcon");
             var nameLbl  = card.Q<Label>("Txt_TowerName");
@@ -67,12 +79,14 @@ namespace UI.Modals
             var descLbl  = card.Q<Label>("Txt_TowerDesc");
 
             if(data.Icon != null) iconRoot.style.backgroundImage = new StyleBackground(data.Icon);
-            nameLbl.text = data.TowerName;
-            descLbl.text = data.Description;
+
+            nameLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.NameKey);
+            descLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.DescriptionKey);
 
             var lvl1Data                       = data.GetLevelData(1);
             if(lvl1Data != null) priceLbl.text = $"{lvl1Data.Cost} Gold";
 
+            card.UnregisterCallback<ClickEvent>(ev => OnCardClicked(card, type));
             card.RegisterCallback<ClickEvent>(ev => OnCardClicked(card, type));
         }
 
@@ -82,6 +96,7 @@ namespace UI.Modals
 
             DeselectAllCards();
             _selectedTowerType = null;
+
             UpdateBuildButtonState();
 
             SubscribeToEconomyEvents();
@@ -95,10 +110,46 @@ namespace UI.Modals
             return await _tcs.Task;
         }
 
+        private void UpdateBuildButtonState()
+        {
+            if(_selectedTowerType.HasValue)
+            {
+                int cost        = GetSelectedTowerCost();
+                int currentGold = _economyManager != null ? _economyManager.GetTeamGold(_playerTeam) : 0;
+
+                if(currentGold >= cost)
+                {
+                    _btnBuild.SetEnabled(true);
+                    _btnBuild.style.opacity = 1f;
+                }
+                else
+                {
+                    _btnBuild.SetEnabled(false);
+                    _btnBuild.style.opacity = 0.5f;
+                }
+            }
+            else
+            {
+                _btnBuild.SetEnabled(false);
+                _btnBuild.style.opacity = 0.5f;
+            }
+
+            UpdateBuildButtonTextAsync().Forget();
+        }
+
+        private async UniTask UpdateBuildButtonTextAsync()
+        {
+            if(LocalizationService == null) return;
+
+            if(_selectedTowerType.HasValue)
+                _btnBuild.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "BuildTower");
+            else
+                _btnBuild.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "SelectTower");
+        }
+
         private void SubscribeToEconomyEvents()
         {
             if(_economyManager == null) return;
-
             switch(_playerTeam)
             {
                 case Team.Blue:
@@ -113,7 +164,6 @@ namespace UI.Modals
         private void UnsubscribeFromEconomyEvents()
         {
             if(_economyManager == null) return;
-
             switch(_playerTeam)
             {
                 case Team.Blue:
@@ -125,10 +175,7 @@ namespace UI.Modals
             }
         }
 
-        private void OnGoldChanged(int newGold)
-        {
-            UpdateBuildButtonState();
-        }
+        private void OnGoldChanged(int newGold) => UpdateBuildButtonState();
 
         private void OnCardClicked(VisualElement clickedCard, TowerType type)
         {
@@ -157,7 +204,6 @@ namespace UI.Modals
         private int GetSelectedTowerCost()
         {
             if(!_selectedTowerType.HasValue) return 0;
-
             int index = (int)_selectedTowerType.Value - 1;
             if(index >= 0 && index < availableTowers.Count)
             {
@@ -165,33 +211,6 @@ namespace UI.Modals
                 return lvl1Data?.Cost ?? 0;
             }
             return 0;
-        }
-
-        private void UpdateBuildButtonState()
-        {
-            if(_selectedTowerType.HasValue)
-            {
-                int cost        = GetSelectedTowerCost();
-                int currentGold = _economyManager != null ? _economyManager.GetTeamGold(_playerTeam) : 0;
-
-                _btnBuild.text = "Build Tower";
-                if(currentGold >= cost)
-                {
-                    _btnBuild.SetEnabled(true);
-                    _btnBuild.style.opacity = 1f;
-                }
-                else
-                {
-                    _btnBuild.SetEnabled(false);
-                    _btnBuild.style.opacity = 0.5f;
-                }
-            }
-            else
-            {
-                _btnBuild.SetEnabled(false);
-                _btnBuild.style.opacity = 0.5f;
-                _btnBuild.text          = "Select a Tower";
-            }
         }
 
         private void OnBuildClicked()
