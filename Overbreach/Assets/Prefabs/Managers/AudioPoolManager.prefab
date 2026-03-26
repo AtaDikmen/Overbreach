@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   soundDatabase: {fileID: 11400000, guid: 1f9f85eb3821f1c4b83751f5543ceaa2, type: 2}
+  mainMixer: {fileID: 24100000, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
 --- !u!114 &741157955462487415
 MonoBehaviour:
   m_ObjectHideFlags: 0
