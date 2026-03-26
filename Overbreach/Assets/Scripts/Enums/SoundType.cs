@@ -31,12 +31,15 @@ namespace Enums
         Amb_Battlefield = 301,
 
         // --- Narrator (400 - 499) ---
-        Narrator_OnStart      = 400,
-        Narrator_OnDeath      = 401,
-        Narrator_OnVictory    = 402,
-        Narrator_OnDefeat     = 403,
-        Narrator_OnGolemSpawn = 404,
-        Narrator_OnTowerBuild = 405,
+        Narrator_OnStart          = 400,
+        Narrator_OnDeath          = 401,
+        Narrator_OnVictory        = 402,
+        Narrator_OnDefeat         = 403,
+        Narrator_OnGolemSpawn     = 404,
+        Narrator_OnTowerBuild     = 405,
+        Narrator_OnHealerSpawn    = 406,
+        Narrator_OnCaraxesSpawn   = 407,
+        Narrator_OnTowerDestroyed = 407,
 
         // ---  WarLord (500 - 599) ---
         WarLord_Idle       = 500,

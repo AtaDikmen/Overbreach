@@ -184,8 +184,20 @@ namespace AI
 
             _minionPool.SpawnMinion(type, team, lane, spawnPos, dataToSpawn);
 
-            if(type == MinionType.Golem)
-                _notificationManager.BroadcastNotification(NotificationType.GolemSpawned, team);
+            var notifyType = GetNotificationTypeForMinion(type);
+            if(notifyType != NotificationType.None)
+                _notificationManager.BroadcastNotification(notifyType, team);
+        }
+
+        private NotificationType GetNotificationTypeForMinion(MinionType type)
+        {
+            return type switch
+                   {
+                       MinionType.Golem   => NotificationType.GolemSpawned,
+                       MinionType.Healer  => NotificationType.HealerDroneSpawned,
+                       MinionType.Caraxes => NotificationType.CaraxesSpawned,
+                       _                  => NotificationType.None
+                   };
         }
     }
 }

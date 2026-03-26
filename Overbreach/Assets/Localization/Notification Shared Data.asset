@@ -14,7 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_TableCollectionName: Notification
   m_TableCollectionNameGuidString: b6d2611894563554c949b0ee4f47fca5
-  m_Entries: []
+  m_Entries:
+  - m_Id: 174375834214400
+    m_Key: TowerDestroyed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174376337530880
+    m_Key: GolemSpawned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174376341725184
+    m_Key: HealerDroneSpawned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174376341725185
+    m_Key: CaraxesSpawned
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

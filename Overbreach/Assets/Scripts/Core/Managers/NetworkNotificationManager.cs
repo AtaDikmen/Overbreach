@@ -52,7 +52,7 @@ namespace Core.Managers
             var team = (Team)model.teamId;
 
             OnNotificationReceived?.Invoke(type, team);
-            
+
             var notificationPopUp = _uiManager.GetPopUp<NotificationPopUp>(UIPopUpType.Notification);
             notificationPopUp?.TriggerNotification(type, team);
 
@@ -65,23 +65,21 @@ namespace Core.Managers
 
             Team myTeam = _gameManager.LocalPlayerTeam;
 
-            switch(type)
-            {
-                case NotificationType.TowerDestroyed:
-                    // SoundType towerSound = (actionTeam == myTeam) ? SoundType.Narrator_OnTowerBuild : SoundType.Narrator_OnDeath; // Uygun sesleri buraya bağlayabilirsin
-                    // _narrator.QueueAnnouncement(towerSound);
-                    break;
+            // Kule yıkımı dışındaki olaylarda, eğer eylemi biz yaptıysak sessiz kal (sadece rakip uyarısı)
+            if(actionTeam == myTeam && type != NotificationType.TowerDestroyed)
+                return;
 
-                case NotificationType.GolemSpawned:
-                    // Rakip golem çıkardıysa uyar, biz çıkardıysak sessiz kal veya "Golem sahada!" de
-                    if(actionTeam != myTeam)
-                        _narrator.QueueAnnouncement(SoundType.Narrator_OnGolemSpawn);
-                    break;
+            var soundToPlay = type switch
+                              {
+                                  NotificationType.TowerDestroyed     => SoundType.Narrator_OnTowerDestroyed,
+                                  NotificationType.GolemSpawned       => SoundType.Narrator_OnGolemSpawn,
+                                  NotificationType.HealerDroneSpawned => SoundType.Narrator_OnHealerSpawn,
+                                  NotificationType.CaraxesSpawned     => SoundType.Narrator_OnCaraxesSpawn,
+                                  _                                   => SoundType.None
+                              };
 
-                case NotificationType.ResourceCaptured:
-                    // İleride buraya ses eklenebilir
-                    break;
-            }
+            if(soundToPlay != SoundType.None)
+                _narrator.QueueAnnouncement(soundToPlay);
         }
     }
 }

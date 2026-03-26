@@ -17,7 +17,23 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: b6d2611894563554c949b0ee4f47fca5, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 174375834214400
+    m_Localized: "{0}'\u0131n kulesi y\u0131k\u0131ld\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174376337530880
+    m_Localized: "{0} sahaya Golem \xE7a\u011F\u0131rd\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174376341725184
+    m_Localized: "{0} sahaya \u015Eifac\u0131 Dron \xE7a\u011F\u0131rd\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174376341725185
+    m_Localized: "{0} sahaya Caraxes \xE7a\u011F\u0131rd\u0131!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
