@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Turkish (Turkey) (tr-TR)
   m_GUID: 44a803ed3a15b6840b2c5c271200d644
   m_SerializeEntries:
+  - m_GUID: 24fdeab4f4ea6c54386e65d6856549a0
+    m_Address: Lobby_tr-TR
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-tr-TR
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 26543ad67816d5045bf5878448b84089
     m_Address: General_tr-TR
     m_ReadOnly: 1

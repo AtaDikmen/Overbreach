@@ -17,7 +17,43 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 0598fc4d278585d4489d5bb4b4160326, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 17697788649472
+    m_Localized: Golem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620992
+    m_Localized: Healer Drone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620993
+    m_Localized: Caraxes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620994
+    m_Localized: Massive HP - Greate Damage \n Targets only Buildings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620995
+    m_Localized: AOE Heal on every 2 seconds 50 HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620996
+    m_Localized: '?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620997
+    m_Localized: Summon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620998
+    m_Localized: Victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17697809620999
+    m_Localized: Defeat
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

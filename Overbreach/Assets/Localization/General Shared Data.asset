@@ -23,6 +23,34 @@ MonoBehaviour:
     m_Key: No
     m_Metadata:
       m_Items: []
+  - m_Id: 19639835287552
+    m_Key: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473901334528
+    m_Key: BlueTeam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528832
+    m_Key: RedTeam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528833
+    m_Key: Class
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528834
+    m_Key: Warrior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528835
+    m_Key: Archer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528836
+    m_Key: Mage
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

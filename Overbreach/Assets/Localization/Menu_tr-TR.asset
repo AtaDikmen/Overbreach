@@ -17,7 +17,87 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 4ed9a75a9bf78ce4cbf45b4056550499, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 14467226656768
+    m_Localized: "Odaya Ba\u011Flan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467239239680
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467239239681
+    m_Localized: "\xC7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467239239682
+    m_Localized: "Oyundan \xC7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433984
+    m_Localized: "Hesaptan \xC7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433985
+    m_Localized: Ses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433986
+    m_Localized: Grafik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433987
+    m_Localized: Ana Ses?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433988
+    m_Localized: SFX?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433989
+    m_Localized: UI?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433990
+    m_Localized: "M\xFCzik Sesi?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433991
+    m_Localized: Ambiyans?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433992
+    m_Localized: "Anlat\u0131c\u0131 Sesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433993
+    m_Localized: Sesli Sohbet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433994
+    m_Localized: "S\u0131f\u0131rla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433995
+    m_Localized: Kontroller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433996
+    m_Localized: "Oda Kimli\u011Fi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433997
+    m_Localized: "Oda kimli\u011Fini giriniz..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433998
+    m_Localized: "Ba\u011Flan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14467243433999
+    m_Localized: "\xC7evrimd\u0131\u015F\u0131 Test Modu"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

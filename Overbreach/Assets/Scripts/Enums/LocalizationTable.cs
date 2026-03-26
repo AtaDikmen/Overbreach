@@ -6,7 +6,9 @@ namespace Enums
         Login,
         Menu,
         InGame,
-        Notification
+        Lobby,
+        Notification,
+        Narrator
     }
 
     public enum TextCase

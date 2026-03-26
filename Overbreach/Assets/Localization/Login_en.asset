@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490752
-    m_Localized: LOGIN
+    m_Localized: Login
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490753
@@ -31,11 +31,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490754
-    m_Localized: SIGN UP
+    m_Localized: Sign Up
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490755
-    m_Localized: SUBMIT
+    m_Localized: Submit
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490756
@@ -59,7 +59,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490761
-    m_Localized: Enter commander name...
+    m_Localized: Enter username...
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490762
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490763
-    m_Localized: Creating your commander profile...
+    m_Localized: Creating profile...
     m_Metadata:
       m_Items: []
   - m_Id: 4056108490764
@@ -76,6 +76,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4056108490765
     m_Localized: Saving your display name...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12330488815616
+    m_Localized: E Mail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12330509787136
+    m_Localized: Password
     m_Metadata:
       m_Items: []
   references:

@@ -26,6 +26,34 @@ MonoBehaviour:
     m_Localized: "Hay\u0131r"
     m_Metadata:
       m_Items: []
+  - m_Id: 19639835287552
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473901334528
+    m_Localized: "Mavi Tak\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528832
+    m_Localized: "K\u0131rm\u0131z\u0131 Tak\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528833
+    m_Localized: "S\u0131n\u0131f"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528834
+    m_Localized: "Sava\u015F\xE7\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528835
+    m_Localized: "Ok\xE7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22473905528836
+    m_Localized: "B\xFCy\xFCc\xFC"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

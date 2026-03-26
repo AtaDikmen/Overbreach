@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Lobby Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: Lobby
+  m_TableCollectionNameGuidString: 17a2fad35d45e4b4d8162488322b4d15
+  m_Entries:
+  - m_Id: 2767664439296
+    m_Key: TransferTo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2767677022208
+    m_Key: StartGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2767677022209
+    m_Key: Ready
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 6459645703057572259
+  references:
+    version: 2
+    RefIds:
+    - rid: 6459645703057572259
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1774526613734

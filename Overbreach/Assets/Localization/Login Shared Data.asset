@@ -75,6 +75,14 @@ MonoBehaviour:
     m_Key: Submit
     m_Metadata:
       m_Items: []
+  - m_Id: 12330488815616
+    m_Key: Email
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12330509787136
+    m_Key: Password
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
