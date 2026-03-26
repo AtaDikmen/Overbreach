@@ -1,3 +1,4 @@
+using Services.Localization;
 using Services.PlayFab;
 using UI;
 using UI.Pages;
@@ -18,6 +19,8 @@ namespace Core
         {
             // Servisimizi Singleton olarak register ediyoruz (saf C# sınıfı)
             builder.Register<PlayFabAuthService>(Lifetime.Singleton);
+            
+            builder.Register<UnityLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
 
             // UI Bileşenleri
             builder.RegisterComponent(uiManager);

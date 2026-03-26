@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Login_tr-TR
+  m_EditorClassIdentifier: 
+  m_LocaleId:
+    m_Code: tr-TR
+  m_SharedData: {fileID: 11400000, guid: 154c5da3e05eba34cb0d74effb455ae5, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 4056091713536
+    m_Localized: "Zaten hesab\u0131n var m\u0131? Giri\u015F Yap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490752
+    m_Localized: "G\u0130R\u0130\u015E YAP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490753
+    m_Localized: "Hesab\u0131n yok mu? Kay\u0131t Ol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490754
+    m_Localized: KAYIT OL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490755
+    m_Localized: "G\xD6NDER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490756
+    m_Localized: "E-posta ve \u015Fifre bo\u015F b\u0131rak\u0131lamaz!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490757
+    m_Localized: "L\xFCtfen t\xFCm zorunlu alanlar\u0131 doldurun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490758
+    m_Localized: "Kullan\u0131c\u0131 ad\u0131 en az 3 karakter olmal\u0131d\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490759
+    m_Localized: E-posta girin...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490760
+    m_Localized: "\u015Eifre girin..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490761
+    m_Localized: "Komutan ad\u0131n\u0131 girin..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490762
+    m_Localized: "Kimlik do\u011Frulan\u0131yor... L\xFCtfen bekleyin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490763
+    m_Localized: "Komutan profili olu\u015Fturuluyor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490764
+    m_Localized: "Hesaba giri\u015F yap\u0131l\u0131yor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4056108490765
+    m_Localized: "Kullan\u0131c\u0131 ad\u0131 kaydediliyor..."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: Login
+  m_EditorClassIdentifier: 
+  m_SharedTableData: {fileID: 11400000, guid: 154c5da3e05eba34cb0d74effb455ae5, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: 36c61604853d1ff4a9132f34590b3270, type: 2}
+  - {fileID: 11400000, guid: 7d697eafacf1e544d8ae1c2bd26a657e, type: 2}
+  m_Extensions:
+  - rid: 6459645703057572204
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds:
+    - rid: 6459645703057572204
+      type: {class: GoogleSheetsExtension, ns: UnityEditor.Localization.Plugins.Google, asm: Unity.Localization.Editor}
+      data:
+        m_Collection: {fileID: 11400000}
+        m_SheetsServiceProvider: {fileID: 11400000, guid: 11e546c3c1cbbde43a651bc0e9115344, type: 2}
+        m_SpreadsheetId: 158SAJj1ZanuUELpT21AkhZX2DfeH_zuvM8iLQhxKHL0
+        m_SheetId: 737217905
+        m_Columns:
+        - rid: 6459645703057572218
+        - rid: 6459645703057572219
+        - rid: 6459645703057572220
+        m_RemoveMissingPulledKeys: 1
+    - rid: 6459645703057572218
+      type: {class: KeyColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: A
+    - rid: 6459645703057572219
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: B
+        m_LocaleIdentifier:
+          m_Code: en
+        m_IncludeComments: 0
+    - rid: 6459645703057572220
+      type: {class: LocaleColumn, ns: UnityEditor.Localization.Plugins.Google.Columns, asm: Unity.Localization.Editor}
+      data:
+        m_Column: C
+        m_LocaleIdentifier:
+          m_Code: tr-TR
+        m_IncludeComments: 0
