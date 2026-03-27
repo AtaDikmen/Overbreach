@@ -468,7 +468,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4b4520f8acdca9747970254c78c0606b, type: 2}
+  - {fileID: 2100000, guid: 53b7a75fa6d29234abbe14ff3f84c5ee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1295,7 +1295,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4b4520f8acdca9747970254c78c0606b, type: 2}
+  - {fileID: 2100000, guid: 53b7a75fa6d29234abbe14ff3f84c5ee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1971,7 +1971,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4b4520f8acdca9747970254c78c0606b, type: 2}
+  - {fileID: 2100000, guid: 53b7a75fa6d29234abbe14ff3f84c5ee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2326,9 +2326,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   visualRoot: {fileID: 4612961505123781940}
   minionCollider: {fileID: 4544097621697294760}
-  minionRenderers: []
-  blueTeamMaterial: {fileID: 0}
-  redTeamMaterial: {fileID: 0}
+  minionRenderers:
+  - {fileID: 7601466884312700859}
+  - {fileID: 5483061328897987219}
+  - {fileID: 4654333314145415415}
+  blueTeamMaterial: {fileID: 2100000, guid: db6fbf43c4b5c4144aa2d905505cc8ea, type: 2}
+  redTeamMaterial: {fileID: 2100000, guid: 53b7a75fa6d29234abbe14ff3f84c5ee, type: 2}
 --- !u!114 &2025139524856906838
 MonoBehaviour:
   m_ObjectHideFlags: 0

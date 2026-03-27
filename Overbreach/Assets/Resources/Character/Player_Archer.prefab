@@ -8390,7 +8390,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _gravity: -15
   _jumpHeight: 2.5
-  referenceRunSpeed: 8
+  referenceRunSpeed: 12
 --- !u!114 &8550738878898129189
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8404,8 +8404,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _secondaryCooldown: 5
-  _ultimateCooldown: 5
-  _mobilityCooldown: 8
+  _ultimateCooldown: 15
+  _mobilityCooldown: 3
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 512
@@ -8421,7 +8421,7 @@ MonoBehaviour:
   ricochetArrowPrefab: {fileID: 6393597512180318197, guid: 5efa93dc354e8f543a8102e413faffa5, type: 3}
   piercingArrowPrefab: {fileID: 8215614916324567348, guid: 5cdcb769a1193044b8eef9995cf78173, type: 3}
   firePoint: {fileID: 5372042761379642484}
-  ultimateChargeTime: 1.5
+  ultimateChargeTime: 1.2
   spineCorrection: {fileID: 8168444575482234115}
 --- !u!114 &2913020411338416217
 MonoBehaviour:

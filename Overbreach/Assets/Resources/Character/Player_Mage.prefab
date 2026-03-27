@@ -12487,7 +12487,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _gravity: -15
   _jumpHeight: 2.5
-  referenceRunSpeed: 8
+  referenceRunSpeed: 12
 --- !u!114 &2392894641044698167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12501,8 +12501,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _secondaryCooldown: 5
-  _ultimateCooldown: 7
-  _mobilityCooldown: 8
+  _ultimateCooldown: 15
+  _mobilityCooldown: 3
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 512
@@ -12518,7 +12518,8 @@ MonoBehaviour:
   meteorPrefab: {fileID: 6733551491791278399, guid: 52abd14eec068284db189bf7aeeda091, type: 3}
   markDuration: 6
   maxMarks: 15
-  damagePerMark: 10
+  baseDetonationMultiplier: 0.5
+  damageMultiplierPerMark: 0.25
   statusVfxType: 304
   detonateVfxType: 701
   ultimateRange: 20
