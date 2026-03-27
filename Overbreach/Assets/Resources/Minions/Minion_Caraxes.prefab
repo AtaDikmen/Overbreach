@@ -7778,6 +7778,7 @@ GameObject:
   - component: {fileID: 3948875005326509816}
   - component: {fileID: 9143679680639718774}
   - component: {fileID: 5590205476429329590}
+  - component: {fileID: 8311494013310149890}
   m_Layer: 7
   m_Name: Caraxes
   m_TagString: Untagged
@@ -7838,9 +7839,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   minionAICore: {fileID: 8887643274092010812}
-  attack: 0
-  footstep: 0
   dragonBreathVFX: {fileID: 7324396694452481947}
+--- !u!114 &8311494013310149890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5454140565386923047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9468b8e4e86d472b9f7d7449e09774c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  core: {fileID: 8887643274092010812}
 --- !u!1 &5463360940706377541
 GameObject:
   m_ObjectHideFlags: 0

@@ -31,14 +31,15 @@ namespace AI
         public float WaypointThreshold = 3f;
         public LayerMask TargetLayer;
 
-        public RealtimeView      RealtimeView    { get; private set; }
-        public MinionSync        MinionSync      { get; private set; }
-        public IWaypointService  WaypointService { get; private set; }
-        public AudioPoolManager  AudioPool       { get; private set; }
-        public NetworkVfxManager VfxManager      { get; private set; }
-        public StatsController   Stats           { get; private set; }
-        public MinionCombat      MinionCombat    { get; private set; }
-        public NavMeshAgent      Agent           { get; private set; }
+        public RealtimeView          RealtimeView    { get; private set; }
+        public MinionSync            MinionSync      { get; private set; }
+        public IWaypointService      WaypointService { get; private set; }
+        public AudioPoolManager      AudioPool       { get; private set; }
+        public NetworkVfxManager     VfxManager      { get; private set; }
+        public StatsController       Stats           { get; private set; }
+        public MinionCombat          MinionCombat    { get; private set; }
+        public MinionVoiceController VoiceController { get; private set; }
+        public NavMeshAgent          Agent           { get; private set; }
 
         // FSM
         private MinionStateFactory _states;
@@ -71,11 +72,12 @@ namespace AI
 
         private void Awake()
         {
-            RealtimeView = GetComponent<RealtimeView>();
-            MinionSync   = GetComponent<MinionSync>();
-            Agent        = GetComponent<NavMeshAgent>();
-            Stats        = GetComponent<StatsController>();
-            MinionCombat = GetComponent<MinionCombat>();
+            RealtimeView    = GetComponent<RealtimeView>();
+            MinionSync      = GetComponent<MinionSync>();
+            Agent           = GetComponent<NavMeshAgent>();
+            Stats           = GetComponent<StatsController>();
+            MinionCombat    = GetComponent<MinionCombat>();
+            VoiceController = GetComponentInChildren<MinionVoiceController>();
 
             Agent.stoppingDistance = 0f;
             Agent.updateRotation   = false;
@@ -125,8 +127,9 @@ namespace AI
             HealCooldown     = data.HealCooldown;
             HealRadius       = data.HealRadius;
 
-            _currentState = data.Type == MinionType.Healer ? _states.Healer() : _states.Move();
+            VoiceController.Initialize(data);
 
+            _currentState = data.Type == MinionType.Healer ? _states.Healer() : _states.Move();
             _currentState?.EnterState();
         }
 

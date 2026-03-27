@@ -22,6 +22,6 @@ namespace AI.StateMachine
         public MinionState Idle()   => _idleState ??= new MinionIdleState(_context, this);
         public MinionState Dead()   => _deadState ??= new MinionDeadState(_context, this);
 
-        public MinionState Healer() => _deadState ??= new MinionHealerState(_context, this);
+        public MinionState Healer() => _healerState ??= new MinionHealerState(_context, this);
     }
 }

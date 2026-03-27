@@ -11,10 +11,6 @@ namespace AI
         [Header("References")]
         [SerializeField] private MinionAICore minionAICore;
 
-        [Header("SFX")]
-        [SerializeField] private SoundType attack;
-        [SerializeField] private SoundType footstep;
-
         [Tooltip("Ejderhanın ağzına child olarak eklenmiş Particle System.")]
         [SerializeField] private ParticleSystem dragonBreathVFX;
 
@@ -79,7 +75,7 @@ namespace AI
         /// </summary>
         public void OnAttackAction()
         {
-            minionAICore.AudioPool.PlayLocalSound(attack, transform.position);
+            minionAICore.VoiceController.PlayAttackSfx();
 
             if(minionAICore.MinionCombat.MinionType == MinionType.Caraxes && dragonBreathVFX != null)
             {
@@ -92,9 +88,6 @@ namespace AI
             minionAICore.MinionCombat.ExecuteAttack();
         }
 
-        public void PlayFootstepSFX()
-        {
-            minionAICore.AudioPool.PlayLocalSound(footstep, transform.position);
-        }
+        public void PlayFootstepSFX() => minionAICore.VoiceController.PlayFootstepSfx();
     }
 }

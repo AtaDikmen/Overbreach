@@ -14,6 +14,9 @@ namespace Core.Data
         public MinionType Type;
         public MinionCategory   Category;
         public MinionAttackType AttackType;
+        
+        [Header("SFX Profile")]
+        public MinionSFXProfile SFXProfile;
 
         [Header("UI Information")]
         public Sprite Icon;

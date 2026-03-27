@@ -3063,6 +3063,7 @@ GameObject:
   - component: {fileID: 1244230370103342253}
   - component: {fileID: 4080568679257019700}
   - component: {fileID: 8965351748420791263}
+  - component: {fileID: 469153257917261040}
   m_Layer: 7
   m_Name: TT_Mage
   m_TagString: Untagged
@@ -3123,9 +3124,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   minionAICore: {fileID: 2654207607349983440}
-  attack: 100
-  footstep: 0
   dragonBreathVFX: {fileID: 0}
+--- !u!114 &469153257917261040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7617733375897765767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9468b8e4e86d472b9f7d7449e09774c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  core: {fileID: 2654207607349983440}
 --- !u!1 &7934914336535666415
 GameObject:
   m_ObjectHideFlags: 0

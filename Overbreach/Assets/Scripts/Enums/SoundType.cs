@@ -15,6 +15,8 @@ namespace Enums
         Sfx_Golem_Growl     = 107,
         Sfx_Dash            = 108,
         Sfx_Golem_Attack    = 109,
+        Sfx_FlyingMonster   = 110,
+        Sfx_Robot_Death     = 111,
 
         // --- UI (200 - 299) ---
         UI_Click       = 200,
