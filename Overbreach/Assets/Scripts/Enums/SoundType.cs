@@ -17,6 +17,7 @@ namespace Enums
         Sfx_Golem_Attack    = 109,
         Sfx_FlyingMonster   = 110,
         Sfx_Robot_Death     = 111,
+        Sfx_Minion_Coin     = 112,
 
         // --- UI (200 - 299) ---
         UI_Click       = 200,

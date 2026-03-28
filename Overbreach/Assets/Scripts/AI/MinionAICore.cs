@@ -59,6 +59,9 @@ namespace AI
         public float HealAmount   { get; private set; }
         public float HealCooldown { get; private set; }
         public float HealRadius   { get; private set; }
+        
+        public int RewardGold { get; private set; }
+        public int RewardXP   { get; private set; }
 
         private bool _isRouteInitialized = false;
 
@@ -126,6 +129,9 @@ namespace AI
             HealAmount       = data.HealAmount;
             HealCooldown     = data.HealCooldown;
             HealRadius       = data.HealRadius;
+            
+            RewardGold = data.RewardGold;
+            RewardXP   = data.RewardXP;
 
             VoiceController.Initialize(data);
 

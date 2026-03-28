@@ -1253,6 +1253,7 @@ Transform:
   - {fileID: 2031360075455941301}
   - {fileID: 3301636493742718455}
   - {fileID: 3026422601697645825}
+  - {fileID: 2123506790}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &608302669
@@ -2686,6 +2687,50 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5943685430786167851, guid: 9bdcef33aa4e85240a32aff9d2fe0f2b, type: 3}
   m_PrefabInstance: {fileID: 2109775697}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2123506789
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2123506790}
+  - component: {fileID: 2123506791}
+  m_Layer: 0
+  m_Name: GameplayRewardManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2123506790
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123506789}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 603931245}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2123506791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123506789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bae8bfdee4553a22e75d3f067a955, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2144855548
 GameObject:
   m_ObjectHideFlags: 0
@@ -3146,14 +3191,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6752647877468254790, guid: 21dbe8d185b054b449a611123f331547, type: 3}
-      propertyPath: startingGold
-      value: 2000
-      objectReference: {fileID: 0}
-    - target: {fileID: 6752647877468254790, guid: 21dbe8d185b054b449a611123f331547, type: 3}
-      propertyPath: passiveGoldPerSecond
-      value: 50
-      objectReference: {fileID: 0}
     - target: {fileID: 7628730349329579495, guid: 21dbe8d185b054b449a611123f331547, type: 3}
       propertyPath: _viewUUID
       value: e60d3b88-dc96-4154-8efa-2933253bace5
@@ -3550,6 +3587,10 @@ PrefabInstance:
       propertyPath: gameplayActionManager
       value: 
       objectReference: {fileID: 4471229005907695867}
+    - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
+      propertyPath: gameplayRewardManager
+      value: 
+      objectReference: {fileID: 2123506791}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

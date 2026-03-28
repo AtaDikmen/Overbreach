@@ -1,3 +1,4 @@
+using Classes;
 using UnityEngine;
 using Enums;
 using Cysharp.Threading.Tasks;
@@ -17,11 +18,13 @@ namespace AI.StateMachine.States
             var col                     = _ctx.GetComponent<Collider>();
             if(col != null) col.enabled = false;
 
-            // Cesedin diğer minyonları engellememesi için Agent tamamen kapatılır
             if(_ctx.Agent.isActiveAndEnabled) _ctx.Agent.enabled = false;
 
             if(_ctx.RealtimeView.isOwnedLocallySelf)
+            {
+                GameplayEvents.OnMinionDied?.Invoke(_ctx.MinionSync.Team, _ctx.transform.position, _ctx.RewardGold, _ctx.RewardXP);
                 ReturnToPoolDelayAsync().Forget();
+            }
         }
 
         private async UniTaskVoid ReturnToPoolDelayAsync()

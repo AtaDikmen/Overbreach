@@ -29,6 +29,7 @@ namespace Core
         [SerializeField] private NetworkAudioManager        networkAudioManager;
         [SerializeField] private NarratorManager            narratorManager;
         [SerializeField] private NetworkNotificationManager notificationManager;
+        [SerializeField] private GameplayRewardSystem       gameplayRewardManager;
 
         [Header("AI & Navigation")]
         [SerializeField] private WaypointManager waypointManager;
@@ -76,6 +77,7 @@ namespace Core
             builder.RegisterComponent(waveManager);
             builder.RegisterComponent(narratorManager);
             builder.RegisterComponent(notificationManager);
+            builder.RegisterComponent(gameplayRewardManager);
 
             builder.RegisterEntryPoint<GameSceneSettingsController>();
 

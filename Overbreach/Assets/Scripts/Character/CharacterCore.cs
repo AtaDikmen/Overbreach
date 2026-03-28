@@ -102,6 +102,8 @@ namespace Character
 
         private void OnEnable()
         {
+            PlayerRegistry.Register(this);
+
             if(HealthController != null)
             {
                 HealthController.OnDeath.AddListener(OnPlayerDiedGlobal);
@@ -111,6 +113,8 @@ namespace Character
 
         private void OnDisable()
         {
+            PlayerRegistry.Unregister(this);
+
             if(HealthController != null)
             {
                 HealthController.OnDeath.RemoveListener(OnPlayerDiedGlobal);

@@ -120,7 +120,7 @@ namespace Core.Systems
                 int refundAmount = Mathf.FloorToInt((totalInvested * 0.5f) * healthPercentage);
 
                 // 4. Parayı takıma iade et
-                _economyManager.TryRefundGoldHost(playerTeam, refundAmount);
+                _economyManager.TryAddGoldHost(playerTeam, refundAmount);
 
                 // 5. Kuleyi yık
                 controller.DemolishTower();

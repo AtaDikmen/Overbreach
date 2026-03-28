@@ -147,7 +147,11 @@ namespace Core.Managers
             return false;
         }
         
-        public bool TryRefundGoldHost(Team team, int amount)
+        /// <summary>
+        /// Takıma altın ekler (Kule iadeleri, Minyon ölümleri vb. için).
+        /// Sadece Host tarafından çağrılabilir.
+        /// </summary>
+        public bool TryAddGoldHost(Team team, int amount)
         {
             if(!IsHost) return false;
 
@@ -162,7 +166,6 @@ namespace Core.Managers
                 default:
                     return false;
             }
-
         }
 
         //Helpers
