@@ -63,15 +63,11 @@ namespace Core.Managers
         {
             if(_narrator == null) return;
 
-            Team myTeam = _gameManager.LocalPlayerTeam;
-
-            // Kule yıkımı dışındaki olaylarda, eğer eylemi biz yaptıysak sessiz kal (sadece rakip uyarısı)
-            if(actionTeam == myTeam && type != NotificationType.TowerDestroyed)
+            if(actionTeam == _gameManager.LocalPlayerTeam)
                 return;
 
             var soundToPlay = type switch
                               {
-                                  NotificationType.TowerDestroyed     => SoundType.Narrator_OnTowerDestroyed,
                                   NotificationType.GolemSpawned       => SoundType.Narrator_OnGolemSpawn,
                                   NotificationType.HealerDroneSpawned => SoundType.Narrator_OnHealerSpawn,
                                   NotificationType.CaraxesSpawned     => SoundType.Narrator_OnCaraxesSpawn,

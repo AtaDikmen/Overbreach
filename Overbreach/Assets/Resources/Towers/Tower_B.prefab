@@ -14999,6 +14999,7 @@ GameObject:
   - component: {fileID: 7022150794219832030}
   - component: {fileID: 3155154801633194955}
   - component: {fileID: -964981242664650056}
+  - component: {fileID: 7032407341674351888}
   m_Layer: 8
   m_Name: Tower_B
   m_TagString: Untagged
@@ -15210,9 +15211,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerData: {fileID: 11400000, guid: fa682c65cd7e2e54c9187050d288b0f3, type: 2}
   firePoint: {fileID: 3312022509167667496}
-  bannerRenderer: {fileID: 4633120118095207027}
-  blueTeamMaterial: {fileID: 2100000, guid: eafbcf9ccec40684ba8d573fcd5db850, type: 2}
-  redTeamMaterial: {fileID: 2100000, guid: b2eba2cce53d7294db55390045017ca8, type: 2}
   enemyLayer:
     serializedVersion: 2
     m_Bits: 136
@@ -15244,6 +15242,23 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0, y: 0, z: 0}
   m_TimeToStationary: 0.5
+--- !u!114 &7032407341674351888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5585737331874121031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69e6feef0544c499a29be3825822092, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  teamRenderers:
+  - {fileID: 4633120118095207027}
+  - {fileID: 3264170703265571940}
+  blueTeamMaterial: {fileID: 2100000, guid: eafbcf9ccec40684ba8d573fcd5db850, type: 2}
+  redTeamMaterial: {fileID: 2100000, guid: b2eba2cce53d7294db55390045017ca8, type: 2}
 --- !u!1 &6592400880494439930
 GameObject:
   m_ObjectHideFlags: 0

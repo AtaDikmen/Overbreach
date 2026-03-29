@@ -1,5 +1,6 @@
 using System;
 using Enums;
+using Helpers;
 using Interfaces;
 using Models;
 using Normal.Realtime;
@@ -13,10 +14,7 @@ namespace AI
         [SerializeField] private GameObject visualRoot;
         [SerializeField] private Collider minionCollider;
 
-        [Header("Team Visuals")]
-        [SerializeField] private Renderer[] minionRenderers;
-        [SerializeField] private Material blueTeamMaterial;
-        [SerializeField] private Material redTeamMaterial;
+        private TeamVisuals _teamVisuals;
 
         public event Action<MinionStateEnum> OnStateChanged;
 
@@ -31,6 +29,11 @@ namespace AI
             {
                 if(model != null) model.targetEntityID = value;
             }
+        }
+        
+        private void Awake()
+        {
+            _teamVisuals = GetComponent<TeamVisuals>();
         }
 
         protected override void OnRealtimeModelReplaced(MinionModel previousModel, MinionModel currentModel)
@@ -55,7 +58,7 @@ namespace AI
                 currentModel.stateDidChange    += OnModelStateChanged;
                 currentModel.teamDidChange     += OnModelTeamChanged;
 
-                UpdateTeamColor((Team)currentModel.team);
+                _teamVisuals?.UpdateTeamVisuals((Team)currentModel.team);
                 OnStateChanged?.Invoke((MinionStateEnum)currentModel.state);
             }
         }
@@ -72,7 +75,7 @@ namespace AI
 
         private void OnModelTeamChanged(MinionModel minionModel, uint value)
         {
-            UpdateTeamColor((Team)value);
+            _teamVisuals?.UpdateTeamVisuals((Team)value);
         }
 
         private void UpdateVisibility(bool isVisible)
@@ -81,24 +84,6 @@ namespace AI
             if(minionCollider != null) minionCollider.enabled = isVisible;
         }
 
-        private void UpdateTeamColor(Team team)
-        {
-            if(minionRenderers == null || minionRenderers.Length == 0) return;
-
-            var teamMaterial = team switch
-                               {
-                                   Team.Blue => blueTeamMaterial,
-                                   Team.Red  => redTeamMaterial,
-                                   _         => null
-                               };
-
-            foreach(var r in minionRenderers)
-            {
-                if(r == null)
-                    continue;
-                r.material = teamMaterial;
-            }
-        }
 
         public void SetupSpawnData(Team team, LaneType lane, float health, MinionStateEnum stateEnum)
         {

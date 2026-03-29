@@ -752,6 +752,7 @@ GameObject:
   - component: {fileID: 3657705352841035356}
   - component: {fileID: 2446453054491274295}
   - component: {fileID: 8954290037787084306}
+  - component: {fileID: 4287101328644596159}
   m_Layer: 7
   m_Name: Minion_Caraxes
   m_TagString: Untagged
@@ -892,10 +893,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   visualRoot: {fileID: 5454140565386923047}
   minionCollider: {fileID: 1389080757507279380}
-  minionRenderers:
-  - {fileID: 1537104121732414873}
-  blueTeamMaterial: {fileID: 2100000, guid: b610c12dfb915564fa7d6ed9771555e3, type: 2}
-  redTeamMaterial: {fileID: 2100000, guid: 1131ac1e42ee4884ab91bd69310a2715, type: 2}
 --- !u!114 &8887643274092010812
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1023,6 +1020,22 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &4287101328644596159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1917982917409053125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69e6feef0544c499a29be3825822092, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  teamRenderers:
+  - {fileID: 1537104121732414873}
+  blueTeamMaterial: {fileID: 2100000, guid: b610c12dfb915564fa7d6ed9771555e3, type: 2}
+  redTeamMaterial: {fileID: 2100000, guid: 1131ac1e42ee4884ab91bd69310a2715, type: 2}
 --- !u!1 &2060635033543998046
 GameObject:
   m_ObjectHideFlags: 0

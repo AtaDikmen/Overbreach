@@ -192,7 +192,7 @@ namespace Character.Combat
 
             // Toplu hasarı Network'e gönder!
             Core.CombatBroadcaster.BroadcastHits(detonationHits);
-            Debug.Log($"Mage: {consumedTargets.Count} adet hedefin yükleri patlatıldı!");
+            //Debug.Log($"Mage: {consumedTargets.Count} adet hedefin yükleri patlatıldı!");
         }
 
         protected override void SpawnUltimate()

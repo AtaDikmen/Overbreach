@@ -3257,7 +3257,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8183380757253800656
 Transform:
   m_ObjectHideFlags: 0
@@ -4668,7 +4668,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3057679806565361501
 Transform:
   m_ObjectHideFlags: 0
@@ -5876,7 +5876,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f2ee7d2ed1f424a47a67bd0dbe5ceb84, type: 2}
+  - {fileID: 2100000, guid: 3fda34533aa8bb44da8f3abb605ed250, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -7354,7 +7354,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f2ee7d2ed1f424a47a67bd0dbe5ceb84, type: 2}
+  - {fileID: 2100000, guid: 3fda34533aa8bb44da8f3abb605ed250, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -8051,7 +8051,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4465739455679975688
 Transform:
   m_ObjectHideFlags: 0
@@ -8313,6 +8313,7 @@ GameObject:
   - component: {fileID: 2939617943630821050}
   - component: {fileID: 8168444575482234115}
   - component: {fileID: 1157277815834908698}
+  - component: {fileID: 9077434901874814462}
   m_Layer: 3
   m_Name: Player_Archer
   m_TagString: Player
@@ -8612,6 +8613,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d94299dd0fbd4ce9827b13baad1a1224, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &9077434901874814462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242575372229342102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69e6feef0544c499a29be3825822092, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  teamRenderers:
+  - {fileID: 3817750818237026211}
+  - {fileID: 350306122626759228}
+  - {fileID: 5835213260642997925}
+  - {fileID: 1096176259413679136}
+  blueTeamMaterial: {fileID: 2100000, guid: f2ee7d2ed1f424a47a67bd0dbe5ceb84, type: 2}
+  redTeamMaterial: {fileID: 2100000, guid: 3fda34533aa8bb44da8f3abb605ed250, type: 2}
 --- !u!1 &4291183917760172093
 GameObject:
   m_ObjectHideFlags: 0
@@ -9103,7 +9123,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f2ee7d2ed1f424a47a67bd0dbe5ceb84, type: 2}
+  - {fileID: 2100000, guid: 3fda34533aa8bb44da8f3abb605ed250, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15677,7 +15697,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f2ee7d2ed1f424a47a67bd0dbe5ceb84, type: 2}
+  - {fileID: 2100000, guid: 3fda34533aa8bb44da8f3abb605ed250, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

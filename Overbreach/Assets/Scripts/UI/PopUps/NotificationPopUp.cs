@@ -42,7 +42,7 @@ namespace UI.PopUps
             VisualElement notificationItem = GetFromPool();
 
             // 1. Önce lokalizasyon metinlerini asenkron çöz
-            string teamKey  = team == Team.Red ? "team_red" : "team_blue";
+            string teamKey  = team == Team.Red ? "RedTeam" : "BlueTeam";
             string teamName = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, teamKey);
 
             // Unity Localization Smart String ile {0} parametresine takım adını yolluyoruz.

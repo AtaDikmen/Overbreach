@@ -7,6 +7,7 @@ using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
+using Helpers;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
@@ -31,11 +32,6 @@ namespace TowerSystem
         [SerializeField] private TowerData towerData;
         [SerializeField] private Transform firePoint;
 
-        [Header("Visuals")]
-        [SerializeField] private MeshRenderer bannerRenderer;
-        [SerializeField] private Material blueTeamMaterial;
-        [SerializeField] private Material redTeamMaterial;
-
         [Header("Settings")]
         [SerializeField] private LayerMask enemyLayer;
 
@@ -51,6 +47,7 @@ namespace TowerSystem
         private EconomyManager             _economyManager;
         private NetworkNotificationManager _notificationManager;
         private NetworkAudioManager        _networkAudio;
+        private TeamVisuals                _teamVisuals;
 
         // --- State ---
         private Team        _myTeam;
@@ -86,6 +83,7 @@ namespace TowerSystem
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _realtimeView = GetComponent<RealtimeView>();
             _sync         = GetComponent<TowerSync>();
+            _teamVisuals  = GetComponent<TeamVisuals>();
         }
 
         private void OnEnable()
@@ -116,19 +114,7 @@ namespace TowerSystem
                 }
             }
 
-            SetTeamColor(team);
-        }
-
-        private void SetTeamColor(Team team)
-        {
-            if(bannerRenderer == null) return;
-
-            bannerRenderer.material = team switch
-                                      {
-                                          Team.Blue => blueTeamMaterial,
-                                          Team.Red  => redTeamMaterial,
-                                          _         => bannerRenderer.material
-                                      };
+            _teamVisuals?.UpdateTeamVisuals(team);
         }
 
         private void Update()

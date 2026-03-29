@@ -103,6 +103,23 @@ MonoBehaviour:
     Subtitles:
     - Constructing a tower? How... adorable. Let's see if it stands longer than a
       sandcastle.
+    - I remember when architecture had style. Now it's just pile of stones...
+  - Type: 406
+    Subtitles:
+    - A flying metal box... that heals? What is the matter, couldn't their War Lord
+      find a decent cleric?!
+    - The enemy brought a humming piece of scrap to patch their wounds. Have they
+      run out of magic completely? Break that toy!
+    - The enemy called a Healer Drone. Magic must be scarce if they are using battery-powered
+      toys. Destroy it.
+  - Type: 407
+    Subtitles:
+    - Oh look, a tiny, fire-breathing pest is on the lane. The enemy calls it a dragon.
+      I call it an appetizer. Go squish it before your minions burn.
+    - The enemy woke up Caraxes! He thinks he is a real dragon? Put the overgrown
+      iguana down before he tries to roast your minions.
+    - A waddling, scaly target approaches. Caraxes is here. Don't let that oversized
+      gecko anywhere near your minions.
 --- !u!82 &8138936566131467599
 AudioSource:
   m_ObjectHideFlags: 0

@@ -45,8 +45,8 @@ namespace UI.Pages
         // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
-            _victoryText.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Victory");
-            _defeatText.text       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Defeat");
+            _victoryText.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Victory", TextCase.Upper);
+            _defeatText.text       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Defeat", TextCase.Upper);
             _returnMenuButton.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ReturnMenu");
         }
 

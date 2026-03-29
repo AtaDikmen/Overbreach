@@ -143,6 +143,7 @@ MonoBehaviour:
   - Type: 405
     Clips:
     - {fileID: 8300000, guid: 39dedb2234c1fb24aa76cc85cd57594f, type: 3}
+    - {fileID: 8300000, guid: 832b94aefea811f49a4daf296b2ba91f, type: 3}
     MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
     IsLoop: 0
     RandomizePitch: 0
@@ -271,5 +272,33 @@ MonoBehaviour:
     RandomizeVolume: 1
     VolumeRange: {x: 0.3, y: 0.5}
     Is3D: 1
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 406
+    Clips:
+    - {fileID: 8300000, guid: 2769af6805529794a98854dc8e9cb3e9, type: 3}
+    - {fileID: 8300000, guid: 25305566fdfbfa145b26be4bb5786836, type: 3}
+    - {fileID: 8300000, guid: 7c8ac0e68bd17d14d934b1676e12cdd6, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0.95, y: 1.05}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.3, y: 0.5}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
+  - Type: 407
+    Clips:
+    - {fileID: 8300000, guid: f6b020fb73dbe2e438779f15682d7a19, type: 3}
+    - {fileID: 8300000, guid: 68eade15010070a42b2f99b65134e3d3, type: 3}
+    - {fileID: 8300000, guid: d87f3171b710b094faeba5b74811505d, type: 3}
+    MixerGroup: {fileID: 161592376910959614, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 0.95, y: 1.05}
+    RandomizeVolume: 0
+    VolumeRange: {x: 0.3, y: 0.5}
+    Is3D: 0
     MinDistance: 0
     MaxDistance: 50

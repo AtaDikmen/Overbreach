@@ -8,8 +8,8 @@ namespace Core.Managers
 {
     public class GameplayRewardSystem : MonoBehaviour
     {
-        private readonly float          _rewardRangeSqr = 30f * 30f;
-        
+        private readonly float _rewardRangeSqr = 30f * 30f;
+
         private EconomyManager      _economyManager;
         private NetworkAudioManager _networkAudio;
 

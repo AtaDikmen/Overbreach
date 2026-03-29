@@ -6572,7 +6572,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1313056097522680800
 Transform:
   m_ObjectHideFlags: 0
@@ -10475,7 +10475,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1473114838533805679
 Transform:
   m_ObjectHideFlags: 0
@@ -12409,6 +12409,7 @@ GameObject:
   - component: {fileID: 866529774030689742}
   - component: {fileID: 1296758622418353323}
   - component: {fileID: -6908167098986013247}
+  - component: {fileID: 4493588542108614487}
   m_Layer: 3
   m_Name: Player_Mage
   m_TagString: Player
@@ -12703,6 +12704,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d94299dd0fbd4ce9827b13baad1a1224, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &4493588542108614487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6849859387108930758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69e6feef0544c499a29be3825822092, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  teamRenderers:
+  - {fileID: 7199238994187738356}
+  - {fileID: 7615241065358352442}
+  - {fileID: 9000235062318731}
+  - {fileID: 8598454648651766244}
+  blueTeamMaterial: {fileID: 2100000, guid: f2ee7d2ed1f424a47a67bd0dbe5ceb84, type: 2}
+  redTeamMaterial: {fileID: 2100000, guid: 3fda34533aa8bb44da8f3abb605ed250, type: 2}
 --- !u!1 &6896658348402208850
 GameObject:
   m_ObjectHideFlags: 0

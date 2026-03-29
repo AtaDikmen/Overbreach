@@ -117,7 +117,7 @@ namespace AI
             Vector3 blueSpawnPos = _waypointService.GetWaypoint(lane, 1) ?? Vector3.zero;
             Vector3 redSpawnPos  = _waypointService.GetWaypoint(lane, waypointCount - 2) ?? Vector3.zero;
 
-            Debug.Log($"<color=cyan>[WaveManager]</color> {lane} koridorunda çarpışma dalgası başlatılıyor...");
+            Debug.Log($"<color=cyan>[WaveManager]</color> {lane} koridorunda minyonlar spawnlanıyor...");
 
             try
             {

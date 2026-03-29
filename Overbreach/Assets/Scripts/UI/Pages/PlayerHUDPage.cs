@@ -35,9 +35,9 @@ namespace UI.Pages
 
             _pageRoot      = root.Q<VisualElement>("Root");
             _healthFillBar = root.Q<VisualElement>("Img_HealthFill");
-            _healthText    = root.Q<Label>("Txt_Health");
-            _teamGoldText  = root.Q<Label>("Txt_TeamGold");
-            _countdownText = root.Q<Label>("Txt_Countdown");
+            _healthText    = root.Q<Label>("Lbl_Health");
+            _teamGoldText  = root.Q<Label>("Lbl_TeamGold");
+            _countdownText = root.Q<Label>("Lbl_Countdown");
 
             _basicAttackSlot    = new SkillSlotUI(root, "Slot_BasicAttack");
             _secondarySkillSlot = new SkillSlotUI(root, "Slot_SecondarySkill");
@@ -145,7 +145,6 @@ namespace UI.Pages
             {
                 _countdownText.text = i.ToString();
 
-                // EKRAN GÖRÜNTÜSÜNDEKİ HATANIN ÇÖZÜMÜ: Custom Tween ile StyleScale tetiklemek
                 _countdownText.style.scale = new StyleScale(new Scale(new Vector3(1.5f, 1.5f, 1f)));
                 Tween.Custom(1.5f, 1f, 0.3f, onValueChange: val =>
                         _countdownText.style.scale = new StyleScale(new Scale(new Vector3(val, val, 1f))),
@@ -154,7 +153,7 @@ namespace UI.Pages
                 await UniTask.Delay(1000, cancellationToken: token);
             }
 
-            _countdownText.text = "GAME HAS STARTED!";
+            _countdownText.text = "Ready!";
 
             _countdownText.style.scale = new StyleScale(new Scale(new Vector3(2f, 2f, 1f)));
             Tween.Custom(2f, 1f, 0.5f, onValueChange: val =>

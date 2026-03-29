@@ -2186,6 +2186,7 @@ GameObject:
   - component: {fileID: 5198630884222458082}
   - component: {fileID: 5747683310539292214}
   - component: {fileID: 6313970826595687002}
+  - component: {fileID: 4339065375561860441}
   m_Layer: 7
   m_Name: Minion_Golem
   m_TagString: Untagged
@@ -2326,12 +2327,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   visualRoot: {fileID: 4612961505123781940}
   minionCollider: {fileID: 4544097621697294760}
-  minionRenderers:
-  - {fileID: 7601466884312700859}
-  - {fileID: 5483061328897987219}
-  - {fileID: 4654333314145415415}
-  blueTeamMaterial: {fileID: 2100000, guid: db6fbf43c4b5c4144aa2d905505cc8ea, type: 2}
-  redTeamMaterial: {fileID: 2100000, guid: 53b7a75fa6d29234abbe14ff3f84c5ee, type: 2}
 --- !u!114 &2025139524856906838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2459,6 +2454,24 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &4339065375561860441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8801344785888733379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69e6feef0544c499a29be3825822092, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  teamRenderers:
+  - {fileID: 7601466884312700859}
+  - {fileID: 5483061328897987219}
+  - {fileID: 4654333314145415415}
+  blueTeamMaterial: {fileID: 2100000, guid: db6fbf43c4b5c4144aa2d905505cc8ea, type: 2}
+  redTeamMaterial: {fileID: 2100000, guid: 53b7a75fa6d29234abbe14ff3f84c5ee, type: 2}
 --- !u!1001 &8082935743071882157
 PrefabInstance:
   m_ObjectHideFlags: 0
