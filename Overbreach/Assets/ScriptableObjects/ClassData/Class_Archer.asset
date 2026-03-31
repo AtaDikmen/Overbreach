@@ -20,6 +20,6 @@ MonoBehaviour:
   Stats:
     MaxHealth: 650
     BaseDamage: 85
-    BaseAttackSpeed: 1
+    BaseAttackSpeed: 1.8
     BaseMoveSpeed: 12
     BaseArmor: 5

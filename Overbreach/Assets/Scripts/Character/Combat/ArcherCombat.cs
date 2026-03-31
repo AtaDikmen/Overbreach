@@ -45,7 +45,6 @@ namespace Character.Combat
         protected override void OnDisable()
         {
             base.OnDisable();
-
             _ultCts?.Cancel();
             spineCorrection.SetAiming(false);
             if(Core != null && Core.StatsController != null)
@@ -66,11 +65,11 @@ namespace Character.Combat
 
         protected override IndicatorData GetIndicatorData(SkillType type)
         {
-            if(type == SkillType.Ultimate)
-            {
-                // Delip geçen okun göstergesi: 30 metre uzunluk, 1 metre genişlik (Çap=2)
-                return new IndicatorData { Range = 30f, Radius = 1f };
-            }
+            // if(type == SkillType.Ultimate)
+            // {
+            //     // Delip geçen okun göstergesi: 30 metre uzunluk, 1 metre genişlik (Çap=2)
+            //     return new IndicatorData { Range = 30f, Radius = 1f };
+            // }
 
             return new IndicatorData { Range = 0f, Radius = 0f };
         }
@@ -171,6 +170,23 @@ namespace Character.Combat
 
             if(projectile != null)
                 projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction, absoluteDamage);
+        }
+
+        public override void CancelAllActions()
+        {
+            base.CancelAllActions();
+            CleanUpUltimateState();
+        }
+
+        private void CleanUpUltimateState()
+        {
+            _ultCts?.Cancel();
+
+            if(spineCorrection != null)
+                spineCorrection.SetAiming(false);
+
+            if(Core != null && Core.StatsController != null && _ultimateSlowModifier != null)
+                Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
         }
     }
 }

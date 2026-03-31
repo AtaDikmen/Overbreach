@@ -14,8 +14,8 @@ namespace Character.Combat.Projectile
     public abstract class BaseProjectile : MonoBehaviour
     {
         [Header("Base Settings")]
-        [SerializeField] protected float speed = 20f;
-        [SerializeField] protected float lifeTime = 5f;
+        [SerializeField] protected float speed = 40f;
+        [SerializeField] protected float lifeTime = 2f;
 
         [Header("VFX Settings")]
         [SerializeField] protected VfxType castVfxType = VfxType.None;

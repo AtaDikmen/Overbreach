@@ -2,6 +2,7 @@ using Audio;
 using Character;
 using Character.Combat;
 using Character.Combat.Projectile;
+using Combat.Projectile;
 using Core;
 using Core.Data;
 using Core.Managers;
@@ -49,16 +50,18 @@ namespace TowerSystem
         private NetworkAudioManager        _networkAudio;
         private TeamVisuals                _teamVisuals;
 
-        // --- State ---
         private Team        _myTeam;
         private Transform   _currentTarget;
         private float       _lastAttackTime;
         private float       _attackRange;
         private TowerSocket _mySocket;
+        private int         _playerLayer;
 
         private          float      _targetScanTimer;
         private const    float      TargetScanInterval = 0.25f;
         private readonly Collider[] _hitResults        = new Collider[20];
+
+        private bool _isAggroLockedOnPlayer;
 
         [Inject]
         public void Construct(NetworkVfxManager vfxManager, TowerDB towerDB, UIManager uiManager, EconomyManager economyManager, NetworkNotificationManager notificationManager, NetworkAudioManager audioManager)
@@ -84,18 +87,24 @@ namespace TowerSystem
             _realtimeView = GetComponent<RealtimeView>();
             _sync         = GetComponent<TowerSync>();
             _teamVisuals  = GetComponent<TeamVisuals>();
+
+            _playerLayer = LayerMask.NameToLayer("Player");
         }
 
         private void OnEnable()
         {
             if(_health != null)
                 _health.OnDeath.AddListener(HandleTowerDeath);
+
+            CombatBroadcaster.OnGlobalDamageEvent += HandleGlobalDamage;
         }
 
         private void OnDisable()
         {
             if(_health != null)
                 _health.OnDeath.RemoveListener(HandleTowerDeath);
+
+            CombatBroadcaster.OnGlobalDamageEvent -= HandleGlobalDamage;
         }
 
         public void InitializeTower(Team team, int currentLevel = 1)
@@ -123,6 +132,13 @@ namespace TowerSystem
 
             if(_health.IsDead) return;
 
+            // Eğer oyuncuya kilitlendiysek hedefin hala geçerli (hayatta ve menzilde) olup olmadığını kontrol et
+            if(_isAggroLockedOnPlayer && !IsValidTarget(_currentTarget))
+            {
+                _isAggroLockedOnPlayer = false;
+                _currentTarget         = null;
+            }
+
             _targetScanTimer -= Time.deltaTime;
             if(_targetScanTimer <= 0f)
             {
@@ -136,14 +152,24 @@ namespace TowerSystem
 
         private void FindTarget()
         {
-            if(IsValidTarget(_currentTarget)) return;
+            // 1. KURAL: Eğer dostumuzu korumak için bir oyuncuya kilitlendiysek ve adam hala menzildeyse hedef arama!
+            if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
 
-            _currentTarget = null;
+            // 2. KURAL: Mevcut hedefimiz geçerliyse ve bu bir MİNYONSA, vurmaya devam et (hedef sapmasın).
+            bool hasValidTarget        = IsValidTarget(_currentTarget);
+            bool isCurrentTargetPlayer = hasValidTarget && _currentTarget.gameObject.layer == _playerLayer;
+
+            if(hasValidTarget && !isCurrentTargetPlayer) return;
+
+            _currentTarget         = null;
+            _isAggroLockedOnPlayer = false;
 
             int hitCount = Physics.OverlapSphereNonAlloc(transform.position, _attackRange, _hitResults, enemyLayer);
 
-            float     closestDist = Mathf.Infinity;
-            Transform bestTarget  = null;
+            Transform bestMinion = null;
+            float     minionDist = Mathf.Infinity;
+            Transform bestPlayer = null;
+            float     playerDist = Mathf.Infinity;
 
             for(int i = 0; i < hitCount; i++)
             {
@@ -155,17 +181,31 @@ namespace TowerSystem
                 {
                     if(IsEnemy(hitCollider.transform))
                     {
-                        float dist = Vector3.Distance(transform.position, hitCollider.transform.position);
-                        if(dist < closestDist)
+                        float dist     = Vector3.Distance(transform.position, hitCollider.transform.position);
+                        bool  isPlayer = hitCollider.gameObject.layer == _playerLayer;
+
+                        if(isPlayer)
                         {
-                            closestDist = dist;
-                            bestTarget  = hitCollider.transform;
+                            if(dist < playerDist)
+                            {
+                                playerDist = dist;
+                                bestPlayer = hitCollider.transform;
+                            }
+                        }
+                        else
+                        {
+                            if(dist < minionDist)
+                            {
+                                minionDist = dist;
+                                bestMinion = hitCollider.transform;
+                            }
                         }
                     }
                 }
             }
 
-            _currentTarget = bestTarget;
+            // 3. KURAL: Odakta kilitli bir oyuncu yoksa ÖNCELİK MİNYONUN, yoksa Oyuncunun.
+            _currentTarget = bestMinion != null ? bestMinion : bestPlayer;
         }
 
         private bool IsEnemy(Transform target)
@@ -206,18 +246,15 @@ namespace TowerSystem
         private void Fire()
         {
             var currentLvlData = towerData.GetLevelData(_sync.Level);
-            if(currentLvlData == null || currentLvlData.ProjectilePrefab == null || _currentTarget == null) return;
-
-            var targetCenter = _currentTarget.position;
+            if(currentLvlData?.ProjectilePrefab == null || _currentTarget == null) return;
 
             var targetCollider = _currentTarget.GetComponent<Collider>()
                                  ?? _currentTarget.GetComponentInChildren<Collider>()
                                  ?? _currentTarget.GetComponentInParent<Collider>();
 
-            if(targetCollider != null)
-                targetCenter = targetCollider.bounds.center;
-            else
-                targetCenter += Vector3.up * 1.0f;
+            var targetCenter = targetCollider != null
+                ? targetCollider.bounds.center
+                : _currentTarget.position + (Vector3.up * 1.0f);
 
             var fireDirection      = (targetCenter - firePoint.position).normalized;
             var projectileRotation = Quaternion.LookRotation(fireDirection);
@@ -233,7 +270,54 @@ namespace TowerSystem
             var projectileObj = Realtime.Instantiate("Projectile/" + currentLvlData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
 
             var projectile = projectileObj.GetComponent<BaseProjectile>();
-            projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
+
+            // HomingProjectile kontrolü yapıp EntityID gönderiyoruz
+            var targetHealth = _currentTarget.GetComponentInParent<HealthController>();
+            int targetId     = targetHealth?.EntityID ?? 0;
+
+            if(projectile is HomingProjectile homingProj && targetId != 0)
+                homingProj.InitializeHoming(_broadcaster, _vfxManager, fireDirection, absoluteDamage, targetId);
+            else
+                projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
+        }
+
+        private void HandleGlobalDamage(int attackerID, int targetID, float damage, bool isCritical)
+        {
+            // Sadece host kule mantığını işletir
+            if(!_realtimeView.isOwnedLocallySelf || _health.IsDead) return;
+
+            // Zaten bir rakip oyuncuya kilitliysek yeni gelen hasarları göz ardı et
+            if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
+
+            var attacker = EntityRegistry.GetTransform(attackerID);
+            var victim   = EntityRegistry.GetTransform(targetID);
+
+            if(attacker == null || victim == null) return;
+
+            // Hasar alan bizim takımdan mı? Hasar veren rakip mi?
+            bool isVictimAlly    = !IsEnemy(victim) && victim.GetComponentInParent<ITeamable>()?.Team == _myTeam;
+            bool isAttackerEnemy = IsEnemy(attacker);
+
+            if(isVictimAlly && isAttackerEnemy)
+            {
+                // Hasar alan ve saldıran nesneler OYUNCU mu? (Minyon minyona vurunca kule tepki vermesin)
+                bool isVictimPlayer   = victim.gameObject.layer == _playerLayer;
+                bool isAttackerPlayer = attacker.gameObject.layer == _playerLayer;
+
+                if(isVictimPlayer && isAttackerPlayer)
+                {
+                    // Rakip oyuncu bizim kule menzilimizde mi?
+                    float dist = Vector3.Distance(transform.position, attacker.position);
+                    if(dist <= _attackRange)
+                    {
+                        // TÜM KURALLAR SAĞLANDI! Kule derhal rakip oyuncuya dönüp ateş etmeye başlar.
+                        _currentTarget         = attacker;
+                        _isAggroLockedOnPlayer = true;
+                        //Kule hedefini değiştirdiğinde anında saldırması için cooldown'ı sıfırlıyoruz
+                        _lastAttackTime = 0f;
+                    }
+                }
+            }
         }
 
         // Düşman kuleyi öldürdüğünde tetiklenen normal akış

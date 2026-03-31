@@ -39,7 +39,8 @@ namespace Character.Combat
         [SerializeField] private Transform leftHandFirePoint;
         [SerializeField] private Transform rightHandFirePoint;
 
-        private bool _useRightHand = false;
+        private bool _useRightHand   = false;
+        private bool _spawnFromRight = false;
 
         private CombatMarkTracker _passiveMarks;
 
@@ -123,6 +124,7 @@ namespace Character.Combat
         {
             _useRightHand = !_useRightHand;
             Core.Animator.SetBool(IsRightHand, _useRightHand);
+            Core.Animator.ResetTrigger(Attack);
             Core.Animator.SetTrigger(Attack);
         }
 
@@ -143,7 +145,9 @@ namespace Character.Combat
 
         protected override void SpawnBasicAttack(int side)
         {
-            var selectedFirePoint = (side == 1) ? rightHandFirePoint : leftHandFirePoint;
+            _spawnFromRight = !_spawnFromRight;
+
+            var selectedFirePoint = _spawnFromRight ? rightHandFirePoint : leftHandFirePoint;
             if(selectedFirePoint == null)
                 selectedFirePoint = leftHandFirePoint != null ? leftHandFirePoint : transform;
 

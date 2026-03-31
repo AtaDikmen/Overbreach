@@ -353,7 +353,7 @@ namespace Character.Combat
             IsInvulnerable = state;
         }
 
-        public void CancelAllActions()
+        public virtual void CancelAllActions()
         {
             _isMainAttackPressed = false;
             _isAimingSkill       = false;
