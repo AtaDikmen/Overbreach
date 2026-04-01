@@ -12,7 +12,6 @@ namespace Classes
         private float _duration;
         private int   _maxStacks;
 
-        // TargetEntityID -> Mark Bilgisi
         private Dictionary<int, TrackedMark> _marks = new Dictionary<int, TrackedMark>();
 
         public CombatMarkTracker(float duration, int maxStacks = 5)
@@ -21,7 +20,6 @@ namespace Classes
             _maxStacks = maxStacks;
         }
 
-        /// <summary> Hedefe 1 yük ekler. Süresini sıfırlar. </summary>
         public int AddMark(int targetId)
         {
             if(_marks.TryGetValue(targetId, out var mark))
@@ -33,7 +31,7 @@ namespace Classes
             else
             {
                 _marks[targetId] = new TrackedMark { Stacks = 1, ExpireTime = Time.time + _duration };
-                return 1; // İlk yük!
+                return 1;
             }
         }
 
@@ -61,7 +59,12 @@ namespace Classes
             return consumed;
         }
 
-        // Süresi dolan hedeflerin listesini döner. Böylece onlardaki VFX'i silebiliriz.
+        /// <summary> Ölen hedefleri temizlemek için kullanılır </summary>
+        public void RemoveTarget(int targetId)
+        {
+            _marks.Remove(targetId);
+        }
+
         public List<int> UpdateAndGetExpired()
         {
             var expiredTargets = new List<int>();
@@ -86,8 +89,8 @@ namespace Classes
         {
             if(_marks.Count == 0) return;
 
-            List<int> expiredTargets = new List<int>();
-            float     currentTime    = Time.time;
+            var   expiredTargets = new List<int>();
+            float currentTime    = Time.time;
 
             foreach(var kvp in _marks)
             {

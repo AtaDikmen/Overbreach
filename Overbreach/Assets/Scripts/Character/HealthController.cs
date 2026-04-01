@@ -74,7 +74,7 @@ namespace Character
 
         private void UnsubscribeFromStats()
         {
-            if(_stats != null && _stats.Health != null)
+            if(_stats?.Health != null)
                 _stats.Health.OnValueChanged -= HandleMaxHealthChanged;
         }
 
@@ -90,16 +90,13 @@ namespace Character
 
         public void TakeDamage(float rawDamage, bool isCritical = false)
         {
-            if(!realtimeView.isOwnedLocallySelf) return;
-            if(model.isDead) return;
+            if(!realtimeView.isOwnedLocallySelf || model.isDead) return;
 
             float currentArmor = Mathf.Max(_stats.Armor.Value, 0f);
 
             // Percentage Damage Reduction
             float damageMultiplier = 100f / (100f + currentArmor);
-
-            // Çarpanı ham hasara uyguluyoruz
-            float finalDamage = rawDamage * damageMultiplier;
+            float finalDamage      = rawDamage * damageMultiplier;
 
             model.currentHealth = Mathf.Max(model.currentHealth - finalDamage, 0f);
 
@@ -112,8 +109,7 @@ namespace Character
 
         public void Heal(float amount)
         {
-            if(!realtimeView.isOwnedLocallySelf) return;
-            if(model.isDead) return;
+            if(!realtimeView.isOwnedLocallySelf || model.isDead) return;
             model.currentHealth = Mathf.Min(model.currentHealth + amount, model.maxHealth);
         }
 
@@ -145,10 +141,7 @@ namespace Character
                 if(realtimeView.isOwnedLocallySelf)
                 {
                     if(currentModel.entityID == 0)
-                    {
-                        int randomID = Random.Range(100000, 99999999);
-                        currentModel.entityID = randomID;
-                    }
+                        currentModel.entityID = Random.Range(100000, 99999999);
                 }
                 EntityRegistry.Register(currentModel.entityID, transform);
 
@@ -170,7 +163,11 @@ namespace Character
         private void OnIsDeadChanged(HealthModel model, bool isDead)
         {
             if(isDead)
+            {
                 OnDeath?.Invoke();
+                // Global Event'i tetikliyoruz ki diğer sistemler (VFX, yetenekler) haberdar olsun
+                EntityRegistry.NotifyDeath(model.entityID);
+            }
             else
                 OnRevive?.Invoke();
         }

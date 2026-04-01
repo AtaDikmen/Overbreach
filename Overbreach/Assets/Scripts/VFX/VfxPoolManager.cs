@@ -5,7 +5,6 @@ using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using UnityEngine;
-using VContainer;
 
 namespace VFX
 {
@@ -13,8 +12,8 @@ namespace VFX
     {
         [SerializeField] private VfxDatabase vfxDatabase;
 
-        private Dictionary<VfxType, Queue<GameObject>> _poolDictionary      = new Dictionary<VfxType, Queue<GameObject>>();
-        private Dictionary<string, GameObject>         _activePersistentVfx = new Dictionary<string, GameObject>();
+        private Dictionary<VfxType, Queue<GameObject>>           _poolDictionary  = new Dictionary<VfxType, Queue<GameObject>>();
+        private Dictionary<int, Dictionary<VfxType, GameObject>> _activeEntityVfx = new Dictionary<int, Dictionary<VfxType, GameObject>>();
 
         private Transform _rootContainer;
 
@@ -30,22 +29,49 @@ namespace VFX
                 Debug.LogError("[VfxPoolManager] VfxDatabase atanmamış! Lütfen Inspector'dan atayın.");
         }
 
+        private void OnEnable()
+        {
+            EntityRegistry.OnEntityDied += HandleEntityDeath;
+        }
+
+        private void OnDisable()
+        {
+            EntityRegistry.OnEntityDied -= HandleEntityDeath;
+        }
+
+        // Entity öldüğünde ona bağlı tüm kalıcı VFX'leri anında durdurur ve Pool'a geri gönderir
+        private void HandleEntityDeath(int entityId)
+        {
+            if(_activeEntityVfx.TryGetValue(entityId, out var entityEffects))
+            {
+                foreach(var kvp in entityEffects)
+                {
+                    var vfxInstance = kvp.Value;
+                    if(vfxInstance != null)
+                    {
+                        vfxInstance.SetActive(false);
+                        vfxInstance.transform.SetParent(_rootContainer);
+
+                        if(_poolDictionary.ContainsKey(kvp.Key))
+                            _poolDictionary[kvp.Key].Enqueue(vfxInstance);
+                    }
+                }
+                // Listeden tamamen temizle
+                _activeEntityVfx.Remove(entityId);
+            }
+        }
+
         public void PlayVfx(VfxType type, Vector3 position, Quaternion rotation, int attachedEntityId = 0)
         {
             if(type == VfxType.None) return;
 
             var entry = vfxDatabase.GetEntry(type);
-            if(entry.Prefab == null)
-            {
-                Debug.LogError($"<color=red>[VfxPoolManager]</color> <b>{type}</b> için veritabanında kayıt yok veya Prefab atanmamış!");
-                return;
-            }
+            if(entry.Prefab == null) return;
 
-            // Eğer bu kalıcı bir efektse ve zaten bu adamda oynuyorsa, tekrar oynatma!
-            string persistentKey = GetPersistentKey(type, attachedEntityId);
-            if(entry.Duration <= 0 && attachedEntityId != 0 && _activePersistentVfx.ContainsKey(persistentKey))
+            if(entry.Duration <= 0 && attachedEntityId != 0)
             {
-                return;
+                if(_activeEntityVfx.TryGetValue(attachedEntityId, out var effects) && effects.ContainsKey(type))
+                    return;
             }
 
             var vfxInstance     = GetFromPool(entry);
@@ -65,10 +91,15 @@ namespace VFX
             }
             vfxInstance.SetActive(true);
 
-            if(entry.Duration <= 0)
+            if(entry.Duration <= 0 && attachedEntityId != 0)
             {
-                if(attachedEntityId != 0)
-                    _activePersistentVfx[persistentKey] = vfxInstance;
+                if(!EntityRegistry.IsAlive(attachedEntityId))
+                    return;
+
+                if(!_activeEntityVfx.ContainsKey(attachedEntityId))
+                    _activeEntityVfx[attachedEntityId] = new Dictionary<VfxType, GameObject>();
+
+                _activeEntityVfx[attachedEntityId][type] = vfxInstance;
             }
             else
                 ReturnToPoolDelayed(vfxInstance, entry.Type, entry.Duration).Forget();
@@ -78,17 +109,21 @@ namespace VFX
         {
             if(type == VfxType.None || attachedEntityId == 0) return;
 
-            string persistentKey = GetPersistentKey(type, attachedEntityId);
-
-            if(_activePersistentVfx.Remove(persistentKey, out var vfxInstance))
+            if(_activeEntityVfx.TryGetValue(attachedEntityId, out var entityEffects))
             {
-                if(vfxInstance != null)
+                if(entityEffects.Remove(type, out var vfxInstance))
                 {
-                    vfxInstance.SetActive(false);
-                    vfxInstance.transform.SetParent(_rootContainer);
+                    if(vfxInstance != null)
+                    {
+                        vfxInstance.SetActive(false);
+                        vfxInstance.transform.SetParent(_rootContainer);
 
-                    if(_poolDictionary.ContainsKey(type))
-                        _poolDictionary[type].Enqueue(vfxInstance);
+                        if(_poolDictionary.ContainsKey(type))
+                            _poolDictionary[type].Enqueue(vfxInstance);
+                    }
+
+                    if(entityEffects.Count == 0)
+                        _activeEntityVfx.Remove(attachedEntityId);
                 }
             }
         }
@@ -116,8 +151,5 @@ namespace VFX
             if(_poolDictionary.ContainsKey(type))
                 _poolDictionary[type].Enqueue(obj);
         }
-
-        // Dictionary key'i üretmek için helper method (Örn: "VfxType.Poison_EntityID12345")
-        private string GetPersistentKey(VfxType type, int entityId) => $"{type}_{entityId}";
     }
 }

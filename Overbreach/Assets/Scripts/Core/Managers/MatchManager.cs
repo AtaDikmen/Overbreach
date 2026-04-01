@@ -46,8 +46,6 @@ namespace Core.Managers
         private void ResetLocalState()
         {
             Debug.Log("<color=red>[MatchManager]</color> Bağlantı koptu. Önceki maç verileri ve event abonelikleri temizleniyor...");
-
-            // Eventleri dışarıdan dinleyenleri temizliyoruz ki memory leak (bellek sızıntısı) olmasın.
             OnMatchStateChanged = null;
             OnGameEnded         = null;
         }

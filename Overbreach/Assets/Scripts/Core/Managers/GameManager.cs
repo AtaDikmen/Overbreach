@@ -31,16 +31,11 @@ namespace Core.Managers
         [SerializeField] private Transform  redNexusSpawnPoint;
 
         [Header("Gizmos")]
-        [Tooltip("Show spawn point gizmos in the Scene view (Editor only)")]
         [SerializeField] private bool showSpawnGizmos = true;
-        [Tooltip("Radius of the sphere drawn for each spawn point")]
         [Range(0.01f, 5f)]
         [SerializeField] private float gizmoSphereRadius = 0.5f;
-        [Tooltip("Color for blue team spawn gizmos")]
-        [SerializeField] private Color blueSpawnColor = new Color(0.2f, 0.6f, 1f, 0.9f);
-        [Tooltip("Color for red team spawn gizmos")]
-        [SerializeField] private Color redSpawnColor = new Color(1f, 0.2f, 0.2f, 0.9f);
-        [Tooltip("Color for nexus spawn gizmos")]
+        [SerializeField] private Color blueSpawnColor  = new Color(0.2f, 0.6f, 1f, 0.9f);
+        [SerializeField] private Color redSpawnColor   = new Color(1f, 0.2f, 0.2f, 0.9f);
         [SerializeField] private Color nexusSpawnColor = new Color(1f, 0.5f, 0.2f, 0.9f);
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
@@ -54,7 +49,9 @@ namespace Core.Managers
 
         private bool _isCharacterSpawned = false;
         private bool _isSpawning         = false;
-        public  Team LocalPlayerTeam { get; private set; }
+        private bool _isWarmupHandled    = false;
+
+        public Team LocalPlayerTeam { get; private set; }
 
         [Inject]
         public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager, NarratorManager narrator)
@@ -88,36 +85,65 @@ namespace Core.Managers
         private void Start()
         {
             // Eğer oyuncu odaya sonradan bağlanıyorsa veya sahneyi geç yüklediyse
-            if(_matchManager != null && _matchManager.CurrentState is MatchState.Syncing or MatchState.Warmup or MatchState.InGame)
-                SpawnLocalPlayerAsync().Forget();
+            if(_matchManager != null)
+            {
+                var state = _matchManager.CurrentState;
+                if(state is MatchState.Syncing or MatchState.Warmup or MatchState.InGame)
+                {
+                    SpawnLocalPlayerAsync().Forget();
+                }
+
+                // GEÇ BAĞLANANLAR İÇİN: Eventi kaçırdıysa, sistemi manuel tetikle!
+                if(state == MatchState.Warmup)
+                {
+                    HandleWarmupStateAsync().Forget();
+                }
+            }
         }
 
         private void HandleMatchStateChanged(MatchState newState)
         {
+            if(newState == MatchState.Lobby)
+            {
+                _isWarmupHandled = false;
+            }
+
             if(newState is MatchState.Syncing or MatchState.Warmup or MatchState.InGame)
             {
                 SpawnLocalPlayerAsync().Forget();
 
-                // Sadece Host ise ve oyun Syncing aşamasındaysa Nexus'ları oluştur
                 if(newState == MatchState.Syncing && _realtime != null && _realtime.clientID == 0)
                 {
                     SpawnBasesNetworkedAsync().Forget();
                 }
 
-                // Oyun InGame'e geçtiğinde inputları aç
                 if(newState == MatchState.InGame)
                 {
                     EnableLocalPlayerInput();
                 }
             }
 
+            // Warmup eventini yakaladığımızda güvenli asenkron metoda yolluyoruz
             if(newState == MatchState.Warmup)
             {
-                _narrator.QueueAnnouncement(SoundType.Narrator_OnStart);
-
-                var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
-                hud?.ShowCountdown(_matchManager.WarmupDuration);
+                HandleWarmupStateAsync().Forget();
             }
+        }
+
+        private async UniTaskVoid HandleWarmupStateAsync()
+        {
+            // Sadece bir kere çalışmasını garanti altına alıyoruz
+            if(_isWarmupHandled) return;
+            _isWarmupHandled = true;
+
+            // KRİTİK NOKTA: Karakter sahneye tamamen spawn olana (Kamera/AudioListener var olana) kadar bekle!
+            await UniTask.WaitUntil(() => _isCharacterSpawned, cancellationToken: this.GetCancellationTokenOnDestroy());
+
+            // Artık eminiz, karakter sahnede. Sesi çal ve UI'ı göster.
+            _narrator.QueueAnnouncement(SoundType.Narrator_OnStart);
+
+            var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
+            hud?.ShowCountdown(_matchManager.WarmupDuration);
         }
 
         private void HandleGameEnded(Team winningTeam)
@@ -140,10 +166,7 @@ namespace Core.Managers
 
             try
             {
-                // 1. KORUMA: Realtime'ın odaya tam bağlanmasını bekle
                 await UniTask.WaitUntil(() => _realtime != null && _realtime.connected && _realtime.room != null);
-
-                // 2. KORUMA: Lobi verilerinin sunucudan gelmesini bekle
                 await UniTask.WaitUntil(() => _lobbyManager != null && _lobbyManager.AllPlayers != null);
 
                 uint localId = (uint)_realtime.clientID;
@@ -156,13 +179,11 @@ namespace Core.Managers
                         var myTeam    = (Team)myData.teamID;
                         int myClassId = myData.classID;
 
-                        Debug.Log($"<color=cyan>[GameManager]</color> Lobi verisi bulundu. Team: {myTeam}, Class: {myClassId}");
                         SpawnPlayer(myClassId, myTeam, localId);
                         return;
                     }
                 }
 
-                Debug.LogWarning("[GameManager] Lobi verisi bulunamadı! Varsayılan ayarlarla (Tarafsız) spawn ediliyor.");
                 SpawnPlayer(0, Team.Neutral, localId);
             }
             finally
@@ -173,11 +194,7 @@ namespace Core.Managers
 
         private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId)
         {
-            if(classIndex < 0 || classIndex >= availableClasses.Count)
-            {
-                Debug.LogError("Geçersiz sınıf indexi!");
-                return;
-            }
+            if(classIndex < 0 || classIndex >= availableClasses.Count) return;
 
             var selectedClass = availableClasses[classIndex];
 
@@ -209,7 +226,6 @@ namespace Core.Managers
             {
                 core.Initialize(selectedClass);
 
-                // Oyun henüz başlamadıysa (Warmup/Syncing) hareketleri kitle
                 if(_matchManager.CurrentState != MatchState.InGame)
                     core.StateMachine?.DisableInput();
 
@@ -225,11 +241,13 @@ namespace Core.Managers
                 OnLocalPlayerSpawned?.Invoke(core);
             }
 
-            Cursor.lockState    = CursorLockMode.Locked;
+            Cursor.lockState = CursorLockMode.Locked;
+
+            // Bayrağı TRUE yapıyoruz. Artık HandleWarmupStateAsync içindeki UniTask devam edebilir!
             _isCharacterSpawned = true;
+
             Debug.Log($"<color=green>[Spawn Success]</color> {selectedClass.ClassName} ({playerObj.name}) takımı için ({teamToAssign}) oluşturuldu.");
 
-            // Host ise ve Syncing bittiyse oyun state'ini Warmup'a geçir
             if(_realtime.clientID == 0 && _matchManager.CurrentState == MatchState.Syncing)
                 _matchManager.ChangeState(MatchState.Warmup);
         }
@@ -242,7 +260,7 @@ namespace Core.Managers
                           {
                               ownedByClient          = true,
                               destroyWhenOwnerLeaves = false,
-                              useInstance   = _realtime
+                              useInstance            = _realtime
                           };
 
             if(blueNexusPrefab != null && blueNexusSpawnPoint != null)
@@ -255,12 +273,9 @@ namespace Core.Managers
             if(redNexusPrefab != null && redNexusSpawnPoint != null)
             {
                 var redNexusObj = Realtime.Instantiate("Nexus/" + redNexusPrefab.name, redNexusSpawnPoint.position, redNexusSpawnPoint.rotation, options);
-
-                var redNexus = redNexusObj.GetComponent<NexusController>();
+                var redNexus    = redNexusObj.GetComponent<NexusController>();
                 redNexus?.InitializeNexus(Team.Red);
             }
-
-            Debug.Log("<color=magenta>[GameManager]</color> Otoriter (Host) Nexus üslerini haritaya yerleştirdi.");
         }
 
         private void EnableLocalPlayerInput()
@@ -269,10 +284,7 @@ namespace Core.Managers
             foreach(var player in myPlayer)
             {
                 if(player.RealtimeView.isOwnedLocallySelf)
-                {
                     player.StateMachine?.EnableInput();
-                    Debug.Log("<color=green>[Oyun Başladı!]</color> Inputlar açıldı.");
-                }
             }
         }
 
@@ -281,12 +293,11 @@ namespace Core.Managers
             if(_lobbyManager == null || _lobbyManager.AllPlayers == null) return 0;
 
             int index = 0;
-            // Tüm oyuncuları tarayıp, aynı takımdakileri sayıyoruz
             foreach(var kvp in _lobbyManager.AllPlayers)
             {
                 if(kvp.Value.teamID == (int)team)
                 {
-                    if(kvp.Key == clientId) return index; // Kendi sıramızı bulduk
+                    if(kvp.Key == clientId) return index;
                     index++;
                 }
             }
@@ -296,17 +307,10 @@ namespace Core.Managers
         public Vector3 GetSpawnPointPosition(Team team, uint clientId)
         {
             var targetSpawns = team == Team.Blue ? blueTeamSpawnPoints : redTeamSpawnPoints;
+            if(targetSpawns == null || targetSpawns.Count == 0) return Vector3.zero;
 
-            if(targetSpawns == null || targetSpawns.Count == 0)
-            {
-                Debug.LogError($"<color=red>[HATA]</color> {team} takımının Spawn Point listesi boş!");
-                return Vector3.zero;
-            }
-
-            // Ham clientId yerine, takım içi indexi kullanıyoruz. Çakışma imkansız hale gelir.
             int teamIndex  = GetPlayerTeamIndex(team, clientId);
             int spawnIndex = teamIndex % targetSpawns.Count;
-
             return targetSpawns[spawnIndex].position;
         }
 
@@ -317,59 +321,7 @@ namespace Core.Managers
 
             int teamIndex  = GetPlayerTeamIndex(team, clientId);
             int spawnIndex = teamIndex % targetSpawns.Count;
-
             return targetSpawns[spawnIndex].rotation;
         }
-
-#if UNITY_EDITOR
-        private void OnDrawGizmos()
-        {
-            if(!showSpawnGizmos) return;
-
-            // Draw blue team spawn points
-            if(blueTeamSpawnPoints != null)
-            {
-                Gizmos.color = blueSpawnColor;
-                for(int i = 0; i < blueTeamSpawnPoints.Count; i++)
-                {
-                    var t = blueTeamSpawnPoints[i];
-                    if(t == null) continue;
-                    Gizmos.DrawSphere(t.position, gizmoSphereRadius);
-                    Gizmos.DrawLine(t.position, t.position + t.forward * (gizmoSphereRadius * 2f));
-                    UnityEditor.Handles.Label(t.position + Vector3.up * (gizmoSphereRadius * 1.5f), $"Blue #{i}");
-                }
-            }
-
-            // Draw red team spawn points
-            if(redTeamSpawnPoints != null)
-            {
-                Gizmos.color = redSpawnColor;
-                for(int i = 0; i < redTeamSpawnPoints.Count; i++)
-                {
-                    var t = redTeamSpawnPoints[i];
-                    if(t == null) continue;
-                    Gizmos.DrawSphere(t.position, gizmoSphereRadius);
-                    Gizmos.DrawLine(t.position, t.position + t.forward * (gizmoSphereRadius * 2f));
-                    UnityEditor.Handles.Label(t.position + Vector3.up * (gizmoSphereRadius * 1.5f), $"Red #{i}");
-                }
-            }
-
-            // Draw nexus spawn points
-            Gizmos.color = nexusSpawnColor;
-            if(blueNexusSpawnPoint != null)
-            {
-                Gizmos.DrawWireSphere(blueNexusSpawnPoint.position, gizmoSphereRadius * 1.2f);
-                UnityEditor.Handles.Label(blueNexusSpawnPoint.position + Vector3.up * (gizmoSphereRadius * 1.5f), "Blue Nexus");
-            }
-
-            if(redNexusSpawnPoint != null)
-            {
-                Gizmos.DrawWireSphere(redNexusSpawnPoint.position, gizmoSphereRadius * 1.2f);
-                UnityEditor.Handles.Label(redNexusSpawnPoint.position + Vector3.up * (gizmoSphereRadius * 1.5f), "Red Nexus");
-            }
-
-            Gizmos.color = Color.white;
-        }
-#endif
     }
 }

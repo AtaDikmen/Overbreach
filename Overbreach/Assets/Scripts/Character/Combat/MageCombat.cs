@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Threading;
 using Character.Combat.Projectile;
 using Classes;
+using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 
@@ -16,16 +17,12 @@ namespace Character.Combat
         [SerializeField] private GameObject meteorPrefab;
 
         [Header("Passive Mark Settings")]
-        [SerializeField] private float markDuration = 6.0f; // Yüklerin silinme süresi
-        [SerializeField] private int maxMarks = 5;          // Max birikebilecek yük 
-        [Tooltip("Patlamanın taban hasar çarpanı (Örn: 0.5 = Temel hasarın %50'si)")]
+        [SerializeField] private float markDuration = 6.0f;
+        [SerializeField] private int   maxMarks                 = 5;
         [SerializeField] private float baseDetonationMultiplier = 0.5f;
-        [Tooltip("Hedefteki her bir yük için eklenecek hasar çarpanı (Örn: 0.25 = Temel hasarın %25'i)")]
-        [SerializeField] private float damageMultiplierPerMark = 0.25f;
+        [SerializeField] private float damageMultiplierPerMark  = 0.25f;
 
-        [Tooltip("Düşmana her basic attack vurduğunda hedefte çıkacak KISA SÜRELİ (One-Shot) efekt.")]
         [SerializeField] private VfxType statusVfxType;
-        [Tooltip("Sağ tık ile yükleri patlattığında hedefte çıkacak BÜYÜK patlama efekti.")]
         [SerializeField] private VfxType detonateVfxType;
 
         [Header("Ultimate Settings")]
@@ -59,22 +56,32 @@ namespace Character.Combat
         protected override void OnEnable()
         {
             base.OnEnable();
-            if(Core != null && Core.CombatBroadcaster != null)
+            if(Core?.CombatBroadcaster != null)
                 Core.CombatBroadcaster.OnLocalHitCaused += OnTargetHit;
+
+            // Hedef öldüğünde mark tracker'dan temizle
+            EntityRegistry.OnEntityDied += HandleEntityDeath;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            if(Core != null && Core.CombatBroadcaster != null)
+            if(Core?.CombatBroadcaster != null)
                 Core.CombatBroadcaster.OnLocalHitCaused -= OnTargetHit;
+
+            EntityRegistry.OnEntityDied -= HandleEntityDeath;
+        }
+
+        private void HandleEntityDeath(int entityId)
+        {
+            // Eğer ölen adam listemizdeyse anında temizle. Sağ tık artık onu hedefleyemez.
+            _passiveMarks?.RemoveTarget(entityId);
         }
 
         protected override void Update()
         {
             base.Update();
 
-            // Zamanı geçen yükleri temizle ve onlardaki VFX'i kapat
             if(Core.RealtimeView.isOwnedLocallySelf && _passiveMarks != null)
             {
                 var expiredMarks = _passiveMarks.UpdateAndGetExpired();
@@ -86,9 +93,10 @@ namespace Character.Combat
             }
         }
 
-        // Broadcaster düşmana mermi/hasar çarptığında bize haber verir.
         private void OnTargetHit(CombatHitData hit)
         {
+            if(!EntityRegistry.IsAlive(hit.TargetEntityID)) return;
+
             if(hit.DamageType == DamageType.BasicAttack)
             {
                 int currentStacks = _passiveMarks.AddMark(hit.TargetEntityID);
@@ -140,7 +148,6 @@ namespace Character.Combat
 
         protected override void StartMobilityAnimation()
         {
-            //Core.Animator.SetTrigger(Mobility);
         }
 
         protected override void SpawnBasicAttack(int side)
@@ -156,24 +163,17 @@ namespace Character.Combat
 
         protected override void SpawnSecondaryAttack()
         {
-            // Haritadaki Yükü Olan TÜM hedefleri getir ve tüket
             var consumedTargets = _passiveMarks.ConsumeAllMarks();
 
-            if(consumedTargets.Count == 0)
-            {
-                Debug.Log("Mage: Hedeflerde yük bulunamadı, skill boşa gitti.");
-                return;
-            }
+            if(consumedTargets.Count == 0) return;
 
             var   detonationHits  = new List<CombatHitData>();
             float baseStatsDamage = Core.StatsController != null ? Core.StatsController.Damage.Value : 0f;
 
             foreach((int targetId, int stacks) in consumedTargets)
             {
-                //Taban Patlama Hasarı + (Yük Sayısı * Yük Çarpanı)
-                float baseDetonationDamage = baseStatsDamage * baseDetonationMultiplier;
-                float markDamage           = stacks * (baseStatsDamage * damageMultiplierPerMark);
-
+                float baseDetonationDamage  = baseStatsDamage * baseDetonationMultiplier;
+                float markDamage            = stacks * (baseStatsDamage * damageMultiplierPerMark);
                 float totalDetonationDamage = baseDetonationDamage + markDamage;
 
                 detonationHits.Add(new CombatHitData
@@ -184,19 +184,14 @@ namespace Character.Combat
                                        IsCritical     = false
                                    });
 
-
-                // Önce hedefin üzerinde duran kalıcı pasif efektini durdur
                 if(statusVfxType != VfxType.None)
                     Core.VfxManager.BroadcastStopVfx(statusVfxType, targetId);
 
-                // Sonra patlama efektini başlat
                 if(detonateVfxType != VfxType.None)
                     Core.VfxManager.BroadcastVfx(detonateVfxType, Vector3.zero, Quaternion.identity, targetId);
             }
 
-            // Toplu hasarı Network'e gönder!
             Core.CombatBroadcaster.BroadcastHits(detonationHits);
-            //Debug.Log($"Mage: {consumedTargets.Count} adet hedefin yükleri patlatıldı!");
         }
 
         protected override void SpawnUltimate()
@@ -215,7 +210,6 @@ namespace Character.Combat
             float timer   = 0;
             int   delayMs = (int)(1000f / meteorsPerSecond);
 
-            // Eğer bir şekilde hedef alınmamışsa (Fallback)
             if(targetCenter == Vector3.zero)
                 targetCenter = transform.position + transform.forward * ultimateRange;
 
