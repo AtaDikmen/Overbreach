@@ -35,6 +35,12 @@ namespace Core.Managers
             OnEntityDied?.Invoke(entityID);
         }
         
+        public static void NotifyRevive(int entityID)
+        {
+            if (entityID == 0) return;
+            _deadEntities.Remove(entityID);
+        }
+        
         public static bool IsAlive(int entityID)
         {
             return _entities.ContainsKey(entityID) && !_deadEntities.Contains(entityID);

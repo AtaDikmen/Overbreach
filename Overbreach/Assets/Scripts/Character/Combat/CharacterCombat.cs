@@ -221,7 +221,7 @@ namespace Character.Combat
     #endregion
 
     #region Input Handlers
-        public void SetMainAttackInput(bool isPressed)
+        public virtual void SetMainAttackInput(bool isPressed)
         {
             _isMainAttackPressed = isPressed;
         }

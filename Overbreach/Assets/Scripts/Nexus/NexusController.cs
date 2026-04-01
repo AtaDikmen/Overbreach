@@ -12,6 +12,7 @@ using VContainer;
 using VFX;
 using Cysharp.Threading.Tasks;
 using System.Threading;
+using Combat.Projectile;
 using Core.Data;
 using Models;
 
@@ -45,6 +46,8 @@ namespace Nexus
         private Transform _currentTarget;
         private float     _lastAttackTime;
         private float     _attackRange;
+        private int       _playerLayer;
+        private bool      _isAggroLockedOnPlayer;
 
         // --- Optimizations ---
         private          float                   _targetScanTimer;
@@ -67,6 +70,8 @@ namespace Nexus
             _health       = GetComponent<HealthController>();
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _realtimeView = GetComponent<RealtimeView>();
+
+            _playerLayer = LayerMask.NameToLayer("Player");
         }
 
         private void OnEnable()
@@ -75,6 +80,8 @@ namespace Nexus
                 _health.OnDeath.AddListener(HandleNexusDeath);
 
             _destroyCts = new CancellationTokenSource();
+
+            CombatBroadcaster.OnGlobalDamageEvent += HandleGlobalDamage;
         }
 
         private void OnDisable()
@@ -84,6 +91,8 @@ namespace Nexus
 
             _destroyCts?.Cancel();
             _destroyCts?.Dispose();
+
+            CombatBroadcaster.OnGlobalDamageEvent -= HandleGlobalDamage;
         }
 
         protected override void OnRealtimeModelReplaced(NexusModel previousModel, NexusModel currentModel)
@@ -107,8 +116,13 @@ namespace Nexus
 
         private void Update()
         {
-            // Yapay zeka hesaplamaları sadece otoriteye sahip istemcide (Master Client) çalışır.
             if(!_realtimeView.isOwnedLocallySelf || _health.IsDead) return;
+
+            if(_isAggroLockedOnPlayer && !IsValidTarget(_currentTarget))
+            {
+                _isAggroLockedOnPlayer = false;
+                _currentTarget         = null;
+            }
 
             _targetScanTimer -= Time.deltaTime;
             if(_targetScanTimer <= 0f)
@@ -123,15 +137,22 @@ namespace Nexus
 
         private void FindTarget()
         {
-            if(IsValidTarget(_currentTarget)) return;
+            if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
 
-            _currentTarget = null;
+            bool hasValidTarget        = IsValidTarget(_currentTarget);
+            bool isCurrentTargetPlayer = hasValidTarget && _currentTarget.gameObject.layer == _playerLayer;
 
-            // Allocation yapmayan performanslı OverlapSphere kullanımı
+            if(hasValidTarget && !isCurrentTargetPlayer) return;
+
+            _currentTarget         = null;
+            _isAggroLockedOnPlayer = false;
+
             int hitCount = Physics.OverlapSphereNonAlloc(transform.position, _attackRange, _hitResults, enemyLayer);
 
-            float     closestDist = Mathf.Infinity;
-            Transform bestTarget  = null;
+            Transform bestMinion = null;
+            float     minionDist = Mathf.Infinity;
+            Transform bestPlayer = null;
+            float     playerDist = Mathf.Infinity;
 
             for(int i = 0; i < hitCount; i++)
             {
@@ -143,17 +164,30 @@ namespace Nexus
                 {
                     if(IsEnemy(hitCollider.transform))
                     {
-                        float dist = Vector3.Distance(transform.position, hitCollider.transform.position);
-                        if(dist < closestDist)
+                        float dist     = Vector3.Distance(transform.position, hitCollider.transform.position);
+                        bool  isPlayer = hitCollider.gameObject.layer == _playerLayer;
+
+                        if(isPlayer)
                         {
-                            closestDist = dist;
-                            bestTarget  = hitCollider.transform;
+                            if(dist < playerDist)
+                            {
+                                playerDist = dist;
+                                bestPlayer = hitCollider.transform;
+                            }
+                        }
+                        else
+                        {
+                            if(dist < minionDist)
+                            {
+                                minionDist = dist;
+                                bestMinion = hitCollider.transform;
+                            }
                         }
                     }
                 }
             }
 
-            _currentTarget = bestTarget;
+            _currentTarget = bestMinion != null ? bestMinion : bestPlayer;
         }
 
         private bool IsEnemy(Transform target)
@@ -194,16 +228,13 @@ namespace Nexus
         {
             if(nexusData.ProjectilePrefab == null || _currentTarget == null) return;
 
-            var targetCenter = _currentTarget.position;
-
             var targetCollider = _currentTarget.GetComponent<Collider>()
                                  ?? _currentTarget.GetComponentInChildren<Collider>()
                                  ?? _currentTarget.GetComponentInParent<Collider>();
 
-            if(targetCollider != null)
-                targetCenter = targetCollider.bounds.center;
-            else
-                targetCenter += Vector3.up * 1.0f;
+            var targetCenter = targetCollider != null
+                ? targetCollider.bounds.center
+                : _currentTarget.position + (Vector3.up * 1.0f);
 
             var fireDirection      = (targetCenter - firePoint.position).normalized;
             var projectileRotation = Quaternion.LookRotation(fireDirection);
@@ -217,9 +248,47 @@ namespace Nexus
                           };
 
             var projectileObj = Realtime.Instantiate("Projectile/" + nexusData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
+            var projectile    = projectileObj.GetComponent<BaseProjectile>();
 
-            var projectile = projectileObj.GetComponent<BaseProjectile>();
-            projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
+            var targetHealth = _currentTarget.GetComponentInParent<HealthController>();
+            int targetId     = targetHealth?.EntityID ?? 0;
+
+            if(projectile is HomingProjectile homingProj && targetId != 0)
+                homingProj.InitializeHoming(_broadcaster, _vfxManager, fireDirection, absoluteDamage, targetId);
+            else
+                projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
+        }
+
+        private void HandleGlobalDamage(int attackerID, int targetID, float damage, bool isCritical)
+        {
+            if(!_realtimeView.isOwnedLocallySelf || _health.IsDead) return;
+
+            if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
+
+            var attacker = EntityRegistry.GetTransform(attackerID);
+            var victim   = EntityRegistry.GetTransform(targetID);
+
+            if(attacker == null || victim == null) return;
+
+            bool isVictimAlly    = !IsEnemy(victim) && victim.GetComponentInParent<ITeamable>()?.Team == Team;
+            bool isAttackerEnemy = IsEnemy(attacker);
+
+            if(isVictimAlly && isAttackerEnemy)
+            {
+                bool isVictimPlayer   = victim.gameObject.layer == _playerLayer;
+                bool isAttackerPlayer = attacker.gameObject.layer == _playerLayer;
+
+                if(isVictimPlayer && isAttackerPlayer)
+                {
+                    float dist = Vector3.Distance(transform.position, attacker.position);
+                    if(dist <= _attackRange)
+                    {
+                        _currentTarget         = attacker;
+                        _isAggroLockedOnPlayer = true;
+                        _lastAttackTime        = 0f; // Anında tepki ver
+                    }
+                }
+            }
         }
 
         private void HandleNexusDeath()

@@ -125,6 +125,7 @@ namespace AI
 
             var health = minionToSpawn.GetComponent<HealthController>();
             health?.Initialize();
+            health?.Resurrect();
 
             var brain = minionToSpawn.GetComponent<MinionAICore>();
             brain?.InitializeStaticData(data);

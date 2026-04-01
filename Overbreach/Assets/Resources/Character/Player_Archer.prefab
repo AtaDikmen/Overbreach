@@ -8424,6 +8424,7 @@ MonoBehaviour:
   firePoint: {fileID: 5372042761379642484}
   ultimateChargeTime: 1.2
   spineCorrection: {fileID: 8168444575482234115}
+  aimResetDelay: 0.8
 --- !u!114 &2913020411338416217
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8600,7 +8601,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chestBone: {fileID: 124242056603088974}
   correctionOffset: {x: 40, y: 0, z: 0}
-  lerpSpeed: 15
+  lerpSpeed: 5
 --- !u!114 &1157277815834908698
 MonoBehaviour:
   m_ObjectHideFlags: 0

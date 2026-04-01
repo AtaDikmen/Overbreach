@@ -22,9 +22,11 @@ namespace Character.Combat
 
         [Header("Animation Correction")]
         [SerializeField] private ArcherSpineCorrection spineCorrection;
+        [SerializeField] private float aimResetDelay = 0.8f;
 
         private StatModifier            _ultimateSlowModifier;
         private CancellationTokenSource _ultCts;
+        private CancellationTokenSource _aimCts;
 
         // Animator Hash'leri (Mevcut State Machine'ine göre isimleri ayarla)
         private readonly static int Attack          = Animator.StringToHash("Attack");
@@ -46,7 +48,9 @@ namespace Character.Combat
         {
             base.OnDisable();
             _ultCts?.Cancel();
+
             spineCorrection.SetAiming(false);
+
             if(Core != null && Core.StatsController != null)
                 Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
         }
@@ -55,10 +59,10 @@ namespace Character.Combat
         {
             return type switch
                    {
-                       SkillType.Basic     => SkillTargetType.Instant,     // Gösterge Yok
-                       SkillType.Secondary => SkillTargetType.Instant,     // Gösterge Yok
-                       SkillType.Ultimate  => SkillTargetType.Directional, // Çizgi Göstergesi Açılır
-                       SkillType.Mobility  => SkillTargetType.Instant,     // Gösterge Yok
+                       SkillType.Basic     => SkillTargetType.Instant,
+                       SkillType.Secondary => SkillTargetType.Instant,
+                       SkillType.Ultimate  => SkillTargetType.Directional,
+                       SkillType.Mobility  => SkillTargetType.Instant,
                        _                   => SkillTargetType.Instant
                    };
         }
@@ -74,9 +78,21 @@ namespace Character.Combat
             return new IndicatorData { Range = 0f, Radius = 0f };
         }
 
+        public override void SetMainAttackInput(bool isPressed)
+        {
+            base.SetMainAttackInput(isPressed);
+
+            if(isPressed)
+            {
+                _aimCts?.Cancel();
+                spineCorrection?.SetAiming(true);
+            }
+            else
+                TriggerAimResetDelay();
+        }
+
         protected override void StartAttackAnimation()
         {
-            spineCorrection.SetAiming(true);
             Core.Animator.SetTrigger(Attack);
         }
 
@@ -121,20 +137,19 @@ namespace Character.Combat
 
         protected override void SpawnBasicAttack(int side)
         {
-            spineCorrection.SetAiming(false);
             SpawnProjectile(normalArrowPrefab, 1f);
         }
 
         protected override void SpawnSecondaryAttack()
         {
-            spineCorrection.SetAiming(false);
             SpawnProjectile(ricochetArrowPrefab, 1f);
+            TriggerAimResetDelay();
         }
 
         protected override void SpawnUltimate()
         {
-            spineCorrection.SetAiming(false);
             SpawnProjectile(piercingArrowPrefab, 2.5f);
+            TriggerAimResetDelay();
 
             if(Core.StatsController != null)
                 Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
@@ -172,18 +187,33 @@ namespace Character.Combat
                 projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction, absoluteDamage);
         }
 
+        private void TriggerAimResetDelay()
+        {
+            _aimCts?.Cancel();
+            _aimCts = new CancellationTokenSource();
+
+            ResetAimingWithDelayAsync(_aimCts.Token).Forget();
+        }
+
+        private async UniTaskVoid ResetAimingWithDelayAsync(CancellationToken token)
+        {
+            bool canceled = await UniTask.Delay(System.TimeSpan.FromSeconds(aimResetDelay), cancellationToken: token).SuppressCancellationThrow();
+            if(canceled) return;
+
+            spineCorrection?.SetAiming(false);
+        }
+
         public override void CancelAllActions()
         {
             base.CancelAllActions();
-            CleanUpUltimateState();
+            CleanUpStates();
         }
 
-        private void CleanUpUltimateState()
+        private void CleanUpStates()
         {
             _ultCts?.Cancel();
 
-            if(spineCorrection != null)
-                spineCorrection.SetAiming(false);
+            spineCorrection?.SetAiming(false);
 
             if(Core != null && Core.StatsController != null && _ultimateSlowModifier != null)
                 Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);

@@ -165,11 +165,13 @@ namespace Character
             if(isDead)
             {
                 OnDeath?.Invoke();
-                // Global Event'i tetikliyoruz ki diğer sistemler (VFX, yetenekler) haberdar olsun
                 EntityRegistry.NotifyDeath(model.entityID);
             }
             else
+            {
+                EntityRegistry.NotifyRevive(model.entityID);
                 OnRevive?.Invoke();
+            }
         }
 
         private void OnDestroy()

@@ -378,7 +378,7 @@ namespace TowerSystem
         {
             if(_uiManager == null || _towerDB == null || _economyManager == null) return;
 
-            var modal = _uiManager.GetModal<TowerUpgradeModal>(UIModalType.TowerUpgrade); // Enum'a TowerUpgrade eklemelisin
+            var modal = _uiManager.GetModal<TowerUpgradeModal>(UIModalType.TowerUpgrade);
             if(modal != null)
             {
                 var data = _towerDB.GetTowerData(_sync.TowerType);
