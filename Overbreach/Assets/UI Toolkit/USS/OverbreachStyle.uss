@@ -128,3 +128,23 @@
 .notification-blue {
     background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/blue.png?fileID=2800000&guid=74dcde99b6a133e4197c64a230476a32&type=3#blue");
 }
+
+.class-none {
+    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/icon_slot_locked.png?fileID=2800000&guid=3c6f49d712bb184459c083a1a37348a5&type=3#icon_slot_locked");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.class-warrior {
+    background-image: url("project://database/Assets/Sprites/Icon/Player_Warrior.png?fileID=2800000&guid=5fcf1481b1e3dd74fb1f2896d98c038c&type=3#Player_Warrior");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.class-archer {
+    background-image: url("project://database/Assets/Sprites/Icon/Player_Archer.png?fileID=2800000&guid=06fa34464d4c907468d7220837cc8443&type=3#Player_Archer");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.class-mage {
+    background-image: url("project://database/Assets/Sprites/Icon/Player_Mage.png?fileID=2800000&guid=d9d6e33f30c591b46bfb972182a1c020&type=3#Player_Mage");
+    -unity-background-scale-mode: scale-to-fit;
+}

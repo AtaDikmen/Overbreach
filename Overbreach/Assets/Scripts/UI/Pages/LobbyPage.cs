@@ -16,7 +16,6 @@ namespace UI.Pages
         [Header("Prefabs (UXML Templates)")]
         [SerializeField] private VisualTreeAsset playerEntryTemplate;
 
-        private VisualElement _pageContainer;
         private VisualElement _blueTeamList;
         private VisualElement _redTeamList;
         private VisualElement _neutralList;
@@ -50,13 +49,12 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _pageContainer = root.Q<VisualElement>("Root");
-            _blueTeamList  = root.Q<VisualElement>("Con_BluePlayerList");
-            _redTeamList   = root.Q<VisualElement>("Con_RedPlayerList");
-            _neutralList   = root.Q<VisualElement>("Con_NeutralPlayerList");
-            _startGameBtn  = root.Q<Button>("Btn_StartGame");
-            _readyBtn      = root.Q<Button>("Btn_ToggleReady");
-            _btnBack       = root.Q<Button>("Btn_Back");
+            _blueTeamList = root.Q<VisualElement>("Con_BluePlayerList");
+            _redTeamList  = root.Q<VisualElement>("Con_RedPlayerList");
+            _neutralList  = root.Q<VisualElement>("Con_NeutralPlayerList");
+            _startGameBtn = root.Q<Button>("Btn_StartGame");
+            _readyBtn     = root.Q<Button>("Btn_ToggleReady");
+            _btnBack      = root.Q<Button>("Btn_Back");
 
             _btnBlueTeam = root.Q<Button>("Btn_SelectBlue");
             _btnRedTeam  = root.Q<Button>("Btn_SelectRed");
@@ -64,15 +62,15 @@ namespace UI.Pages
             _btnArcher   = root.Q<Button>("Btn_SelectArcher");
             _btnMage     = root.Q<Button>("Btn_SelectMage");
 
-            if(_startGameBtn != null) _startGameBtn.clicked += StartGame;
-            if(_readyBtn != null) _readyBtn.clicked         += ToggleReady;
-            if(_btnBack != null) _btnBack.clicked           += OnBackClicked;
+            _startGameBtn.clicked += StartGame;
+            _readyBtn.clicked     += ToggleReady;
+            _btnBack.clicked      += OnBackClicked;
 
-            if(_btnBlueTeam != null) _btnBlueTeam.clicked += SelectBlueTeam;
-            if(_btnRedTeam != null) _btnRedTeam.clicked   += SelectRedTeam;
-            if(_btnWarrior != null) _btnWarrior.clicked   += SelectWarrior;
-            if(_btnArcher != null) _btnArcher.clicked     += SelectArcher;
-            if(_btnMage != null) _btnMage.clicked         += SelectMage;
+            _btnBlueTeam.clicked += SelectBlueTeam;
+            _btnRedTeam.clicked  += SelectRedTeam;
+            _btnWarrior.clicked  += SelectWarrior;
+            _btnArcher.clicked   += SelectArcher;
+            _btnMage.clicked     += SelectMage;
 
             base.Hide();
         }
@@ -106,26 +104,24 @@ namespace UI.Pages
             _btnMage.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Mage");
         }
 
-
         private void OnDisable()
         {
             if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated -= RefreshUI;
-            if(_startGameBtn != null) _startGameBtn.clicked        -= StartGame;
-            if(_readyBtn != null) _readyBtn.clicked                -= ToggleReady;
+            _startGameBtn.clicked -= StartGame;
+            _readyBtn.clicked     -= ToggleReady;
         }
 
         private void RefreshUI()
         {
-            if(_blueTeamList == null) return;
-
-            _blueTeamList.Clear();
-            _redTeamList.Clear();
-            _neutralList.Clear();
+            _blueTeamList?.Clear();
+            _redTeamList?.Clear();
+            _neutralList?.Clear();
 
             if(_lobbyManager.AllPlayers == null) return;
 
             foreach(var kvp in _lobbyManager.AllPlayers)
             {
+                var clientID    = kvp.Key;
                 var playerModel = kvp.Value;
                 var targetList  = GetListForTeam((Team)playerModel.teamID);
 
@@ -140,17 +136,38 @@ namespace UI.Pages
                     onValueChange: val => entryObj.style.scale = new StyleScale(new Scale(val)),
                     ease: Ease.OutBack);
 
-                var txtName  = entryObj.Q<Label>("Txt_PlayerName");
-                var txtClass = entryObj.Q<Label>("Txt_Class");
-                var imgReady = entryObj.Q<VisualElement>("Img_ReadyIndicator");
+                var lblName   = entryObj.Q<Label>("Lbl_PlayerName");
+                var imgReady  = entryObj.Q<VisualElement>("Img_ReadyIndicator");
+                var imgLeader = entryObj.Q<VisualElement>("Img_IsLeader");
+                var imgClass  = entryObj.Q<VisualElement>("Img_Class");
 
-                if(txtName != null) txtName.text   = playerModel.playerName;
-                if(txtClass != null) txtClass.text = "Class: " + playerModel.classID;
+                lblName.text = playerModel.playerName;
 
-                if(imgReady != null)
-                    imgReady.style.unityBackgroundImageTintColor = playerModel.isReady ? new StyleColor(Color.green) : new StyleColor(Color.red);
+                // --- UI Class (Sınıf İkonu/Stili) Yönetimi ---
+                imgClass.RemoveFromClassList("class-none");
+                imgClass.RemoveFromClassList("class-warrior");
+                imgClass.RemoveFromClassList("class-archer");
+                imgClass.RemoveFromClassList("class-mage");
+
+                string classUss = playerModel.classID switch
+                                  {
+                                      0 => "class-warrior",
+                                      1 => "class-archer",
+                                      2 => "class-mage",
+                                      _ => "class-none"
+                                  };
+                imgClass.AddToClassList(classUss);
+
+                // --- Lider ve Hazır (Ready) Durumu Yönetimi ---
+                bool isLeader = clientID == 0; // Normcore'da host genelde ID 0'dır
+
+                imgLeader.style.display = isLeader ? DisplayStyle.Flex : DisplayStyle.None;
+
+                // Lider otomatik hazır sayılır ve göstergesi gizlenir. Değilse ready statüsüne göre gösterilir.
+                imgReady.style.display = isLeader ? DisplayStyle.None : (playerModel.isReady ? DisplayStyle.Flex : DisplayStyle.None);
             }
 
+            // Odayı Kuran Kişi (Host) Kontrolleri
             if(_realtime.clientID == 0)
             {
                 _startGameBtn.style.display = DisplayStyle.Flex;
@@ -188,7 +205,6 @@ namespace UI.Pages
                 _matchManager.ChangeState(MatchState.Loading);
             }
         }
-
 
         private void OnBackClicked() => ReturnToMainMenuAsync().Forget();
 

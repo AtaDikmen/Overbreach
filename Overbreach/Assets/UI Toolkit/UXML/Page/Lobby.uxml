@@ -4,14 +4,14 @@
         <ui:VisualElement name="Con_Teams" style="flex-grow: 1; flex-direction: row; height: 800px; flex-shrink: 0;">
             <ui:VisualElement name="Con_BlueTeam" class="container-team">
                 <ui:Button text="Transfer to Blue Team" name="Btn_SelectBlue" class="team-button" style="-unity-background-image-tint-color: rgb(0, 112, 255);" />
-                <ui:VisualElement name="Con_BluePlayerList" picking-mode="Ignore" style="flex-grow: 1; overflow: hidden; align-items: center;" />
+                <ui:VisualElement name="Con_BluePlayerList" picking-mode="Ignore" style="flex-grow: 1; align-items: center;" />
             </ui:VisualElement>
             <ui:VisualElement name="Con_NeutralTeam" class="container-team" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/description_box_03.png?fileID=2800000&amp;guid=f7a3c1457f15b9d4e801e240d8ddc698&amp;type=3#description_box_03&quot;);">
-                <ui:VisualElement name="Con_NeutralPlayerList" picking-mode="Ignore" style="flex-grow: 1; overflow: hidden; align-items: center;" />
+                <ui:VisualElement name="Con_NeutralPlayerList" picking-mode="Ignore" style="flex-grow: 1; align-items: center;" />
             </ui:VisualElement>
             <ui:VisualElement name="Con_RedTeam" class="container-team">
                 <ui:Button text="Transfer to Red Team" name="Btn_SelectRed" class="team-button" style="-unity-background-image-tint-color: rgb(255, 0, 0);" />
-                <ui:VisualElement name="Con_RedPlayerList" picking-mode="Ignore" style="flex-grow: 1; overflow: hidden; flex-basis: auto; align-items: center;" />
+                <ui:VisualElement name="Con_RedPlayerList" picking-mode="Ignore" style="flex-grow: 1; flex-basis: auto; align-items: center;" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="Con_ClassButtons" style="flex-grow: 1; flex-direction: row; align-items: center; justify-content: space-around; align-self: stretch; flex-shrink: 0; height: 70px;">
