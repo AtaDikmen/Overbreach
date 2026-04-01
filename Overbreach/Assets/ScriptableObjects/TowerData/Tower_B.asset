@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   NameKey: Tower_Lightning
   DescriptionKey: Tower_LightningDesc
-  Icon: {fileID: 21300000, guid: 619331e1dfb27d44fbcf1b7975ee5f8f, type: 3}
+  Icon: {fileID: 21300000, guid: c7d76601e1e23cc4086a796bf00b2c3a, type: 3}
   Levels:
   - Cost: 450
     Prefab: {fileID: 0}

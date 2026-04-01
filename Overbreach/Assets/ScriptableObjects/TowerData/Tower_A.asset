@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   NameKey: Tower_Fire
   DescriptionKey: Tower_FireDesc
-  Icon: {fileID: 21300000, guid: 73509260a793a8f4dac44be84ce9ec4a, type: 3}
+  Icon: {fileID: 21300000, guid: 2893e092a5a20a04593764de195014f1, type: 3}
   Levels:
   - Cost: 400
     Prefab: {fileID: 0}

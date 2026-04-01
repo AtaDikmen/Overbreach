@@ -25,7 +25,7 @@ MonoBehaviour:
     MaxVoiceInterval: 12
     Attack: 109
     Footstep: 106
-  Icon: {fileID: 21300000, guid: 7581770047f7eff41999218cf72a77f5, type: 3}
+  Icon: {fileID: 21300000, guid: 007eee7fb14175f4eb7be07ffe924670, type: 3}
   Cost: 800
   Stats:
     MaxHealth: 3500
