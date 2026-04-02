@@ -24,7 +24,7 @@ MonoBehaviour:
     MinVoiceInterval: 5
     MaxVoiceInterval: 12
     Attack: 100
-    Footstep: 0
+    Footstep: 115
   Icon: {fileID: 0}
   Cost: 0
   Stats:

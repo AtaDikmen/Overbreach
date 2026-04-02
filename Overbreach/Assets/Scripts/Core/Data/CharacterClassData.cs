@@ -19,6 +19,7 @@ namespace Core.Data
         public BaseStats Stats;
         
         [Header("Audio Feedback")]
-        public SoundType HitSound = SoundType.None;
+        public SoundType HitSound = SoundType.Sfx_HitMarker;
+        public SoundType FootstepSound = SoundType.Sfx_Footstep;
     }
 }

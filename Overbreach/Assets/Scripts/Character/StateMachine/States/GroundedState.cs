@@ -19,6 +19,9 @@ namespace Character.StateMachine.States
         private Vector3   _cachedMoveDir;
         private Transform _camTransform;
 
+        private float _stepTimer;
+        private const float BASE_STEP_INTERVAL = 0.35f;
+
         public GroundedState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
             if(Camera.main != null)
@@ -31,6 +34,7 @@ namespace Character.StateMachine.States
             _ctx.Animator.SetBool(_ctx.AnimIDJump, false);
             _fallTimeoutDelta = _fallTimeout;
             SetVerticalVelocity(-2f);
+            _stepTimer = BASE_STEP_INTERVAL * 0.5f;
         }
 
         public override void UpdateState()
@@ -99,7 +103,7 @@ namespace Character.StateMachine.States
 
             // 1. Raw Input (Klavyeden gelen yön - WASD)
             var  inputDir = _ctx.CurrentMovementInput;
-            bool isMoving = inputDir.sqrMagnitude > 0.01f; // Hareket kontrolü
+            bool isMoving = inputDir.sqrMagnitude > 0.01f;
 
             if(isMoving && inputDir.sqrMagnitude > 1f)
                 inputDir.Normalize();
@@ -137,6 +141,24 @@ namespace Character.StateMachine.States
             float finalMultiplier = isMoving ? speedMultiplier : 1f;
 
             _ctx.Animator.SetFloat(_ctx.AnimIDSpeedMultiplier, finalMultiplier);
+
+            // 5. VIRTUAL STEP CYCLE (Ayak Sesi Yönetimi)
+            if(isMoving && _ctx.Controller.isGrounded)
+            {
+                // Timer'ı animasyon oynatma hızına göre (speedMultiplier) scale ederek azalt.
+                _stepTimer -= Time.deltaTime * speedMultiplier;
+
+                if(_stepTimer <= 0f)
+                {
+                    PlayFootstepSound();
+                    _stepTimer = BASE_STEP_INTERVAL;
+                }
+            }
+            else
+            {
+                // Durduğunda, tekrar yürümeye başlar başlamaz spam yapmasın diye timer'ı yarılama mantığı kullan.
+                _stepTimer = BASE_STEP_INTERVAL * 0.3f;
+            }
         }
 
         private void SetVerticalVelocity(float yValue)
@@ -144,6 +166,12 @@ namespace Character.StateMachine.States
             Vector3 move = _ctx.CurrentMovement;
             move.y               = yValue;
             _ctx.CurrentMovement = move;
+        }
+
+        private void PlayFootstepSound()
+        {
+            if(_ctx.Core.ClassData != null && _ctx.Core.ClassData.FootstepSound != Enums.SoundType.None)
+                _ctx.Core.AudioPool.PlayLocalSound(_ctx.Core.ClassData.FootstepSound, _ctx.transform.position);
         }
     }
 }

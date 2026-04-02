@@ -12,13 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f794327155f4db591b53bf00637df23, type: 3}
   m_Name: Fighter MinionData
   m_EditorClassIdentifier: 
+  NameKey: 
+  DescriptionKey: 
   Type: 1
   Category: 0
   AttackType: 1
-  MinionName: Fighter
+  SFXProfile:
+    SpawnSound: 0
+    DeathSound: 0
+    VoiceAmbience: 0
+    MinVoiceInterval: 5
+    MaxVoiceInterval: 12
+    Attack: 0
+    Footstep: 115
   Icon: {fileID: 0}
   Cost: 0
-  Description: 
   Stats:
     MaxHealth: 300
     BaseDamage: 15

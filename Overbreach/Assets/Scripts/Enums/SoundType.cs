@@ -19,6 +19,8 @@ namespace Enums
         Sfx_Robot_Death     = 111,
         Sfx_Minion_Coin     = 112,
         Sfx_HitMarker       = 113,
+        Sfx_Footstep        = 114,
+        Sfx_Minion_Footstep = 115,
 
         // --- UI (200 - 299) ---
         UI_Click       = 200,
