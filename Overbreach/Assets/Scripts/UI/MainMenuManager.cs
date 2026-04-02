@@ -16,13 +16,15 @@ namespace UI
         private MainMenuPage            _mainMenuPage;
         private PlayFabAuthService      _authService;
         private PlayFabTitleDataService _titleDataService;
+        private PlayFabFeedbackService  _feedbackService; 
 
         [Inject]
-        public void Construct(UIManager uiManager, PlayFabAuthService authService, PlayFabTitleDataService titleDataService)
+        public void Construct(UIManager uiManager, PlayFabAuthService authService, PlayFabTitleDataService titleDataService, PlayFabFeedbackService feedbackService)
         {
             _uiManager        = uiManager;
             _authService      = authService;
             _titleDataService = titleDataService;
+            _feedbackService  = feedbackService;
         }
 
         private void Start()
@@ -31,10 +33,11 @@ namespace UI
 
             _uiManager.OpenPage(UIPageType.MainMenu);
 
-            _mainMenuPage.OnConnectButtonClicked  += OpenConnectModal;
-            _mainMenuPage.OnLobbyJoinRequested    += GoToLobby;
-            _mainMenuPage.OnSettingsButtonClicked += GoToSettings;
-            _mainMenuPage.OnLogoutButtonClicked   += HandleLogoutSequence;
+            _mainMenuPage.OnConnectButtonClicked    += OpenConnectModal;
+            _mainMenuPage.OnLobbyJoinRequested      += GoToLobby;
+            _mainMenuPage.OnSettingsButtonClicked   += GoToSettings;
+            _mainMenuPage.OnLogoutButtonClicked     += HandleLogoutSequence;
+            _mainMenuPage.OnSuggestionButtonClicked += HandleSuggestionSequence; 
 
             CheckVersionRequirementsAsync().Forget();
         }
@@ -43,10 +46,11 @@ namespace UI
         {
             if(_mainMenuPage != null)
             {
-                _mainMenuPage.OnConnectButtonClicked  -= OpenConnectModal;
-                _mainMenuPage.OnLobbyJoinRequested    -= GoToLobby;
-                _mainMenuPage.OnSettingsButtonClicked -= GoToSettings;
-                _mainMenuPage.OnLogoutButtonClicked   -= HandleLogoutSequence;
+                _mainMenuPage.OnConnectButtonClicked    -= OpenConnectModal;
+                _mainMenuPage.OnLobbyJoinRequested      -= GoToLobby;
+                _mainMenuPage.OnSettingsButtonClicked   -= GoToSettings;
+                _mainMenuPage.OnLogoutButtonClicked     -= HandleLogoutSequence;
+                _mainMenuPage.OnSuggestionButtonClicked -= HandleSuggestionSequence;
             }
         }
 
@@ -77,11 +81,9 @@ namespace UI
 
                 if(selectedAction == VersionCheckAction.Update)
                 {
-                    // Linki tarayıcıda aç
                     if(!string.IsNullOrEmpty(updateUrl))
                         Application.OpenURL(updateUrl);
 
-                    // Güncelleme linkine tıklandıktan sonra oyun hala açık olduğu için modalı YENİDEN göster ki arka plana geçemesin
                     BlockMainMenuForUpdate(updateUrl, requiredVersionStr);
                 }
                 else if(selectedAction == VersionCheckAction.Quit)
@@ -106,6 +108,32 @@ namespace UI
 
                 if(result.isConfirmed && !string.IsNullOrEmpty(result.roomId))
                     _mainMenuPage.ExecuteConnection(result.roomId, result.isOffline);
+            }
+        }
+
+        private async void HandleSuggestionSequence()
+        {
+            var suggestionModal = _uiManager.GetModal<SuggestionModal>(UIModalType.Suggestion);
+
+            if(suggestionModal != null)
+            {
+                var result = await suggestionModal.ShowAsync();
+
+                // Kullanıcı gönder butonuna bastıysa ve metin boş değilse PlayFab'e gönder
+                if(result.isSubmitted && !string.IsNullOrWhiteSpace(result.suggestionText))
+                {
+                    var response = await _feedbackService.SendFeedbackAsync(result.suggestionText);
+
+                    if(response.isSuccess)
+                    {
+                        Debug.Log("<color=green>[PlayFab]</color> Öneri başarıyla gönderildi!");
+                        // Burada ileride istersen "Gönderildi" yazan bir PopUp çağırabilirsin.
+                    }
+                    else
+                    {
+                        Debug.LogError($"<color=red>[PlayFab]</color> Öneri gönderilemedi: {response.errorMessage}");
+                    }
+                }
             }
         }
 

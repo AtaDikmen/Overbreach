@@ -22,6 +22,7 @@ namespace Core
             builder.Register<PlayFabAuthService>(Lifetime.Singleton);
             builder.Register<PlayFabTitleDataService>(Lifetime.Singleton);
             builder.Register<UnityLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
+            builder.Register<PlayFabFeedbackService>(Lifetime.Singleton);
 
             var realtime     = GetPersistentInstance<Realtime>();
             var lobbyManager = GetPersistentInstance<LobbyManager>();

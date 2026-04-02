@@ -23,6 +23,7 @@ namespace UI.Pages
         private Button _btnSettings;
         private Button _btnLogout;
         private Button _btnChangeLanguage;
+        private Button _btnSuggestion; 
 
         private Realtime _realtime;
         private string   _playFabDisplayName = "Username";
@@ -32,6 +33,7 @@ namespace UI.Pages
         public event Action OnLobbyJoinRequested;
         public event Action OnSettingsButtonClicked;
         public event Action OnLogoutButtonClicked;
+        public event Action OnSuggestionButtonClicked; 
 
         [Inject]
         public void Construct(Realtime realtime)
@@ -46,15 +48,16 @@ namespace UI.Pages
             _lblUsername = root.Q<Label>("Txt_Username");
             _lblVersion  = root.Q<Label>("Lbl_Version");
 
-            _btnConnect  = root.Q<Button>("Btn_ConnectToRoom");
-            _btnSettings = root.Q<Button>("Btn_Settings");
-            _btnLogout   = root.Q<Button>("Btn_Logout");
-
+            _btnConnect        = root.Q<Button>("Btn_ConnectToRoom");
+            _btnSettings       = root.Q<Button>("Btn_Settings");
+            _btnLogout         = root.Q<Button>("Btn_Logout");
             _btnChangeLanguage = root.Q<Button>("Btn_ChangeLanguage");
+            _btnSuggestion     = root.Q<Button>("Btn_Suggestion"); 
 
             if(_btnConnect != null) _btnConnect.clicked               += () => OnConnectButtonClicked?.Invoke();
             if(_btnSettings != null) _btnSettings.clicked             += () => OnSettingsButtonClicked?.Invoke();
             if(_btnLogout != null) _btnLogout.clicked                 += () => OnLogoutButtonClicked?.Invoke();
+            if(_btnSuggestion != null) _btnSuggestion.clicked         += () => OnSuggestionButtonClicked?.Invoke();
             if(_btnChangeLanguage != null) _btnChangeLanguage.clicked += ToggleLanguage;
 
             if(_realtime != null) _realtime.didConnectToRoom += OnConnectedToRoom;
@@ -83,12 +86,12 @@ namespace UI.Pages
         // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
-            _btnConnect.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ConnectToRoom");
+            if(_btnConnect != null)
+                _btnConnect.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ConnectToRoom");
         }
 
         private void ToggleLanguage()
         {
-            // Örnek: İngilizce (0) ve Türkçe (1) arasında geçiş yap.
             _currentLocaleIndex = _currentLocaleIndex == 0 ? 1 : 0;
             LocalizationService.ChangeLanguageAsync(_currentLocaleIndex).Forget();
         }

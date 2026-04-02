@@ -18,8 +18,9 @@ namespace UI.Pages
         private Label         _healthText;
         private Label         _teamGoldText;
         private Label         _countdownText;
+        private VisualElement _damageOverlay;
 
-        // Skill Slotları (Aynı kalsın, sadece bu class'ın içinde oluşturulacaklar)
+        // Skill Slotları
         private SkillSlotUI _basicAttackSlot;
         private SkillSlotUI _secondarySkillSlot;
         private SkillSlotUI _ultimateSkillSlot;
@@ -28,6 +29,8 @@ namespace UI.Pages
         private CharacterCore           _connectedCore;
         private EconomyManager          _economyManager;
         private CancellationTokenSource _countdownCts;
+
+        private Tween _damageTween;
 
         private void Awake()
         {
@@ -38,6 +41,9 @@ namespace UI.Pages
             _healthText    = root.Q<Label>("Lbl_Health");
             _teamGoldText  = root.Q<Label>("Lbl_TeamGold");
             _countdownText = root.Q<Label>("Lbl_Countdown");
+
+            _damageOverlay = root.Q<VisualElement>("Img_DamageOverlay");
+            if(_damageOverlay != null) _damageOverlay.style.opacity = 0f;
 
             _basicAttackSlot    = new SkillSlotUI(root, "Slot_BasicAttack");
             _secondarySkillSlot = new SkillSlotUI(root, "Slot_SecondarySkill");
@@ -55,6 +61,8 @@ namespace UI.Pages
             _economyManager = economyManager;
 
             _connectedCore.HealthController.OnHealthChanged.AddListener(UpdateHealthUI);
+            _connectedCore.HealthController.OnDamageTaken.AddListener(PlayDamageOverlay); // YENİ
+
             UpdateHealthUI(_connectedCore.HealthController.CurrentHealth, _connectedCore.HealthController.MaxHealth);
 
             _connectedCore.CombatSystem.OnSkillUsed += HandleSkillUsed;
@@ -92,7 +100,6 @@ namespace UI.Pages
                 _teamGoldText.text = currentGold.ToString();
         }
 
-        // Yetenek kullanıldığında PrimeTween animasyonunu başlat
         private void HandleSkillUsed(SkillType type, float cooldownAmount)
         {
             switch(type)
@@ -117,8 +124,6 @@ namespace UI.Pages
             if(_healthFillBar != null)
             {
                 float fillPercentage = maxHealth > 0 ? Mathf.Clamp01(currentHealth / maxHealth) * 100f : 0;
-
-                // Can barının genişliğini yüzde olarak ayarla
                 _healthFillBar.style.width = Length.Percent(fillPercentage);
             }
 
@@ -126,7 +131,15 @@ namespace UI.Pages
                 _healthText.text = $"{Mathf.CeilToInt(currentHealth)} / {maxHealth}";
         }
 
-        // --- COUNTDOWN MANTIĞI BURAYA GELDİ ---
+        private void PlayDamageOverlay()
+        {
+            if(_damageOverlay == null) return;
+            _damageTween.Stop();
+            _damageTween = Tween.Custom(startValue: 1f, endValue: 0f, duration: 0.4f,
+                onValueChange: val => _damageOverlay.style.opacity = val,
+                ease: Ease.OutQuad);
+        }
+
         public void ShowCountdown(int seconds)
         {
             if(_countdownText == null) return;
@@ -167,8 +180,17 @@ namespace UI.Pages
         public override void Show() => _pageRoot.style.display = DisplayStyle.Flex;
         public override void Hide() => _pageRoot.style.display = DisplayStyle.None;
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
+            _damageTween.Stop();
+
+            if(_connectedCore?.HealthController != null)
+            {
+                _connectedCore.HealthController.OnHealthChanged.RemoveListener(UpdateHealthUI);
+                _connectedCore.HealthController.OnDamageTaken.RemoveListener(PlayDamageOverlay);
+            }
+
             _countdownCts?.Cancel();
             _countdownCts?.Dispose();
         }

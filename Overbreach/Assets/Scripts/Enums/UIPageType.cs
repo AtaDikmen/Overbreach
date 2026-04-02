@@ -19,6 +19,7 @@ namespace Enums
         Quit,
         ConnectRoom,
         VersionCheck,
+        Suggestion,
     }
 
     public enum UIPopUpType

@@ -18,6 +18,7 @@ namespace Character
         public UnityEvent               OnDeath;
         public UnityEvent               OnRevive;
         public UnityEvent<float, float> OnHealthChanged;
+        public UnityEvent OnDamageTaken;
 
         public float CurrentHealth => model?.currentHealth ?? 0f;
         public float MaxHealth     => model?.maxHealth ?? 0f;
@@ -98,7 +99,11 @@ namespace Character
             float damageMultiplier = 100f / (100f + currentArmor);
             float finalDamage      = rawDamage * damageMultiplier;
 
+            float oldHealth = model.currentHealth;
             model.currentHealth = Mathf.Max(model.currentHealth - finalDamage, 0f);
+
+            if(model.currentHealth < oldHealth)
+                OnDamageTaken?.Invoke();
 
             if(model.currentHealth <= 0 && !model.isDead)
             {
