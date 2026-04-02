@@ -23,3 +23,4 @@ MonoBehaviour:
     BaseAttackSpeed: 1.8
     BaseMoveSpeed: 12
     BaseArmor: 5
+  HitSound: 113

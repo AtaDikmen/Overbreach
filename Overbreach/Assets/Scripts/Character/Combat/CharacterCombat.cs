@@ -1,4 +1,5 @@
 using System;
+using Classes;
 using Enums;
 using Normal.Realtime;
 using UnityEngine;
@@ -74,12 +75,18 @@ namespace Character.Combat
                 Core.StatsController.AttackSpeed.OnValueChanged += UpdateAttackSpeed;
                 UpdateAttackSpeed(Core.StatsController.AttackSpeed.Value);
             }
+
+            if(Core.CombatBroadcaster != null)
+                Core.CombatBroadcaster.OnLocalHitCaused += HandleHitFeedback;
         }
 
         protected virtual void OnDisable()
         {
             if(Core.StatsController != null && Core.StatsController.IsInitialized)
                 Core.StatsController.AttackSpeed.OnValueChanged -= UpdateAttackSpeed;
+
+            if(Core.CombatBroadcaster != null)
+                Core.CombatBroadcaster.OnLocalHitCaused -= HandleHitFeedback;
         }
 
         public void InitializeCombatStats()
@@ -92,6 +99,14 @@ namespace Character.Combat
             CurrentAttackSpeed     = newSpeed;
             CalculatedMainCooldown = (CurrentAttackSpeed > 0) ? (1.0f / CurrentAttackSpeed) * 0.85f : 1.0f;
             Core.Animator.SetFloat(AnimIDAttackSpeedMult, CurrentAttackSpeed);
+        }
+
+        private void HandleHitFeedback(CombatHitData hitData)
+        {
+            if(!Core.RealtimeView.isOwnedLocallySelf) return;
+
+            if(Core.ClassData != null && Core.ClassData.HitSound != SoundType.None)
+                Core.AudioPool.PlayLocalSound(Core.ClassData.HitSound, Vector3.zero);
         }
 
         protected virtual void Update()
@@ -122,30 +137,22 @@ namespace Character.Combat
             var targetType    = GetSkillTargetType(_currentlyAimingSkill);
             var indicatorData = GetIndicatorData(_currentlyAimingSkill);
 
-            // Eğer skill'in bir menzili yoksa varsayılan bir uzaklık (örn: 20f) belirleyelim.
             float   maxRange = indicatorData.Range > 0f ? indicatorData.Range : 20f;
             Vector3 targetPos;
 
-            // 1. Normal Durum: Kamera raycast'i yere çarpıyor mu?
             if(Physics.Raycast(ray, out RaycastHit hitInfo, 100f, groundLayerMask))
             {
                 targetPos = hitInfo.point;
             }
             else
             {
-                // 2. Fallback Durumu: Havaya veya ufka bakılıyor (Raycast boşa düştü)
-                // Kameranın yatay (XZ) bakış yönünü alıp karakterin önünde MaxRange kadar uzağa bir nokta koyuyoruz.
                 Vector3 camForwardXZ = new Vector3(Core.MainCameraTransform.forward.x, 0, Core.MainCameraTransform.forward.z).normalized;
-
-                // Eğer oyuncu tam yukarı/aşağı bakıyorsa sıfırlanabilir, bu durumda karakterin kendi yönünü baz al.
                 if(camForwardXZ == Vector3.zero)
                     camForwardXZ = transform.forward;
 
                 targetPos = transform.position + camForwardXZ * maxRange;
             }
 
-            // 3. Menzil Kısıtlaması (Clamp)
-            // Hedeflenen nokta MaxRange'den uzaksa, onu karakterin etrafındaki çembere (MaxRange) geri çek.
             if(targetType == SkillTargetType.AoE && indicatorData.Range > 0)
             {
                 Vector3 playerPosXZ = new Vector3(transform.position.x, 0, transform.position.z);
@@ -154,13 +161,10 @@ namespace Character.Combat
                 if(Vector3.Distance(playerPosXZ, targetPosXZ) > maxRange)
                 {
                     Vector3 dir = (targetPosXZ - playerPosXZ).normalized;
-                    // Yükseklik bilgisini (Y) kaybetmemek için sadece X ve Z'de uzaklaştırma yapıyoruz
                     targetPos = transform.position + dir * maxRange;
                 }
             }
 
-            // 4. Zemine Yapıştırma (Terrain Hugging)
-            // Bulunan hedefin yüksekliğini arazinin gerçek yüksekliğiyle eşleştir. (Engebeli araziler için şart)
             Vector3 rayStart = new Vector3(targetPos.x, transform.position.y + 15f, targetPos.z);
             if(Physics.Raycast(rayStart, Vector3.down, out RaycastHit groundHit, 30f, groundLayerMask))
             {
@@ -168,15 +172,12 @@ namespace Character.Combat
             }
             else
             {
-                // Eğer altında hiçbir zemin bulunamazsa (harita dışı vs.) yüksekliği karakterin ayağıyla eşitle
                 targetPos.y = transform.position.y;
             }
 
-            // 5. Yerleştirme ve Z-Fighting Önlemi (Yerden 0.15f yukarı kaldır)
             _activeIndicator.transform.position = targetPos + Vector3.up * 0.15f;
-            LastAimedPosition                   = targetPos; // Mage ultisi veya diğer skiller için hedeflenen konumu güncelle
+            LastAimedPosition                   = targetPos;
 
-            // 6. Directional (Yönlü) Skiller İçin Karakterden Hedefe Doğru Döndürme İşlemi
             if(targetType == SkillTargetType.Directional)
             {
                 Vector3 dir = (targetPos - transform.position).normalized;
@@ -282,7 +283,7 @@ namespace Character.Combat
                     OnSkillUsed?.Invoke(skillType, cooldown);
                 }
             }
-            else // Release
+            else
             {
                 if(_isAimingSkill && _currentlyAimingSkill == skillType)
                 {

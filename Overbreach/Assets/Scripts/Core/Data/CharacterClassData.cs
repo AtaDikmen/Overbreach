@@ -1,3 +1,4 @@
+using Enums;
 using UnityEngine;
 
 namespace Core.Data
@@ -16,5 +17,8 @@ namespace Core.Data
 
         [Header("Core Stats")]
         public BaseStats Stats;
+        
+        [Header("Audio Feedback")]
+        public SoundType HitSound = SoundType.None;
     }
 }
