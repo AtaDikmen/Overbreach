@@ -5,8 +5,10 @@ namespace Enums
         None = 0,
 
         // Cast: 100 - 199
-        Cast_Fireball = 100,
-        Cast_Arrow    = 101,
+        Cast_Fireball         = 100,
+        Cast_Arrow            = 101,
+        Cast_Warrior_Slash    = 102,
+        Cast_Warrior_Ultimate = 103,
 
         // Hit: 200 - 299
         Hit_Fireball = 200,

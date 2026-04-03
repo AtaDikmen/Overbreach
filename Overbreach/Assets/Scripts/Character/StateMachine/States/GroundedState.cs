@@ -102,7 +102,7 @@ namespace Character.StateMachine.States
             if(!_ctx.Controller.enabled) return;
 
             // 1. Raw Input (Klavyeden gelen yön - WASD)
-            var  inputDir = _ctx.CurrentMovementInput;
+            var  inputDir = _ctx.EffectiveInput;
             bool isMoving = inputDir.sqrMagnitude > 0.01f;
 
             if(isMoving && inputDir.sqrMagnitude > 1f)

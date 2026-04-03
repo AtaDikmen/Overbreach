@@ -73,7 +73,7 @@ namespace Character.StateMachine.States
         private void HandleAirMovement()
         {
             float airControl = 0.6f;
-            var   inputDir   = _ctx.CurrentMovementInput;
+            var   inputDir   = _ctx.EffectiveInput;
 
             // Havadayken de IsMoving durumunu güncelle ki inerken doğru blend'i yapsın
             _ctx.Animator.SetBool(_ctx.AnimIDIsMoving, inputDir.sqrMagnitude > 0.01f);

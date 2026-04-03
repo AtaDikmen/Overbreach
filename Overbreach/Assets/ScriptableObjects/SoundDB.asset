@@ -326,7 +326,7 @@ MonoBehaviour:
     RandomizePitch: 0
     PitchRange: {x: 0.95, y: 1.05}
     RandomizeVolume: 1
-    VolumeRange: {x: 0.1, y: 0.2}
+    VolumeRange: {x: 0.05, y: 0.1}
     Is3D: 1
     MinDistance: 0
     MaxDistance: 15
@@ -358,7 +358,7 @@ MonoBehaviour:
     RandomizePitch: 0
     PitchRange: {x: 0.95, y: 1.05}
     RandomizeVolume: 1
-    VolumeRange: {x: 0.1, y: 0.2}
+    VolumeRange: {x: 0.05, y: 0.1}
     Is3D: 1
     MinDistance: 0
     MaxDistance: 15

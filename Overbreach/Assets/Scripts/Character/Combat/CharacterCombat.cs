@@ -55,6 +55,7 @@ namespace Character.Combat
         protected Vector3 LastAimedPosition;
 
         public bool IsInvulnerable { get; private set; }
+        public bool IsCasting      { get; protected set; }
 
         protected virtual void Awake()
         {
@@ -354,11 +355,22 @@ namespace Character.Combat
             IsInvulnerable = state;
         }
 
+        protected void LockMovement()
+        {
+            IsCasting = true;
+        }
+
+        protected void UnlockMovement()
+        {
+            IsCasting = false;
+        }
+
         public virtual void CancelAllActions()
         {
             _isMainAttackPressed = false;
             _isAimingSkill       = false;
             HideIndicator();
+            UnlockMovement();
         }
     }
 }

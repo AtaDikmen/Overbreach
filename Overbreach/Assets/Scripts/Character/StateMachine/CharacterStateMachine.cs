@@ -39,6 +39,17 @@ namespace Character.StateMachine
         public int AnimIDJump             { get; private set; }
         public int AnimIDSpeedMultiplier  { get; private set; }
         public int AnimIDIsMoving         { get; private set; }
+        
+        public Vector2 EffectiveInput 
+        {
+            get 
+            {
+                if (_core.CombatSystem != null && _core.CombatSystem.IsCasting)
+                    return Vector2.zero;
+        
+                return CurrentMovementInput;
+            }
+        }
 
         private void Awake()
         {
@@ -52,7 +63,7 @@ namespace Character.StateMachine
         public void EnableInput()
         {
             DisableInput();
-            
+
             if(_core.InputService != null)
             {
                 _core.InputService.OnMovement        += OnMoveInput;
@@ -90,8 +101,13 @@ namespace Character.StateMachine
         }
 
     #region Input Event Handlers
-        private void OnMoveInput(Vector2 input)             => CurrentMovementInput = input;
-        private void OnJumpInput()                          => _jumpBufferCounter = JumpBufferTime;
+        private void OnMoveInput(Vector2 input) => CurrentMovementInput = input;
+        private void OnJumpInput()
+        {
+            if(_core.CombatSystem != null && _core.CombatSystem.IsCasting) return;
+
+            _jumpBufferCounter = JumpBufferTime;
+        }
         private void OnMainAttackInput(bool      isPressed) => _core.CombatSystem?.SetMainAttackInput(isPressed);
         private void OnSecondaryAttackInput(bool isPressed) => _core.CombatSystem?.OnSecondaryAttackInput(isPressed);
         private void OnUltimateInput(bool        isPressed) => _core.CombatSystem?.OnUltimateInput(isPressed);
