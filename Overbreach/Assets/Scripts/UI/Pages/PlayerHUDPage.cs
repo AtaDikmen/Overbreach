@@ -61,7 +61,7 @@ namespace UI.Pages
             _economyManager = economyManager;
 
             _connectedCore.HealthController.OnHealthChanged.AddListener(UpdateHealthUI);
-            _connectedCore.HealthController.OnDamageTaken.AddListener(PlayDamageOverlay); // YENİ
+            _connectedCore.HealthController.OnDamageTaken.AddListener(PlayDamageOverlay);
 
             UpdateHealthUI(_connectedCore.HealthController.CurrentHealth, _connectedCore.HealthController.MaxHealth);
 
