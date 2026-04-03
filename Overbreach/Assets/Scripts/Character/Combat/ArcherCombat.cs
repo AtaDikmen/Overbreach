@@ -18,7 +18,7 @@ namespace Character.Combat
 
         [Header("Archer Settings")]
         [SerializeField] private Transform firePoint;
-        [SerializeField] private float ultimateChargeTime = 1.5f; // Ulti germe süresi
+        [SerializeField] private float ultimateChargeTime = 1.5f;
 
         [Header("Animation Correction")]
         [SerializeField] private ArcherSpineCorrection spineCorrection;
@@ -28,11 +28,10 @@ namespace Character.Combat
         private CancellationTokenSource _ultCts;
         private CancellationTokenSource _aimCts;
 
-        // Animator Hash'leri (Mevcut State Machine'ine göre isimleri ayarla)
         private readonly static int Attack          = Animator.StringToHash("Attack");
         private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
-        private readonly static int UltimateLoad    = Animator.StringToHash("UltimateLoad");    // Yayı germe animasyonu
-        private readonly static int UltimateRelease = Animator.StringToHash("UltimateRelease"); // Oku bırakma animasyonu
+        private readonly static int UltimateLoad    = Animator.StringToHash("UltimateLoad");
+        private readonly static int UltimateRelease = Animator.StringToHash("UltimateRelease");
         private readonly static int Mobility        = Animator.StringToHash("Mobility");
 
         protected override void Awake()
@@ -40,19 +39,14 @@ namespace Character.Combat
             base.Awake();
             if(spineCorrection == null) spineCorrection = GetComponentInChildren<ArcherSpineCorrection>();
 
-            // Ulti atarken karakteri %20 yavaşlatır
+            // %20 Yavaşlatma Modifier'ı
             _ultimateSlowModifier = new StatModifier(0.2f, StatModType.PercentMult, 1, this);
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            _ultCts?.Cancel();
-
-            spineCorrection.SetAiming(false);
-
-            if(Core != null && Core.StatsController != null)
-                Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
+            CleanUpStates();
         }
 
         protected override SkillTargetType GetSkillTargetType(SkillType type)
@@ -69,12 +63,6 @@ namespace Character.Combat
 
         protected override IndicatorData GetIndicatorData(SkillType type)
         {
-            // if(type == SkillType.Ultimate)
-            // {
-            //     // Delip geçen okun göstergesi: 30 metre uzunluk, 1 metre genişlik (Çap=2)
-            //     return new IndicatorData { Range = 30f, Radius = 1f };
-            // }
-
             return new IndicatorData { Range = 0f, Radius = 0f };
         }
 
@@ -93,45 +81,46 @@ namespace Character.Combat
 
         protected override void StartAttackAnimation()
         {
+            CleanUpStates();
             Core.Animator.SetTrigger(Attack);
         }
 
         protected override void StartSecondaryAnimation()
         {
+            CleanUpStates();
             spineCorrection.SetAiming(true);
             Core.Animator.SetTrigger(SecondaryAttack);
         }
 
         protected override void StartUltimateAnimation()
         {
+            CleanUpStates();
+
             spineCorrection.SetAiming(true);
 
             if(Core.StatsController != null)
+            {
+                Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
                 Core.StatsController.MoveSpeed.AddModifier(_ultimateSlowModifier);
+            }
 
-            _ultCts?.Cancel();
             _ultCts = new CancellationTokenSource();
-
             HandleUltimateSequenceAsync(_ultCts.Token).Forget();
         }
 
         private async UniTaskVoid HandleUltimateSequenceAsync(CancellationToken token)
         {
-            // 1. Germe (Load) Animasyonunu Başlat
             Core.Animator.SetTrigger(UltimateLoad);
 
-            // 2. Bekle (Şarj süresi)
             bool canceled = await UniTask.Delay(System.TimeSpan.FromSeconds(ultimateChargeTime), cancellationToken: token).SuppressCancellationThrow();
             if(canceled) return;
 
-            // 3. Fırlatma (Release) Animasyonunu Başlat
             Core.Animator.SetTrigger(UltimateRelease);
-
-            // Not: Animasyon üzerindeki Event (OnUltimateTrigger) çalışıp SpawnUltimate()'i çağıracak.
         }
 
         protected override void StartMobilityAnimation()
         {
+            CleanUpStates();
             Core.Animator.SetTrigger(Mobility);
         }
 
@@ -152,7 +141,7 @@ namespace Character.Combat
             TriggerAimResetDelay();
 
             if(Core.StatsController != null)
-                Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
+                Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier); // Başarıyla bitti, yavaşlatmayı kaldır
         }
 
         protected override void ExecuteMobility()
@@ -213,7 +202,8 @@ namespace Character.Combat
         {
             _ultCts?.Cancel();
 
-            spineCorrection?.SetAiming(false);
+            if(spineCorrection != null)
+                spineCorrection.SetAiming(false);
 
             if(Core != null && Core.StatsController != null && _ultimateSlowModifier != null)
                 Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);

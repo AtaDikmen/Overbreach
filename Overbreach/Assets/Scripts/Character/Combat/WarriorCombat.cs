@@ -4,6 +4,7 @@ using Character.Combat.Projectile;
 using Classes;
 using Cysharp.Threading.Tasks;
 using Enums;
+using Interfaces;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -179,6 +180,8 @@ namespace Character.Combat
 
             int hitCount = Physics.OverlapSphereNonAlloc(center, radius, _hitBuffer);
 
+            var myTeam = Core.PlayerTeam;
+
             for(int i = 0; i < hitCount; i++)
             {
                 var hit = _hitBuffer[i];
@@ -193,6 +196,12 @@ namespace Character.Combat
 
                 if(targetHealth != null && targetHealth.EntityID != 0)
                 {
+                    var targetTeamable = hit.GetComponentInParent<ITeamable>();
+                    var targetTeam     = targetTeamable?.Team ?? Team.Neutral;
+
+                    if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
+                        continue;
+
                     hitList.Add(new CombatHitData
                                 {
                                     TargetEntityID = targetHealth.EntityID,
