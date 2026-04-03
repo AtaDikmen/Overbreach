@@ -82,6 +82,7 @@ namespace Character.Combat
         protected override void StartAttackAnimation()
         {
             CleanUpStates();
+            spineCorrection.SetAiming(true);
             Core.Animator.SetTrigger(Attack);
         }
 
