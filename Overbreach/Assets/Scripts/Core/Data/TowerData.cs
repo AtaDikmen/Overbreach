@@ -12,6 +12,7 @@ namespace Core.Data
         public string DescriptionKey;
 
         [Header("Identity")]
+        public string TowerID;
         public Sprite Icon;
 
         [Header("Progression")]

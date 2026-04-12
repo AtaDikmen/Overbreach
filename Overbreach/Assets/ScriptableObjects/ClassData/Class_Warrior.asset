@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Class_Warrior
   m_EditorClassIdentifier: 
   ClassName: Warrior
-  ClassID: Warrior
+  ClassID: class_warrior
   Prefab: {fileID: 2658364417331605428, guid: 68056cee22a132b4eb38c983b0becd09, type: 3}
-  ClassIcon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  ClassIcon: {fileID: 21300000, guid: 5fcf1481b1e3dd74fb1f2896d98c038c, type: 3}
   Description: "\xD6n hatlarda sava\u015F\u0131r"
   Stats:
     MaxHealth: 900

@@ -1,8 +1,8 @@
 using Audio;
 using Cysharp.Threading.Tasks;
 using Enums;
+using Core.Managers;
 using PrimeTween;
-using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
 
@@ -14,6 +14,7 @@ namespace UI.Pages
 
         private AudioPoolManager _audioManager;
         private UIManager        _uiManager;
+        private UserDataManager  _userDataManager;
 
         private Label _lblSettings;
 
@@ -44,10 +45,11 @@ namespace UI.Pages
         private Slider _sldNarrator;
 
         [Inject]
-        public void Construct(AudioPoolManager audioManager, UIManager uiManager)
+        public void Construct(AudioPoolManager audioManager, UIManager uiManager, UserDataManager userDataManager)
         {
-            _audioManager = audioManager;
-            _uiManager    = uiManager;
+            _audioManager    = audioManager;
+            _uiManager       = uiManager;
+            _userDataManager = userDataManager;
         }
 
         private void Awake()
@@ -63,7 +65,6 @@ namespace UI.Pages
             _btnTabGraphics = root.Q<Button>("Btn_TabGraphics");
             _btnTabControls = root.Q<Button>("Btn_TabControls");
 
-            // Img_Selected'ları Tab_{Settings} parent'ları üzerinden buluyoruz.
             _imgAudioSelected    = root.Q<VisualElement>("Tab_Audio")?.Q<VisualElement>("Img_Selected");
             _imgGraphicsSelected = root.Q<VisualElement>("Tab_Graphics")?.Q<VisualElement>("Img_Selected");
             _imgControlsSelected = root.Q<VisualElement>("Tab_Controls")?.Q<VisualElement>("Img_Selected");
@@ -72,7 +73,6 @@ namespace UI.Pages
             _conGraphics = root.Q<VisualElement>("Con_GraphicsSettings");
             _conControls = root.Q<VisualElement>("Con_ControlsSettings");
 
-            // Slider Referansları
             _sldMaster    = root.Q<Slider>("Sld_MasterVol");
             _sldSFX       = root.Q<Slider>("Sld_SFXVol");
             _sldUI        = root.Q<Slider>("Sld_UIVol");
@@ -84,13 +84,10 @@ namespace UI.Pages
             RegisterCallbacks();
 
             // --- BAŞLANGIÇ DURUMU (DEFAULT STATE) ---
-
-            // Tüm göstergeleri önce gizle
             if(_imgAudioSelected != null) _imgAudioSelected.style.display       = DisplayStyle.None;
             if(_imgGraphicsSelected != null) _imgGraphicsSelected.style.display = DisplayStyle.None;
             if(_imgControlsSelected != null) _imgControlsSelected.style.display = DisplayStyle.None;
 
-            // Ses Ayarları başlangıçta aktif olsun
             _currentActiveContainer = _conAudio;
             _currentActiveIndicator = _imgAudioSelected;
 
@@ -102,7 +99,6 @@ namespace UI.Pages
             base.Hide();
         }
 
-        // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
             _lblSettings.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Settings");
@@ -127,7 +123,6 @@ namespace UI.Pages
         {
             if(_btnBack != null) _btnBack.clicked += OnBackClicked;
 
-            // SwitchTab fonksiyonuna artık Container ile birlikte ilgili Image (Indicator) da gönderiliyor.
             if(_btnTabAudio != null) _btnTabAudio.clicked       += () => SwitchTab(_conAudio, _imgAudioSelected);
             if(_btnTabGraphics != null) _btnTabGraphics.clicked += () => SwitchTab(_conGraphics, _imgGraphicsSelected);
             if(_btnTabControls != null) _btnTabControls.clicked += () => SwitchTab(_conControls, _imgControlsSelected);
@@ -149,20 +144,53 @@ namespace UI.Pages
             slider.RegisterValueChangedCallback(evt =>
             {
                 float val = evt.newValue;
-                PlayerPrefs.SetFloat(prefKey, val);
+
+                //RAM'deki datayı güncelle (PlayFab'e yazmaz)
+                UpdateLocalSettingsData(prefKey, val);
                 _audioManager?.SetGroupVolume(prefKey, val);
             });
         }
 
+        private void UpdateLocalSettingsData(string key, float value)
+        {
+            if(_userDataManager == null || !_userDataManager.IsDataLoaded) return;
+
+            var settings = _userDataManager.SettingsData;
+
+            switch(key)
+            {
+                case "MasterVol":
+                    settings.MasterVol = value;
+                    break;
+                case "SFXVol":
+                    settings.SFXVol = value;
+                    break;
+                case "UIVol":
+                    settings.UIVol = value;
+                    break;
+                case "MusicVol":
+                    settings.MusicVol = value;
+                    break;
+                case "AmbienceVol":
+                    settings.AmbienceVol = value;
+                    break;
+                case "VoiceChatVol":
+                    settings.VoiceChatVol = value;
+                    break;
+                case "NarratorVol":
+                    settings.NarratorVol = value;
+                    break;
+            }
+        }
+
         private void OnBackClicked()
         {
-            PlayerPrefs.Save();
+            _userDataManager?.SaveSettings();
             _uiManager.GoBack();
         }
 
         private void SwitchTab(VisualElement targetContainer, VisualElement targetIndicator)
         {
-            // Aynı sekmeye tekrar basılmışsa işlemi durdur
             if(targetContainer == null || _currentActiveContainer == targetContainer) return;
 
             if(_currentActiveIndicator != null)
@@ -173,8 +201,6 @@ namespace UI.Pages
             if(_currentActiveIndicator != null)
                 _currentActiveIndicator.style.display = DisplayStyle.Flex;
 
-
-            // --- İÇERİKLERİ DEĞİŞTİR ---
             var previousContainer = _currentActiveContainer;
             _currentActiveContainer = targetContainer;
 
@@ -195,13 +221,17 @@ namespace UI.Pages
 
         private void UpdateSliderValues()
         {
-            if(_sldMaster != null) _sldMaster.value       = PlayerPrefs.GetFloat("MasterVol", 1f);
-            if(_sldSFX != null) _sldSFX.value             = PlayerPrefs.GetFloat("SFXVol", 1f);
-            if(_sldUI != null) _sldUI.value               = PlayerPrefs.GetFloat("UIVol", 1f);
-            if(_sldMusic != null) _sldMusic.value         = PlayerPrefs.GetFloat("MusicVol", 1f);
-            if(_sldAmbience != null) _sldAmbience.value   = PlayerPrefs.GetFloat("AmbienceVol", 1f);
-            if(_sldVoiceChat != null) _sldVoiceChat.value = PlayerPrefs.GetFloat("VoiceChatVol", 1f);
-            if(_sldNarrator != null) _sldNarrator.value   = PlayerPrefs.GetFloat("NarratorVol", 1f);
+            if(_userDataManager == null || !_userDataManager.IsDataLoaded) return;
+
+            var settings = _userDataManager.SettingsData;
+
+            if(_sldMaster != null) _sldMaster.value       = settings.MasterVol;
+            if(_sldSFX != null) _sldSFX.value             = settings.SFXVol;
+            if(_sldUI != null) _sldUI.value               = settings.UIVol;
+            if(_sldMusic != null) _sldMusic.value         = settings.MusicVol;
+            if(_sldAmbience != null) _sldAmbience.value   = settings.AmbienceVol;
+            if(_sldVoiceChat != null) _sldVoiceChat.value = settings.VoiceChatVol;
+            if(_sldNarrator != null) _sldNarrator.value   = settings.NarratorVol;
         }
 
         private void SetToReset()
@@ -215,20 +245,20 @@ namespace UI.Pages
             ApplyDefaultValue(_sldAmbience, "AmbienceVol", defaultVol);
             ApplyDefaultValue(_sldVoiceChat, "VoiceChatVol", defaultVol);
             ApplyDefaultValue(_sldNarrator, "NarratorVol", defaultVol);
-
-            PlayerPrefs.Save();
         }
 
         private void ApplyDefaultValue(Slider slider, string prefKey, float value)
         {
             if(slider == null) return;
             slider.value = value;
-            PlayerPrefs.SetFloat(prefKey, value);
+
+            UpdateLocalSettingsData(prefKey, value);
             _audioManager?.SetGroupVolume(prefKey, value);
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             if(_btnBack != null) _btnBack.clicked -= OnBackClicked;
         }
     }

@@ -119,6 +119,26 @@ MonoBehaviour:
     m_Localized: "\xD6neri/Yorum/Bildiri"
     m_Metadata:
       m_Items: []
+  - m_Id: 6193403023319040
+    m_Localized: "S\u0131n\u0131flar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6193403048484864
+    m_Localized: Birlikler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6193403048484865
+    m_Localized: Kuleler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6197217713446912
+    m_Localized: Profil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6197217734418432
+    m_Localized: Envanter
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

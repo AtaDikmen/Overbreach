@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   NameKey: HealerDrone
   DescriptionKey: HealerDrone_Desc
+  MinionID: unit_healerdrone
   Type: 4
   Category: 1
   AttackType: 0

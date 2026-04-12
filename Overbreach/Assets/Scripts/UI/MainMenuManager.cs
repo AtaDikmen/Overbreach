@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
 using Services.PlayFab;
+using Core.Managers; // YENİ: UserDataManager için gerekli
 
 namespace UI
 {
@@ -16,15 +17,18 @@ namespace UI
         private MainMenuPage            _mainMenuPage;
         private PlayFabAuthService      _authService;
         private PlayFabTitleDataService _titleDataService;
-        private PlayFabFeedbackService  _feedbackService; 
+        private PlayFabFeedbackService  _feedbackService;
+
+        private UserDataManager _userDataManager; // YENİ
 
         [Inject]
-        public void Construct(UIManager uiManager, PlayFabAuthService authService, PlayFabTitleDataService titleDataService, PlayFabFeedbackService feedbackService)
+        public void Construct(UIManager uiManager, PlayFabAuthService authService, PlayFabTitleDataService titleDataService, PlayFabFeedbackService feedbackService, UserDataManager userDataManager)
         {
             _uiManager        = uiManager;
             _authService      = authService;
             _titleDataService = titleDataService;
             _feedbackService  = feedbackService;
+            _userDataManager  = userDataManager; // YENİ
         }
 
         private void Start()
@@ -34,12 +38,15 @@ namespace UI
             _uiManager.OpenPage(UIPageType.MainMenu);
 
             _mainMenuPage.OnConnectButtonClicked    += OpenConnectModal;
+            _mainMenuPage.OnLoadoutButtonClicked    += GoToLoadout;
             _mainMenuPage.OnLobbyJoinRequested      += GoToLobby;
             _mainMenuPage.OnSettingsButtonClicked   += GoToSettings;
             _mainMenuPage.OnLogoutButtonClicked     += HandleLogoutSequence;
-            _mainMenuPage.OnSuggestionButtonClicked += HandleSuggestionSequence; 
+            _mainMenuPage.OnSuggestionButtonClicked += HandleSuggestionSequence;
+            _mainMenuPage.OnProfileButtonClicked    += OpenProfilePage; // YENİ
 
             CheckVersionRequirementsAsync().Forget();
+            LoadUserDataAsync().Forget(); // YENİ: Verileri PlayFab'den çeker
         }
 
         private void OnDestroy()
@@ -47,11 +54,37 @@ namespace UI
             if(_mainMenuPage != null)
             {
                 _mainMenuPage.OnConnectButtonClicked    -= OpenConnectModal;
+                _mainMenuPage.OnLoadoutButtonClicked    -= GoToLoadout;
                 _mainMenuPage.OnLobbyJoinRequested      -= GoToLobby;
                 _mainMenuPage.OnSettingsButtonClicked   -= GoToSettings;
                 _mainMenuPage.OnLogoutButtonClicked     -= HandleLogoutSequence;
                 _mainMenuPage.OnSuggestionButtonClicked -= HandleSuggestionSequence;
+                _mainMenuPage.OnProfileButtonClicked    -= OpenProfilePage; // YENİ
             }
+        }
+
+        // --- YENİ: Kullanıcı Verilerini Çekme ve UI Güncelleme ---
+        private async UniTaskVoid LoadUserDataAsync()
+        {
+            if(_userDataManager == null) return;
+
+            // Arka planda paralel olarak UserData JSON'ı ve NX (Virtual Currency) çekilir
+            await _userDataManager.InitializeAsync();
+
+            if(_userDataManager.IsDataLoaded)
+            {
+                _mainMenuPage.UpdatePlayerHUD(
+                    _userDataManager.ProgressData.Level,
+                    _userDataManager.ProgressData.XP,
+                    _userDataManager.CurrentCoins
+                );
+            }
+        }
+
+        // --- YENİ: UserProfilePage Açılış Eventi ---
+        private void OpenProfilePage()
+        {
+            _uiManager.OpenPage(UIPageType.UserProfile);
         }
 
         private async UniTaskVoid CheckVersionRequirementsAsync()
@@ -135,6 +168,11 @@ namespace UI
                     }
                 }
             }
+        }
+
+        private void GoToLoadout()
+        {
+            _uiManager.OpenPage(UIPageType.Loadout);
         }
 
         private void GoToLobby()

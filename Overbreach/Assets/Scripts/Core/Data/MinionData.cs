@@ -11,6 +11,7 @@ namespace Core.Data
         public string DescriptionKey;
 
         [Header("Identity")]
+        public string MinionID;
         public MinionType Type;
         public MinionCategory   Category;
         public MinionAttackType AttackType;

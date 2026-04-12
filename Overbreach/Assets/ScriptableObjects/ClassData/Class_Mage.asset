@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Class_Mage
   m_EditorClassIdentifier: 
   ClassName: Mage
-  ClassID: Mage
+  ClassID: class_mage
   Prefab: {fileID: 6849859387108930758, guid: 7e2a1ba466d4bd64b9c1ba82c77a6cf9, type: 3}
-  ClassIcon: {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
+  ClassIcon: {fileID: 21300000, guid: d9d6e33f30c591b46bfb972182a1c020, type: 3}
   Description: "Kitle kontrol alan hasar\u0131"
   Stats:
     MaxHealth: 550
@@ -24,3 +24,4 @@ MonoBehaviour:
     BaseMoveSpeed: 12
     BaseArmor: 5
   HitSound: 113
+  FootstepSound: 114

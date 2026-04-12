@@ -1,4 +1,5 @@
 using Audio;
+using Core.Data;
 using Core.Managers;
 using Normal.Realtime;
 using Services.Localization;
@@ -15,6 +16,9 @@ namespace Core
         [Header("System References")]
         [SerializeField] private UIManager uiManager;
         [SerializeField] private MainMenuManager mainMenuManager;
+        
+        [Header("Data References")]
+        [SerializeField] private GameContentRegistry gameContentRegistry;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -23,17 +27,22 @@ namespace Core
             builder.Register<PlayFabTitleDataService>(Lifetime.Singleton);
             builder.Register<UnityLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
             builder.Register<PlayFabFeedbackService>(Lifetime.Singleton);
+            builder.Register<PlayFabUserDataService>(Lifetime.Singleton);
+            
+            builder.RegisterInstance(gameContentRegistry);
 
-            var realtime     = GetPersistentInstance<Realtime>();
-            var lobbyManager = GetPersistentInstance<LobbyManager>();
-            var matchManager = GetPersistentInstance<MatchManager>();
-            var audioPool    = GetPersistentInstance<AudioPoolManager>();
+            var realtime        = GetPersistentInstance<Realtime>();
+            var lobbyManager    = GetPersistentInstance<LobbyManager>();
+            var matchManager    = GetPersistentInstance<MatchManager>();
+            var audioPool       = GetPersistentInstance<AudioPoolManager>();
+            var userDataManager = GetPersistentInstance<UserDataManager>();
 
-            // --- Network Component'leri ---
+            // --- Component ---
             builder.RegisterComponent(realtime);
             builder.RegisterComponent(lobbyManager);
             builder.RegisterComponent(matchManager);
             builder.RegisterComponent(audioPool);
+            builder.RegisterComponent(userDataManager);
 
             // Sahne Yöneticisi
             builder.RegisterComponent(mainMenuManager);

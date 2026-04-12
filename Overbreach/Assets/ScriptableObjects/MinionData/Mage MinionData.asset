@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f794327155f4db591b53bf00637df23, type: 3}
   m_Name: Mage MinionData
   m_EditorClassIdentifier: 
-  NameKey: 
+  NameKey: Mage
   DescriptionKey: 
+  MinionID: unit_mage
   Type: 2
   Category: 0
   AttackType: 2

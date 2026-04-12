@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0430593f660f4c93b11f08419096774a, type: 3}
+  m_Name: GameContentRegistry
+  m_EditorClassIdentifier: 
+  AllClasses:
+  - {fileID: 11400000, guid: 5f83fdc88a342154b8ef1eda06bc6a54, type: 2}
+  - {fileID: 11400000, guid: 11a0d16b6cba18e4d9b3192616f7ec88, type: 2}
+  - {fileID: 11400000, guid: ea45d16356d302c4c84b7c6357d239c9, type: 2}
+  AllTowers:
+  - {fileID: 11400000, guid: 1c2312c2c72fa9a4a9e4b7eafc3ea1a6, type: 2}
+  - {fileID: 11400000, guid: fa682c65cd7e2e54c9187050d288b0f3, type: 2}
+  AllUnits:
+  - {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
+  - {fileID: 11400000, guid: 5236c0ce8180e2742a091bb281574e59, type: 2}
+  - {fileID: 11400000, guid: 7e2e7c8ae0e387a4f9e3570f1ea74882, type: 2}

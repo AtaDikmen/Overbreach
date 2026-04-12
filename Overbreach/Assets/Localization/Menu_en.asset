@@ -119,6 +119,26 @@ MonoBehaviour:
     m_Localized: Suggestion/Comment/Report
     m_Metadata:
       m_Items: []
+  - m_Id: 6193403023319040
+    m_Localized: Classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6193403048484864
+    m_Localized: Units
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6193403048484865
+    m_Localized: Towers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6197217713446912
+    m_Localized: Profile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6197217734418432
+    m_Localized: Inventory
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

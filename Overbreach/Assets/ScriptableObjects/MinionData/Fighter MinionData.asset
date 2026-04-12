@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f794327155f4db591b53bf00637df23, type: 3}
   m_Name: Fighter MinionData
   m_EditorClassIdentifier: 
-  NameKey: 
+  NameKey: Fighter
   DescriptionKey: 
+  MinionID: unit_fighter
   Type: 1
   Category: 0
   AttackType: 1

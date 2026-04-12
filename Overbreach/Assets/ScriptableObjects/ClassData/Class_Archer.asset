@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Class_Archer
   m_EditorClassIdentifier: 
   ClassName: Archer
-  ClassID: Archer
+  ClassID: class_archer
   Prefab: {fileID: 4242575372229342102, guid: 215dade3b0c39414eba00f5da488d85d, type: 3}
-  ClassIcon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  ClassIcon: {fileID: 21300000, guid: 06fa34464d4c907468d7220837cc8443, type: 3}
   Description: Uzak menzil
   Stats:
     MaxHealth: 650
@@ -24,3 +24,4 @@ MonoBehaviour:
     BaseMoveSpeed: 12
     BaseArmor: 5
   HitSound: 113
+  FootstepSound: 114

@@ -8,6 +8,8 @@ namespace Enums
         PlayerHUD,
         EndGame,
         Login,
+        UserProfile,
+        Loadout,
     }
 
     public enum UIModalType

@@ -19,21 +19,29 @@ namespace UI.Pages
         private Label _lblUsername;
         private Label _lblVersion;
 
+        private Label       _lblLevel;
+        private Label       _lblCoins;
+        private ProgressBar _progressBarXp;
+
         private Button _btnConnect;
+        private Button _btnLoadout;
         private Button _btnSettings;
         private Button _btnLogout;
         private Button _btnChangeLanguage;
-        private Button _btnSuggestion; 
+        private Button _btnSuggestion;
+        private Button _btnProfile;
 
         private Realtime _realtime;
         private string   _playFabDisplayName = "Username";
         private int      _currentLocaleIndex = 0;
 
         public event Action OnConnectButtonClicked;
+        public event Action OnLoadoutButtonClicked;
         public event Action OnLobbyJoinRequested;
         public event Action OnSettingsButtonClicked;
         public event Action OnLogoutButtonClicked;
-        public event Action OnSuggestionButtonClicked; 
+        public event Action OnSuggestionButtonClicked;
+        public event Action OnProfileButtonClicked; // YENİ: Profil Eventi
 
         [Inject]
         public void Construct(Realtime realtime)
@@ -45,19 +53,28 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _lblUsername = root.Q<Label>("Txt_Username");
+            _lblUsername = root.Q<Label>("Lbl_Username");
             _lblVersion  = root.Q<Label>("Lbl_Version");
 
+            // YENİ: Referans Atamaları
+            _lblLevel      = root.Q<Label>("Lbl_Level");
+            _lblCoins      = root.Q<Label>("Lbl_Coins");
+            _progressBarXp = root.Q<ProgressBar>("Bar_XP");
+
             _btnConnect        = root.Q<Button>("Btn_ConnectToRoom");
+            _btnLoadout        = root.Q<Button>("Btn_Loadout");
             _btnSettings       = root.Q<Button>("Btn_Settings");
             _btnLogout         = root.Q<Button>("Btn_Logout");
             _btnChangeLanguage = root.Q<Button>("Btn_ChangeLanguage");
-            _btnSuggestion     = root.Q<Button>("Btn_Suggestion"); 
+            _btnSuggestion     = root.Q<Button>("Btn_Suggestion");
+            _btnProfile        = root.Q<Button>("Btn_Profile"); // YENİ
 
             if(_btnConnect != null) _btnConnect.clicked               += () => OnConnectButtonClicked?.Invoke();
+            if(_btnLoadout != null) _btnLoadout.clicked               += () => OnLoadoutButtonClicked?.Invoke();
             if(_btnSettings != null) _btnSettings.clicked             += () => OnSettingsButtonClicked?.Invoke();
             if(_btnLogout != null) _btnLogout.clicked                 += () => OnLogoutButtonClicked?.Invoke();
             if(_btnSuggestion != null) _btnSuggestion.clicked         += () => OnSuggestionButtonClicked?.Invoke();
+            if(_btnProfile != null) _btnProfile.clicked               += () => OnProfileButtonClicked?.Invoke(); // YENİ
             if(_btnChangeLanguage != null) _btnChangeLanguage.clicked += ToggleLanguage;
 
             if(_realtime != null) _realtime.didConnectToRoom += OnConnectedToRoom;
@@ -83,11 +100,28 @@ namespace UI.Pages
             FetchPlayFabDisplayNameAsync().Forget();
         }
 
+        // --- YENİ: Kullanıcı Verilerini (Level, XP, Coin) UI'a Basma ---
+        public void UpdatePlayerHUD(int level, int xp, int coins)
+        {
+            if(_lblLevel != null) _lblLevel.text = $"Lv. {level}";
+            if(_lblCoins != null) _lblCoins.text = $"{coins} NX";
+
+            if(_progressBarXp != null)
+            {
+                int requiredXp = level * 1000;
+                _progressBarXp.value     = xp;
+                _progressBarXp.highValue = requiredXp;
+                _progressBarXp.title     = $"{xp} / {requiredXp}"; // Bar üstündeki yazı
+            }
+        }
+
         // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
             if(_btnConnect != null)
                 _btnConnect.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ConnectToRoom");
+            if(_btnLoadout != null)
+                _btnLoadout.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Loadout");
         }
 
         private void ToggleLanguage()

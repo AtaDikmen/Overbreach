@@ -115,6 +115,26 @@ MonoBehaviour:
     m_Key: Suggestion_Title
     m_Metadata:
       m_Items: []
+  - m_Id: 6193403023319040
+    m_Key: Classes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6193403048484864
+    m_Key: Units
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6193403048484865
+    m_Key: Towers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6197217713446912
+    m_Key: Profile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6197217734418432
+    m_Key: Inventory
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
