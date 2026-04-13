@@ -11,9 +11,30 @@
     -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
 }
 
-#Con_Inventory .unity-scroll-view__content-container,
-#Con_Classes .unity-scroll-view__content-container,
-#Con_Units .unity-scroll-view__content-container,
+#Con_Inventory .unity-scroll-view__content-container {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+#Con_Classes .unity-scroll-view__content-container {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+#Con_Units .unity-scroll-view__content-container {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
 #Con_Towers .unity-scroll-view__content-container {
     flex-direction: row;
     justify-content: flex-start;
@@ -22,7 +43,10 @@
     padding-right: 20px;
 }
 
-.unity-scroller--horizontal .unity-scroller__low-button,
+.unity-scroller--horizontal .unity-scroller__low-button {
+    display: none;
+}
+
 .unity-scroller--horizontal .unity-scroller__high-button {
     display: none;
 }
@@ -52,8 +76,8 @@
 }
 
 .item-slot {
-    width: 100px;
-    height: 100px;
+    width: 175px;
+    height: 175px;
     background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/item_selected_slot.png?fileID=2800000&guid=b543d6cfca11530469bacae657000d45&type=3#item_selected_slot");
     justify-content: center;
     align-items: center;

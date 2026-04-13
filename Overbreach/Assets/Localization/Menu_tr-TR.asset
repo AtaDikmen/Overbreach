@@ -139,6 +139,10 @@ MonoBehaviour:
     m_Localized: Envanter
     m_Metadata:
       m_Items: []
+  - m_Id: 6615876294402048
+    m_Localized: Dizilim
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

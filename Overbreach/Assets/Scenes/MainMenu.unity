@@ -808,7 +808,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uiDocument: {fileID: 521164504}
-  itemCardTemplate: {fileID: 9197481963319205126, guid: 55ebc172d3200e14bafbc437f0ea7ebc, type: 3}
+  itemCardTemplate: {fileID: 9197481963319205126, guid: cfbb8dc939bf4e64ca90ba8647ef394b, type: 3}
 --- !u!114 &521164504
 MonoBehaviour:
   m_ObjectHideFlags: 0

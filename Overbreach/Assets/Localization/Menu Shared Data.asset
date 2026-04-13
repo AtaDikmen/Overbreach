@@ -135,6 +135,10 @@ MonoBehaviour:
     m_Key: Inventory
     m_Metadata:
       m_Items: []
+  - m_Id: 6615876294402048
+    m_Key: Loadout
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
