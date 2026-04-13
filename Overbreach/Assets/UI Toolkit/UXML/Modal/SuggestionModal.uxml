@@ -1,12 +1,13 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/USS/Modal/GenericModal.uss?fileID=7433441132597879392&amp;guid=e7c7d652689dec049a3d6965aa4dadfe&amp;type=3#GenericModal" />
     <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
     <ui:VisualElement name="Root" style="flex-grow: 1; display: none;">
         <ui:VisualElement name="ModalContainer" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/store_item_frame_03.png?fileID=2800000&amp;guid=39d85bd710c824f4285fe72ad1b82c99&amp;type=3#store_item_frame_03&quot;); padding-top: 0; margin-top: 200px; margin-bottom: 200px; margin-right: 400px; margin-left: 400px;">
             <ui:Label text="Suggestion/Comment/Report" name="Lbl_Title" style="-unity-text-align: middle-center; -unity-font-style: bold; font-size: 55px; -unity-font-definition: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&amp;guid=08d8923b7289ef6409ccc6bdf4c2fae4&amp;type=3#Kurale-Regular&quot;); color: rgb(255, 178, 0); margin-top: 25px;" />
             <ui:TextField placeholder-text="..." name="Input_Suggestion" multiline="true" style="align-self: center; flex-direction: column; width: 800px; height: 400px; font-size: 40px; color: rgb(255, 178, 0); overflow: visible; white-space: normal; margin-top: 25px;" />
             <ui:VisualElement name="Buttons" style="flex-grow: 1; flex-direction: row; align-items: center; justify-content: space-evenly; align-self: stretch;">
-                <ui:Button text="Cancel" name="Btn_Cancel" class="btn-red" style="width: 300px;" />
-                <ui:Button text="Submit" name="Btn_Submit" class="btn-green" style="width: 300px;" />
+                <ui:Button text="Cancel" name="Btn_Cancel" class="btn-red btn-classic" style="width: 300px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=21300000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;); -unity-background-image-tint-color: rgb(255, 0, 0);" />
+                <ui:Button text="Submit" name="Btn_Submit" class="btn-green btn-classic" style="width: 300px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_02.png?fileID=21300000&amp;guid=625c769e2f2ba0547b700146dc05a6a0&amp;type=3#button_02&quot;);" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

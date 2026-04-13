@@ -30,6 +30,14 @@ MonoBehaviour:
     m_Localized: "Haz\u0131r"
     m_Metadata:
       m_Items: []
+  - m_Id: 6662367985786880
+    m_Localized: Lider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147008
+    m_Localized: Bekliyor
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

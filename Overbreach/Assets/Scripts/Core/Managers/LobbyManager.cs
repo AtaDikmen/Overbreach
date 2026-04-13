@@ -75,12 +75,24 @@ namespace Core.Managers
         {
             if(model == null) return;
 
+            int blueCount = 0;
+            int redCount  = 0;
+
+            foreach(var kvp in model.players)
+            {
+                if(kvp.Value.teamID == (int)Team.Blue) blueCount++;
+                else if(kvp.Value.teamID == (int)Team.Red) redCount++;
+            }
+
+            var assignedTeam = (blueCount <= redCount) ? Team.Blue : Team.Red;
+
             var localPlayer = new LobbyPlayerModel
                               {
-                                  playerName = pName,
-                                  teamID     = (int)Team.Neutral,
-                                  classID    = -1,
-                                  isReady    = false
+                                  playerName  = pName,
+                                  teamID      = (int)assignedTeam,
+                                  classID     = -1,
+                                  loadoutData = "",
+                                  isReady     = false
                               };
 
             model.players.Add(_localClientID, localPlayer);
@@ -100,10 +112,11 @@ namespace Core.Managers
 
         private void SubscribeToPlayer(LobbyPlayerModel playerModel)
         {
-            playerModel.teamIDDidChange     += (m, v) => NotifyLobbyUpdated();
-            playerModel.classIDDidChange    += (m, v) => NotifyLobbyUpdated();
-            playerModel.isReadyDidChange    += (m, v) => NotifyLobbyUpdated();
-            playerModel.playerNameDidChange += (m, v) => NotifyLobbyUpdated();
+            playerModel.teamIDDidChange      += (m, v) => NotifyLobbyUpdated();
+            playerModel.classIDDidChange     += (m, v) => NotifyLobbyUpdated();
+            playerModel.loadoutDataDidChange += (m, v) => NotifyLobbyUpdated();
+            playerModel.isReadyDidChange     += (m, v) => NotifyLobbyUpdated();
+            playerModel.playerNameDidChange  += (m, v) => NotifyLobbyUpdated();
         }
 
         private void NotifyLobbyUpdated()
@@ -165,6 +178,15 @@ namespace Core.Managers
             }
 
             return true;
+        }
+
+        public void UpdateLocalSelection(int classIndex, string loadoutData)
+        {
+            if(model != null && model.players.TryGetValue(_localClientID, out var localPlayer))
+            {
+                localPlayer.classID     = classIndex;
+                localPlayer.loadoutData = loadoutData;
+            }
         }
     }
 }

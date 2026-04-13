@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using Enums;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UI.Modals

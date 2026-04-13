@@ -1,8 +1,10 @@
+using System.Collections.Generic;
+using System.Linq;
+using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
-using PrimeTween;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -13,66 +15,80 @@ namespace UI.Pages
     {
         public override UIPageType PageType => UIPageType.Lobby;
 
-        [Header("Prefabs (UXML Templates)")]
+        [Header("Prefabs")]
         [SerializeField] private VisualTreeAsset playerEntryTemplate;
 
         private VisualElement _blueTeamList;
         private VisualElement _redTeamList;
-        private VisualElement _neutralList;
 
-        private Button _btnBlueTeam;
-        private Button _btnRedTeam;
-
-        private Button _btnWarrior;
-        private Button _btnArcher;
-        private Button _btnMage;
-
-        private Button _startGameBtn;
-        private Button _readyBtn;
+        private Button _btnJoinBlue;
+        private Button _btnJoinRed;
+        private Button _btnReadyOrStart;
         private Button _btnBack;
 
-        private LobbyManager _lobbyManager;
-        private MatchManager _matchManager;
-        private Realtime     _realtime;
-        private UIManager    _uiManager;
+        private DropdownField _dropdownClass;
+        private DropdownField _dropdownLoadout;
+
+        private LobbyManager        _lobbyManager;
+        private MatchManager        _matchManager;
+        private Realtime            _realtime;
+        private UIManager           _uiManager;
+        private UserDataManager     _userDataManager;
+        private GameContentRegistry _contentRegistry;
+
+        private List<int> _availableClassIndices = new List<int>();
+
+        // LOKALİZASYON ÖNBELLEĞİ
+        private string _strLeaderText  = "<color=#00e6e6>Lider</color>";
+        private string _strReadyText   = "<color=green>Hazır</color>";
+        private string _strWaitingText = "<color=yellow>Bekliyor...</color>";
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtime, UIManager uiManager)
+        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtime, UIManager uiManager, UserDataManager userDataManager, GameContentRegistry contentRegistry)
         {
-            _lobbyManager = lobbyManager;
-            _matchManager = matchManager;
-            _realtime     = realtime;
-            _uiManager    = uiManager;
+            _lobbyManager    = lobbyManager;
+            _matchManager    = matchManager;
+            _realtime        = realtime;
+            _uiManager       = uiManager;
+            _userDataManager = userDataManager;
+            _contentRegistry = contentRegistry;
         }
 
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
 
-            _blueTeamList = root.Q<VisualElement>("Con_BluePlayerList");
-            _redTeamList  = root.Q<VisualElement>("Con_RedPlayerList");
-            _neutralList  = root.Q<VisualElement>("Con_NeutralPlayerList");
-            _startGameBtn = root.Q<Button>("Btn_StartGame");
-            _readyBtn     = root.Q<Button>("Btn_ToggleReady");
-            _btnBack      = root.Q<Button>("Btn_Back");
+            _blueTeamList = root.Q<VisualElement>("List_BluePlayers");
+            _redTeamList  = root.Q<VisualElement>("List_RedPlayers");
 
-            _btnBlueTeam = root.Q<Button>("Btn_SelectBlue");
-            _btnRedTeam  = root.Q<Button>("Btn_SelectRed");
-            _btnWarrior  = root.Q<Button>("Btn_SelectWarrior");
-            _btnArcher   = root.Q<Button>("Btn_SelectArcher");
-            _btnMage     = root.Q<Button>("Btn_SelectMage");
+            _btnJoinBlue     = root.Q<Button>("Btn_JoinBlue");
+            _btnJoinRed      = root.Q<Button>("Btn_JoinRed");
+            _btnReadyOrStart = root.Q<Button>("Btn_ReadyOrStart");
+            _btnBack         = root.Q<Button>("Btn_Back");
 
-            _startGameBtn.clicked += StartGame;
-            _readyBtn.clicked     += ToggleReady;
-            _btnBack.clicked      += OnBackClicked;
+            _dropdownClass   = root.Q<DropdownField>("Dropdown_Class");
+            _dropdownLoadout = root.Q<DropdownField>("Dropdown_Loadout");
 
-            _btnBlueTeam.clicked += SelectBlueTeam;
-            _btnRedTeam.clicked  += SelectRedTeam;
-            _btnWarrior.clicked  += SelectWarrior;
-            _btnArcher.clicked   += SelectArcher;
-            _btnMage.clicked     += SelectMage;
-
+            RegisterCallbacks();
             base.Hide();
+        }
+
+        private void RegisterCallbacks()
+        {
+            _btnJoinBlue.clicked += () => _lobbyManager.SetLocalTeam(Team.Blue);
+            _btnJoinRed.clicked  += () => _lobbyManager.SetLocalTeam(Team.Red);
+            _btnBack.clicked     += OnBackClicked;
+
+            _btnReadyOrStart.clicked += () =>
+            {
+                if(_realtime.clientID == 0 && _lobbyManager.AreAllPlayersReady())
+                    _matchManager.ChangeState(MatchState.Loading);
+                else
+                    _lobbyManager.ToggleLocalReady();
+            };
+
+            _dropdownClass.RegisterValueChangedCallback(evt => SyncLocalSelection());
+            _dropdownLoadout.RegisterValueChangedCallback(evt => SyncLocalSelection());
         }
 
         protected override void Start()
@@ -81,129 +97,194 @@ namespace UI.Pages
             if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated += RefreshUI;
         }
 
-        protected override void OnDestroy()
-        {
-            base.OnDestroy();
-            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated -= RefreshUI;
-        }
-
-        // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
-            _startGameBtn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "StartGame");
-            _readyBtn.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Ready");
-            _btnBack.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
+            _btnBack.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
 
             string blueTeam = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "BlueTeam");
-            _btnBlueTeam.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: blueTeam);
-            string redTeam = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "RedTeam");
-            _btnRedTeam.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: redTeam);
+            _btnJoinBlue.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: blueTeam);
 
-            _btnWarrior.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Warrior");
-            _btnArcher.text  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Archer");
-            _btnMage.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Mage");
+            string redTeam = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "RedTeam");
+            _btnJoinRed.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: redTeam);
+
+            _dropdownClass.label   = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Class");
+            _dropdownLoadout.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Loadout");
+
+            string leaderStr  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Leader");
+            string readyStr   = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Ready");
+            string waitingStr = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Waiting");
+
+            _strLeaderText  = $"<color=#00e6e6>{leaderStr}</color>";
+            _strReadyText   = $"<color=green>{readyStr}</color>";
+            _strWaitingText = $"<color=yellow>{waitingStr}</color>";
         }
 
-        private void OnDisable()
+        public override void Show()
         {
-            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated -= RefreshUI;
-            _startGameBtn.clicked -= StartGame;
-            _readyBtn.clicked     -= ToggleReady;
+            base.Show();
+            SetupDropdowns();
+            SyncLocalSelection();
+            RefreshUI();
+        }
+
+        private void SetupDropdowns()
+        {
+            _dropdownClass.choices.Clear();
+            _availableClassIndices.Clear();
+
+            if(_contentRegistry != null && _contentRegistry.AllClasses != null)
+            {
+                for(int i = 0; i < _contentRegistry.AllClasses.Length; i++)
+                {
+                    var classData = _contentRegistry.AllClasses[i];
+
+                    if(_userDataManager.IsItemUnlocked(classData.ClassID))
+                    {
+                        _dropdownClass.choices.Add(classData.ClassName);
+                        _availableClassIndices.Add(i);
+                    }
+                }
+            }
+
+            if(_dropdownClass.choices.Count > 0)
+                _dropdownClass.index = 0;
+
+            if(_userDataManager.IsDataLoaded)
+            {
+                _dropdownLoadout.choices = _userDataManager.LoadoutData.Decks.Select(d => d.DeckName).ToList();
+                _dropdownLoadout.index   = _userDataManager.LoadoutData.ActiveDeckIndex;
+            }
+        }
+
+        private void SyncLocalSelection()
+        {
+            if(!_userDataManager.IsDataLoaded) return;
+
+            int selectedDropdownIndex = _dropdownClass.index;
+            int realClassIndex        = -1;
+
+            if(selectedDropdownIndex >= 0 && selectedDropdownIndex < _availableClassIndices.Count)
+            {
+                realClassIndex = _availableClassIndices[selectedDropdownIndex];
+            }
+
+            int loadoutIndex = _dropdownLoadout.index;
+            if(loadoutIndex < 0 || loadoutIndex >= _userDataManager.LoadoutData.Decks.Count) return;
+
+            var deck     = _userDataManager.LoadoutData.Decks[loadoutIndex];
+            var allItems = new List<string>();
+            allItems.AddRange(deck.SelectedTowers);
+            allItems.AddRange(deck.SelectedUnits);
+
+            string loadoutDataString = string.Join(",", allItems);
+
+            _lobbyManager.UpdateLocalSelection(realClassIndex, loadoutDataString);
         }
 
         private void RefreshUI()
         {
             _blueTeamList?.Clear();
             _redTeamList?.Clear();
-            _neutralList?.Clear();
 
             if(_lobbyManager.AllPlayers == null) return;
+
+            bool isLocalPlayerReady = false;
 
             foreach(var kvp in _lobbyManager.AllPlayers)
             {
                 var clientID    = kvp.Key;
                 var playerModel = kvp.Value;
-                var targetList  = GetListForTeam((Team)playerModel.teamID);
 
-                var templateContainer = playerEntryTemplate.Instantiate();
-                var entryObj          = templateContainer.Q<VisualElement>("Con_PlayerEntry");
+                if((Team)playerModel.teamID == Team.Neutral) continue;
 
-                targetList.Add(entryObj); // Önce listeye ekle, sonra animasyon ver.
+                var targetList = playerModel.teamID == (int)Team.Blue ? _blueTeamList : _redTeamList;
 
-                entryObj.style.scale = new StyleScale(new Scale(Vector3.zero));
+                var entry     = playerEntryTemplate.Instantiate();
+                var rootEntry = entry.Q<VisualElement>("Root");
 
-                Tween.Custom(Vector3.zero, Vector3.one, duration: 0.3f,
-                    onValueChange: val => entryObj.style.scale = new StyleScale(new Scale(val)),
-                    ease: Ease.OutBack);
+                rootEntry.Q<Label>("Lbl_PlayerName").text = playerModel.playerName;
 
-                var lblName   = entryObj.Q<Label>("Lbl_PlayerName");
-                var imgReady  = entryObj.Q<VisualElement>("Img_ReadyIndicator");
-                var imgLeader = entryObj.Q<VisualElement>("Img_IsLeader");
-                var imgClass  = entryObj.Q<VisualElement>("Img_Class");
+                var lblStatus = rootEntry.Q<Label>("Lbl_Status");
 
-                lblName.text = playerModel.playerName;
+                if(clientID == 0) // Lider
+                {
+                    lblStatus.text = _strLeaderText;
+                    if(clientID == _realtime.clientID) isLocalPlayerReady = true;
+                }
+                else // Normal Oyuncu
+                {
+                    lblStatus.text = playerModel.isReady ? _strReadyText : _strWaitingText;
+                    if(clientID == _realtime.clientID) isLocalPlayerReady = playerModel.isReady;
+                }
 
-                // --- UI Class (Sınıf İkonu/Stili) Yönetimi ---
-                imgClass.RemoveFromClassList("class-none");
-                imgClass.RemoveFromClassList("class-warrior");
-                imgClass.RemoveFromClassList("class-archer");
-                imgClass.RemoveFromClassList("class-mage");
+                var classIcon = rootEntry.Q<VisualElement>("Img_ClassIcon");
+                if(playerModel.classID >= 0 && playerModel.classID < _contentRegistry.AllClasses.Length)
+                {
+                    var classData = _contentRegistry.AllClasses[playerModel.classID];
+                    if(classData.ClassIcon != null)
+                    {
+                        classIcon.style.backgroundImage = new StyleBackground(classData.ClassIcon);
+                    }
+                }
 
-                string classUss = playerModel.classID switch
-                                  {
-                                      0 => "class-warrior",
-                                      1 => "class-archer",
-                                      2 => "class-mage",
-                                      _ => "class-none"
-                                  };
-                imgClass.AddToClassList(classUss);
+                if(!string.IsNullOrEmpty(playerModel.loadoutData))
+                {
+                    string[] items      = playerModel.loadoutData.Split(',');
+                    int      towerCount = 0;
+                    int      unitCount  = 0;
 
-                // --- Lider ve Hazır (Ready) Durumu Yönetimi ---
-                bool isLeader = clientID == 0; // Normcore'da host genelde ID 0'dır
+                    foreach(var itemID in items)
+                    {
+                        Sprite spr = GetSpriteByID(itemID);
+                        if(spr == null) continue;
 
-                imgLeader.style.display = isLeader ? DisplayStyle.Flex : DisplayStyle.None;
+                        if(itemID.StartsWith("tower_") && towerCount < 3)
+                        {
+                            rootEntry.Q<VisualElement>($"Img_Tower_{towerCount}").style.backgroundImage = new StyleBackground(spr);
+                            towerCount++;
+                        }
+                        else if(itemID.StartsWith("unit_") && unitCount < 3)
+                        {
+                            rootEntry.Q<VisualElement>($"Img_Unit_{unitCount}").style.backgroundImage = new StyleBackground(spr);
+                            unitCount++;
+                        }
+                    }
+                }
 
-                // Lider otomatik hazır sayılır ve göstergesi gizlenir. Değilse ready statüsüne göre gösterilir.
-                imgReady.style.display = isLeader ? DisplayStyle.None : (playerModel.isReady ? DisplayStyle.Flex : DisplayStyle.None);
+                targetList.Add(rootEntry);
             }
 
-            // Odayı Kuran Kişi (Host) Kontrolleri
-            if(_realtime.clientID == 0)
+            UpdateButtonStates(isLocalPlayerReady);
+        }
+
+        private async void UpdateButtonStates(bool isLocalPlayerReady)
+        {
+            if(_realtime.clientID == 0) // Host
             {
-                _startGameBtn.style.display = DisplayStyle.Flex;
-                _startGameBtn.SetEnabled(_lobbyManager.AreAllPlayersReady());
-                _readyBtn.style.display = DisplayStyle.None;
+                _btnReadyOrStart.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "StartGame");
+                _btnReadyOrStart.SetEnabled(_lobbyManager.AreAllPlayersReady());
             }
-            else
+            else // Client
             {
-                _readyBtn.style.display     = DisplayStyle.Flex;
-                _startGameBtn.style.display = DisplayStyle.None;
+                string readyText  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Ready");
+                string cancelText = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
+
+                _btnReadyOrStart.text = isLocalPlayerReady ? cancelText : readyText;
+
+                bool hasTeam = _lobbyManager.AllPlayers.Any(p => p.Key == _realtime.clientID && p.Value.teamID != (int)Team.Neutral);
+                _btnReadyOrStart.SetEnabled(hasTeam);
             }
         }
 
-        private VisualElement GetListForTeam(Team team)
+        private Sprite GetSpriteByID(string id)
         {
-            return team switch
-                   {
-                       Team.Blue => _blueTeamList,
-                       Team.Red  => _redTeamList,
-                       _         => _neutralList
-                   };
-        }
+            var tower = System.Array.Find(_contentRegistry.AllTowers, x => x.TowerID == id);
+            if(tower != null) return tower.Icon;
 
-        private void SelectBlueTeam() => _lobbyManager.SetLocalTeam(Team.Blue);
-        private void SelectRedTeam()  => _lobbyManager.SetLocalTeam(Team.Red);
-        private void SelectWarrior()  => _lobbyManager.SetLocalClass(0);
-        private void SelectArcher()   => _lobbyManager.SetLocalClass(1);
-        private void SelectMage()     => _lobbyManager.SetLocalClass(2);
-        private void ToggleReady()    => _lobbyManager.ToggleLocalReady();
+            var unit = System.Array.Find(_contentRegistry.AllUnits, x => x.MinionID == id);
+            if(unit != null) return unit.Icon;
 
-        private void StartGame()
-        {
-            if(_realtime.clientID == 0 && _lobbyManager.AreAllPlayersReady())
-            {
-                _matchManager.ChangeState(MatchState.Loading);
-            }
+            return null;
         }
 
         private void OnBackClicked() => ReturnToMainMenuAsync().Forget();
@@ -218,11 +299,10 @@ namespace UI.Pages
             _uiManager.GoBack();
         }
 
-        // --- UIPage OVERRIDE METOTLARI ---
-        public override void Show()
+        protected override void OnDestroy()
         {
-            base.Show(); // Parent UI objesini açar
-            RefreshUI();
+            base.OnDestroy();
+            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated -= RefreshUI;
         }
     }
 }

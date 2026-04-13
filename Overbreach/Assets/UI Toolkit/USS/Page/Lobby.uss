@@ -1,0 +1,60 @@
+.btn-animated {
+    transition-duration: 0.1s;
+    transition-timing-function: ease-out;
+}
+
+.unity-button:hover {
+    scale: 1.05 1.1;
+}
+
+.unity-text-element {
+    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
+}
+
+.lobby-slot-unit {
+    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/crafting_slot_01.png?fileID=2800000&guid=949f20834c7e72046a076c4067cbbb10&type=3#crafting_slot_01");
+    -unity-background-scale-mode: scale-to-fit;
+    padding-bottom: 10px;
+}
+
+.lobby-slot-tower {
+    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/circle_slot_01.png?fileID=2800000&guid=0c87565207978b549b8c9d76c516a452&type=3#circle_slot_01");
+    -unity-background-scale-mode: scale-to-fit;
+    padding-bottom: 10px;
+}
+
+/* ======================================================= */
+/* DROPDOWN (AÇILIR MENÜ) ÖZELLEŞTİRMELERİ                 */
+/* ======================================================= */
+
+/* 1. YANDAKİ LABEL (Sınıf / Loadout yazısı) */
+/* Focus (Tıklanma) durumunda Unity'nin rengini değiştirmesini engelliyoruz */
+.unity-base-field:focus > .unity-base-field__label {
+    color: rgb(210, 210, 210); /* Rengin sabit kalması için normal Label rengini buraya gir */
+}
+
+/* 2. ANA KUTU (Tıklanan Kısım - Görseldeki VisualElement) */
+.unity-base-popup-field__input {
+    background-color: rgba(0, 0, 0, 0.6);
+    border-color: rgb(255, 153, 0);
+    border-width: 2px;
+    border-radius: 8px;
+    padding: 5px 10px;
+    margin: 0;
+}
+
+.unity-base-popup-field__input:hover {
+    background-color: rgba(50, 50, 50, 0.9);
+    border-color: rgb(255, 184, 77);
+}
+
+/* 3. İÇİNDEKİ YAZI VE OK (Görseldeki PopupTextElement) */
+.unity-base-popup-field__text {
+    color: rgb(255, 255, 255);
+    font-size: 18px;
+    -unity-text-align: middle-left;
+}
+
+.unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: rgb(255, 153, 0);
+}

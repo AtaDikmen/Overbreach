@@ -27,6 +27,14 @@ MonoBehaviour:
     m_Key: TransferTo
     m_Metadata:
       m_Items: []
+  - m_Id: 6662367985786880
+    m_Key: Leader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147008
+    m_Key: Waiting
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

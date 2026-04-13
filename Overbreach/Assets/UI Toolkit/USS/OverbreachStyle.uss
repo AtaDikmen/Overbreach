@@ -20,94 +20,6 @@
     border-bottom-color: rgba(0, 0, 0, 0);
 }
 
-.btn-green {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_02.png?fileID=21300000&guid=625c769e2f2ba0547b700146dc05a6a0&type=3#button_02");
-    font-size: 30px;
-    color: rgb(255, 255, 255);
-    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
-    -unity-background-image-tint-color: rgb(255, 255, 255);
-    background-color: rgba(0, 0, 0, 0);
-    background-position-x: center 0;
-    background-position-y: center 0;
-    -unity-background-scale-mode: stretch-to-fill;
-    border-left-color: rgba(0, 0, 0, 0);
-    border-right-color: rgba(0, 0, 0, 0);
-    border-top-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgba(0, 0, 0, 0);
-}
-
-.btn-red {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=21300000&guid=f4f6c82619ed6a647b12877278ac3d97&type=3#button_3");
-    font-size: 30px;
-    color: rgb(255, 255, 255);
-    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
-    -unity-background-image-tint-color: rgb(255, 0, 0);
-    background-color: rgba(0, 0, 0, 0);
-    background-position-x: center 0;
-    background-position-y: center 0;
-    -unity-background-scale-mode: stretch-to-fill;
-    border-left-color: rgba(0, 0, 0, 0);
-    border-right-color: rgba(0, 0, 0, 0);
-    border-top-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgba(0, 0, 0, 0);
-}
-
-.container-team {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/description_box_04.png?fileID=2800000&guid=10d703af511222b4d84d7a96badb6882&type=3#description_box_04");
-    background-color: rgba(0, 0, 0, 0);
-    margin-top: 50px;
-    margin-right: 100px;
-    margin-left: 100px;
-    margin-bottom: 50px;
-    flex-grow: 1;
-    flex-basis: 0;
-}
-
-.team-button {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=2800000&guid=f4f6c82619ed6a647b12877278ac3d97&type=3#button_3");
-    background-color: rgba(0, 0, 0, 0);
-    position: absolute;
-    align-self: center;
-    width: 250px;
-    margin-right: 0;
-    margin-top: -20px;
-    margin-bottom: 0;
-    font-size: 20px;
-    color: rgb(255, 255, 255);
-    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
-    border-left-color: rgba(0, 0, 0, 0);
-    border-right-color: rgba(0, 0, 0, 0);
-    border-top-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgba(0, 0, 0, 0);
-}
-
-.btn-class {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/coins_frame_2.png?fileID=2800000&guid=c0a298aec563f584095136ec9698aa0f&type=3#coins_frame_2");
-    width: 350px;
-    height: 70px;
-    font-size: 35px;
-    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
-    background-color: rgba(0, 0, 0, 0);
-    border-left-color: rgba(0, 0, 0, 0);
-    border-right-color: rgba(0, 0, 0, 0);
-    border-top-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgba(0, 0, 0, 0);
-}
-
-.btn-start {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/placeholder.png?fileID=2800000&guid=16bfa79c69596934392cd371ffc2ace5&type=3#placeholder");
-    background-color: rgba(0, 0, 0, 0);
-    width: 400px;
-    height: 100px;
-    color: rgb(255, 255, 255);
-    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
-    font-size: 35px;
-    border-left-color: rgba(0, 0, 0, 0);
-    border-right-color: rgba(0, 0, 0, 0);
-    border-top-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgba(0, 0, 0, 0);
-}
-
 .btn-animated {
     transition-duration: 0.1s;
     transition-timing-function: ease-out;
@@ -115,6 +27,11 @@
 
 .unity-button:hover {
     scale: 1.05 1.1;
+    background-color: transparent;
+}
+
+.unity-button {
+    border-radius: 0;
 }
 
 .unity-text-element {
@@ -217,4 +134,55 @@
     margin-right: 20px;
     margin-bottom: 20px;
     margin-left: 20px;
+}
+
+/* 1. TÜM EKRANI KAPLAYAN ANA KATMAN (BACKDROP) */
+/* Burayı şeffaf bırakmalıyız ki ekran kapanmasın */
+.unity-base-dropdown {
+    background-color: rgba(0, 0, 0, 0); /* Tamamen şeffaf */
+}
+
+/* 2. ASIL LİSTE KUTUSU (Görsel olarak gördüğümüz pencere) */
+.unity-base-dropdown__container-outer {
+    background-color: rgb(25, 25, 25); /* Koyu zemin buraya gelmeli */
+    border-color: rgb(255, 153, 0);
+    border-width: 2px;
+    border-radius: 8px;
+    margin-top: 2px;
+    /* Listenin çok uzayıp ekranı kaplamaması için sınır koyalım */
+    max-height: 300px;
+}
+
+/* 3. İÇERİDEKİ SCROLLVIEW (Gereksiz beyazlıkları temizle) */
+.unity-base-dropdown .unity-scroll-view,
+.unity-base-dropdown .unity-scroll-view__content-viewport,
+.unity-base-dropdown .unity-scroll-view__content-container {
+    background-color: transparent;
+    border-width: 0;
+}
+
+/* 4. LİSTE ÖĞELERİ (Savaşçı, Okçu vb.) */
+.unity-base-dropdown__item {
+    background-color: transparent;
+    padding: 8px 10px;
+    border-radius: 4px;
+}
+
+.unity-base-dropdown__item:hover {
+    background-color: rgba(255, 153, 0, 0.8);
+}
+
+/* 5. METİN VE İKONLAR */
+.unity-base-dropdown__label {
+    color: rgb(220, 220, 220);
+    font-size: 18px;
+    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
+}
+
+.unity-base-dropdown__item:hover .unity-base-dropdown__label {
+    color: rgb(255, 255, 255);
+}
+
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: rgb(255, 153, 0);
 }

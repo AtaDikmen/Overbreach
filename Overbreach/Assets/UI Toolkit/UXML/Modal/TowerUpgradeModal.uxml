@@ -1,6 +1,7 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <ui:VisualElement name="Root" style="flex-grow: 1; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.4); display: none;">
+    <Style src="project://database/Assets/UI%20Toolkit/USS/Modal/GenericModal.uss?fileID=7433441132597879392&amp;guid=e7c7d652689dec049a3d6965aa4dadfe&amp;type=3#GenericModal" />
+    <ui:VisualElement name="Root" style="flex-grow: 1; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.4); display: flex;">
         <ui:VisualElement name="ModalPanel" style="width: 600px; height: 900px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/description_box_04.png?fileID=2800000&amp;guid=10d703af511222b4d84d7a96badb6882&amp;type=3#description_box_04&quot;); padding-top: 25px; padding-right: 25px; padding-bottom: 25px; padding-left: 25px;">
             <ui:Label text="Tower Name" name="Lbl_TowerName" style="-unity-text-align: middle-center; -unity-font-style: bold; font-size: 60px; color: rgb(255, 200, 0);" />
             <ui:Label text="Lvl 1" name="Lbl_LevelInfo" style="-unity-text-align: middle-center; -unity-font-style: bold; font-size: 50px; color: rgb(3, 243, 222);" />
@@ -46,16 +47,16 @@
             </ui:VisualElement>
             <ui:VisualElement name="Con_Buttons" style="flex-grow: 1; flex-direction: row; justify-content: space-between; margin-top: 20px;">
                 <ui:VisualElement name="Con_Sell" style="flex-grow: 1;">
-                    <ui:Button text="Destroy" name="Btn_Sell" class="btn-animated btn-red" />
+                    <ui:Button text="Destroy" name="Btn_Sell" class="btn-animated btn-red btn-classic" style="-unity-background-image-tint-color: rgb(255, 0, 26); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=21300000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;);" />
                     <ui:Label text="100" name="Lbl_Refund" style="color: rgb(255, 0, 0); font-size: 35px; -unity-text-align: middle-center;" />
                 </ui:VisualElement>
                 <ui:VisualElement name="Con_Upgrade" style="flex-grow: 1;">
-                    <ui:Button text="Upgrade" name="Btn_Upgrade" class="btn-animated btn-green" />
+                    <ui:Button text="Upgrade" name="Btn_Upgrade" class="btn-animated btn-green btn-classic" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_02.png?fileID=21300000&amp;guid=625c769e2f2ba0547b700146dc05a6a0&amp;type=3#button_02&quot;);" />
                     <ui:Label text="100" name="Lbl_UpgradeCost" style="color: rgb(255, 251, 0); font-size: 35px; -unity-text-align: middle-center;" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="Con_Cancel" style="flex-grow: 1; justify-content: center; align-items: stretch; align-self: stretch;">
-                <ui:Button text="CANCEL" name="Btn_Cancel" class="btn-red btn-animated" style="font-size: 20px;" />
+                <ui:Button text="CANCEL" name="Btn_Cancel" class="btn-red btn-animated btn-classic" style="font-size: 20px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_01.png?fileID=21300000&amp;guid=d95c657e37980b246999734db3f2cbf3&amp;type=3#button_01&quot;);" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

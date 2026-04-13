@@ -1,0 +1,11 @@
+.btn-classic {
+    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=21300000&guid=f4f6c82619ed6a647b12877278ac3d97&type=3#button_3");
+    font-size: 30px;
+    border-radius: 0;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0);
+    border-left-color: rgba(0, 0, 0, 0);
+    border-right-color: rgba(0, 0, 0, 0);
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
+}

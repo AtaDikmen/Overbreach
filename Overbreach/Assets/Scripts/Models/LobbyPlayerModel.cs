@@ -14,6 +14,9 @@ namespace Models
         private int _classID;
 
         [RealtimeProperty(4, true, true)]
+        private string _loadoutData; //Virgülle ayrılmış kule ve birlik ID'leri
+
+        [RealtimeProperty(5, true, true)]
         private bool _isReady;
     }
 }
