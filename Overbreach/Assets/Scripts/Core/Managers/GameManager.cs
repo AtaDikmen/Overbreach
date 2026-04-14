@@ -46,6 +46,7 @@ namespace Core.Managers
         private UIManager       _uiManager;
         private EconomyManager  _economyManager;
         private NarratorManager _narrator;
+        private UserDataManager _userDataManager;
 
         private bool _isCharacterSpawned = false;
         private bool _isSpawning         = false;
@@ -54,7 +55,7 @@ namespace Core.Managers
         public Team LocalPlayerTeam { get; private set; }
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager, NarratorManager narrator)
+        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager, NarratorManager narrator, UserDataManager userDataManager)
         {
             _lobbyManager   = lobbyManager;
             _matchManager   = matchManager;
@@ -62,6 +63,7 @@ namespace Core.Managers
             _uiManager      = uiManager;
             _economyManager = economyManager;
             _narrator       = narrator;
+            _userDataManager = userDataManager;
         }
 
         private void OnEnable()
@@ -84,6 +86,8 @@ namespace Core.Managers
 
         private void Start()
         {
+            _userDataManager.InitializeAsync().Forget();
+            
             // Eğer oyuncu odaya sonradan bağlanıyorsa veya sahneyi geç yüklediyse
             if(_matchManager != null)
             {
@@ -246,7 +250,7 @@ namespace Core.Managers
             // Bayrağı TRUE yapıyoruz. Artık HandleWarmupStateAsync içindeki UniTask devam edebilir!
             _isCharacterSpawned = true;
 
-            Debug.Log($"<color=green>[Spawn Success]</color> {selectedClass.ClassName} ({playerObj.name}) takımı için ({teamToAssign}) oluşturuldu.");
+            Debug.Log($"<color=green>[Spawn Success]</color> {selectedClass.NameKey} ({playerObj.name}) takımı için ({teamToAssign}) oluşturuldu.");
 
             if(_realtime.clientID == 0 && _matchManager.CurrentState == MatchState.Syncing)
                 _matchManager.ChangeState(MatchState.Warmup);

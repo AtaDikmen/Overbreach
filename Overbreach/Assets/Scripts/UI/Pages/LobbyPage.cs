@@ -140,7 +140,7 @@ namespace UI.Pages
 
                     if(_userDataManager.IsItemUnlocked(classData.ClassID))
                     {
-                        _dropdownClass.choices.Add(classData.ClassName);
+                        _dropdownClass.choices.Add(classData.NameKey);
                         _availableClassIndices.Add(i);
                     }
                 }
@@ -221,9 +221,9 @@ namespace UI.Pages
                 if(playerModel.classID >= 0 && playerModel.classID < _contentRegistry.AllClasses.Length)
                 {
                     var classData = _contentRegistry.AllClasses[playerModel.classID];
-                    if(classData.ClassIcon != null)
+                    if(classData.Icon != null)
                     {
-                        classIcon.style.backgroundImage = new StyleBackground(classData.ClassIcon);
+                        classIcon.style.backgroundImage = new StyleBackground(classData.Icon);
                     }
                 }
 

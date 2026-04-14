@@ -3,8 +3,10 @@ using Core.Managers;
 using Core.Data;
 using Cysharp.Threading.Tasks;
 using Enums;
+using Normal.Realtime;
 using UnityEngine;
 using UnityEngine.UIElements;
+using VContainer;
 using Cursor = UnityEngine.Cursor;
 
 namespace UI.Modals
@@ -27,6 +29,16 @@ namespace UI.Modals
         private EconomyManager _economyManager;
         private MinionDB       _minionDB;
         private Team           _playerTeam;
+
+        private LobbyManager _lobbyManager;
+        private Realtime     _realtime;
+
+        [Inject]
+        public void Construct(LobbyManager lobbyManager, Realtime realtime)
+        {
+            _lobbyManager = lobbyManager;
+            _realtime     = realtime;
+        }
 
         private void Awake()
         {
@@ -59,7 +71,7 @@ namespace UI.Modals
             UpdateSpawnButtonTextAsync().Forget();
 
             if(_minionDB != null)
-                await PopulateCardsFromDBAsync(); // Bekliyoruz (await) ki kartlar asenkron dolmadan işlem geçmesin
+                await PopulateCardsFromDBAsync();
         }
 
         public async UniTask<MinionType?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam, MinionDB minionDB)
@@ -86,24 +98,49 @@ namespace UI.Modals
             return await _tcs.Task;
         }
 
+        //Oyuncunun dizilimine göre minionları filtreler
         private async UniTask PopulateCardsFromDBAsync()
         {
             if(_minionDB == null) return;
 
-            var specialMinions = _minionDB.GetSpecialMinions();
+            string   loadout = GetLocalPlayerLoadout();
+            string[] items   = loadout.Split(',');
+
+            var allSpecialMinions = _minionDB.GetSpecialMinions();
+            var filteredMinions   = new List<MinionData>();
+
+            foreach(var itemID in items)
+            {
+                if(!itemID.StartsWith("unit_")) continue;
+
+                var minion = allSpecialMinions.Find(m => m.MinionID == itemID);
+                if(minion != null)
+                    filteredMinions.Add(minion);
+            }
 
             for(int i = 0; i < _minionCards.Count; i++)
             {
-                if(i < specialMinions.Count)
+                if(i < filteredMinions.Count)
                 {
                     _minionCards[i].style.display = DisplayStyle.Flex;
-                    await SetupMinionCardAsync(_minionCards[i], specialMinions[i]);
+                    await SetupMinionCardAsync(_minionCards[i], filteredMinions[i]);
                 }
                 else
                 {
                     _minionCards[i].style.display = DisplayStyle.None;
                 }
             }
+        }
+
+        private string GetLocalPlayerLoadout()
+        {
+            if(_lobbyManager == null || _realtime == null || _lobbyManager.AllPlayers == null) return "";
+
+            foreach(var kvp in _lobbyManager.AllPlayers)
+            {
+                if(kvp.Key == _realtime.clientID) return kvp.Value.loadoutData;
+            }
+            return "";
         }
 
         private async UniTask SetupMinionCardAsync(VisualElement card, MinionData data)

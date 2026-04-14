@@ -146,7 +146,7 @@ namespace Character
         {
             //Spawn sırasında bazı durumlarda ownership tam olarak alınamayabiliyor, bu yüzden burada tekrar talep ediyoruz.
             RealtimeView.RequestOwnershipOfSelfAndChildren();
-            gameObject.name = $"{data.ClassName} (Local)";
+            gameObject.name = $"{data.NameKey} (Local)";
 
             if(Camera.main != null) MainCameraTransform = Camera.main.transform;
             if(cameraRoot != null) cameraRoot.SetActive(true);
@@ -159,7 +159,7 @@ namespace Character
 
         private void HandleRemotePlayerSetup(CharacterClassData data)
         {
-            gameObject.name = $"{data.ClassName} (Remote - {RealtimeView.ownerIDSelf})";
+            gameObject.name = $"{data.NameKey} (Remote - {RealtimeView.ownerIDSelf})";
 
             if(StateMachine != null) StateMachine.DisableInput();
             if(cameraRoot != null) cameraRoot.SetActive(false);

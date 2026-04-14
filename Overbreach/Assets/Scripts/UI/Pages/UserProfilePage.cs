@@ -159,7 +159,7 @@ namespace UI.Pages
             if(_contentRegistry.AllClasses != null && _conClasses != null)
             {
                 foreach(var classData in _contentRegistry.AllClasses)
-                    CreateItemCard(_conClasses, classData.ClassID, classData.ClassName, classData.ClassIcon);
+                    CreateItemCard(_conClasses, classData.ClassID, classData.NameKey, classData.Icon);
             }
 
             if(_contentRegistry.AllUnits != null && _conUnits != null)

@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aac4a81a05f441aabca650474e5143f2, type: 3}
   m_Name: Class_Mage
   m_EditorClassIdentifier: 
-  ClassName: Mage
+  NameKey: Mage
   ClassID: class_mage
   Prefab: {fileID: 6849859387108930758, guid: 7e2a1ba466d4bd64b9c1ba82c77a6cf9, type: 3}
-  ClassIcon: {fileID: 21300000, guid: d9d6e33f30c591b46bfb972182a1c020, type: 3}
+  Icon: {fileID: 21300000, guid: d9d6e33f30c591b46bfb972182a1c020, type: 3}
   Description: "Kitle kontrol alan hasar\u0131"
   Stats:
     MaxHealth: 550

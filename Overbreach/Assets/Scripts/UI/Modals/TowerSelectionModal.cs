@@ -4,6 +4,7 @@ using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
+using Normal.Realtime;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -14,9 +15,6 @@ namespace UI.Modals
     public class TowerSelectionModal : UIModal
     {
         public override UIModalType ModalType => UIModalType.TowerSelection;
-
-        [Header("Tower Database")]
-        [SerializeField] private List<TowerData> availableTowers;
 
         private Label               _title;
         private Button              _btnBuild;
@@ -29,13 +27,21 @@ namespace UI.Modals
 
         private EconomyManager  _economyManager;
         private NarratorManager _narrator;
+        private TowerDB         _towerDB;
+        private LobbyManager    _lobbyManager;
+        private Realtime        _realtime;
         private Team            _playerTeam;
 
+        private List<(TowerData data, TowerType type)> _dynamicTowers = new List<(TowerData, TowerType)>();
+
         [Inject]
-        public void Construct(EconomyManager economyManager, NarratorManager narrator)
+        public void Construct(EconomyManager economyManager, NarratorManager narrator, TowerDB towerDB, LobbyManager lobbyManager, Realtime realtime)
         {
             _economyManager = economyManager;
             _narrator       = narrator;
+            _towerDB        = towerDB;
+            _lobbyManager   = lobbyManager;
+            _realtime       = realtime;
         }
 
         private void Awake()
@@ -57,16 +63,21 @@ namespace UI.Modals
         // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
-            _title.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "BuildTower"); 
+            _title.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "BuildTower");
             _btnCancel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
 
             await UpdateBuildButtonTextAsync();
 
             for(int i = 0; i < _towerCards.Count; i++)
             {
-                if(i < availableTowers.Count)
+                if(i < _dynamicTowers.Count)
                 {
-                    SetupTowerCardAsync(_towerCards[i], availableTowers[i], (TowerType)(i + 1)).Forget();
+                    _towerCards[i].style.display = DisplayStyle.Flex;
+                    SetupTowerCardAsync(_towerCards[i], _dynamicTowers[i].data, _dynamicTowers[i].type).Forget();
+                }
+                else
+                {
+                    _towerCards[i].style.display = DisplayStyle.None;
                 }
             }
         }
@@ -94,11 +105,13 @@ namespace UI.Modals
         {
             _playerTeam = playerTeam;
 
+            PopulateTowersFromLoadout();
+            TranslateUIAsync().Forget();
+
             DeselectAllCards();
             _selectedTowerType = null;
 
             UpdateBuildButtonState();
-
             SubscribeToEconomyEvents();
 
             base.Show();
@@ -108,6 +121,40 @@ namespace UI.Modals
 
             _tcs = new UniTaskCompletionSource<TowerType?>();
             return await _tcs.Task;
+        }
+
+        // Ağdaki Loadout verisine göre veritabanından kuleleri seçer
+        private void PopulateTowersFromLoadout()
+        {
+            _dynamicTowers.Clear();
+            string   loadout = GetLocalPlayerLoadout();
+            string[] items   = loadout.Split(',');
+
+            foreach(var itemID in items)
+            {
+                if(!itemID.StartsWith("tower_")) continue;
+
+                foreach(TowerType type in System.Enum.GetValues(typeof(TowerType)))
+                {
+                    var data = _towerDB.GetTowerData(type);
+                    if(data != null && data.TowerID == itemID)
+                    {
+                        _dynamicTowers.Add((data, type));
+                        break;
+                    }
+                }
+            }
+        }
+
+        private string GetLocalPlayerLoadout()
+        {
+            if(_lobbyManager == null || _realtime == null || _lobbyManager.AllPlayers == null) return "";
+
+            foreach(var kvp in _lobbyManager.AllPlayers)
+            {
+                if(kvp.Key == _realtime.clientID) return kvp.Value.loadoutData;
+            }
+            return "";
         }
 
         private void UpdateBuildButtonState()
@@ -204,13 +251,8 @@ namespace UI.Modals
         private int GetSelectedTowerCost()
         {
             if(!_selectedTowerType.HasValue) return 0;
-            int index = (int)_selectedTowerType.Value - 1;
-            if(index >= 0 && index < availableTowers.Count)
-            {
-                var lvl1Data = availableTowers[index].GetLevelData(1);
-                return lvl1Data?.Cost ?? 0;
-            }
-            return 0;
+            var data = _towerDB.GetTowerData(_selectedTowerType.Value);
+            return data?.GetLevelData(1)?.Cost ?? 0;
         }
 
         private void OnBuildClicked()

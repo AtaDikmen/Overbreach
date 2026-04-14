@@ -62,6 +62,8 @@ namespace Core
             builder.Register<PlayFabAuthService>(Lifetime.Singleton);
             builder.Register<PlayFabTitleDataService>(Lifetime.Singleton);
             builder.Register<UnityLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
+            builder.Register<PlayFabUserDataService>(Lifetime.Singleton); 
+            builder.Register<UserDataManager>(Lifetime.Singleton);
 
             // --- AI & Navigation ---
             builder.RegisterComponent(waypointManager).As<IWaypointService>();
