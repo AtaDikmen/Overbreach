@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Core.Data;
 using Enums;
 using Models;
 using Normal.Realtime;
@@ -11,19 +12,21 @@ namespace Core.Managers
 {
     public class LobbyManager : RealtimeComponent<LobbyModel>
     {
-        // UI'ın dinleyeceği event
         public event Action OnLobbyUpdated;
 
-        private Realtime _realtime;
-        private uint     _localClientID;
+        private Realtime            _realtime;
+        private UserDataManager     _userDataManager;
+        private GameContentRegistry _contentRegistry;
+        private uint                _localClientID;
 
-        // Geçerli oyuncu listesini UI için dışarıya açıyoruz
         public IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> AllPlayers => model?.players;
 
         [Inject]
-        public void Construct(Realtime realtime)
+        public void Construct(Realtime realtime, UserDataManager userDataManager, GameContentRegistry contentRegistry)
         {
-            _realtime = realtime;
+            _realtime        = realtime;
+            _userDataManager = userDataManager;
+            _contentRegistry = contentRegistry;
         }
 
         private void Start()
@@ -41,10 +44,7 @@ namespace Core.Managers
         {
             _localClientID = (uint)realtime.clientID;
 
-            // PlayerPrefs'ten ismi çek
             string savedName = PlayerPrefs.GetString("PlayerName", "Guest_" + UnityEngine.Random.Range(100, 999));
-
-            // Odaya girer girmez kendini listeye ekle
             AddLocalPlayerToRoster(savedName);
         }
 
@@ -61,7 +61,6 @@ namespace Core.Managers
                 currentModel.players.modelAdded   += OnPlayerAddedOrRemoved;
                 currentModel.players.modelRemoved += OnPlayerAddedOrRemoved;
 
-                // Mevcut oyuncuların içindeki değişimleri de dinlemeliyiz
                 foreach(var kvp in currentModel.players)
                 {
                     SubscribeToPlayer(kvp.Value);
@@ -86,16 +85,56 @@ namespace Core.Managers
 
             var assignedTeam = (blueCount <= redCount) ? Team.Blue : Team.Red;
 
+            int    defaultClassIndex = GetFirstUnlockedClassIndex();
+            string defaultLoadout    = GetActiveLoadoutDataString();
+
             var localPlayer = new LobbyPlayerModel
                               {
                                   playerName  = pName,
                                   teamID      = (int)assignedTeam,
-                                  classID     = -1,
-                                  loadoutData = "",
+                                  classID     = defaultClassIndex,
+                                  loadoutData = defaultLoadout,
                                   isReady     = false
                               };
 
             model.players.Add(_localClientID, localPlayer);
+        }
+
+        // --- YARDIMCI VERİ METOTLARI ---
+
+        private int GetFirstUnlockedClassIndex()
+        {
+            if(_contentRegistry?.AllClasses != null && _userDataManager?.IsDataLoaded == true)
+            {
+                for(int i = 0; i < _contentRegistry.AllClasses.Length; i++)
+                {
+                    if(_userDataManager.IsItemUnlocked(_contentRegistry.AllClasses[i].ClassID))
+                    {
+                        return i;
+                    }
+                }
+            }
+            return -1;
+        }
+
+        private string GetActiveLoadoutDataString()
+        {
+            if(_userDataManager?.IsDataLoaded == true)
+            {
+                var loadoutData = _userDataManager.LoadoutData;
+                if(loadoutData?.Decks != null && loadoutData.Decks.Count > loadoutData.ActiveDeckIndex)
+                {
+                    var deck = loadoutData.Decks[loadoutData.ActiveDeckIndex];
+
+                    // List allocation optimize edildi
+                    var allItems = new List<string>(deck.SelectedTowers.Count + deck.SelectedUnits.Count);
+                    allItems.AddRange(deck.SelectedTowers);
+                    allItems.AddRange(deck.SelectedUnits);
+
+                    return string.Join(",", allItems);
+                }
+            }
+            return "";
         }
 
         // --- AĞ (NETWORK) EVENTLERİ ---
@@ -104,7 +143,6 @@ namespace Core.Managers
         {
             if(playerModel != null)
             {
-                // Eklenen oyuncunun özellik değişimlerini (Örn: takım değiştirdi) dinle
                 SubscribeToPlayer(playerModel);
             }
             NotifyLobbyUpdated();
@@ -112,6 +150,8 @@ namespace Core.Managers
 
         private void SubscribeToPlayer(LobbyPlayerModel playerModel)
         {
+            if(playerModel == null) return;
+
             playerModel.teamIDDidChange      += (m, v) => NotifyLobbyUpdated();
             playerModel.classIDDidChange     += (m, v) => NotifyLobbyUpdated();
             playerModel.loadoutDataDidChange += (m, v) => NotifyLobbyUpdated();
@@ -146,7 +186,6 @@ namespace Core.Managers
         {
             if(model != null && model.players.TryGetValue(_localClientID, out var localPlayer))
             {
-                // Takım seçmediyse ready olamaz
                 if((Team)localPlayer.teamID == Team.Neutral)
                 {
                     Debug.LogWarning("Takım seçmeden hazır olamazsınız!");
@@ -156,23 +195,19 @@ namespace Core.Managers
             }
         }
 
-        // Odayı kuran kişi (Host) oyunu başlatmadan önce herkesin hazır olup olmadığını buradan kontrol eder
         public bool AreAllPlayersReady()
         {
-            if(model == null || model.players.Count == 0) return false;
+            if(model?.players == null || model.players.Count == 0) return false;
 
-            // Projemizde ilk giren oyuncuyu (Host) ID 0 olarak kabul ediyoruz
             uint hostID = 0;
 
             foreach(var kvp in model.players)
             {
-                // 1. KURAL: Host dahil HERKES takım ve sınıf seçmek zorundadır!
                 if((Team)kvp.Value.teamID == Team.Neutral)
                     return false;
                 if(kvp.Value.classID == -1)
                     return false;
 
-                // 2. KURAL: Eğer bu oyuncu Host DEĞİLSE, isReady durumunu kontrol et.
                 if(kvp.Key != hostID && !kvp.Value.isReady)
                     return false;
             }

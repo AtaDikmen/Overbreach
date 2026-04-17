@@ -56,12 +56,11 @@ MonoBehaviour:
   networkAudioManager: {fileID: 0}
   narratorManager: {fileID: 0}
   notificationManager: {fileID: 0}
+  gameplayRewardManager: {fileID: 0}
   waypointManager: {fileID: 0}
   minionPool: {fileID: 0}
   waveManager: {fileID: 0}
   uiManager: {fileID: 0}
-  playerHUDPage: {fileID: 0}
-  endGamePage: {fileID: 0}
-  towerSelectionModal: {fileID: 0}
+  gameContentRegistry: {fileID: 11400000, guid: 8d16068d4ced07b469d5ac106db6e20f, type: 2}
   towerDB: {fileID: 11400000, guid: 6a0b15cae1e770c449eb3e6bfdecded1, type: 2}
   minionDB: {fileID: 11400000, guid: 5e398fff0ac2d7b45b03ea2fa8a61faf, type: 2}

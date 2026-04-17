@@ -214,10 +214,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   uiDocument: {fileID: 37794141}
-  availableTowers:
-  - {fileID: 11400000, guid: 1c2312c2c72fa9a4a9e4b7eafc3ea1a6, type: 2}
-  - {fileID: 11400000, guid: fa682c65cd7e2e54c9187050d288b0f3, type: 2}
-  - {fileID: 11400000, guid: 73885b722c25f6f489e18812127b9c77, type: 2}
 --- !u!114 &37794141
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3536,10 +3532,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 395643123}
     - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
-      propertyPath: endGamePage
-      value: 
-      objectReference: {fileID: 1105830548}
-    - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
       propertyPath: gameManager
       value: 
       objectReference: {fileID: 786202704}
@@ -3547,14 +3539,6 @@ PrefabInstance:
       propertyPath: waveManager
       value: 
       objectReference: {fileID: 395643124}
-    - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
-      propertyPath: settingsPage
-      value: 
-      objectReference: {fileID: 1574465499}
-    - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
-      propertyPath: playerHUDPage
-      value: 
-      objectReference: {fileID: 1571518974}
     - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
       propertyPath: economyManager
       value: 
@@ -3583,10 +3567,6 @@ PrefabInstance:
       propertyPath: notificationManager
       value: 
       objectReference: {fileID: 3026422601697645826}
-    - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
-      propertyPath: towerSelectionModal
-      value: 
-      objectReference: {fileID: 37794140}
     - target: {fileID: 6631205435364717806, guid: 418fd66ade76b5c498f3d257889e1230, type: 3}
       propertyPath: gameplayActionManager
       value: 

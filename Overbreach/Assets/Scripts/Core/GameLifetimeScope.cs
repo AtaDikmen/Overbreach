@@ -40,6 +40,7 @@ namespace Core
         [SerializeField] private UIManager uiManager;
 
         [Header("Database References")]
+        [SerializeField] private GameContentRegistry gameContentRegistry;
         [SerializeField] private TowerDB towerDB;
         [SerializeField] private MinionDB minionDB;
 
@@ -84,6 +85,7 @@ namespace Core
             builder.RegisterEntryPoint<GameSceneSettingsController>();
 
             // --- Database ---
+            builder.RegisterInstance(gameContentRegistry);
             builder.RegisterInstance(towerDB);
             builder.RegisterInstance(minionDB);
 
