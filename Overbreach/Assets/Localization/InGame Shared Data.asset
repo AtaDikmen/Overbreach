@@ -67,6 +67,22 @@ MonoBehaviour:
     m_Key: Sell
     m_Metadata:
       m_Items: []
+  - m_Id: 8034431128821760
+    m_Key: Stats_InGameLevel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8034431107850240
+    m_Key: Stats_KDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8046694044786688
+    m_Key: Stats_ProfileLevel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8034431128821761
+    m_Key: Stats_TeamGold
+    m_Metadata:
+      m_Items: []
   - m_Id: 17697809620997
     m_Key: Summon
     m_Metadata:

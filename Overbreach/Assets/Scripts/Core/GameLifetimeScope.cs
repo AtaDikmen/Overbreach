@@ -30,6 +30,7 @@ namespace Core
         [SerializeField] private NarratorManager            narratorManager;
         [SerializeField] private NetworkNotificationManager notificationManager;
         [SerializeField] private GameplayRewardSystem       gameplayRewardManager;
+        [SerializeField] private MatchStatisticManager      matchStatisticManager;
 
         [Header("AI & Navigation")]
         [SerializeField] private WaypointManager waypointManager;
@@ -41,30 +42,31 @@ namespace Core
 
         [Header("Database References")]
         [SerializeField] private GameContentRegistry gameContentRegistry;
-        [SerializeField] private TowerDB towerDB;
+        [SerializeField] private TowerDB  towerDB;
         [SerializeField] private MinionDB minionDB;
 
         protected override void Configure(IContainerBuilder builder)
         {
             // Önceki sahneden gelen (Persistent) Network yöneticilerini bul
-            var realtime     = FindAnyObjectByType<Realtime>();
-            var lobbyManager = FindAnyObjectByType<LobbyManager>();
-            var matchManager = FindAnyObjectByType<MatchManager>();
-            var audioPool    = FindAnyObjectByType<AudioPoolManager>();
+            var realtime        = FindAnyObjectByType<Realtime>();
+            var lobbyManager    = FindAnyObjectByType<LobbyManager>();
+            var matchManager    = FindAnyObjectByType<MatchManager>();
+            var audioPool       = FindAnyObjectByType<AudioPoolManager>();
+            var userDataManager = FindAnyObjectByType<UserDataManager>();
 
             // Bulunan bu yöneticileri VContainer'a kaydet ki GameManager bunlara erişebilsin
             builder.RegisterComponent(realtime);
             builder.RegisterComponent(lobbyManager);
             builder.RegisterComponent(matchManager);
             builder.RegisterComponent(audioPool);
+            builder.RegisterComponent(userDataManager);
 
             // --- Services ---
             builder.Register<InputManager>(Lifetime.Singleton).As<IInputService>();
             builder.Register<PlayFabAuthService>(Lifetime.Singleton);
             builder.Register<PlayFabTitleDataService>(Lifetime.Singleton);
             builder.Register<UnityLocalizationService>(Lifetime.Singleton).As<ILocalizationService>();
-            builder.Register<PlayFabUserDataService>(Lifetime.Singleton); 
-            builder.Register<UserDataManager>(Lifetime.Singleton);
+            builder.Register<PlayFabUserDataService>(Lifetime.Singleton);
 
             // --- AI & Navigation ---
             builder.RegisterComponent(waypointManager).As<IWaypointService>();
@@ -81,6 +83,7 @@ namespace Core
             builder.RegisterComponent(narratorManager);
             builder.RegisterComponent(notificationManager);
             builder.RegisterComponent(gameplayRewardManager);
+            builder.RegisterComponent(matchStatisticManager);
 
             builder.RegisterEntryPoint<GameSceneSettingsController>();
 

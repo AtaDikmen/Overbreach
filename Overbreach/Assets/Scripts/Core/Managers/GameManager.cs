@@ -40,13 +40,16 @@ namespace Core.Managers
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
 
-        private Realtime        _realtime;
-        private LobbyManager    _lobbyManager;
-        private MatchManager    _matchManager;
-        private UIManager       _uiManager;
-        private EconomyManager  _economyManager;
-        private NarratorManager _narrator;
-        private UserDataManager _userDataManager;
+        private Realtime              _realtime;
+        private LobbyManager          _lobbyManager;
+        private MatchManager          _matchManager;
+        private UIManager             _uiManager;
+        private EconomyManager        _economyManager;
+        private NarratorManager       _narrator;
+        private UserDataManager       _userDataManager;
+        private GameplayRewardSystem  _rewardSystem;
+        private MatchStatisticManager _statisticManager;
+        private GameContentRegistry   _contentRegistry;
 
         private bool _isCharacterSpawned = false;
         private bool _isSpawning         = false;
@@ -55,15 +58,22 @@ namespace Core.Managers
         public Team LocalPlayerTeam { get; private set; }
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtimeInstance, UIManager uiManager, EconomyManager economyManager, NarratorManager narrator, UserDataManager userDataManager)
+        public void Construct(
+            LobbyManager          lobbyManager,     MatchManager         matchManager,   Realtime        realtimeInstance,
+            UIManager             uiManager,        EconomyManager       economyManager, NarratorManager narrator,
+            UserDataManager       userDataManager,  GameplayRewardSystem rewardSystem,
+            MatchStatisticManager statisticManager, GameContentRegistry  contentRegistry)
         {
-            _lobbyManager   = lobbyManager;
-            _matchManager   = matchManager;
-            _realtime       = realtimeInstance;
-            _uiManager      = uiManager;
-            _economyManager = economyManager;
-            _narrator       = narrator;
-            _userDataManager = userDataManager;
+            _lobbyManager     = lobbyManager;
+            _matchManager     = matchManager;
+            _realtime         = realtimeInstance;
+            _uiManager        = uiManager;
+            _economyManager   = economyManager;
+            _narrator         = narrator;
+            _userDataManager  = userDataManager;
+            _rewardSystem     = rewardSystem;
+            _statisticManager = statisticManager;
+            _contentRegistry  = contentRegistry;
         }
 
         private void OnEnable()
@@ -87,7 +97,7 @@ namespace Core.Managers
         private void Start()
         {
             _userDataManager.InitializeAsync().Forget();
-            
+
             // Eğer oyuncu odaya sonradan bağlanıyorsa veya sahneyi geç yüklediyse
             if(_matchManager != null)
             {
@@ -155,10 +165,74 @@ namespace Core.Managers
             bool isVictory = winningTeam == LocalPlayerTeam;
             _narrator.QueueAnnouncement(isVictory ? SoundType.Narrator_OnVictory : SoundType.Narrator_OnDefeat, true);
 
+            int oldLevel = _userDataManager.ProgressData.Level;
+            int oldXP    = _userDataManager.ProgressData.XP;
+
+            // 1. Ödülleri PlayFab'e işle
+            if(_rewardSystem != null)
+                _rewardSystem.ProcessMatchEndRewards(winningTeam, LocalPlayerTeam);
+
+            int newLevel = _userDataManager.ProgressData.Level;
+            int newXP    = _userDataManager.ProgressData.XP;
+
             var endPage = _uiManager.GetPage<EndGamePage>(UIPageType.EndGame);
             if(endPage != null)
             {
-                endPage.ShowResult(winningTeam, LocalPlayerTeam);
+                // 2. Dinamik İstatistikleri Çek
+                uint localId = (uint)_realtime.clientID;
+
+                // Oyuncu ismini Lobiden al
+                string pName   = "Bilinmeyen Oyuncu";
+                Sprite pSprite = null;
+
+                if(_lobbyManager != null && _lobbyManager.AllPlayers != null)
+                {
+                    foreach(var kvp in _lobbyManager.AllPlayers)
+                    {
+                        if(kvp.Key == localId)
+                        {
+                            pName = kvp.Value.playerName;
+
+                            int classId = kvp.Value.classID;
+                            if(_contentRegistry != null && classId >= 0 && classId < _contentRegistry.AllClasses.Length)
+                                pSprite = _contentRegistry.AllClasses[classId].Icon;
+                            break;
+                        }
+                    }
+                }
+
+                // KDA ve Altını StatisticManager'dan al (Eğer sahnede varsa)
+                int kills    = 0, deaths = 0, assists = 0;
+                int teamGold = 0;
+
+                if(_statisticManager != null)
+                {
+                    var stats = _statisticManager.GetStatsForPlayer(localId);
+                    kills   = stats.Kills;
+                    deaths  = stats.Deaths;
+                    assists = stats.Assists;
+
+                    teamGold = (LocalPlayerTeam == Team.Blue) ? _economyManager.TotalEarnedBlueGold : _economyManager.TotalEarnedRedGold;
+                }
+
+                // 3. UI İçin Gösterge Değerlerini Hesapla
+                // NX gösterimi CloudScript'teki formülle aynı olmalı (Kazanana 100, Kaybedene 50 girmiştik).
+                int displayNX = isVictory ? 100 : 50;
+                int displayXP = 250;
+
+                float oldXpPercentage = ((float)oldXP / (oldLevel * 1000)) * 100f;
+                float newXpPercentage = ((float)newXP / (newLevel * 1000)) * 100f;
+
+                // 4. Arayüzü Tetikle
+                endPage.ShowResult(
+                    winningTeam, LocalPlayerTeam,
+                    pName, pSprite,
+                    kills, deaths, assists,
+                    1, teamGold,
+                    displayNX, displayXP,
+                    oldLevel, newLevel, oldXpPercentage, newXpPercentage
+                );
+
                 _uiManager.OpenPage(UIPageType.EndGame);
             }
         }

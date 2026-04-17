@@ -19,6 +19,13 @@ namespace Core.Managers
 
         public event Action<int> OnBlueTeamGoldChanged;
         public event Action<int> OnRedTeamGoldChanged;
+        
+        // --- Brüt (Toplam) Kazanç Takibi ---
+        public int TotalEarnedBlueGold { get; private set; }
+        public int TotalEarnedRedGold  { get; private set; }
+        
+        private int _previousBlueGold = 0;
+        private int _previousRedGold  = 0;
 
         private MatchManager            _matchManager;
         private CancellationTokenSource _passiveIncomeCts;
@@ -70,6 +77,12 @@ namespace Core.Managers
                     currentModel.blueTeamGold = startingGold;
                     currentModel.redTeamGold  = startingGold;
                 }
+                
+                // Delta takibi için değerleri sıfırlıyoruz ki startingGold (+500) eklendiğinde Toplam'a yansısın!
+                _previousBlueGold   = 0;
+                _previousRedGold    = 0;
+                TotalEarnedBlueGold = 0;
+                TotalEarnedRedGold  = 0;
 
                 currentModel.blueTeamGoldDidChange += BlueGoldChanged;
                 currentModel.redTeamGoldDidChange  += RedGoldChanged;
@@ -79,8 +92,22 @@ namespace Core.Managers
             }
         }
 
-        private void BlueGoldChanged(EconomyModel model, int value) => OnBlueTeamGoldChanged?.Invoke(value);
-        private void RedGoldChanged(EconomyModel  model, int value) => OnRedTeamGoldChanged?.Invoke(value);
+        private void BlueGoldChanged(EconomyModel model, int value)
+        {
+            int delta                          = value - _previousBlueGold;
+            if (delta > 0) TotalEarnedBlueGold += delta; // Sadece artışları (Gelirleri) say
+            _previousBlueGold = value;
+
+            OnBlueTeamGoldChanged?.Invoke(value);
+        }
+        private void RedGoldChanged(EconomyModel model, int value)
+        {
+            int delta                         = value - _previousRedGold;
+            if (delta > 0) TotalEarnedRedGold += delta; // Sadece artışları (Gelirleri) say
+            _previousRedGold = value;
+
+            OnRedTeamGoldChanged?.Invoke(value);
+        }
 
         private void HandleMatchStateChanged(MatchState newState)
         {

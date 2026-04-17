@@ -115,6 +115,22 @@ MonoBehaviour:
     m_Localized: Don not build this tower (On Development)
     m_Metadata:
       m_Items: []
+  - m_Id: 8034431107850240
+    m_Localized: 'K/D/A: {0} / {1} / {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8034431128821760
+    m_Localized: 'In-Game Level: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8034431128821761
+    m_Localized: 'Team Gold: {0} G'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8046694044786688
+    m_Localized: 'Profile Level: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

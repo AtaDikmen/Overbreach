@@ -1,0 +1,37 @@
+/* Ana kapsayıcı ve genel yükseklik ayarı */
+.xp-bar {
+    margin: 0;
+    padding: 0;
+    min-height: 24px;
+}
+
+/* Kapsayıcının boyutunu kilitler (Kaymaları önler) */
+.xp-bar .unity-progress-bar__container {
+    min-height: 24px;
+    max-height: 24px;
+}
+
+/* Barın arka planı (boş kısım) - KOYU RPG KONSEPTİ */
+.xp-bar .unity-progress-bar__background {
+    background-color: #1A1A1E; /* Çok koyu, hafif lacivertimsi Obsidyen tonu */
+    border-color: #0A0A0C; /* Neredeyse siyah bir dış çerçeve */
+    border-width: 2px;
+    border-radius: 2px;
+}
+
+/* Dolan kısım (XP Bar Rengi) */
+.xp-bar .unity-progress-bar__progress {
+    /* Tatlı bir RPG XP mavisi (Eğer sarı olsun istersen #F59E0B yapabilirsin) */
+    background-color: #2196F3;
+    margin: 0px; /* Dış çerçeveye tam otursun */
+    border-radius: 0px;
+}
+
+/* İçindeki Yazı (0 / 3000 yazan kısım) */
+.xp-bar .unity-progress-bar__title {
+    color: #F0F0F0; /* Artık zemin koyu olduğu için yazıyı Kirli Beyaz yapıyoruz */
+    font-size: 13px;
+    -unity-font-style: bold;
+    /* Metin dolan (açık renkli) kısmın altında ezilmesin diye siyah/koyu gölge */
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.8);
+}

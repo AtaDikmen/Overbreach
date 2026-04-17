@@ -216,14 +216,18 @@ namespace UI.Pages
         public override void Show()
         {
             base.Show();
-            UpdateSliderValues();
+            UpdateSliderValuesAsync().Forget();
         }
 
-        private void UpdateSliderValues()
+        private async UniTaskVoid UpdateSliderValuesAsync()
         {
-            if(_userDataManager == null || !_userDataManager.IsDataLoaded) return;
+            if(_userDataManager == null) return;
+
+            if (!_userDataManager.IsDataLoaded)
+                await _userDataManager.InitializeAsync();
 
             var settings = _userDataManager.SettingsData;
+            if (settings == null) return;
 
             if(_sldMaster != null) _sldMaster.value       = settings.MasterVol;
             if(_sldSFX != null) _sldSFX.value             = settings.SFXVol;

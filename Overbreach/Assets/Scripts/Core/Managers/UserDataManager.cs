@@ -38,6 +38,13 @@ namespace Core.Managers
 
         public async UniTask InitializeAsync()
         {
+            if (IsDataLoaded) 
+            {
+                OnDataLoaded?.Invoke(ProgressData);
+                OnCoinsChanged?.Invoke(CurrentCoins);
+                return; 
+            }
+            
             IsDataLoaded = false;
 
             var (dataResult, currencyResult) = await UniTask.WhenAll(
@@ -47,7 +54,6 @@ namespace Core.Managers
 
             if(dataResult.isSuccess)
             {
-                // Verileri RAM'e al
                 ProgressData  = dataResult.progress;
                 InventoryData = dataResult.inventory;
                 LoadoutData   = dataResult.loadout;
@@ -86,6 +92,33 @@ namespace Core.Managers
             }
 
             _userDataService.SaveSpecificDataAsync(PlayFabUserDataService.KeyProgress, ProgressData).Forget();
+        }
+        
+        public async UniTaskVoid GrantMatchRewardAsync(bool isVictory)
+        {
+            if (!IsDataLoaded) return;
+
+            // 1. CloudScript'i tetikle ve sonucu bekle
+            var result = await _userDataService.ProcessMatchRewardViaCloudAsync(isVictory);
+
+            // 2. Eğer sunucu işlemi başarıyla yaptıysa, RAM'deki bakiyeyi 'Sunucunun Gerçek Bakiyesiyle' eşitle
+            if (result.isSuccess)
+            {
+                CurrentCoins = result.newBalance;
+                OnCoinsChanged?.Invoke(CurrentCoins); // UI anında güncellenir
+            }
+        }
+
+        public bool TrySpendCurrency(int amount)
+        {
+            if(!IsDataLoaded || amount <= 0) return false;
+            if(CurrentCoins < amount) return false; // Bakiye yetersiz
+
+            CurrentCoins -= amount;
+            OnCoinsChanged?.Invoke(CurrentCoins);
+
+            _userDataService.SubtractVirtualCurrencyAsync(amount).Forget();
+            return true;
         }
 
         // Inventory sorgusu

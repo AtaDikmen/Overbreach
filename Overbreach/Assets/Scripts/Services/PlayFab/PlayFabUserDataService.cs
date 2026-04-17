@@ -101,5 +101,79 @@ namespace Services.PlayFab
                 error => { tcs.TrySetResult((false, 0)); });
             return await tcs.Task;
         }
+
+        public async UniTask<bool> SubtractVirtualCurrencyAsync(int amount)
+        {
+            var tcs = new UniTaskCompletionSource<bool>();
+            var request = new SubtractUserVirtualCurrencyRequest
+                          {
+                              VirtualCurrency = CurrencyCode,
+                              Amount          = amount
+                          };
+
+            PlayFabClientAPI.SubtractUserVirtualCurrency(request,
+                result => tcs.TrySetResult(true),
+                error => 
+                {
+                    Debug.LogError($"[PlayFab] Para harcanamadı: {error.ErrorMessage}");
+                    tcs.TrySetResult(false);
+                });
+
+            return await tcs.Task;
+        }
+        
+        public class RewardResult
+        {
+            public string Status;
+            public int AddedAmount;
+            public int NewBalance;
+            public string ErrorMessage;
+        }
+
+        public async UniTask<(bool isSuccess, int addedAmount, int newBalance)> ProcessMatchRewardViaCloudAsync(bool isVictory)
+        {
+            var tcs = new UniTaskCompletionSource<(bool, int, int)>();
+
+            var request = new ExecuteCloudScriptRequest
+            {
+                FunctionName = "GrantMatchReward",
+                FunctionParameter = new { isVictory = isVictory },
+                GeneratePlayStreamEvent = true
+            };
+
+            PlayFabClientAPI.ExecuteCloudScript(request,
+                result =>
+                {
+                    // Eğer fonksiyon bir hata (Exception) fırlattıysa
+                    if (result.Error != null)
+                    {
+                        Debug.LogError($"[CloudScript] Server Hatası: {result.Error.Message}");
+                        tcs.TrySetResult((false, 0, 0));
+                        return;
+                    }
+
+                    // Dönen veriyi C# Sınıfına (RewardResult) çevir
+                    var jsonResult = PluginManager.GetPlugin<ISerializerPlugin>(PluginContract.PlayFab_Serializer).SerializeObject(result.FunctionResult);
+                    var rewardData = PluginManager.GetPlugin<ISerializerPlugin>(PluginContract.PlayFab_Serializer).DeserializeObject<RewardResult>(jsonResult);
+
+                    if (rewardData.Status == "SUCCESS")
+                    {
+                        Debug.Log($"<color=green>[CloudScript]</color> Maç ödülü verildi: +{rewardData.AddedAmount} NX. Yeni Bakiye: {rewardData.NewBalance}");
+                        tcs.TrySetResult((true, rewardData.AddedAmount, rewardData.NewBalance));
+                    }
+                    else
+                    {
+                        Debug.LogError($"[CloudScript] İşlem Başarısız: {rewardData.ErrorMessage}");
+                        tcs.TrySetResult((false, 0, 0));
+                    }
+                },
+                error =>
+                {
+                    Debug.LogError($"[PlayFab] API İletişim Hatası: {error.ErrorMessage}");
+                    tcs.TrySetResult((false, 0, 0));
+                });
+
+            return await tcs.Task;
+        }
     }
 }
