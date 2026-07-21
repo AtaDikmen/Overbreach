@@ -27,7 +27,7 @@ namespace Core.Managers
         public event Action<string>         OnItemUnlocked;
 
         [Header("Debug Settings")]
-        public string debugItemID = "tower_lightning";
+        public string debugItemID = "twr_tesla";
         public int debugCurrencyAmount = 100;
 
         [Inject]

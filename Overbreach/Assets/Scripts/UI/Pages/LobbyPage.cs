@@ -238,7 +238,7 @@ namespace UI.Pages
                         Sprite spr = GetSpriteByID(itemID);
                         if(spr == null) continue;
 
-                        if(itemID.StartsWith("tower_") && towerCount < 3)
+                        if(itemID.StartsWith("twr_") && towerCount < 3)
                         {
                             rootEntry.Q<VisualElement>($"Img_Tower_{towerCount}").style.backgroundImage = new StyleBackground(spr);
                             towerCount++;

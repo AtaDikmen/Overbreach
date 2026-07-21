@@ -24,7 +24,7 @@ namespace Core.Data
 
         public PlayerInventory()
         {
-            UnlockedItems = new List<string> { "tower_fire", "tower_lightning", "unit_golem", "unit_healerdrone", "unit_caraxes", "class_warrior" };
+            UnlockedItems = new List<string> { "twr_scorch", "twr_tesla", "unit_golem", "unit_healerdrone", "unit_caraxes", "class_warrior" };
         }
     }
 
