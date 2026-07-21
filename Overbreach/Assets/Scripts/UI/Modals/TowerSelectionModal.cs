@@ -132,16 +132,17 @@ namespace UI.Modals
 
             foreach(var itemID in items)
             {
-                if(!itemID.StartsWith("tower_")) continue;
+                if(!itemID.StartsWith("twr_")) continue;
 
                 foreach(TowerType type in System.Enum.GetValues(typeof(TowerType)))
                 {
+                    if(type is TowerType.None) continue;
+
                     var data = _towerDB.GetTowerData(type);
-                    if(data != null && data.TowerID == itemID)
-                    {
-                        _dynamicTowers.Add((data, type));
-                        break;
-                    }
+                    if(data == null || data.TowerID != itemID)
+                        continue;
+                    _dynamicTowers.Add((data, type));
+                    break;
                 }
             }
         }

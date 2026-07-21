@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Classes;
 using Cysharp.Threading.Tasks;
+using Enums;
 using Models;
 using Normal.Realtime;
 using Stats;
@@ -14,7 +15,7 @@ namespace Character.Combat
     [RequireComponent(typeof(StatsController))]
     public class CombatBroadcaster : RealtimeComponent<CombatModel>
     {
-        public delegate void DamageReceivedHandler(int attackerID, int targetID, float damage, bool isCritical);
+        public delegate void DamageReceivedHandler(int attackerID, int targetID, float damage, bool isCritical, DamageType damageType);
 
         public static event DamageReceivedHandler OnGlobalDamageEvent;
         public event        Action<CombatHitData> OnLocalHitCaused;
@@ -60,6 +61,7 @@ namespace Character.Combat
             model.targetEntityID   = hit.TargetEntityID;
             model.damageAmount     = hit.Damage;
             model.isCritical       = hit.IsCritical;
+            model.damageType       = (int)hit.DamageType;
 
             model.attackTrigger++;
         }
@@ -86,7 +88,8 @@ namespace Character.Combat
                 model.attackerEntityID,
                 model.targetEntityID,
                 model.damageAmount,
-                model.isCritical
+                model.isCritical,
+                (DamageType)model.damageType
             );
         }
     }

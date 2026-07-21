@@ -3193,6 +3193,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: EconomyManager
       objectReference: {fileID: 0}
+    - target: {fileID: 3568590555362235681, guid: 21dbe8d185b054b449a611123f331547, type: 3}
+      propertyPath: 'towerPrefabs.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8796266764205013271, guid: 685df0f4e5152ec4f81137f0fcba920a, type: 3}
     - target: {fileID: 3625987212282074187, guid: 21dbe8d185b054b449a611123f331547, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -3232,14 +3236,6 @@ PrefabInstance:
     - target: {fileID: 3625987212282074187, guid: 21dbe8d185b054b449a611123f331547, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6752647877468254790, guid: 21dbe8d185b054b449a611123f331547, type: 3}
-      propertyPath: startingGold
-      value: 5000
-      objectReference: {fileID: 0}
-    - target: {fileID: 6752647877468254790, guid: 21dbe8d185b054b449a611123f331547, type: 3}
-      propertyPath: passiveGoldPerSecond
-      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7628730349329579495, guid: 21dbe8d185b054b449a611123f331547, type: 3}
       propertyPath: _viewUUID

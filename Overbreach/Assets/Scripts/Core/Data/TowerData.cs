@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using Enums;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Core.Data
 {
@@ -13,7 +13,8 @@ namespace Core.Data
 
         [Header("Identity")]
         public string TowerID;
-        public Sprite Icon;
+        public TowerType TowerType;
+        public Sprite    Icon;
 
         [Header("Progression")]
         public List<TowerLevelData> Levels = new List<TowerLevelData>();
@@ -31,7 +32,6 @@ namespace Core.Data
 
         public int MaxLevel => Levels?.Count ?? 1;
 
-        // O seviyeye kadar harcanan TOPLAM altını hesaplar
         public int GetTotalCost(int currentLevel)
         {
             int totalCost = 0;

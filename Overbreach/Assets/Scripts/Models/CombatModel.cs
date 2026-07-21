@@ -17,5 +17,8 @@ namespace Models
 
         [RealtimeProperty(5, false, true)]
         private int _attackTrigger;
+        
+        [RealtimeProperty(6, false, true)]
+        private int _damageType;
     }
 }

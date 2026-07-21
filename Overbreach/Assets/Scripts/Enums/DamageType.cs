@@ -8,6 +8,8 @@ namespace Enums
         SkillTargeted = 3, // Hedefe kitlenen veya tekil yetenek hasarı
         DoT           = 4, // Zamanla alınan hasar (Zehir, Kanama - On-Hit tetiklemez)
         Detonation    = 5, // Biriken pasif yüklerin patlama hasarı
-        TrueDamage    = 6  // İleride lazım olur: Zırhı (Armor) yok sayan net (True) hasar
+        TrueDamage    = 6, // İleride lazım olur: Zırhı (Armor) yok sayan net (True) hasar
+        Ice           = 7, // Buz hasarı (Yavaşlatır)
+        Fire          = 8, // Ateş hasarı (Yakma efekti)
     }
 }

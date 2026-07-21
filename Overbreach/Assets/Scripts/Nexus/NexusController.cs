@@ -259,7 +259,7 @@ namespace Nexus
                 projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
         }
 
-        private void HandleGlobalDamage(int attackerID, int targetID, float damage, bool isCritical)
+        private void HandleGlobalDamage(int attackerID, int targetID, float damage, bool isCritical, DamageType damageType)
         {
             if(!_realtimeView.isOwnedLocallySelf || _health.IsDead) return;
 

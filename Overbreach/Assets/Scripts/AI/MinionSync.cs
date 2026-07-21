@@ -30,7 +30,7 @@ namespace AI
                 if(model != null) model.targetEntityID = value;
             }
         }
-        
+
         private void Awake()
         {
             _teamVisuals = GetComponent<TeamVisuals>();

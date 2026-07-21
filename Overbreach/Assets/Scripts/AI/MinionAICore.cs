@@ -90,11 +90,10 @@ namespace AI
 
         private void Start()
         {
-            // Eğer bu minyon benim değilse (Remote Client isem), NavMeshAgent'ı tamamen kapat!
-            if(!RealtimeView.isOwnedLocallySelf)
-            {
-                if(Agent != null) Agent.enabled = false;
-            }
+            // Eğer bu minyon benim değilse (Remote Client isem), NavMeshAgent'ı tamamen kapat
+            if(RealtimeView.isOwnedLocallySelf)
+                return;
+            if(Agent != null) Agent.enabled = false;
         }
 
         private void OnEnable()
@@ -197,27 +196,25 @@ namespace AI
 #if UNITY_EDITOR
         private void OnDrawGizmos()
         {
-            if(_currentState != null)
-            {
-                // Mevcut State'in ismini alıyoruz (Örn: "MinionMoveState" veya "MinionHealerState")
-                string stateName = _currentState.GetType().Name.Replace("Minion", "").Replace("State", "");
+            if(_currentState == null)
+                return;
+            string stateName = _currentState.GetType().Name.Replace("Minion", "").Replace("State", "");
 
-                var style = new GUIStyle
+            var style = new GUIStyle
+                        {
+                            normal =
                             {
-                                normal =
-                                {
-                                    textColor = MinionCombat != null && MinionCombat.MinionType == MinionType.Healer ? Color.green : Color.white
-                                },
-                                alignment = TextAnchor.MiddleCenter,
-                                fontSize  = 14,
-                                fontStyle = FontStyle.Bold
-                            };
+                                textColor = MinionCombat != null && MinionCombat.MinionType == MinionType.Healer ? Color.green : Color.white
+                            },
+                            alignment = TextAnchor.MiddleCenter,
+                            fontSize  = 14,
+                            fontStyle = FontStyle.Bold
+                        };
 
-                // Karakterin kökünden Y ekseninde yukarıya doğru (örneğin 3 birim) kaldırarak yazdırıyoruz
-                var labelPosition = transform.position + Vector3.up * 3.0f;
+            // Karakterin kökünden Y ekseninde yukarıya doğru (örneğin 3 birim) kaldırarak yazdırıyoruz
+            var labelPosition = transform.position + Vector3.up * 3.0f;
 
-                Handles.Label(labelPosition, $"[{stateName}]", style);
-            }
+            Handles.Label(labelPosition, $"[{stateName}]", style);
         }
 #endif
 

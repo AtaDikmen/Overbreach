@@ -97,10 +97,8 @@ namespace TowerSystem
             var modal = _uiManager.GetModal<TowerSelectionModal>(UIModalType.TowerSelection);
             if(modal != null)
             {
-                // Seçimi bekle
                 var selectedType = await modal.ShowAndAwaitSelectionAsync(instigator.PlayerTeam);
 
-                // Eğer oyuncu Cancel yapmadıysa inşa emrini gönder
                 if(selectedType.HasValue)
                 {
                     var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();

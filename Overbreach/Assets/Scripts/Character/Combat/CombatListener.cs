@@ -1,3 +1,4 @@
+using Enums;
 using Normal.Realtime;
 using UnityEngine;
 
@@ -26,7 +27,7 @@ namespace Character.Combat
             CombatBroadcaster.OnGlobalDamageEvent -= HandleDamageEvent;
         }
 
-        private void HandleDamageEvent(int attackerID, int targetID, float damage, bool isCritical)
+        private void HandleDamageEvent(int attackerID, int targetID, float damage, bool isCritical, DamageType damageType)
         {
             if(!_realtimeView.isOwnedLocallySelf) return;
 

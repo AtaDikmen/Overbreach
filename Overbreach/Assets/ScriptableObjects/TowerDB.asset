@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TowerDB
   m_EditorClassIdentifier: 
   towers:
-  - {fileID: 11400000, guid: 1c2312c2c72fa9a4a9e4b7eafc3ea1a6, type: 2}
-  - {fileID: 11400000, guid: fa682c65cd7e2e54c9187050d288b0f3, type: 2}
+  - {fileID: 11400000, guid: a0fc63589ddd1ef4bb6610a6c7f5cc21, type: 2}
+  - {fileID: 11400000, guid: 73b1309a7a2cba747859030c31144d65, type: 2}
   - {fileID: 11400000, guid: 73885b722c25f6f489e18812127b9c77, type: 2}
   DestroyCost: 100

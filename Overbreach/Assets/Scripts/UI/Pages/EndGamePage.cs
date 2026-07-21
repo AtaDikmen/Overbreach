@@ -85,33 +85,21 @@ namespace UI.Pages
 
             bool isVictory = (winningTeam == playerTeam);
 
-            // Başlık ve Arkaplan Ayarları
-            if(isVictory)
-            {
-                _lblResultTitle.style.color = new StyleColor(new Color(0.2f, 0.8f, 0.2f)); // Yeşilimsi
-            }
-            else
-            {
-                _lblResultTitle.style.color = new StyleColor(new Color(0.8f, 0.2f, 0.2f)); // Kırmızımsı
-            }
+            _lblResultTitle.style.color = isVictory ? new StyleColor(new Color(0.2f, 0.8f, 0.2f)) : new StyleColor(new Color(0.8f, 0.2f, 0.2f));
 
-            // Statik Verilerin Atanması
             _lblPlayerName.text = playerName;
             if(classSprite != null)
                 _imgClassIcon.style.backgroundImage = new StyleBackground(classSprite);
 
-            // Animasyon öncesi başlangıç değerleri
             _lblEarnedNX.text            = "+0 NX";
             _lblEarnedXP.text            = "+0 XP";
             _imgProgressFill.style.width = new Length(oldXpPercentage, LengthUnit.Percent);
 
-            // Butonu gizle (Opacity 0)
             _btnReturnMenu.style.opacity = 0f;
             _btnReturnMenu.style.display = DisplayStyle.None;
 
             Show();
 
-            // Dinamik Lokalizasyonu Çek ve Animasyonları Başlat
             LoadLocalizedDataAndAnimateAsync(isVictory, kills, deaths, assists, inGameLevel, teamGold, earnedNX, earnedXP, oldLevel, newLevel, oldXpPercentage, newXpPercentage).Forget();
         }
 
@@ -127,47 +115,38 @@ namespace UI.Pages
             _lblKDA.text         = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_KDA", TextCase.AsIs, kills, deaths, assists);
             _lblInGameLvl.text   = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_InGameLevel", TextCase.AsIs, inGameLevel);
             _lblTeamGold.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_TeamGold", TextCase.AsIs, teamGold);
-            
-            if (_txtProfileLevel != null) 
+
+            if(_txtProfileLevel != null)
                 _txtProfileLevel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_ProfileLevel", TextCase.AsIs, oldLevel);
 
             await UniTask.Delay(500);
 
-            // NX ve XP Sayacı (0'dan Kazanılana kadar)
             Tween.Custom(0, targetNX, duration: 1.5f, onValueChange: val => _lblEarnedNX.text = $"+{Mathf.RoundToInt(val)} NX");
             Tween.Custom(0, targetXP, duration: 1.5f, onValueChange: val => _lblEarnedXP.text = $"+{Mathf.RoundToInt(val)} XP");
 
-            // --- İLERLEME BARI (SEVİYE ATLEMA / TAŞMA) ANİMASYONU ---
-
             if(oldLevel == newLevel)
             {
-                // NORMAL DURUM: Seviye atlanmadı, barı eski %'den yeni %'ye doldur
                 Tween.Custom(oldXpPercentage, newXpPercentage, duration: 2.0f, ease: Ease.OutQuad, onValueChange: val => { _imgProgressFill.style.width = new Length(val, LengthUnit.Percent); });
             }
             else
             {
-                // LEVEL UP DURUMU: Bar önce %100'e dolacak, sıfırlanacak, sonra kalan dolacak.
                 int levelsGained = newLevel - oldLevel;
 
                 for(int i = 0; i < levelsGained; i++)
                 {
                     float startPercentage = (i == 0) ? oldXpPercentage : 0f;
 
-                    // Barı %100'e kadar doldur ve BEKLE (ToUniTask sayesinde animasyon bitmeden alt satıra geçmez)
                     await Tween.Custom(startPercentage, 100f, duration: 1.0f, ease: Ease.InQuad, onValueChange: val => { _imgProgressFill.style.width = new Length(val, LengthUnit.Percent); }).ToUniTask();
 
-                    // --- LEVEL ATLANDI! ---
-                    if (_txtProfileLevel != null)
+                    if(_txtProfileLevel != null)
                     {
                         int currentDisplayLevel = oldLevel + i + 1;
                         _txtProfileLevel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_ProfileLevel", TextCase.AsIs, currentDisplayLevel);
                     }
 
-                    // Barı sıfırla
                     _imgProgressFill.style.width = new Length(0, LengthUnit.Percent);
                 }
 
-                // Kalan (artan) XP'yi yeni seviyede doldur
                 if(newXpPercentage > 0)
                 {
                     Tween.Custom(0f, newXpPercentage, duration: 1.0f, ease: Ease.OutQuad, onValueChange: val => { _imgProgressFill.style.width = new Length(val, LengthUnit.Percent); });

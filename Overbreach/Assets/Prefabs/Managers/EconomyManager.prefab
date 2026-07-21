@@ -68,8 +68,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1624664288354b1aaf507cffa8b817be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  startingGold: 500
-  passiveGoldPerSecond: 2
+  startingGold: 5000
+  passiveGoldPerSecond: 5
 --- !u!114 &3568590555362235681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -83,6 +83,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   towerPrefabs:
-  - {fileID: 1363164275665554478, guid: 4c64908f233449c41acc06ce344e583d, type: 3}
-  - {fileID: 5585737331874121031, guid: 80bb869511ad3314896c1575ce5befc3, type: 3}
+  - {fileID: 732452613434626179, guid: e1183265d59b96941a29b40305845cc0, type: 3}
+  - {fileID: 983428819898629443, guid: 87005321f3b5d4c4ba53542f9312787a, type: 3}
   - {fileID: 878335293630450731, guid: 4dc2868407eab4547a6f9048d393359e, type: 3}

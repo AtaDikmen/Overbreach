@@ -12,10 +12,7 @@ namespace AI
 
         private void Start()
         {
-            // Modeli direkt yukarı kaldır
             transform.localPosition = new Vector3(transform.localPosition.x, flightHeight, transform.localPosition.z);
-
-            // Sonsuz bir şekilde yukarı-aşağı süzül (GC üretmeyen PrimeTween yoyo animasyonu)
             Tween.LocalPositionY(transform, endValue: flightHeight + hoverDistance, duration: hoverDuration, ease: Ease.InOutSine, cycles: -1, cycleMode: CycleMode.Yoyo);
         }
 

@@ -18,7 +18,7 @@ namespace Character
         public UnityEvent               OnDeath;
         public UnityEvent               OnRevive;
         public UnityEvent<float, float> OnHealthChanged;
-        public UnityEvent OnDamageTaken;
+        public UnityEvent               OnDamageTaken;
 
         public float CurrentHealth => model?.currentHealth ?? 0f;
         public float MaxHealth     => model?.maxHealth ?? 0f;
