@@ -1,2 +1,173 @@
-# Overbreach
-Tower Defense Game
+<p align="center">
+  <img src="https://img.shields.io/badge/Unity-6-black?style=for-the-badge&logo=unity&logoColor=white" />
+  <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" />
+  <img src="https://img.shields.io/badge/Normcore-Multiplayer-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/VContainer-DI-purple?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/UniTask-Async-orange?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/PlayFab-Backend-red?style=for-the-badge" />
+</p>
+
+# 🛡️ OVERBREACH
+
+<p align="center">
+  <b>A 3rd Person Action Tower Defense & PvP MOBA Prototype built in Unity.</b>
+</p>
+
+---
+
+## 📌 Contents
+
+* [Overview](#overview)
+* [Key Features](#key-features)
+* [Playable Classes](#playable-classes)
+* [Core Gameplay & Mechanics](#core-gameplay--mechanics)
+* [Technical Architecture](#technical-architecture--tech-stack)
+* [WarLord & Units](#the-warlord--special-units)
+* [Controls](#controls)
+* [Screenshots](#screenshots)
+* [Roadmap](#roadmap)
+* [Known Issues](#known-issues--limitations)
+* [Contact](#contact--links)
+
+---
+
+## <a id="gameplay-preview"></a>🎬 Gameplay Preview
+This is an early test/prototype build developed solo over the course of 1 month. Mechanics, balance, and visuals are work-in-progress and will evolve over time.
+
+📺 [Watch Gameplay](https://www.youtube.com/watch?v=Hcp-fk1c-dw)
+
+---
+
+## <a id="overview"></a>🎮 Overview
+
+**OVERBREACH** is a hybrid of 3rd Person Action Tower Defense and PvP MOBA. Two teams (Red and Blue) fight in a lane battle to push through enemy defenses and destroy their main base (Nexus).
+
+---
+
+## <a id="key-features"></a>✨ Key Features
+
+* ⚔️ Hybrid Gameplay (Action + Tower Defense + MOBA)
+* 🌐 Real-time Multiplayer (Normcore)
+* 🏗️ Build / Upgrade / Destroy Tower System
+* 🧠 Lane-based flow with continuously spawning minion waves
+* 🎯 Ability-based Combat System
+
+---
+
+## <a id="playable-classes"></a>🛡️ Playable Classes
+
+Pick one of three main classes at the start of the match:
+
+**Warrior**
+
+* High durability, front-line fighter
+* Slash attack & cone spike ultimate
+* Mobility: Dash
+
+**Archer**
+
+* Long-range attacker
+* Bouncing arrow & piercing ultimate
+* Mobility: Dash
+
+**Mage**
+
+* Stack-based damage system
+* Burst detonation mechanic
+* Meteor AoE ultimate
+* Mobility: Dash
+
+---
+
+## <a id="core-gameplay--mechanics"></a>🕹️ Core Gameplay & Mechanics
+
+* **Lane Battles:** Minion waves spawn every 30 seconds
+* **Tower Defense:** Build, upgrade or demolish towers on sockets
+* **Permanent Loss:** Destroyed towers disable sockets permanently
+* **Team Economy:** Shared gold system
+* **Resource Points:** Capture zones for passive income
+
+---
+
+## <a id="the-warlord--special-units"></a>🐉 The WarLord & Special Units
+
+Each team has a WarLord in base:
+
+* **Golem:** Tank unit, targets towers
+* **Healer Drone:** Supports allies with healing
+* **Caraxes:** Dragon with AoE fire damage
+
+---
+
+## <a id="technical-architecture--tech-stack"></a>⚙️ Technical Architecture & Tech Stack
+
+* **Engine:** Unity 6
+* **Networking:** Normcore (Realtime sync)
+* **Dependency Injection:** VContainer
+* **Async:** UniTask (GC-free async flow)
+* **Backend:** PlayFab
+* **Localization:** Unity Localization (EN/TR)
+
+---
+
+## <a id="controls"></a>⌨️ Controls
+
+* **Left Click:** Basic Attack
+* **Right Click:** Secondary Skill
+* **R:** Ultimate
+* **Shift:** Dash
+* **E:** Interact
+
+---
+
+## <a id="roadmap"></a>🗺️ Roadmap
+
+* [x] Core Combat System
+* [x] Multiplayer Sync
+* [x] Tower System
+* [x] Basic UI
+* [x] Basic Minion AI and AI Combat
+* [x] Player Data and Version Control
+* [ ] Perk / Level System
+* [ ] Matchmaking
+* [ ] Advanced UI/UX Polish
+* [ ] Sound & VFX Improvements
+
+---
+
+## <a id="known-issues--limitations"></a>⚠️ Known Issues / Limitations
+
+* Multiplayer edge-case sync issues may occur
+* No matchmaking system yet
+* Game balance is not finalized
+* AI may stuck in place
+
+---
+
+## <a id="screenshots"></a>📸 Screenshots
+
+<p align="center">
+  <img width="1575" height="885" alt="image" src="https://github.com/user-attachments/assets/87143cb3-4d6e-48bb-b225-8649399e1c65" />
+  
+  <img width="1580" height="883" alt="image" src="https://github.com/user-attachments/assets/1e20d13d-eb37-4019-a0ab-cad04870bb31" />
+
+  <img width="1579" height="883" alt="image" src="https://github.com/user-attachments/assets/bec970b7-3dcf-4968-84c4-c7be525b7c08" />
+
+  <img width="1581" height="880" alt="image" src="https://github.com/user-attachments/assets/4ccf0432-a1d1-4248-a3c5-8c5aa13488c6" />
+
+  <img width="1575" height="883" alt="image" src="https://github.com/user-attachments/assets/6351fbb3-de58-4ce5-9cdd-e6c4a97ec7fb" />
+
+  <img width="1577" height="885" alt="image" src="https://github.com/user-attachments/assets/1a5f89c6-9e00-4b72-bf7d-732200e733c3" />
+
+  <img width="1577" height="881" alt="image" src="https://github.com/user-attachments/assets/c34a5fb5-4d4d-4dc3-8fe9-9dcc98edb659" />
+
+
+</p>
+
+---
+
+## <a id="contact--links"></a>📬 Contact & Links
+
+* [LinkedIn](https://www.linkedin.com/in/ata-dikmen/)
+* [Itch.io](https://atadk.itch.io/)
+* [Youtube](https://www.youtube.com/@atadikmengameportfolio)
