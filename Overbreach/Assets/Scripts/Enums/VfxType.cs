@@ -14,6 +14,7 @@ namespace Enums
         Hit_Fireball = 200,
         Hit_Arrow    = 201,
         Hit_Meteor   = 202,
+        Hit_Cryo     = 203,
 
         // Status: 300 - 399
         Status_Lightning     = 300,
@@ -21,6 +22,7 @@ namespace Enums
         Status_Slow          = 302,
         Status_Healing       = 303,
         Status_MageSecondary = 304,
+        Status_Cold          = 305,
 
         // Destroy: 400 - 499
         Destroy_Tower = 400,

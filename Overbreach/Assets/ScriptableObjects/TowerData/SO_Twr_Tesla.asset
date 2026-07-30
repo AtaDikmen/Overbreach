@@ -16,7 +16,7 @@ MonoBehaviour:
   DescriptionKey: Twr_TeslaDesc
   TowerID: twr_tesla
   TowerType: 2
-  Icon: {fileID: 21300000, guid: ba74f66d6b8fc9f4bb86a766d2ca12f6, type: 3}
+  Icon: {fileID: 21300000, guid: e9d0f8839527f38458638e07bec10a4f, type: 3}
   Levels:
   - Cost: 450
     Prefab: {fileID: 0}

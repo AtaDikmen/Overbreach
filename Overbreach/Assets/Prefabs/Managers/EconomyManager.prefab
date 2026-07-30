@@ -84,5 +84,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   towerPrefabs:
   - {fileID: 732452613434626179, guid: e1183265d59b96941a29b40305845cc0, type: 3}
+  - {fileID: 8796266764205013271, guid: 685df0f4e5152ec4f81137f0fcba920a, type: 3}
   - {fileID: 983428819898629443, guid: 87005321f3b5d4c4ba53542f9312787a, type: 3}
-  - {fileID: 878335293630450731, guid: 4dc2868407eab4547a6f9048d393359e, type: 3}
