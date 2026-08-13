@@ -14,5 +14,8 @@ namespace Models
 
         [RealtimeProperty(4, true, true)]
         private int _towerTypeID;
+        
+        [RealtimeProperty(5, true, true)]
+        private int _targetEntityID;
     }
 }

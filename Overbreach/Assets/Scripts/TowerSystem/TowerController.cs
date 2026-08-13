@@ -134,10 +134,7 @@ namespace TowerSystem
 
             // Eğer oyuncuya kilitlendiysek hedefin hala geçerli (hayatta ve menzilde) olup olmadığını kontrol et
             if(_isAggroLockedOnPlayer && !IsValidTarget(_currentTarget))
-            {
-                _isAggroLockedOnPlayer = false;
-                _currentTarget         = null;
-            }
+                UpdateTarget(null, false);
 
             _targetScanTimer -= Time.deltaTime;
             if(_targetScanTimer <= 0f)
@@ -205,7 +202,24 @@ namespace TowerSystem
             }
 
             // 3. KURAL: Odakta kilitli bir oyuncu yoksa ÖNCELİK MİNYONUN, yoksa Oyuncunun.
-            _currentTarget = bestMinion != null ? bestMinion : bestPlayer;
+            UpdateTarget(bestMinion != null ? bestMinion : bestPlayer, false);
+        }
+        
+        private void UpdateTarget(Transform newTarget, bool isAggroLocked)
+        {
+            _currentTarget         = newTarget;
+            _isAggroLockedOnPlayer = isAggroLocked;
+
+            int targetEntityId = 0;
+            if (newTarget != null)
+            {
+                var targetHealth = newTarget.GetComponentInParent<HealthController>();
+                if (targetHealth != null)
+                    targetEntityId = targetHealth.EntityID;
+            }
+
+            if (_sync.TargetEntityID != targetEntityId)
+                _sync.TargetEntityID = targetEntityId;
         }
 
         private bool IsEnemy(Transform target)
@@ -286,7 +300,6 @@ namespace TowerSystem
             // Sadece host kule mantığını işletir
             if(!_realtimeView.isOwnedLocallySelf || _health.IsDead) return;
 
-            // Zaten bir rakip oyuncuya kilitliysek yeni gelen hasarları göz ardı et
             if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
 
             var attacker = EntityRegistry.GetTransform(attackerID);
@@ -294,7 +307,6 @@ namespace TowerSystem
 
             if(attacker == null || victim == null) return;
 
-            // Hasar alan bizim takımdan mı? Hasar veren rakip mi?
             bool isVictimAlly    = !IsEnemy(victim) && victim.GetComponentInParent<ITeamable>()?.Team == _myTeam;
             bool isAttackerEnemy = IsEnemy(attacker);
 
@@ -310,17 +322,14 @@ namespace TowerSystem
                     float dist = Vector3.Distance(transform.position, attacker.position);
                     if(dist <= _attackRange)
                     {
-                        // TÜM KURALLAR SAĞLANDI! Kule derhal rakip oyuncuya dönüp ateş etmeye başlar.
-                        _currentTarget         = attacker;
-                        _isAggroLockedOnPlayer = true;
-                        //Kule hedefini değiştirdiğinde anında saldırması için cooldown'ı sıfırlıyoruz
+                        UpdateTarget(attacker, true);
                         _lastAttackTime = 0f;
                     }
                 }
             }
         }
 
-        // Düşman kuleyi öldürdüğünde tetiklenen normal akış
+        // Düşman kuleyi yıktığında tetiklenen normal akış
         private void HandleTowerDeath()
         {
             if(!_realtimeView.isOwnedLocallySelf) return;

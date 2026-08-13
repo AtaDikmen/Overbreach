@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5358411858699250849}
   - component: {fileID: 5158629239060893454}
   - component: {fileID: 4027095540005145399}
+  - component: {fileID: 2068601122428734081}
   m_Layer: 0
   m_Name: TowerGunLower
   m_TagString: Untagged
@@ -26,13 +27,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2782354918841757645}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0.0026701689, y: 2.8899999, z: 0.0000667572}
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.0026550293, y: 2.8899994, z: 0.00005747731}
   m_LocalScale: {x: 140, y: 140, z: 140}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 3556242067685909246}
-  m_Father: {fileID: 7305585643756309832}
+  m_Father: {fileID: 8570979862926895795}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!33 &5158629239060893454
 MeshFilter:
@@ -87,6 +88,60 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2068601122428734081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2782354918841757645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -363599832, guid: ebae63e7edba59945a994528ada1f7a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _realtime: {fileID: 0}
+  _sceneViewUUID: 
+  _viewUUID: 
+  _sceneViewPreventOwnershipTakeover: 0
+  _sceneViewDestroyWhenLastClientLeaves: 1
+  _components:
+  - componentID: 1
+    component: {fileID: 0}
+    isDeprecated: 1
+  _childViews: []
+--- !u!1 &5025755768322903938
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8570979862926895795}
+  m_Layer: 0
+  m_Name: BasePivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8570979862926895795
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5025755768322903938}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5358411858699250849}
+  m_Father: {fileID: 7305585643756309832}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5302369450036961416
 GameObject:
   m_ObjectHideFlags: 0
@@ -198,12 +253,12 @@ Transform:
   m_GameObject: {fileID: 5521668778782805475}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.4, z: 0}
+  m_LocalPosition: {x: 0, y: 2.7, z: 0}
   m_LocalScale: {x: 1, y: 1.0619, z: 1.0619}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8640627835665386756}
-  - {fileID: 5358411858699250849}
+  - {fileID: 8570979862926895795}
   m_Father: {fileID: 4325052288262076597}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6698847169101050349
@@ -258,6 +313,8 @@ GameObject:
   - component: {fileID: 5657898442337913219}
   - component: {fileID: 5766739171327686832}
   - component: {fileID: 7068747982654289031}
+  - component: {fileID: 2056216152181851454}
+  - component: {fileID: 2008550479899289412}
   m_Layer: 8
   m_Name: Twr_Hawk
   m_TagString: Untagged
@@ -336,7 +393,10 @@ MonoBehaviour:
   - componentID: 5
     component: {fileID: 5766739171327686832}
     isDeprecated: 0
-  _childViews: []
+  _childViews:
+  - componentID: 1
+    component: {fileID: 2068601122428734081}
+    isDeprecated: 0
 --- !u!114 &546845956040116302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -352,7 +412,7 @@ MonoBehaviour:
   _interpolate: 1
   _syncPosition: 1
   _syncRotation: 1
-  _syncScale: 1
+  _syncScale: 0
   _syncVelocity: 1
   _maintainOwnershipWhileSleeping: 0
   _autoRequestOwnership: 1
@@ -440,7 +500,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec2d123a40e04802b54c124059ab271e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  towerData: {fileID: 0}
+  towerData: {fileID: 11400000, guid: 45af1e1259d15a44a957c0675f47afc8, type: 2}
   firePoint: {fileID: 6560892532945182918}
   enemyLayer:
     serializedVersion: 2
@@ -473,6 +533,35 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: 0, y: 1, z: 0}
   m_TimeToStationary: 0.5
+--- !u!114 &2056216152181851454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7605210154360097313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 359b266e63054200afd03a7f33cbd60c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &2008550479899289412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7605210154360097313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1f3f9a1b6f84db8a3dfb6aa71e67f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  horizontalBase: {fileID: 8570979862926895795}
+  verticalGun: {fileID: 3556242067685909246}
+  rotationSpeed: 12
+  pitchLimitMin: -60
+  pitchLimitMax: 90
 --- !u!1 &9159038019429027802
 GameObject:
   m_ObjectHideFlags: 0
@@ -655,6 +744,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 4325052288262076597}
     m_Modifications:
     - target: {fileID: 855896456680753504, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
+      propertyPath: offset.y
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 855896456680753504, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
       propertyPath: healthController
       value: 
       objectReference: {fileID: 8373275993556000727}
@@ -744,7 +837,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5386692912341790376, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.9302521
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5386692912341790376, guid: a50013a4b7a8e1f43b470761736e6aeb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

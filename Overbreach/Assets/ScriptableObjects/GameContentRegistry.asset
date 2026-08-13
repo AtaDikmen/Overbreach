@@ -20,6 +20,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a0fc63589ddd1ef4bb6610a6c7f5cc21, type: 2}
   - {fileID: 11400000, guid: 73b1309a7a2cba747859030c31144d65, type: 2}
   - {fileID: 11400000, guid: c740d35abe2de2d4f86a1c75e5ad9273, type: 2}
+  - {fileID: 11400000, guid: 45af1e1259d15a44a957c0675f47afc8, type: 2}
   AllUnits:
   - {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
   - {fileID: 11400000, guid: 5236c0ce8180e2742a091bb281574e59, type: 2}

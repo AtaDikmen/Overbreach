@@ -37,6 +37,12 @@ namespace TowerSystem
             get { return (TowerType)model.towerTypeID; }
             set { model.towerTypeID = (int)value; }
         }
+        
+        public int TargetEntityID
+        {
+            get { return model.targetEntityID; }
+            set { model.targetEntityID = value; }
+        }
 
         protected override void OnRealtimeModelReplaced(TowerModel previousModel, TowerModel currentModel)
         {
