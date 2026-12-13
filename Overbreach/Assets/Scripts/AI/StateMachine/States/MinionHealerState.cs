@@ -21,6 +21,7 @@ namespace AI.StateMachine.States
         public override void EnterState()
         {
             _ctx.MinionSync.SetState(MinionStateEnum.Walking);
+            ScheduleFirstScan();
 
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
             {
@@ -82,6 +83,7 @@ namespace AI.StateMachine.States
             }
 
             if(isCurrentTargetGolem && _ctx.CurrentTarget != null) return;
+            if(!IsScanDue()) return;
 
             // 2. YENİ HEDEF ARAMA
             int hitCount = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);

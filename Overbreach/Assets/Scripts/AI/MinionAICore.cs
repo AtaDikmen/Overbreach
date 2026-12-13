@@ -59,7 +59,7 @@ namespace AI
         public float HealAmount   { get; private set; }
         public float HealCooldown { get; private set; }
         public float HealRadius   { get; private set; }
-        
+
         public int RewardGold { get; private set; }
         public int RewardXP   { get; private set; }
 
@@ -128,14 +128,12 @@ namespace AI
             HealAmount       = data.HealAmount;
             HealCooldown     = data.HealCooldown;
             HealRadius       = data.HealRadius;
-            
+
             RewardGold = data.RewardGold;
             RewardXP   = data.RewardXP;
 
             VoiceController.Initialize(data);
-
-            _currentState = data.Type == MinionType.Healer ? _states.Healer() : _states.Move();
-            _currentState?.EnterState();
+            // ResetBrain enters the state once the pooled agent is ready.
         }
 
         private void Update()

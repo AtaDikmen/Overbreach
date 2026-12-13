@@ -97,7 +97,9 @@ namespace AI
         {
             while(!token.IsCancellationRequested && _matchManager.CurrentState == MatchState.InGame)
             {
+                SpawnWaveForBothTeamsAsync(LaneType.Top, token).Forget();
                 SpawnWaveForBothTeamsAsync(LaneType.Mid, token).Forget();
+                SpawnWaveForBothTeamsAsync(LaneType.Bottom, token).Forget();
                 await UniTask.Delay(TimeSpan.FromSeconds(waveInterval), cancellationToken: token);
             }
         }

@@ -38,6 +38,7 @@ namespace AI.StateMachine.States
 
             if(_ctx.CurrentTarget == null)
             {
+                ScheduleFirstScan();
                 RecalculateNextWaypoint();
             }
         }
@@ -128,6 +129,7 @@ namespace AI.StateMachine.States
                 return;
             }
 
+            if(!IsScanDue()) return;
             int       hitCount     = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
             float     closestDist  = Mathf.Infinity;
             Transform bestTarget   = null;
