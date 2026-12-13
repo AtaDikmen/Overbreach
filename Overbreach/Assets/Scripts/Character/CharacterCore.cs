@@ -10,6 +10,7 @@ using Enums;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
+using UI;
 using UnityEngine;
 using VContainer;
 using VFX;
@@ -147,6 +148,10 @@ namespace Character
             //Spawn sırasında bazı durumlarda ownership tam olarak alınamayabiliyor, bu yüzden burada tekrar talep ediyoruz.
             RealtimeView.RequestOwnershipOfSelfAndChildren();
             gameObject.name = $"{data.NameKey} (Local)";
+
+            var overheadBar = GetComponentInChildren<WorldHealthBar>(true);
+            if(overheadBar != null)
+                overheadBar.gameObject.SetActive(false);
 
             if(Camera.main != null) MainCameraTransform = Camera.main.transform;
             if(cameraRoot != null) cameraRoot.SetActive(true);

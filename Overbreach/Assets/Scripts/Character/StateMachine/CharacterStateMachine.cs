@@ -17,6 +17,14 @@ namespace Character.StateMachine
         private const float JumpBufferTime = 0.1f;
         private       float _jumpBufferCounter;
 
+        [Header("Camera")]
+        [SerializeField] private Transform cameraPivot;
+        [Tooltip("Fare hareketinin piksel başına yatay ve dikey dönüşü (derece).")]
+        [SerializeField] private Vector2 lookSensitivity = new Vector2(0.12f, 0.085f);
+        [SerializeField] private Vector2 pitchLimits  = new Vector2(-18f, 38f);
+        [SerializeField] private float   initialPitch = 8f;
+        private                  float   _pitch;
+
         [Header("Physics Settings")]
         [SerializeField] private float _gravity = -15.0f;
         [SerializeField] private float _jumpHeight = 3.0f;
@@ -39,14 +47,14 @@ namespace Character.StateMachine
         public int AnimIDJump             { get; private set; }
         public int AnimIDSpeedMultiplier  { get; private set; }
         public int AnimIDIsMoving         { get; private set; }
-        
-        public Vector2 EffectiveInput 
+
+        public Vector2 EffectiveInput
         {
-            get 
+            get
             {
-                if (_core.CombatSystem != null && _core.CombatSystem.IsCasting)
+                if(_core.CombatSystem != null && _core.CombatSystem.IsCasting)
                     return Vector2.zero;
-        
+
                 return CurrentMovementInput;
             }
         }
@@ -63,6 +71,9 @@ namespace Character.StateMachine
         public void EnableInput()
         {
             DisableInput();
+
+            if(cameraPivot != null)
+                SetPitch(initialPitch);
 
             if(_core.InputService != null)
             {
@@ -97,7 +108,28 @@ namespace Character.StateMachine
             if(_jumpBufferCounter > 0)
                 _jumpBufferCounter -= Time.deltaTime;
 
+            UpdateLook();
             _currentState.UpdateState();
+        }
+
+        private void UpdateLook()
+        {
+            if(cameraPivot == null || _core.InputService == null || _currentState == _states.Dead()
+               || Cursor.lockState != CursorLockMode.Locked || !Application.isFocused || Time.timeScale == 0f)
+                return;
+
+            // Pointer delta is already accumulated per frame. Turn before calculating movement.
+            Vector2 delta = _core.InputService.GetLookDelta();
+            if(delta.x != 0f)
+                transform.Rotate(Vector3.up, delta.x * lookSensitivity.x, Space.World);
+            if(delta.y != 0f)
+                SetPitch(_pitch - delta.y * lookSensitivity.y);
+        }
+
+        private void SetPitch(float pitch)
+        {
+            _pitch                    = Mathf.Clamp(pitch, pitchLimits.x, pitchLimits.y);
+            cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
 
     #region Input Event Handlers

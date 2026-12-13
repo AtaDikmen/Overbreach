@@ -4,15 +4,8 @@ namespace Character.StateMachine.States
 {
     public class AirState : CharacterState
     {
-        private       Transform _camTransform;
-        private       float     _targetRotationY;
-        private       float     _rotationVelocity;
-        private const float     ROTATION_SMOOTH_TIME = 0.05f;
-
         public AirState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
-            if(Camera.main != null)
-                _camTransform = Camera.main.transform;
         }
 
         public override void EnterState()
@@ -24,7 +17,6 @@ namespace Character.StateMachine.States
         {
             CheckSwitchStates();
             ApplyGravity();
-            HandleRotation();
             HandleAirMovement();
             UpdateAnimator();
         }
@@ -51,23 +43,6 @@ namespace Character.StateMachine.States
             newY = Mathf.Clamp(newY, -50f, 50f);
 
             _ctx.CurrentMovement = new Vector3(_ctx.CurrentMovement.x, newY, _ctx.CurrentMovement.z);
-        }
-
-        private void HandleRotation()
-        {
-            if(_camTransform == null) return;
-
-            float cameraYaw = _camTransform.eulerAngles.y;
-            _targetRotationY = cameraYaw;
-
-            float smoothRotation = Mathf.SmoothDampAngle(
-                _ctx.transform.eulerAngles.y,
-                _targetRotationY,
-                ref _rotationVelocity,
-                ROTATION_SMOOTH_TIME
-            );
-
-            _ctx.transform.rotation = Quaternion.Euler(0.0f, smoothRotation, 0.0f);
         }
 
         private void HandleAirMovement()

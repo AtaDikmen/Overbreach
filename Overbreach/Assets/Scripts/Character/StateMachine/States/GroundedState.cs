@@ -9,23 +9,16 @@ namespace Character.StateMachine.States
         private float _animSmoothingX;
         private float _animSmoothingZ;
 
-        private       float _targetRotationY;
-        private       float _rotationVelocity;
-        private const float ROTATION_SMOOTH_TIME = 0.05f;
-
         private readonly float _fallTimeout = 0.15f;
         private          float _fallTimeoutDelta;
 
-        private Vector3   _cachedMoveDir;
-        private Transform _camTransform;
+        private Vector3 _cachedMoveDir;
 
-        private float _stepTimer;
+        private       float _stepTimer;
         private const float BASE_STEP_INTERVAL = 0.35f;
 
         public GroundedState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
-            if(Camera.main != null)
-                _camTransform = Camera.main.transform;
         }
 
         public override void EnterState()
@@ -42,7 +35,6 @@ namespace Character.StateMachine.States
             if(_ctx.Controller == null || !_ctx.Controller.enabled) return;
 
             HandleGravity();
-            HandleRotation();
             HandleLocomotion();
             CheckSwitchStates();
         }
@@ -78,23 +70,6 @@ namespace Character.StateMachine.States
             // Sadece Y ekseninde yukarı gitmiyorsa (örneğin ufak bir tepeye çıkmıyorsa) uygula.
             if(_ctx.CurrentMovement.y <= 0.0f)
                 SetVerticalVelocity(-10f);
-        }
-
-        private void HandleRotation()
-        {
-            if(_camTransform == null) return;
-
-            float cameraYaw = _camTransform.eulerAngles.y;
-            _targetRotationY = cameraYaw;
-
-            float smoothRotation = Mathf.SmoothDampAngle(
-                _ctx.transform.eulerAngles.y,
-                _targetRotationY,
-                ref _rotationVelocity,
-                ROTATION_SMOOTH_TIME
-            );
-
-            _ctx.transform.rotation = Quaternion.Euler(0.0f, smoothRotation, 0.0f);
         }
 
         private void HandleLocomotion()
