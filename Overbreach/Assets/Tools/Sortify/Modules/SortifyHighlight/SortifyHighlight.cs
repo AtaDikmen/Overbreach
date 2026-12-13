@@ -18,12 +18,12 @@ namespace Sortify
 
         public static void Initialzie()
         {
-            EditorApplication.hierarchyWindowItemOnGUI += OnHierarchyGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI += OnHierarchyGUI;
             SceneView.duringSceneGui += OnSceneGUI;
             RepaintAllSceneViews();
         }
 
-        private static void OnHierarchyGUI(int instanceID, Rect selectionRect)
+        private static void OnHierarchyGUI(EntityId entityId, Rect selectionRect)
         {
             Event currentEvent = Event.current;
             if (_lastHierarchyMouseOverFrame != Time.frameCount)
@@ -34,7 +34,7 @@ namespace Sortify
 
             if (selectionRect.Contains(currentEvent.mousePosition))
             {
-                GameObject obj = EditorUtility.InstanceIDToObject(instanceID) as GameObject;
+                GameObject obj = EditorUtility.EntityIdToObject(entityId) as GameObject;
                 if (obj != null)
                 {
                     if (_hoveredObject != obj)

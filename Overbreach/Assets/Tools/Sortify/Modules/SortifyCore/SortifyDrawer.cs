@@ -9,7 +9,7 @@ namespace Sortify
         private const float _iconSize = 14f;
         private const float _padding = 4f;
 
-        public static void Draw(int instanceID, Rect selectionRect, GameObject obj)
+        public static void Draw(Rect selectionRect, GameObject obj)
         {
             string objID = SortifyHelper.GetObjectID(obj);
 

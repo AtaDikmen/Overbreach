@@ -11,8 +11,8 @@ namespace Sortify
 
         static SortifyInitializer()
         {
-            EditorApplication.hierarchyWindowItemOnGUI -= OnHierarchyGUI;
-            EditorApplication.hierarchyWindowItemOnGUI += OnHierarchyGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI -= OnHierarchyGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI += OnHierarchyGUI;
 
             EditorApplication.hierarchyChanged += ResetLabelDrawn;
             EditorApplication.update += ResetLabelDrawn;
@@ -20,7 +20,7 @@ namespace Sortify
 
         public static void Refresh() => EditorApplication.RepaintHierarchyWindow();
         private static void ResetLabelDrawn() => _labelDrawn = false;
-        private static void OnHierarchyGUI(int instanceID, Rect selectionRect)
+        private static void OnHierarchyGUI(EntityId entityId, Rect selectionRect)
         {
             if (EditorApplication.isPlaying)
             {
@@ -41,11 +41,11 @@ namespace Sortify
             }
             else
             {
-                GameObject obj = EditorUtility.InstanceIDToObject(instanceID) as GameObject;
+                GameObject obj = EditorUtility.EntityIdToObject(entityId) as GameObject;
                 if (obj == null)
                     return;
 
-                SortifyDrawer.Draw(instanceID, selectionRect, obj);
+                SortifyDrawer.Draw(selectionRect, obj);
             }
         }
     }
