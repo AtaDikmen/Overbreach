@@ -139,6 +139,18 @@ MonoBehaviour:
     m_Key: Vol_VoiceChat
     m_Metadata:
       m_Items: []
+  - m_Id: 6615876294402050
+    m_Key: Loadout_Hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402051
+    m_Key: Loadout_Full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402052
+    m_Key: Loadout_Empty
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

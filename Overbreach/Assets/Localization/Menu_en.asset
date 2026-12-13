@@ -143,6 +143,18 @@ MonoBehaviour:
     m_Localized: Loadout
     m_Metadata:
       m_Items: []
+  - m_Id: 6615876294402050
+    m_Localized: Select a card to equip it or a slot to remove it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402051
+    m_Localized: All slots are full. Select an equipped card to remove it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402052
+    m_Localized: No unlocked cards in this category.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

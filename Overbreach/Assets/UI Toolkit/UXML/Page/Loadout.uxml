@@ -1,33 +1,56 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/Loadout.uss?fileID=7433441132597879392&amp;guid=71523ce3ba833c94e826f86ee3f1118f&amp;type=3#Loadout" />
-    <ui:VisualElement name="Root" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/bg/bg_2.png?fileID=2800000&amp;guid=7f418f76aa87ddc4da26c1c104edd9f0&amp;type=3#bg_2&quot;); display: none;">
-        <ui:VisualElement name="Header_Selection" style="justify-content: center; flex-direction: row; margin-top: 25px;">
-            <ui:Button text="Back" name="Btn_Back" style="position: absolute; right: 50px; width: 150px; height: 50px; background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=2800000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;); -unity-background-image-tint-color: rgb(255, 3, 0); font-size: 20px; color: rgb(255, 255, 255); -unity-font-style: normal; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); top: 15px;" />
-            <ui:Button name="Btn_PrevDeck" style="background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_prev.png?fileID=2800000&amp;guid=223de60f345e48144a2451931b76dee5&amp;type=3#btn_arrow_prev&quot;); -unity-background-scale-mode: scale-to-fit; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); width: 60px; height: 60px; align-self: center;" />
-            <ui:TextField placeholder-text="LoadoutName" name="Input_DeckName" style="width: 200px; height: 50px; font-size: 20px; align-self: center;" />
-            <ui:Button name="Btn_NextDeck" style="background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png?fileID=2800000&amp;guid=510c5ef2ae8e99f4d96adb2dfb0a77b3&amp;type=3#btn_arrow_next&quot;); -unity-background-scale-mode: scale-to-fit; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); width: 60px; height: 60px; align-self: center;" />
-        </ui:VisualElement>
-        <ui:VisualElement name="Section_ActiveSlots" style="height: 50%; align-self: stretch; justify-content: center;">
-            <ui:Label text="Tower Slots" name="Lbl_TowerSlots" style="align-self: stretch; -unity-text-align: middle-center; font-size: 40px; color: rgb(255, 255, 255);" />
-            <ui:VisualElement name="Con_TowerSlots" style="justify-content: center; margin-top: 25px; margin-right: 25px; margin-bottom: 25px; margin-left: 25px; align-self: stretch; align-items: center; flex-direction: row;">
-                <ui:VisualElement name="Slot_Tower_0" class="item-slot" />
-                <ui:VisualElement name="Slot_Tower_1" class="item-slot" />
-                <ui:VisualElement name="Slot_Tower_2" class="item-slot" style="align-items: center; justify-content: center;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../USS/Page/Loadout.uss" />
+    <ui:VisualElement name="Root" class="loadout" style="display: none;">
+        <ui:VisualElement name="Board" class="board">
+            <ui:VisualElement class="masthead">
+                <ui:Button name="Btn_Back" text="Back" class="back" />
+                <ui:Label name="Title" text="Loadout" class="title" />
+                <ui:VisualElement class="crest" />
             </ui:VisualElement>
-            <ui:Label text="Unit Slots" name="Lbl_UnitSlots" style="align-self: stretch; -unity-text-align: middle-center; font-size: 40px; color: rgb(255, 255, 255);" />
-            <ui:VisualElement name="Con_UnitSlot" style="justify-content: center; margin-top: 25px; margin-right: 25px; margin-bottom: 25px; margin-left: 25px; align-self: stretch; align-items: center; flex-direction: row;">
-                <ui:VisualElement name="Slot_Unit_0" class="item-slot" />
-                <ui:VisualElement name="Slot_Unit_1" class="item-slot" />
-                <ui:VisualElement name="Slot_Unit_2" class="item-slot" />
+            <ui:VisualElement class="panels">
+                <ui:VisualElement name="Section_ActiveSlots" class="pane">
+                    <ui:VisualElement class="deck-picker">
+                        <ui:Button name="Btn_PrevDeck" class="arrow prev" />
+                        <ui:VisualElement class="nameplate">
+                            <ui:TextField name="Input_DeckName" placeholder-text="Loadout" />
+                            <ui:VisualElement class="pen" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Button name="Btn_NextDeck" class="arrow next" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="DeckMarkers" class="markers" />
+                    <ui:VisualElement class="category">
+                        <ui:VisualElement class="symbol tower" />
+                        <ui:Label name="Lbl_TowerSlots" text="Towers" class="category-title" />
+                        <ui:VisualElement class="rule" />
+                        <ui:Label name="TowerCount" text="0 / 3" class="count" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Con_TowerSlots" class="slots">
+                        <ui:Button name="Slot_Tower_0" class="slot" />
+                        <ui:Button name="Slot_Tower_1" class="slot" />
+                        <ui:Button name="Slot_Tower_2" class="slot" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="category">
+                        <ui:VisualElement class="symbol unit" />
+                        <ui:Label name="Lbl_UnitSlots" text="Units" class="category-title" />
+                        <ui:VisualElement class="rule" />
+                        <ui:Label name="UnitCount" text="0 / 3" class="count" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Con_UnitSlots" class="slots">
+                        <ui:Button name="Slot_Unit_0" class="slot" />
+                        <ui:Button name="Slot_Unit_1" class="slot" />
+                        <ui:Button name="Slot_Unit_2" class="slot" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="Section_Inventory" class="pane inventory">
+                    <ui:Label name="Lbl_Inventory" text="Inventory" class="inventory-title" />
+                    <ui:VisualElement class="tabs">
+                        <ui:Button text="Towers" name="Btn_TabTowers" class="tab" />
+                        <ui:Button text="Units" name="Btn_TabUnits" class="tab" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="Con_Inventory" horizontal-scroller-visibility="Hidden" />
+                    <ui:Label name="Hint" class="hint" />
+                </ui:VisualElement>
             </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="Section_Inventory" style="flex-grow: 1;">
-            <ui:Label text="Inventory" name="Lbl_Inventory" style="align-self: stretch; -unity-text-align: middle-center; font-size: 30px; color: rgb(255, 255, 255);" />
-            <ui:VisualElement name="Tabs_Inventory" style="flex-grow: 0; flex-direction: row; height: 15%; align-self: stretch; justify-content: center; align-items: center;">
-                <ui:Button text="Towers" name="Btn_TabTowers" style="border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=2800000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;); background-color: rgba(188, 188, 188, 0); width: 200px; -unity-background-image-tint-color: rgb(0, 255, 187); color: rgb(255, 255, 255); -unity-font-style: normal; font-size: 30px; -unity-text-align: middle-center; margin-right: 50px;" />
-                <ui:Button text="Units" name="Btn_TabUnits" style="border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); width: 200px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=2800000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;); background-color: rgba(188, 188, 188, 0); font-size: 30px; color: rgb(255, 255, 255); -unity-background-image-tint-color: rgb(43, 255, 0); margin-left: 50px;" />
-            </ui:VisualElement>
-            <ui:ScrollView name="Con_Inventory" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/bg_layer_01.png?fileID=2800000&amp;guid=44e75f61f88c8b544a7053614024f79f&amp;type=3#bg_layer_01&quot;);" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
