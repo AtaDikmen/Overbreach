@@ -1,8 +1,11 @@
+using System;
+using System.Collections.Generic;
 using Audio;
+using Core.Data;
+using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
-using Core.Managers;
-using PrimeTween;
+using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
 
@@ -10,39 +13,24 @@ namespace UI.Pages
 {
     public class SettingsPage : UIPage
     {
-        public override UIPageType PageType => UIPageType.Settings;
+        public override UIPageType PageType    => UIPageType.Settings;
+        public          bool       IsOpen      { get; private set; }
+        public          bool       IsRebinding => _keyboard.IsRebinding;
+        public event Action        Closed;
 
-        private AudioPoolManager _audioManager;
-        private UIManager        _uiManager;
-        private UserDataManager  _userDataManager;
-
-        private Label _lblSettings;
-
-        private Button _btnBack;
-        private Button _btnReset;
-
-        private Button _btnTabAudio;
-        private Button _btnTabGraphics;
-        private Button _btnTabControls;
-
-        private VisualElement _imgAudioSelected;
-        private VisualElement _imgGraphicsSelected;
-        private VisualElement _imgControlsSelected;
-
-        private VisualElement _conAudio;
-        private VisualElement _conGraphics;
-        private VisualElement _conControls;
-
-        private VisualElement _currentActiveContainer;
-        private VisualElement _currentActiveIndicator;
-
-        private Slider _sldMaster;
-        private Slider _sldSFX;
-        private Slider _sldUI;
-        private Slider _sldMusic;
-        private Slider _sldAmbience;
-        private Slider _sldVoiceChat;
-        private Slider _sldNarrator;
+        private          UIManager                    _uiManager;
+        private          UserDataManager              _userDataManager;
+        private          AudioPoolManager             _audioManager;
+        private          VisualElement                _root;
+        private          KeyboardSettings             _keyboard;
+        private readonly Dictionary<string, string>   _text       = new();
+        private readonly List<Action<PlayerSettings>> _loadVolume = new();
+        private readonly string[]                     _tabs       = { "Audio", "Video", "Controls" };
+        private          string                       _tab        = "Audio";
+        private          bool                         _audioDirty;
+        private          VideoSettings                _video;
+        private          VideoSettings                _saved;
+        private          List<Vector2Int>             _sizes;
 
         [Inject]
         public void Construct(AudioPoolManager audioManager, UIManager uiManager, UserDataManager userDataManager)
@@ -54,216 +42,214 @@ namespace UI.Pages
 
         private void Awake()
         {
-            var root = uiDocument.rootVisualElement;
+            _root = uiDocument.rootVisualElement.Q("Root");
+            var board = _root.Q("Board");
+            _root.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                var size = evt.newRect.size;
+                if(size.x <= 0 || size.y <= 0) return;
+                float scale = Mathf.Min(size.x / 1280f, size.y / 720f);
+                board.style.scale = new Scale(new Vector3(scale, scale, 1));
+            });
+            foreach(string tab in _tabs)
+                _root.Q<Button>("Tab_" + tab).clicked += () => SelectTab(tab);
+            _root.Q<Button>("Btn_Back").clicked += () => _uiManager.GoBack();
+            _root.Q<Button>("Reset").clicked    += ResetTab;
+            _root.Q<Button>("Apply").clicked += () =>
+            {
+                _video.Save();
+                _saved = _video;
+                RefreshVideo();
+                Hint("Applied");
+            };
 
-            _lblSettings = root.Q<Label>("Txt_Settings");
-
-            _btnBack  = root.Q<Button>("Btn_Back");
-            _btnReset = root.Q<Button>("Btn_SetToDefault");
-
-            _btnTabAudio    = root.Q<Button>("Btn_TabAudio");
-            _btnTabGraphics = root.Q<Button>("Btn_TabGraphics");
-            _btnTabControls = root.Q<Button>("Btn_TabControls");
-
-            _imgAudioSelected    = root.Q<VisualElement>("Tab_Audio")?.Q<VisualElement>("Img_Selected");
-            _imgGraphicsSelected = root.Q<VisualElement>("Tab_Graphics")?.Q<VisualElement>("Img_Selected");
-            _imgControlsSelected = root.Q<VisualElement>("Tab_Controls")?.Q<VisualElement>("Img_Selected");
-
-            _conAudio    = root.Q<VisualElement>("Con_AudioSettings");
-            _conGraphics = root.Q<VisualElement>("Con_GraphicsSettings");
-            _conControls = root.Q<VisualElement>("Con_ControlsSettings");
-
-            _sldMaster    = root.Q<Slider>("Sld_MasterVol");
-            _sldSFX       = root.Q<Slider>("Sld_SFXVol");
-            _sldUI        = root.Q<Slider>("Sld_UIVol");
-            _sldMusic     = root.Q<Slider>("Sld_MusicVol");
-            _sldAmbience  = root.Q<Slider>("Sld_AmbienceVol");
-            _sldVoiceChat = root.Q<Slider>("Sld_VoiceChatVol");
-            _sldNarrator  = root.Q<Slider>("Sld_NarratorVol");
-
-            RegisterCallbacks();
-
-            // --- BAŞLANGIÇ DURUMU (DEFAULT STATE) ---
-            if(_imgAudioSelected != null) _imgAudioSelected.style.display       = DisplayStyle.None;
-            if(_imgGraphicsSelected != null) _imgGraphicsSelected.style.display = DisplayStyle.None;
-            if(_imgControlsSelected != null) _imgControlsSelected.style.display = DisplayStyle.None;
-
-            _currentActiveContainer = _conAudio;
-            _currentActiveIndicator = _imgAudioSelected;
-
-            if(_currentActiveIndicator != null) _currentActiveIndicator.style.display = DisplayStyle.Flex;
-
-            if(_conGraphics != null) _conGraphics.style.display = DisplayStyle.None;
-            if(_conControls != null) _conControls.style.display = DisplayStyle.None;
-
+            BindVolume("MasterVol", s => s.MasterVol, (s,       v) => s.MasterVol    = v);
+            BindVolume("MusicVol", s => s.MusicVol, (s,         v) => s.MusicVol     = v);
+            BindVolume("SFXVol", s => s.SFXVol, (s,             v) => s.SFXVol       = v);
+            BindVolume("UIVol", s => s.UIVol, (s,               v) => s.UIVol        = v);
+            BindVolume("AmbienceVol", s => s.AmbienceVol, (s,   v) => s.AmbienceVol  = v);
+            BindVolume("NarratorVol", s => s.NarratorVol, (s,   v) => s.NarratorVol  = v);
+            BindVolume("VoiceChatVol", s => s.VoiceChatVol, (s, v) => s.VoiceChatVol = v);
+            BindChoice("Mode", _ => _video.Windowed           = !_video.Windowed);
+            BindChoice("Resolution", d => _video.Size         = Cycle(_sizes, _video.Size, d));
+            BindChoice("VSync", _ => _video.VSync             = !_video.VSync);
+            BindChoice("FrameRate", d => _video.FrameRate     = Cycle(new[] { -1, 30, 60, 75, 90, 120, 144, 165, 240 }, _video.FrameRate, d));
+            BindChoice("RenderScale", d => _video.RenderScale = Cycle(new[] { 50, 67, 75, 85, 100, 125, 150 }, _video.RenderScale, d));
+            BindChoice("Shadows", d => _video.ShadowDistance  = Cycle(new[] { 0, 25, 50, 75, 100 }, _video.ShadowDistance, d));
+            BindChoice("Textures", d => _video.TextureLimit   = Cycle(new[] { 2, 1, 0 }, _video.TextureLimit, d));
+            _keyboard = new KeyboardSettings(_root, Hint);
             base.Hide();
-        }
-
-        protected override async UniTask TranslateUIAsync()
-        {
-            _lblSettings.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Settings");
-
-            _btnBack.text  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
-            _btnReset.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Reset");
-
-            _btnTabAudio.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Audio");
-            _btnTabGraphics.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Graphics");
-            _btnTabControls.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Controls");
-
-            _sldMaster.label    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Master");
-            _sldSFX.label       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_SFX");
-            _sldUI.label        = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_UI");
-            _sldMusic.label     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Music");
-            _sldAmbience.label  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Ambience");
-            _sldNarrator.label  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_Narrator");
-            _sldVoiceChat.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Vol_VoiceChat");
-        }
-
-        private void RegisterCallbacks()
-        {
-            if(_btnBack != null) _btnBack.clicked += OnBackClicked;
-
-            if(_btnTabAudio != null) _btnTabAudio.clicked       += () => SwitchTab(_conAudio, _imgAudioSelected);
-            if(_btnTabGraphics != null) _btnTabGraphics.clicked += () => SwitchTab(_conGraphics, _imgGraphicsSelected);
-            if(_btnTabControls != null) _btnTabControls.clicked += () => SwitchTab(_conControls, _imgControlsSelected);
-            if(_btnReset != null) _btnReset.clicked             += SetToReset;
-
-            RegisterSlider(_sldMaster, "MasterVol");
-            RegisterSlider(_sldSFX, "SFXVol");
-            RegisterSlider(_sldUI, "UIVol");
-            RegisterSlider(_sldMusic, "MusicVol");
-            RegisterSlider(_sldAmbience, "AmbienceVol");
-            RegisterSlider(_sldVoiceChat, "VoiceChatVol");
-            RegisterSlider(_sldNarrator, "NarratorVol");
-        }
-
-        private void RegisterSlider(Slider slider, string prefKey)
-        {
-            if(slider == null) return;
-
-            slider.RegisterValueChangedCallback(evt =>
-            {
-                float val = evt.newValue;
-
-                //RAM'deki datayı güncelle (PlayFab'e yazmaz)
-                UpdateLocalSettingsData(prefKey, val);
-                _audioManager?.SetGroupVolume(prefKey, val);
-            });
-        }
-
-        private void UpdateLocalSettingsData(string key, float value)
-        {
-            if(_userDataManager == null || !_userDataManager.IsDataLoaded) return;
-
-            var settings = _userDataManager.SettingsData;
-
-            switch(key)
-            {
-                case "MasterVol":
-                    settings.MasterVol = value;
-                    break;
-                case "SFXVol":
-                    settings.SFXVol = value;
-                    break;
-                case "UIVol":
-                    settings.UIVol = value;
-                    break;
-                case "MusicVol":
-                    settings.MusicVol = value;
-                    break;
-                case "AmbienceVol":
-                    settings.AmbienceVol = value;
-                    break;
-                case "VoiceChatVol":
-                    settings.VoiceChatVol = value;
-                    break;
-                case "NarratorVol":
-                    settings.NarratorVol = value;
-                    break;
-            }
-        }
-
-        private void OnBackClicked()
-        {
-            _userDataManager?.SaveSettings();
-            _uiManager.GoBack();
-        }
-
-        private void SwitchTab(VisualElement targetContainer, VisualElement targetIndicator)
-        {
-            if(targetContainer == null || _currentActiveContainer == targetContainer) return;
-
-            if(_currentActiveIndicator != null)
-                _currentActiveIndicator.style.display = DisplayStyle.None;
-
-            _currentActiveIndicator = targetIndicator;
-
-            if(_currentActiveIndicator != null)
-                _currentActiveIndicator.style.display = DisplayStyle.Flex;
-
-            var previousContainer = _currentActiveContainer;
-            _currentActiveContainer = targetContainer;
-
-            Tween.Custom(1f, 0f, duration: 0.15f, onValueChange: val => { previousContainer.style.opacity = val; }).OnComplete(() =>
-            {
-                previousContainer.style.display = DisplayStyle.None;
-
-                targetContainer.style.display = DisplayStyle.Flex;
-                Tween.Custom(0f, 1f, duration: 0.15f, onValueChange: val => { targetContainer.style.opacity = val; });
-            });
         }
 
         public override void Show()
         {
             base.Show();
-            UpdateSliderValuesAsync().Forget();
+            IsOpen = true;
+            _sizes = VideoSettings.GetSizes();
+            _saved = _video = VideoSettings.Load();
+            SelectTab(_tab);
+            LoadAudio().Forget();
         }
 
-        private async UniTaskVoid UpdateSliderValuesAsync()
+        public override void Hide()
         {
-            if(_userDataManager == null) return;
+            base.Hide();
+            if(!IsOpen) return;
+            IsOpen = false;
+            _keyboard.Cancel();
+            if(_audioDirty) _userDataManager?.SaveSettings();
+            _audioDirty = false;
+            PlayerPrefs.Save();
+            Closed?.Invoke();
+        }
 
-            if (!_userDataManager.IsDataLoaded)
+        private void SelectTab(string selected)
+        {
+            _keyboard.Cancel();
+            _tab = selected;
+            foreach(string tab in _tabs)
+            {
+                bool active = tab == selected;
+                _root.Q<Button>("Tab_" + tab).EnableInClassList("current", active);
+                _root.Q(tab + "Panel").style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            _root.Q("Apply").style.visibility = selected == "Video" ? Visibility.Visible : Visibility.Hidden;
+            _root.Q("Reset").SetEnabled(selected != "Audio" || _root.Q("AudioPanel").enabledSelf);
+            if(selected == "Video") RefreshVideo();
+            else Hint(selected == "Audio" ? "Auto" : "Rebind");
+        }
+
+        private void ResetTab()
+        {
+            if(_tab == "Video")
+            {
+                _video = VideoSettings.Defaults;
+                RefreshVideo();
+            }
+            else if(_tab == "Controls") _keyboard.Reset();
+            else
+            {
+                foreach(var slider in _root.Q("AudioPanel").Query<Slider>().ToList()) slider.value = 0.5f;
+            }
+        }
+
+        private async UniTask LoadAudio()
+        {
+            if(_userDataManager != null && !_userDataManager.IsDataLoaded)
+            {
+                _root.Q("AudioPanel").SetEnabled(false);
+                if(_tab == "Audio") _root.Q("Reset").SetEnabled(false);
                 await _userDataManager.InitializeAsync();
-
-            var settings = _userDataManager.SettingsData;
-            if (settings == null) return;
-
-            if(_sldMaster != null) _sldMaster.value       = settings.MasterVol;
-            if(_sldSFX != null) _sldSFX.value             = settings.SFXVol;
-            if(_sldUI != null) _sldUI.value               = settings.UIVol;
-            if(_sldMusic != null) _sldMusic.value         = settings.MusicVol;
-            if(_sldAmbience != null) _sldAmbience.value   = settings.AmbienceVol;
-            if(_sldVoiceChat != null) _sldVoiceChat.value = settings.VoiceChatVol;
-            if(_sldNarrator != null) _sldNarrator.value   = settings.NarratorVol;
+            }
+            if(!this || !IsOpen) return;
+            _root.Q("AudioPanel").SetEnabled(true);
+            if(_tab == "Audio") _root.Q("Reset").SetEnabled(true);
+            foreach(var load in _loadVolume) load(_userDataManager?.SettingsData);
         }
 
-        private void SetToReset()
+        private void BindVolume(string key, Func<PlayerSettings, float> read, Action<PlayerSettings, float> write)
         {
-            const float defaultVol = 0.5f;
+            var slider  = _root.Q<Slider>("Sld_" + key);
+            var percent = _root.Q<Label>(key.Substring(0, key.Length - 3) + "Percent");
+            var fill    = new VisualElement { pickingMode = PickingMode.Ignore };
+            fill.AddToClassList("fill");
+            slider.Q(className: "unity-base-slider__tracker").Add(fill);
 
-            ApplyDefaultValue(_sldMaster, "MasterVol", defaultVol);
-            ApplyDefaultValue(_sldSFX, "SFXVol", defaultVol);
-            ApplyDefaultValue(_sldUI, "UIVol", defaultVol);
-            ApplyDefaultValue(_sldMusic, "MusicVol", defaultVol);
-            ApplyDefaultValue(_sldAmbience, "AmbienceVol", defaultVol);
-            ApplyDefaultValue(_sldVoiceChat, "VoiceChatVol", defaultVol);
-            ApplyDefaultValue(_sldNarrator, "NarratorVol", defaultVol);
+            void Display(float value)
+            {
+                percent.text     = Mathf.RoundToInt(value * 100) + "%";
+                fill.style.width = Length.Percent(value * 100);
+                _audioManager?.SetGroupVolume(key, value);
+            }
+
+            _loadVolume.Add(settings =>
+            {
+                float value = settings != null ? read(settings) : PlayerPrefs.GetFloat(key, 1f);
+                slider.SetValueWithoutNotify(value);
+                Display(value);
+            });
+            slider.RegisterValueChangedCallback(evt =>
+            {
+                Display(evt.newValue);
+                PlayerPrefs.SetFloat(key, evt.newValue);
+                if(_userDataManager?.SettingsData == null) return;
+                write(_userDataManager.SettingsData, evt.newValue);
+                _audioDirty = true;
+            });
         }
 
-        private void ApplyDefaultValue(Slider slider, string prefKey, float value)
+        private static T Cycle<T>(IList<T> choices, T value, int direction)
         {
-            if(slider == null) return;
-            slider.value = value;
+            return choices[(choices.IndexOf(value) + direction + choices.Count) % choices.Count];
+        }
 
-            UpdateLocalSettingsData(prefKey, value);
-            _audioManager?.SetGroupVolume(prefKey, value);
+        private void BindChoice(string name, Action<int> change)
+        {
+            _root.Q<Button>(name + "Prev").clicked += () =>
+            {
+                change(-1);
+                RefreshVideo();
+            };
+            _root.Q<Button>(name + "Next").clicked += () =>
+            {
+                change(1);
+                RefreshVideo();
+            };
+        }
+
+        private void RefreshVideo()
+        {
+            void Set(string name, string value) => _root.Q<Label>(name + "Value").text = value;
+            Set("Mode", Text(_video.Windowed ? "Windowed" : "Borderless"));
+            Set("Resolution", $"{_video.Size.x} × {_video.Size.y}");
+            Set("VSync", Text(_video.VSync ? "On" : "Off"));
+            Set("FrameRate", _video.VSync ? Text("Synced") : _video.FrameRate < 0 ? Text("Unlimited") : _video.FrameRate + " FPS");
+            Set("RenderScale", _video.RenderScale + "%");
+            Set("Shadows", _video.ShadowDistance == 0 ? Text("Off") : _video.ShadowDistance + " m");
+            Set("Textures", Text(_video.TextureLimit == 0 ? "High" : _video.TextureLimit == 1 ? "Medium" : "Low"));
+            _root.Q("FrameRateRow").SetEnabled(!_video.VSync);
+            _root.Q("ResolutionRow").SetEnabled(_sizes.Count > 1);
+            bool dirty = !_video.Equals(_saved);
+            _root.Q("Apply").SetEnabled(dirty);
+            Hint(dirty ? "Pending" : "Applied");
+        }
+
+        private string Text(string key) => _text.TryGetValue(key, out var text) ? text : key;
+        private void   Hint(string key) => _root.Q<Label>("Hint").text = Text(key);
+
+        protected override async UniTask TranslateUIAsync()
+        {
+            var menu = LocalizationTable.Menu;
+            _root.Q<Label>("Txt_Settings").text = await LocalizationService.GetLocalizedStringAsync(menu, "Settings");
+            _root.Q<Button>("Btn_Back").text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
+            foreach(string key in new[]
+                                  {
+                                      "Audio", "Controls", "Reset", "Vol_Master", "Vol_Music", "Vol_SFX",
+                                      "Vol_UI", "Vol_Ambience", "Vol_Narrator", "Vol_VoiceChat"
+                                  })
+                _root.Q<TextElement>(key).text = await LocalizationService.GetLocalizedStringAsync(menu, key);
+
+            foreach(string key in new[]
+                                  {
+                                      "Video", "Mode", "Resolution", "Windowed", "Borderless", "VSync",
+                                      "FrameRate", "RenderScale", "Shadows", "Textures", "High", "Medium",
+                                      "Low", "On", "Off", "Unlimited", "Apply", "Applied",
+                                      "Pending", "Auto", "Up", "Down", "Left", "Right",
+                                      "Jump", "Interact", "MobilitySkill", "Ultimate", "Rebind", "Waiting",
+                                      "Conflict", "Synced",
+                                  })
+            {
+                _text[key] = await LocalizationService.GetLocalizedStringAsync(menu, "Settings_" + key);
+                var label                    = _root.Q<TextElement>(key);
+                if(label != null) label.text = _text[key];
+            }
+            if(IsOpen && !IsRebinding) SelectTab(_tab);
         }
 
         protected override void OnDestroy()
         {
+            _keyboard?.Dispose();
             base.OnDestroy();
-            if(_btnBack != null) _btnBack.clicked -= OnBackClicked;
         }
     }
 }

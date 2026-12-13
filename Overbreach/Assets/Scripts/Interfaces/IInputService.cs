@@ -19,5 +19,6 @@ namespace Interfaces
 
         void EnableInput();
         void DisableInput();
+        void SetSettingsOpen(bool open);
     }
 }

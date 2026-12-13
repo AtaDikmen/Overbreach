@@ -7,6 +7,7 @@ namespace Inputs
 {
     public class InputManager : IInputService, IDisposable
     {
+        public const     string       BindingsKey = "KeyboardBindings.v1";
         private readonly InputActions _inputActions;
 
         public event Action<Vector2> OnMovement;
@@ -21,6 +22,7 @@ namespace Inputs
         public InputManager()
         {
             _inputActions = new InputActions();
+            LoadBindings(_inputActions);
             RegisterEvents();
             EnableInput();
         }
@@ -55,6 +57,27 @@ namespace Inputs
 
         public void EnableInput()  => _inputActions.Player.Enable();
         public void DisableInput() => _inputActions.Player.Disable();
+
+        public static void LoadBindings(InputActions actions)
+        {
+            if(PlayerPrefs.HasKey(BindingsKey))
+                actions.asset.LoadBindingOverridesFromJson(PlayerPrefs.GetString(BindingsKey));
+            else
+                actions.asset.RemoveAllBindingOverrides();
+        }
+
+        public void SetSettingsOpen(bool open)
+        {
+            if(open)
+            {
+                foreach(var action in _inputActions.Player.Get().actions)
+                    if(action != _inputActions.Player.Escape)
+                        action.Disable();
+                return;
+            }
+            LoadBindings(_inputActions);
+            EnableInput();
+        }
 
         public void Dispose()
         {

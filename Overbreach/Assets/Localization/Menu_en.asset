@@ -155,6 +155,134 @@ MonoBehaviour:
     m_Localized: No unlocked cards in this category.
     m_Metadata:
       m_Items: []
+  - m_Id: 6615876294402200
+    m_Localized: Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402201
+    m_Localized: Display mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402202
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402203
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402204
+    m_Localized: Borderless fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402205
+    m_Localized: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402206
+    m_Localized: Frame rate limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402207
+    m_Localized: Render scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402208
+    m_Localized: Shadow distance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402209
+    m_Localized: Texture quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402210
+    m_Localized: High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402211
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402212
+    m_Localized: Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402213
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402214
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402215
+    m_Localized: Unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402216
+    m_Localized: Apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402217
+    m_Localized: Changes applied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402218
+    m_Localized: Apply to save video changes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402219
+    m_Localized: Changes are saved automatically.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402220
+    m_Localized: Move forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402221
+    m_Localized: Move backward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402222
+    m_Localized: Move left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402223
+    m_Localized: Move right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402224
+    m_Localized: Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402225
+    m_Localized: Interact (hold)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402226
+    m_Localized: Movement skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402227
+    m_Localized: Ultimate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402228
+    m_Localized: Select a key to change it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402229
+    m_Localized: Press a key or Esc to cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402230
+    m_Localized: Key already in use. Choose another.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402231
+    m_Localized: Monitor refresh rate
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

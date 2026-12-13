@@ -1,16 +1,19 @@
-using Interfaces;
+using System;
 using Enums;
+using Interfaces;
+using UI.Pages;
 using UnityEngine;
 using VContainer.Unity;
-using System;
 
 namespace UI.Controllers
 {
     public class GameSceneSettingsController : IStartable, IDisposable
     {
-        private readonly IInputService _inputService;
-        private readonly UIManager     _uiManager;
-        private          bool          _isSettingsOpen = false;
+        private readonly IInputService  _inputService;
+        private readonly UIManager      _uiManager;
+        private          SettingsPage   _settings;
+        private          CursorLockMode _previousLock;
+        private          bool           _previousVisible;
 
         public GameSceneSettingsController(IInputService inputService, UIManager uiManager)
         {
@@ -20,35 +23,39 @@ namespace UI.Controllers
 
         public void Start()
         {
+            _settings = _uiManager.GetPage<SettingsPage>(UIPageType.Settings);
+            if(!_settings) return;
             _inputService.OnEscape += ToggleSettings;
+            _settings.Closed       += OnClosed;
         }
 
         private void ToggleSettings()
         {
-            _isSettingsOpen = !_isSettingsOpen;
+            if(_settings.IsOpen)
+            {
+                if(!_settings.IsRebinding) _uiManager.GoBack();
+                return;
+            }
 
-            if(_isSettingsOpen)
-            {
-                _uiManager.OpenPage(UIPageType.Settings);
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible   = true;
-            }
-            else
-            {
-                _uiManager.GoBack();
-                HandleCursorOnClose();
-            }
+            _previousLock    = Cursor.lockState;
+            _previousVisible = Cursor.visible;
+            _inputService.SetSettingsOpen(true);
+            _uiManager.OpenPage(UIPageType.Settings);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible   = true;
         }
 
-        private void HandleCursorOnClose()
+        private void OnClosed()
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible   = false;
+            _inputService.SetSettingsOpen(false);
+            Cursor.lockState = _previousLock;
+            Cursor.visible   = _previousVisible;
         }
 
         public void Dispose()
         {
             _inputService.OnEscape -= ToggleSettings;
+            if(_settings) _settings.Closed -= OnClosed;
         }
     }
 }

@@ -151,6 +151,134 @@ MonoBehaviour:
     m_Key: Loadout_Empty
     m_Metadata:
       m_Items: []
+  - m_Id: 6615876294402200
+    m_Key: Settings_Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402201
+    m_Key: Settings_Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402202
+    m_Key: Settings_Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402203
+    m_Key: Settings_Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402204
+    m_Key: Settings_Borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402205
+    m_Key: Settings_VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402206
+    m_Key: Settings_FrameRate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402207
+    m_Key: Settings_RenderScale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402208
+    m_Key: Settings_Shadows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402209
+    m_Key: Settings_Textures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402210
+    m_Key: Settings_High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402211
+    m_Key: Settings_Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402212
+    m_Key: Settings_Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402213
+    m_Key: Settings_On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402214
+    m_Key: Settings_Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402215
+    m_Key: Settings_Unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402216
+    m_Key: Settings_Apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402217
+    m_Key: Settings_Applied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402218
+    m_Key: Settings_Pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402219
+    m_Key: Settings_Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402220
+    m_Key: Settings_Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402221
+    m_Key: Settings_Down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402222
+    m_Key: Settings_Left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402223
+    m_Key: Settings_Right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402224
+    m_Key: Settings_Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402225
+    m_Key: Settings_Interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402226
+    m_Key: Settings_MobilitySkill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402227
+    m_Key: Settings_Ultimate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402228
+    m_Key: Settings_Rebind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402229
+    m_Key: Settings_Waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402230
+    m_Key: Settings_Conflict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402231
+    m_Key: Settings_Synced
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -155,6 +155,134 @@ MonoBehaviour:
     m_Localized: Bu kategoride henüz kart açmadın.
     m_Metadata:
       m_Items: []
+  - m_Id: 6615876294402200
+    m_Localized: Görüntü
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402201
+    m_Localized: Ekran modu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402202
+    m_Localized: Çözünürlük
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402203
+    m_Localized: Pencere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402204
+    m_Localized: Kenarlıksız tam ekran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402205
+    m_Localized: Dikey eşitleme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402206
+    m_Localized: FPS sınırı
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402207
+    m_Localized: İşleme ölçeği
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402208
+    m_Localized: Gölge mesafesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402209
+    m_Localized: Doku kalitesi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402210
+    m_Localized: Yüksek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402211
+    m_Localized: Orta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402212
+    m_Localized: Düşük
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402213
+    m_Localized: Açık
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402214
+    m_Localized: Kapalı
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402215
+    m_Localized: Sınırsız
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402216
+    m_Localized: Uygula
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402217
+    m_Localized: Değişiklikler uygulandı
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402218
+    m_Localized: Görüntü ayarlarını kaydetmek için uygula.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402219
+    m_Localized: Değişiklikler otomatik kaydedilir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402220
+    m_Localized: İleri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402221
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402222
+    m_Localized: Sola git
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402223
+    m_Localized: Sağa git
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402224
+    m_Localized: Zıpla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402225
+    m_Localized: Etkileşim (basılı tut)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402226
+    m_Localized: Hareket yeteneği
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402227
+    m_Localized: Ulti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402228
+    m_Localized: Değiştirmek için bir tuş seç.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402229
+    m_Localized: Bir tuşa bas veya Esc ile iptal et.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402230
+    m_Localized: Bu tuş kullanımda. Başka bir tuş seç.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6615876294402231
+    m_Localized: Monitör yenileme hızı
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
