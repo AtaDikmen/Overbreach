@@ -38,6 +38,78 @@ MonoBehaviour:
     m_Localized: Waiting
     m_Metadata:
       m_Items: []
+  - m_Id: 6662368015147100
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147101
+    m_Localized: Leave lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147102
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147103
+    m_Localized: Copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147104
+    m_Localized: Your team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147105
+    m_Localized: Join team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147106
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147107
+    m_Localized: Waiting for players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147108
+    m_Localized: Join a team to continue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147109
+    m_Localized: Select a class to continue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147110
+    m_Localized: Check your selections and press Ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147111
+    m_Localized: Waiting for the leader to start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147112
+    m_Localized: Waiting for players to get ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147113
+    m_Localized: Everyone is ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147114
+    m_Localized: Not ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147115
+    m_Localized: No loadout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147116
+    m_Localized: Loadout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147117
+    m_Localized: Joining the lobby…
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

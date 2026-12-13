@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using System.Linq;
 using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
+using Models;
 using Normal.Realtime;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,19 +15,16 @@ namespace UI.Pages
     {
         public override UIPageType PageType => UIPageType.Lobby;
 
-        [Header("Prefabs")]
         [SerializeField] private VisualTreeAsset playerEntryTemplate;
 
-        private VisualElement _blueTeamList;
-        private VisualElement _redTeamList;
-
-        private Button _btnJoinBlue;
-        private Button _btnJoinRed;
-        private Button _btnReadyOrStart;
-        private Button _btnBack;
-
-        private DropdownField _dropdownClass;
-        private DropdownField _dropdownLoadout;
+        private          VisualElement               _root;
+        private          ScrollView                  _blueTeamList,    _redTeamList;
+        private          Button                      _btnReadyOrStart, _btnBack, _copy;
+        private          IVisualElementScheduledItem _resetCopy;
+        private readonly Dictionary<string, string>  _strings = new();
+        private readonly List<int>                   _classes = new();
+        private          int                         _classIndex, _deckIndex;
+        private          bool                        _visible;
 
         private LobbyManager        _lobbyManager;
         private MatchManager        _matchManager;
@@ -36,12 +33,9 @@ namespace UI.Pages
         private UserDataManager     _userDataManager;
         private GameContentRegistry _contentRegistry;
 
-        private List<int> _availableClassIndices = new List<int>();
-
-        // LOKALİZASYON ÖNBELLEĞİ
-        private string _strLeaderText  = "<color=#00e6e6>Lider</color>";
-        private string _strReadyText   = "<color=green>Hazır</color>";
-        private string _strWaitingText = "<color=yellow>Bekliyor...</color>";
+        private int        ClassID          => _classes.Count > 0 ? _classes[_classIndex] : -1;
+        private List<Deck> Decks            => _userDataManager.LoadoutData?.Decks;
+        private string     Text(string key) => _strings.TryGetValue(key, out var value) ? value : key;
 
         [Inject]
         public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtime, UIManager uiManager, UserDataManager userDataManager, GameContentRegistry contentRegistry)
@@ -56,241 +50,255 @@ namespace UI.Pages
 
         private void Awake()
         {
-            var root = uiDocument.rootVisualElement;
+            _root = uiDocument.rootVisualElement.Q("Root");
+            var board = _root.Q("Board");
+            _root.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                var size = evt.newRect.size;
+                if(size.x <= 0 || size.y <= 0) return;
+                float scale = Mathf.Min(size.x / 1280f, size.y / 720f);
+                board.style.scale = new Scale(new Vector3(scale, scale, 1));
+            });
 
-            _blueTeamList = root.Q<VisualElement>("List_BluePlayers");
-            _redTeamList  = root.Q<VisualElement>("List_RedPlayers");
-
-            _btnJoinBlue     = root.Q<Button>("Btn_JoinBlue");
-            _btnJoinRed      = root.Q<Button>("Btn_JoinRed");
-            _btnReadyOrStart = root.Q<Button>("Btn_ReadyOrStart");
-            _btnBack         = root.Q<Button>("Btn_Back");
-
-            _dropdownClass   = root.Q<DropdownField>("Dropdown_Class");
-            _dropdownLoadout = root.Q<DropdownField>("Dropdown_Loadout");
-
-            RegisterCallbacks();
-            base.Hide();
-        }
-
-        private void RegisterCallbacks()
-        {
-            _btnJoinBlue.clicked += () => _lobbyManager.SetLocalTeam(Team.Blue);
-            _btnJoinRed.clicked  += () => _lobbyManager.SetLocalTeam(Team.Red);
-            _btnBack.clicked     += OnBackClicked;
-
+            _blueTeamList    = _root.Q<ScrollView>("List_BluePlayers");
+            _redTeamList     = _root.Q<ScrollView>("List_RedPlayers");
+            _btnReadyOrStart = _root.Q<Button>("Btn_ReadyOrStart");
+            _btnBack         = _root.Q<Button>("Btn_Back");
+            _copy            = _root.Q<Button>("Copy");
+            _copy.clicked += () =>
+            {
+                GUIUtility.systemCopyBuffer = _root.Q<Label>("RoomName").text;
+                _copy.text                  = Text("Copied");
+                _resetCopy?.Pause();
+                _resetCopy = _copy.schedule.Execute(() => _copy.text = Text("Copy")).StartingIn(1600);
+            };
+            _root.Q<Button>("Btn_JoinBlue").clicked += () => _lobbyManager.SetLocalTeam(Team.Blue);
+            _root.Q<Button>("Btn_JoinRed").clicked  += () => _lobbyManager.SetLocalTeam(Team.Red);
+            _btnBack.clicked                        += () => ReturnToMainMenuAsync().Forget();
             _btnReadyOrStart.clicked += () =>
             {
-                if(_realtime.clientID == 0 && _lobbyManager.AreAllPlayersReady())
-                    _matchManager.ChangeState(MatchState.Loading);
-                else
-                    _lobbyManager.ToggleLocalReady();
+                if(_realtime.clientID != 0) _lobbyManager.ToggleLocalReady();
+                else if(_lobbyManager.AreAllPlayersReady()) _matchManager.ChangeState(MatchState.Loading);
             };
 
-            _dropdownClass.RegisterValueChangedCallback(evt => SyncLocalSelection());
-            _dropdownLoadout.RegisterValueChangedCallback(evt => SyncLocalSelection());
+            _root.Q<Button>("ClassPrev").clicked   += () => ChangeSelection(true, -1);
+            _root.Q<Button>("ClassNext").clicked   += () => ChangeSelection(true, 1);
+            _root.Q<Button>("LoadoutPrev").clicked += () => ChangeSelection(false, -1);
+            _root.Q<Button>("LoadoutNext").clicked += () => ChangeSelection(false, 1);
+            base.Hide();
         }
 
         protected override void Start()
         {
             base.Start();
-            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated += RefreshUI;
+            _lobbyManager.OnLobbyUpdated  += RefreshUI;
+            _userDataManager.OnDataLoaded += OnDataLoaded;
         }
 
         protected override async UniTask TranslateUIAsync()
         {
-            _btnBack.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
+            foreach(string key in new[]
+                                  {
+                                      "Title", "Leave", "Copy", "Copied", "YourTeam", "Join", "You", "Empty",
+                                      "PickTeam", "PickClass", "Review", "WaitLeader", "WaitPlayers", "CanStart",
+                                      "CancelReady", "NoDeck", "DeckName", "Connecting", "Leader", "Ready", "Waiting", "StartGame"
+                                  })
+                _strings[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, key);
 
-            string blueTeam = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "BlueTeam");
-            _btnJoinBlue.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: blueTeam);
+            foreach(string key in new[] { "BlueTeam", "RedTeam", "Class", "Warrior", "Mage", "Archer" })
+                _strings[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, key);
+            foreach(string key in new[] { "RoomID", "Loadout" })
+                _strings[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, key);
 
-            string redTeam = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "RedTeam");
-            _btnJoinRed.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "TransferTo", args: redTeam);
+            ApplyLabels();
+            if(_visible)
+            {
+                DrawSelection();
+                RefreshUI();
+            }
+        }
 
-            _dropdownClass.label   = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Class");
-            _dropdownLoadout.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Loadout");
-
-            string leaderStr  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Leader");
-            string readyStr   = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Ready");
-            string waitingStr = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Waiting");
-
-            _strLeaderText  = $"<color=#00e6e6>{leaderStr}</color>";
-            _strReadyText   = $"<color=green>{readyStr}</color>";
-            _strWaitingText = $"<color=yellow>{waitingStr}</color>";
+        private void ApplyLabels()
+        {
+            foreach(string key in new[] { "Title", "RoomID", "BlueTeam", "RedTeam", "Class", "Loadout" })
+                _root.Q<Label>(key).text = Text(key);
+            _root.Q<Label>("BlueMessage").text = _root.Q<Label>("RedMessage").text = Text("Empty");
+            _btnBack.text                      = Text("Leave");
+            _copy.text                         = Text("Copy");
         }
 
         public override void Show()
         {
             base.Show();
-            SetupDropdowns();
-            SyncLocalSelection();
+            _visible = true;
+            _btnBack.SetEnabled(true);
+            _root.Q<Label>("RoomName").text = _realtime.room?.name ?? "";
+            _blueTeamList.scrollOffset      = _redTeamList.scrollOffset = Vector2.zero;
+            SetupSelection();
             RefreshUI();
         }
 
-        private void SetupDropdowns()
+        public override void Hide()
         {
-            _dropdownClass.choices.Clear();
-            _availableClassIndices.Clear();
+            _visible = false;
+            base.Hide();
+        }
 
-            if(_contentRegistry != null && _contentRegistry.AllClasses != null)
-            {
-                for(int i = 0; i < _contentRegistry.AllClasses.Length; i++)
-                {
-                    var classData = _contentRegistry.AllClasses[i];
+        private void OnDataLoaded(PlayerProgress progress)
+        {
+            if(_visible) SetupSelection();
+        }
 
-                    if(_userDataManager.IsItemUnlocked(classData.ClassID))
-                    {
-                        _dropdownClass.choices.Add(classData.NameKey);
-                        _availableClassIndices.Add(i);
-                    }
-                }
-            }
-
-            if(_dropdownClass.choices.Count > 0)
-                _dropdownClass.index = 0;
-
+        private void SetupSelection()
+        {
+            _classes.Clear();
+            _classIndex = 0;
+            _deckIndex  = 0;
             if(_userDataManager.IsDataLoaded)
             {
-                _dropdownLoadout.choices = _userDataManager.LoadoutData.Decks.Select(d => d.DeckName).ToList();
-                _dropdownLoadout.index   = _userDataManager.LoadoutData.ActiveDeckIndex;
+                for(int i = 0; i < _contentRegistry.AllClasses.Length; i++)
+                    if(_userDataManager.IsItemUnlocked(_contentRegistry.AllClasses[i].ClassID))
+                        _classes.Add(i);
+                if(Decks?.Count > 0)
+                    _deckIndex = Mathf.Clamp(_userDataManager.LoadoutData.ActiveDeckIndex, 0, Decks.Count - 1);
             }
+            DrawSelection();
+            SyncLocalSelection();
+        }
+
+        private void ChangeSelection(bool changeClass, int direction)
+        {
+            int count = changeClass ? _classes.Count : Decks?.Count ?? 0;
+            if(count < 2) return;
+            if(changeClass) _classIndex = (_classIndex + direction + count) % count;
+            else _deckIndex             = (_deckIndex + direction + count) % count;
+            DrawSelection();
+            SyncLocalSelection();
+        }
+
+        private void DrawSelection()
+        {
+            var hero = ClassID >= 0 ? _contentRegistry.AllClasses[ClassID] : null;
+            _root.Q("Portrait").style.backgroundImage = new StyleBackground(hero?.Icon);
+            SetChoice("Class", hero != null ? Text(hero.NameKey) : "—", _classes.Count);
+            int    count                             = Decks?.Count ?? 0;
+            string name                              = count > 0 ? Decks[_deckIndex].DeckName : Text("NoDeck");
+            if(string.IsNullOrWhiteSpace(name)) name = $"{Text("DeckName")} {_deckIndex + 1}";
+            SetChoice("Loadout", name, count);
+        }
+
+        private void SetChoice(string key, string value, int count)
+        {
+            _root.Q<Label>(key + "Value").text = value;
+            var visibility                                                                  = count > 1 ? Visibility.Visible : Visibility.Hidden;
+            _root.Q(key + "Prev").style.visibility = _root.Q(key + "Next").style.visibility = visibility;
         }
 
         private void SyncLocalSelection()
         {
-            if(!_userDataManager.IsDataLoaded) return;
-
-            int selectedDropdownIndex = _dropdownClass.index;
-            int realClassIndex        = -1;
-
-            if(selectedDropdownIndex >= 0 && selectedDropdownIndex < _availableClassIndices.Count)
-            {
-                realClassIndex = _availableClassIndices[selectedDropdownIndex];
-            }
-
-            int loadoutIndex = _dropdownLoadout.index;
-            if(loadoutIndex < 0 || loadoutIndex >= _userDataManager.LoadoutData.Decks.Count) return;
-
-            var deck     = _userDataManager.LoadoutData.Decks[loadoutIndex];
-            var allItems = new List<string>();
-            allItems.AddRange(deck.SelectedTowers);
-            allItems.AddRange(deck.SelectedUnits);
-
-            string loadoutDataString = string.Join(",", allItems);
-
-            _lobbyManager.UpdateLocalSelection(realClassIndex, loadoutDataString);
+            if(!_userDataManager.IsDataLoaded || Decks == null || Decks.Count == 0) return;
+            var deck  = Decks[_deckIndex];
+            var items = new List<string>(deck.SelectedTowers);
+            items.AddRange(deck.SelectedUnits);
+            _lobbyManager.UpdateLocalSelection(ClassID, string.Join(",", items));
         }
 
         private void RefreshUI()
         {
-            _blueTeamList?.Clear();
-            _redTeamList?.Clear();
-
-            if(_lobbyManager.AllPlayers == null) return;
-
-            bool isLocalPlayerReady = false;
-
-            foreach(var kvp in _lobbyManager.AllPlayers)
-            {
-                var clientID    = kvp.Key;
-                var playerModel = kvp.Value;
-
-                if((Team)playerModel.teamID == Team.Neutral) continue;
-
-                var targetList = playerModel.teamID == (int)Team.Blue ? _blueTeamList : _redTeamList;
-
-                var entry     = playerEntryTemplate.Instantiate();
-                var rootEntry = entry.Q<VisualElement>("Root");
-
-                rootEntry.Q<Label>("Lbl_PlayerName").text = playerModel.playerName;
-
-                var lblStatus = rootEntry.Q<Label>("Lbl_Status");
-
-                if(clientID == 0) // Lider
-                {
-                    lblStatus.text = _strLeaderText;
-                    if(clientID == _realtime.clientID) isLocalPlayerReady = true;
-                }
-                else // Normal Oyuncu
-                {
-                    lblStatus.text = playerModel.isReady ? _strReadyText : _strWaitingText;
-                    if(clientID == _realtime.clientID) isLocalPlayerReady = playerModel.isReady;
-                }
-
-                var classIcon = rootEntry.Q<VisualElement>("Img_ClassIcon");
-                if(playerModel.classID >= 0 && playerModel.classID < _contentRegistry.AllClasses.Length)
-                {
-                    var classData = _contentRegistry.AllClasses[playerModel.classID];
-                    if(classData.Icon != null)
-                    {
-                        classIcon.style.backgroundImage = new StyleBackground(classData.Icon);
-                    }
-                }
-
-                if(!string.IsNullOrEmpty(playerModel.loadoutData))
-                {
-                    string[] items      = playerModel.loadoutData.Split(',');
-                    int      towerCount = 0;
-                    int      unitCount  = 0;
-
-                    foreach(var itemID in items)
-                    {
-                        Sprite spr = GetSpriteByID(itemID);
-                        if(spr == null) continue;
-
-                        if(itemID.StartsWith("twr_") && towerCount < 3)
-                        {
-                            rootEntry.Q<VisualElement>($"Img_Tower_{towerCount}").style.backgroundImage = new StyleBackground(spr);
-                            towerCount++;
-                        }
-                        else if(itemID.StartsWith("unit_") && unitCount < 3)
-                        {
-                            rootEntry.Q<VisualElement>($"Img_Unit_{unitCount}").style.backgroundImage = new StyleBackground(spr);
-                            unitCount++;
-                        }
-                    }
-                }
-
-                targetList.Add(rootEntry);
-            }
-
-            UpdateButtonStates(isLocalPlayerReady);
+            if(!_visible) return;
+            DrawRoster(_lobbyManager.AllPlayers, _realtime.clientID, _lobbyManager.AreAllPlayersReady());
         }
 
-        private async void UpdateButtonStates(bool isLocalPlayerReady)
+        private void DrawRoster(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players, int localID, bool canStart)
         {
-            if(_realtime.clientID == 0) // Host
+            var blueOffset = _blueTeamList.scrollOffset;
+            var redOffset  = _redTeamList.scrollOffset;
+            _blueTeamList.Clear();
+            _redTeamList.Clear();
+            LobbyPlayerModel local = null;
+            if(players != null)
             {
-                _btnReadyOrStart.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "StartGame");
-                _btnReadyOrStart.SetEnabled(_lobbyManager.AreAllPlayersReady());
+                foreach(var pair in players)
+                {
+                    var  player    = pair.Value;
+                    bool mine      = pair.Key == localID;
+                    if(mine) local = player;
+                    var team       = (Team)player.teamID;
+                    if(team == Team.Neutral) continue;
+                    var list = team == Team.Blue ? _blueTeamList : _redTeamList;
+                    list.Add(CreateRow(player, mine, pair.Key == 0));
+                }
             }
-            else // Client
-            {
-                string readyText  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, "Ready");
-                string cancelText = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
 
-                _btnReadyOrStart.text = isLocalPlayerReady ? cancelText : readyText;
+            _blueTeamList.scrollOffset = blueOffset;
+            _redTeamList.scrollOffset  = redOffset;
+            Team myTeam = local != null ? (Team)local.teamID : Team.Neutral;
+            DrawTeam("Blue", _blueTeamList, myTeam == Team.Blue, local != null);
+            DrawTeam("Red", _redTeamList, myTeam == Team.Red, local != null);
 
-                bool hasTeam = _lobbyManager.AllPlayers.Any(p => p.Key == _realtime.clientID && p.Value.teamID != (int)Team.Neutral);
-                _btnReadyOrStart.SetEnabled(hasTeam);
-            }
+            bool host     = localID == 0;
+            bool ready    = !host && local != null && local.isReady;
+            bool hasTeam  = myTeam != Team.Neutral;
+            bool hasClass = local != null && local.classID >= 0;
+            _btnReadyOrStart.text = Text(host ? "StartGame" : ready ? "CancelReady" : "Ready");
+            _btnReadyOrStart.EnableInClassList("cancel", ready);
+            _btnReadyOrStart.SetEnabled(hasTeam && (host ? canStart : hasClass || ready));
+            string hint = local == null ? "Connecting" :
+                !hasTeam                ? "PickTeam" :
+                !hasClass               ? "PickClass" :
+                host                    ? (canStart ? "CanStart" : "WaitPlayers") :
+                ready                   ? "WaitLeader" : "Review";
+            _root.Q<Label>("Hint").text = Text(hint);
         }
 
-        private Sprite GetSpriteByID(string id)
+        private void DrawTeam(string key, ScrollView list, bool current, bool connected)
         {
-            var tower = System.Array.Find(_contentRegistry.AllTowers, x => x.TowerID == id);
-            if(tower != null) return tower.Icon;
-
-            var unit = System.Array.Find(_contentRegistry.AllUnits, x => x.MinionID == id);
-            if(unit != null) return unit.Icon;
-
-            return null;
+            int count = list.contentContainer.childCount;
+            _root.Q<Label>(key + "Count").text   = count.ToString();
+            list.style.display                   = count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            _root.Q(key + "Empty").style.display = count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            var join = _root.Q<Button>("Btn_Join" + key);
+            join.text = Text(current ? "YourTeam" : "Join");
+            join.EnableInClassList("current", current);
+            join.SetEnabled(!current && connected);
         }
 
-        private void OnBackClicked() => ReturnToMainMenuAsync().Forget();
+        private VisualElement CreateRow(LobbyPlayerModel player, bool mine, bool leader)
+        {
+            var row = playerEntryTemplate.Instantiate().Q("PlayerRow");
+            row.EnableInClassList("local", mine);
+            row.Q<Label>("Lbl_PlayerName").text = player.playerName;
+            row.Q<Label>("You").text            = Text("You");
+            row.Q<Label>("Lbl_Status").text     = Text(leader ? "Leader" : player.isReady ? "Ready" : "Waiting");
+            var status = row.Q(className: "status");
+            status.EnableInClassList("leader", leader);
+            status.EnableInClassList("ready", !leader && player.isReady);
+
+            if(player.classID >= 0 && player.classID < _contentRegistry.AllClasses.Length)
+            {
+                var hero = _contentRegistry.AllClasses[player.classID];
+                row.Q("Img_ClassIcon").style.backgroundImage = new StyleBackground(hero.Icon);
+                row.Q<Label>("Role").text                    = Text(hero.NameKey);
+            }
+            if(!string.IsNullOrEmpty(player.loadoutData))
+            {
+                int towers = 0, units = 0;
+                foreach(string id in player.loadoutData.Split(','))
+                {
+                    var tower = System.Array.Find(_contentRegistry.AllTowers, t => t.TowerID == id);
+                    if(tower != null && towers < 3)
+                        row.Q($"Img_Tower_{towers++}").style.backgroundImage = new StyleBackground(tower.Icon);
+                    var unit = System.Array.Find(_contentRegistry.AllUnits, u => u.MinionID == id);
+                    if(unit != null && units < 3)
+                        row.Q($"Img_Unit_{units++}").style.backgroundImage = new StyleBackground(unit.Icon);
+                }
+            }
+            return row;
+        }
 
         private async UniTaskVoid ReturnToMainMenuAsync()
         {
+            _btnBack.SetEnabled(false);
             if(_realtime != null && _realtime.connected)
             {
                 _realtime.Disconnect();
@@ -302,7 +310,8 @@ namespace UI.Pages
         protected override void OnDestroy()
         {
             base.OnDestroy();
-            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated -= RefreshUI;
+            if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated     -= RefreshUI;
+            if(_userDataManager != null) _userDataManager.OnDataLoaded -= OnDataLoaded;
         }
     }
 }

@@ -38,6 +38,78 @@ MonoBehaviour:
     m_Localized: Bekliyor
     m_Metadata:
       m_Items: []
+  - m_Id: 6662368015147100
+    m_Localized: Lobi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147101
+    m_Localized: Lobiden çık
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147102
+    m_Localized: Kopyala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147103
+    m_Localized: Kopyalandı
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147104
+    m_Localized: Takımın
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147105
+    m_Localized: Takıma katıl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147106
+    m_Localized: Sen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147107
+    m_Localized: Oyuncu bekleniyor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147108
+    m_Localized: Devam etmek için bir takıma katıl.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147109
+    m_Localized: Devam etmek için sınıf seç.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147110
+    m_Localized: Seçimlerini kontrol et ve Hazır’a bas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147111
+    m_Localized: Liderin başlatması bekleniyor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147112
+    m_Localized: Oyuncuların hazırlanması bekleniyor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147113
+    m_Localized: Herkes hazır.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147114
+    m_Localized: Hazır değilim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147115
+    m_Localized: Dizilim yok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147116
+    m_Localized: Dizilim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147117
+    m_Localized: Lobiye katılıyorsun…
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

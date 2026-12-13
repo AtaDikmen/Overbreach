@@ -1,22 +1,70 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/Page/Lobby.uss?fileID=7433441132597879392&amp;guid=de1c56c2e26174048b5fa8941bcd1783&amp;type=3#Lobby" />
-    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <ui:VisualElement name="Root" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/bg/bg.png?fileID=2800000&amp;guid=4d0a2ef6845ac5247974c5d367af8ab7&amp;type=3#bg&quot;); display: none;">
-        <ui:VisualElement name="Con_TeamBG" style="position: relative; top: 0; left: 0; bottom: 0; right: 0; flex-direction: row; flex-grow: 1; flex-shrink: 0;">
-            <ui:VisualElement name="Img_RedBG" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/character_frame_inactive.png?fileID=2800000&amp;guid=d802aaf69deb72d4c8110384f3dd22fd&amp;type=3#character_frame_inactive&quot;); -unity-background-image-tint-color: rgb(0, 167, 248); width: 50%;">
-                <ui:Label text="Blue Team" name="Lbl_BlueTeam" style="-unity-text-align: middle-center; font-size: 70px; color: rgb(0, 165, 255); white-space: normal; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/slot_short_inactive.png?fileID=2800000&amp;guid=0c7717984ddb5774a9130d9829f70ad4&amp;type=3#slot_short_inactive&quot;);" />
-                <ui:ScrollView name="List_BluePlayers" style="flex-grow: 1;" />
-                <ui:DropdownField label="Class" name="Dropdown_Class" style="color: rgb(255, 254, 254); align-self: flex-end; width: 500px; font-size: 30px; margin-bottom: 25px; -unity-text-align: upper-right;" />
-                <ui:Button text="Join Blue" name="Btn_JoinBlue" style="align-self: center; width: 300px; background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/blue.png?fileID=2800000&amp;guid=74dcde99b6a133e4197c64a230476a32&amp;type=3#blue&quot;); -unity-background-image-tint-color: rgb(255, 255, 255); border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); color: rgb(255, 255, 255); font-size: 30px; border-top-left-radius: 15px; border-top-right-radius: 15px; border-bottom-right-radius: 15px; border-bottom-left-radius: 15px; margin-bottom: 30px;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../USS/Page/Lobby.uss" />
+    <ui:VisualElement name="Root" class="lobby" style="display: none;">
+        <ui:VisualElement name="Board" class="board">
+            <ui:VisualElement class="heading">
+                <ui:Button name="Btn_Back" text="Leave lobby" class="leave" />
+                <ui:Label name="Title" text="Lobby" class="title" />
+                <ui:VisualElement class="crest" />
+                <ui:VisualElement name="Room" class="room">
+                    <ui:VisualElement class="room-info">
+                        <ui:Label name="RoomID" text="Room ID" class="small" />
+                        <ui:Label name="RoomName" enable-rich-text="false" class="room-name truncate" />
+                    </ui:VisualElement>
+                    <ui:Button name="Copy" text="Copy" class="copy" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Img_BlueBG" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/character_frame_inactive.png?fileID=2800000&amp;guid=d802aaf69deb72d4c8110384f3dd22fd&amp;type=3#character_frame_inactive&quot;); -unity-background-image-tint-color: rgb(255, 0, 0); flex-grow: 1; flex-shrink: 0; width: 50%;">
-                <ui:Label text="Red Team" name="Lbl_RedTeam" style="-unity-text-align: middle-center; font-size: 70px; color: rgb(255, 44, 42); white-space: normal; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/slot_short_inactive.png?fileID=2800000&amp;guid=0c7717984ddb5774a9130d9829f70ad4&amp;type=3#slot_short_inactive&quot;);" />
-                <ui:ScrollView name="List_RedPlayers" style="flex-grow: 1;" />
-                <ui:DropdownField label="Loadout" name="Dropdown_Loadout" style="color: rgb(255, 255, 255); align-self: flex-start; width: 600px; font-size: 30px; margin-bottom: 25px; -unity-text-align: upper-right;" />
-                <ui:Button text="Join Red" name="Btn_JoinRed" style="background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/red.png?fileID=2800000&amp;guid=608ec639210145a49b1d3d2b4f37db02&amp;type=3#red&quot;); border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); font-size: 30px; color: rgb(255, 255, 255); -unity-font-style: normal; align-self: center; width: 300px; border-top-left-radius: 15px; border-top-right-radius: 15px; border-bottom-right-radius: 15px; border-bottom-left-radius: 15px; margin-bottom: 30px;" />
+            <ui:VisualElement class="teams">
+                <ui:VisualElement class="frame team blue">
+                    <ui:VisualElement class="team-head">
+                        <ui:VisualElement class="shield" />
+                        <ui:Label name="BlueTeam" text="Blue team" class="team-name" />
+                        <ui:Label name="BlueCount" text="0" class="count" />
+                        <ui:Button name="Btn_JoinBlue" text="Join team" class="join" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="List_BluePlayers" class="roster" horizontal-scroller-visibility="Hidden" />
+                    <ui:VisualElement name="BlueEmpty" class="empty">
+                        <ui:VisualElement class="flag" />
+                        <ui:Label name="BlueMessage" text="Waiting for players" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="frame team red">
+                    <ui:VisualElement class="team-head">
+                        <ui:VisualElement class="shield" />
+                        <ui:Label name="RedTeam" text="Red team" class="team-name" />
+                        <ui:Label name="RedCount" text="0" class="count" />
+                        <ui:Button name="Btn_JoinRed" text="Join team" class="join" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="List_RedPlayers" class="roster" horizontal-scroller-visibility="Hidden" />
+                    <ui:VisualElement name="RedEmpty" class="empty">
+                        <ui:VisualElement class="flag" />
+                        <ui:Label name="RedMessage" text="Waiting for players" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="frame footer">
+                <ui:VisualElement name="Portrait" class="portrait" />
+                <ui:VisualElement class="picker">
+                    <ui:Label name="Class" text="Class" class="caption" />
+                    <ui:VisualElement class="choices">
+                        <ui:Button name="ClassPrev" class="arrow prev" />
+                        <ui:Label name="ClassValue" enable-rich-text="false" class="value truncate" />
+                        <ui:Button name="ClassNext" class="arrow next" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="picker">
+                    <ui:Label name="Loadout" text="Loadout" class="caption" />
+                    <ui:VisualElement class="choices">
+                        <ui:Button name="LoadoutPrev" class="arrow prev" />
+                        <ui:Label name="LoadoutValue" enable-rich-text="false" class="value truncate" />
+                        <ui:Button name="LoadoutNext" class="arrow next" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="action">
+                    <ui:Label name="Hint" class="hint" />
+                    <ui:Button name="Btn_ReadyOrStart" text="Ready" class="primary" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:Button text="Ready" name="Btn_ReadyOrStart" style="align-self: center; position: absolute; bottom: 0; width: 300px; height: 70px; background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/vs_progress_green.png?fileID=2800000&amp;guid=8a9afbc027fafbe43b1cf5afd7772c70&amp;type=3#vs_progress_green&quot;); color: rgb(255, 255, 255); -unity-font-style: normal; font-size: 30px; white-space: normal; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; margin-bottom: 20px;" />
-        <ui:Button text="Back" name="Btn_Back" style="position: absolute; bottom: 25px; right: 100px; width: 200px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=2800000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;); background-color: rgba(188, 188, 188, 0); -unity-background-image-tint-color: rgb(0, 0, 0); font-size: 25px; color: rgb(255, 255, 255); border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); display: none;" />
     </ui:VisualElement>
 </ui:UXML>

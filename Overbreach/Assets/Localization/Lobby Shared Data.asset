@@ -35,6 +35,78 @@ MonoBehaviour:
     m_Key: Waiting
     m_Metadata:
       m_Items: []
+  - m_Id: 6662368015147100
+    m_Key: Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147101
+    m_Key: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147102
+    m_Key: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147103
+    m_Key: Copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147104
+    m_Key: YourTeam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147105
+    m_Key: Join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147106
+    m_Key: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147107
+    m_Key: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147108
+    m_Key: PickTeam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147109
+    m_Key: PickClass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147110
+    m_Key: Review
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147111
+    m_Key: WaitLeader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147112
+    m_Key: WaitPlayers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147113
+    m_Key: CanStart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147114
+    m_Key: CancelReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147115
+    m_Key: NoDeck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147116
+    m_Key: DeckName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6662368015147117
+    m_Key: Connecting
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

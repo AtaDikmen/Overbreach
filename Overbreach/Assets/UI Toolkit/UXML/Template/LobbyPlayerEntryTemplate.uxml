@@ -1,39 +1,29 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <ui:VisualElement name="Root" style="width: 850px; height: 150px; flex-shrink: 0; flex-direction: column; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/store_item_frame_02.png?fileID=2800000&amp;guid=887343dff017d8e45b5e251141f27f53&amp;type=3#store_item_frame_02&quot;); -unity-background-scale-mode: stretch-to-fill; align-self: center; justify-content: center; align-content: center;">
-        <ui:VisualElement name="Con_Top" style="flex-grow: 0; height: 15%; flex-shrink: 0;">
-            <ui:Label text="User Name" name="Lbl_PlayerName" style="color: rgb(255, 255, 255); -unity-font-definition: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&amp;guid=08d8923b7289ef6409ccc6bdf4c2fae4&amp;type=3#Kurale-Regular&quot;); font-size: 25px; margin-left: 8px; white-space: normal; text-overflow: clip; -unity-text-align: middle-center;" />
-        </ui:VisualElement>
-        <ui:VisualElement name="Con_Mid" style="flex-grow: 1; height: auto; flex-shrink: 0; flex-direction: row; padding-right: 15px; padding-left: 15px;">
-            <ui:VisualElement name="Img_ClassIcon" class="class-none" style="flex-grow: 0; width: 150px; height: 100%; flex-shrink: 0; display: flex; -unity-background-scale-mode: scale-to-fit;" />
-            <ui:VisualElement name="Con_Loadout" style="flex-grow: 1; flex-direction: row;">
-                <ui:VisualElement name="Con_Units" style="flex-grow: 1; flex-direction: row;">
-                    <ui:VisualElement name="Img_Unit_0_BG" class="lobby-slot-unit" style="flex-grow: 1; flex-direction: column;">
-                        <ui:VisualElement name="Img_Unit_0" style="width: 70%; -unity-background-scale-mode: scale-to-fit; align-self: center; height: 100%;" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="Img_Unit_1_BG" class="lobby-slot-unit" style="flex-grow: 1;">
-                        <ui:VisualElement name="Img_Unit_1" style="width: 70%; -unity-background-scale-mode: scale-to-fit; align-self: center; height: 100%;" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="Img_Unit_2_BG" class="lobby-slot-unit" style="flex-grow: 1;">
-                        <ui:VisualElement name="Img_Unit_2" style="width: 70%; -unity-background-scale-mode: scale-to-fit; align-self: center; height: 100%;" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement name="Con_Towers" style="flex-grow: 1; flex-direction: row;">
-                    <ui:VisualElement name="Img_Tower_0_BG" class="lobby-slot-tower" style="flex-grow: 1;">
-                        <ui:VisualElement name="Img_Tower_0" style="width: 70%; -unity-background-scale-mode: scale-to-fit; align-self: center; height: 100%;" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="Img_Tower_1_BG" class="lobby-slot-tower" style="flex-grow: 1;">
-                        <ui:VisualElement name="Img_Tower_1" style="width: 70%; -unity-background-scale-mode: scale-to-fit; align-self: center; height: 100%;" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="Img_Tower_2_BG" class="lobby-slot-tower" style="flex-grow: 1;">
-                        <ui:VisualElement name="Img_Tower_2" style="width: 70%; -unity-background-scale-mode: scale-to-fit; align-self: center; height: 100%;" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="PlayerRow" class="player">
+        <ui:VisualElement name="Img_ClassIcon" class="hero" />
+        <ui:VisualElement class="identity">
+            <ui:VisualElement class="line">
+                <ui:Label name="Lbl_PlayerName" class="player-name truncate" enable-rich-text="false" />
+                <ui:Label name="You" class="you" />
             </ui:VisualElement>
+            <ui:Label name="Role" class="role" />
         </ui:VisualElement>
-        <ui:VisualElement name="Con_Bottom" style="height: 15%; justify-content: center;">
-            <ui:VisualElement name="Img_Status" style="align-self: center; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/message_slot_1.png?fileID=2800000&amp;guid=1b8e191969c144242b012de815e03a10&amp;type=3#message_slot_1&quot;); -unity-background-scale-mode: stretch-to-fill; width: 100%; justify-content: flex-end;">
-                <ui:Label text="Waiting..." name="Lbl_Status" style="align-self: center; -unity-text-align: middle-center; color: rgb(255, 255, 255); font-size: 20px; -unity-font-style: normal; justify-content: flex-start;" />
+        <ui:VisualElement class="details">
+            <ui:VisualElement class="line status">
+                <ui:VisualElement class="status-icon" />
+                <ui:Label name="Lbl_Status" />
+            </ui:VisualElement>
+            <ui:VisualElement class="line">
+                <ui:VisualElement class="line group">
+                    <ui:VisualElement class="slot"><ui:VisualElement name="Img_Tower_0" class="item" /></ui:VisualElement>
+                    <ui:VisualElement class="slot"><ui:VisualElement name="Img_Tower_1" class="item" /></ui:VisualElement>
+                    <ui:VisualElement class="slot"><ui:VisualElement name="Img_Tower_2" class="item" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="line group">
+                    <ui:VisualElement class="slot"><ui:VisualElement name="Img_Unit_0" class="item" /></ui:VisualElement>
+                    <ui:VisualElement class="slot"><ui:VisualElement name="Img_Unit_1" class="item" /></ui:VisualElement>
+                    <ui:VisualElement class="slot"><ui:VisualElement name="Img_Unit_2" class="item" /></ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

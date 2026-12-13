@@ -1,60 +1,132 @@
-.btn-animated {
-    transition-duration: 0.1s;
-    transition-timing-function: ease-out;
+.lobby {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/bg/bg_2.png");
+    -unity-font-definition: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Font/Kurale-Regular.ttf");
+    color: #ffedcc;
+    font-size: 20px;
 }
-
-.unity-button:hover {
-    scale: 1.05 1.1;
-}
-
-.unity-text-element {
-    -unity-font-definition: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&guid=08d8923b7289ef6409ccc6bdf4c2fae4&type=3#Kurale-Regular");
-}
-
-.lobby-slot-unit {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/crafting_slot_01.png?fileID=2800000&guid=949f20834c7e72046a076c4067cbbb10&type=3#crafting_slot_01");
-    -unity-background-scale-mode: scale-to-fit;
-    padding-bottom: 10px;
-}
-
-.lobby-slot-tower {
-    background-image: url("project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/circle_slot_01.png?fileID=2800000&guid=0c87565207978b549b8c9d76c516a452&type=3#circle_slot_01");
-    -unity-background-scale-mode: scale-to-fit;
-    padding-bottom: 10px;
-}
-
-/* ======================================================= */
-/* DROPDOWN (AÇILIR MENÜ) ÖZELLEŞTİRMELERİ                 */
-/* ======================================================= */
-
-/* 1. YANDAKİ LABEL (Sınıf / Loadout yazısı) */
-/* Focus (Tıklanma) durumunda Unity'nin rengini değiştirmesini engelliyoruz */
-.unity-base-field:focus > .unity-base-field__label {
-    color: rgb(210, 210, 210); /* Rengin sabit kalması için normal Label rengini buraya gir */
-}
-
-/* 2. ANA KUTU (Tıklanan Kısım - Görseldeki VisualElement) */
-.unity-base-popup-field__input {
-    background-color: rgba(0, 0, 0, 0.6);
-    border-color: rgb(255, 153, 0);
-    border-width: 2px;
-    border-radius: 8px;
-    padding: 5px 10px;
+.lobby .unity-button {
+    padding: 0 0 4px 0;
     margin: 0;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+    color: #ffedc9;
+    font-size: 20px;
+    -unity-font-style: normal;
+    transition-property: scale, color;
+    transition-duration: 120ms;
 }
-
-.unity-base-popup-field__input:hover {
-    background-color: rgba(50, 50, 50, 0.9);
-    border-color: rgb(255, 184, 77);
+.lobby .unity-button:hover { scale: 1.035 1.035; color: white; }
+.lobby .unity-button:active { scale: 0.97 0.97; }
+.lobby .unity-label { margin: 0; padding: 0; }
+.lobby .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby .board { width: 1280px; height: 720px; flex-shrink: 0; align-items: center; }
+.lobby .heading { width: 1176px; height: 108px; align-items: center; }
+.lobby .leave {
+    position: absolute;
+    left: 0;
+    top: 28px;
+    width: 158px;
+    height: 48px;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png");
+    -unity-background-image-tint-color: #be7962;
 }
-
-/* 3. İÇİNDEKİ YAZI VE OK (Görseldeki PopupTextElement) */
-.unity-base-popup-field__text {
-    color: rgb(255, 255, 255);
+.lobby .title { font-size: 48px; color: #ffdf9c; text-shadow: 0 3px 4px black; }
+.lobby .crest { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/vs_progress_mid.png"); width: 162px; height: 38px; -unity-background-scale-mode: scale-to-fit; }
+.lobby .room, .lobby .teams, .lobby .team-head, .lobby .player, .lobby .line,
+.lobby .footer, .lobby .choices { flex-direction: row; align-items: center; }
+.lobby .room { position: absolute; right: 0; top: 21px; height: 64px; }
+.lobby .room-info { align-items: flex-end; margin-right: 16px; }
+.lobby .small { color: #d6ac74; font-size: 16px; }
+.lobby .room-name { max-width: 240px; font-size: 22px; }
+.lobby .copy, .lobby .join {
+    width: 130px;
+    height: 40px;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png");
+    -unity-background-image-tint-color: #a88e72;
     font-size: 18px;
-    -unity-text-align: middle-left;
 }
-
-.unity-base-popup-field__arrow {
-    -unity-background-image-tint-color: rgb(255, 153, 0);
+.lobby .teams { width: 1176px; justify-content: space-between; }
+.lobby .frame {
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/store_item_frame_03.png");
+    border-width: 1px;
+    border-color: #987246;
+    border-radius: 5px;
 }
+.lobby .team { width: 576px; height: 416px; padding: 6px 7px 10px 7px; }
+.lobby .team-head { height: 72px; padding: 0 18px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/bg_layer_short_01.png"); }
+.lobby .blue .team-head { background-color: #213e5a; -unity-background-image-tint-color: #76c8ff; }
+.lobby .red .team-head { background-color: #672a2b; -unity-background-image-tint-color: #ff836e; }
+.lobby .shield { width: 43px; height: 43px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_shield.png"); -unity-background-scale-mode: scale-to-fit; }
+.lobby .team-name { margin-left: 12px; font-size: 29px; }
+.lobby .blue .team-name { color: #a2daff; }
+.lobby .red .team-name { color: #ffac99; }
+.lobby .count {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    margin-left: 12px;
+    -unity-text-align: middle-center;
+    background-color: rgba(0,0,0,0.45);
+}
+.lobby .join { position: absolute; right: 18px; width: 145px; }
+.lobby .blue .join { -unity-background-image-tint-color: #669ed8; }
+.lobby .red .join { -unity-background-image-tint-color: #de7360; }
+.lobby .join.current { background-image: none; color: #ffe0a0; -unity-text-align: middle-right; opacity: 1; }
+.lobby .roster { flex-grow: 1; flex-basis: 0; min-height: 0; margin: 0 7px; }
+.lobby .empty { flex-grow: 1; align-items: center; justify-content: center; color: #e0c19f; font-size: 23px; }
+.lobby .flag { width: 70px; height: 70px; margin-bottom: 14px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_flag_1.png"); opacity: 0.65; }
+.lobby .player {
+    flex-shrink: 0;
+    height: 99px;
+    margin-top: 8px;
+    padding: 0 12px;
+    border-width: 1px;
+    border-color: #654e39;
+    border-radius: 4px;
+    background-color: rgba(17,12,10,0.74);
+}
+.lobby .player.local { border-color: #e3b066; background-color: rgba(82,55,27,0.85); }
+.lobby .hero { width: 70px; height: 82px; -unity-background-scale-mode: scale-to-fit; }
+.lobby .identity { flex-grow: 1; flex-basis: 0; margin: 0 9px; min-width: 0; }
+.lobby .player-name { font-size: 22px; flex-shrink: 1; }
+.lobby .you { display: none; }
+.lobby .local .you {
+    display: flex;
+    flex-shrink: 0;
+    margin-left: 7px;
+    padding: 0 6px;
+    color: #301f0c;
+    background-color: #eac17f;
+    border-radius: 3px;
+    font-size: 15px;
+}
+.lobby .role { color: #ccb294; font-size: 18px; margin-top: 3px; }
+.lobby .details { align-items: flex-end; flex-shrink: 0; }
+.lobby .status { font-size: 17px; color: #d4bc9e; margin-bottom: 6px; }
+.lobby .leader { color: #ffcf71; }
+.lobby .ready { color: #86e2c0; }
+.lobby .status-icon { width: 18px; height: 18px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
+.lobby .leader .status-icon { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_crown 1.png"); }
+.lobby .ready .status-icon { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_check.png"); }
+.lobby .group { margin-left: 7px; }
+.lobby .slot { width: 35px; height: 35px; margin-left: 2px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/item_selected_slot.png"); padding: 3px; }
+.lobby .item { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
+.lobby .footer { margin-top: 18px; width: 1176px; height: 145px; padding: 0 24px; justify-content: space-between; }
+.lobby .portrait { width: 92px; height: 110px; -unity-background-scale-mode: scale-to-fit; }
+.lobby .picker { width: 300px; align-items: center; }
+.lobby .caption { color: #e1ba83; margin-bottom: 6px; }
+.lobby .choices { width: 100%; height: 54px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/placeholder.png"); justify-content: center; }
+.lobby .value { width: 194px; font-size: 22px; -unity-text-align: middle-center; }
+.lobby .arrow { width: 32px; height: 36px; -unity-background-scale-mode: scale-to-fit; }
+.lobby .prev { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_prev.png"); }
+.lobby .next { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png"); }
+.lobby .action { width: 340px; align-items: center; }
+.lobby .hint { font-size: 17px; color: #f5d1a1; height: 38px; -unity-text-align: middle-center; white-space: normal; }
+.lobby .primary { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_01.png"); color: #291505; font-size: 25px; width: 284px; height: 57px; }
+.lobby .primary:disabled { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png"); color: #d5c6b4; opacity: 0.78; }
+.lobby .primary.cancel { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png"); color: #fff0dc; -unity-background-image-tint-color: #ad6c5a; }
+.lobby .unity-base-slider__dragger { background-color: #c29353; border-width: 0; }
