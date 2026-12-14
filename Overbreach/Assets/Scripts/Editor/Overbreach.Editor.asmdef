@@ -1,0 +1,18 @@
+{
+    "name": "Overbreach.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:daa62c1f090d4aa29cf0e0065acc6702"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
