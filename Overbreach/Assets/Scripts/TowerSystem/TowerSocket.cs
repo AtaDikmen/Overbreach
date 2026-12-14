@@ -1,6 +1,7 @@
 using Character;
 using Core;
 using Core.Managers;
+using Core.Systems;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Interfaces;
@@ -25,14 +26,27 @@ namespace TowerSystem
         [SerializeField] private GameObject socketVisual;
         [SerializeField] private GameObject destroyedVisual;
 
-        private UIManager _uiManager;
+        private UIManager             _uiManager;
+        private GameplayActionManager _actions;
 
         public int SocketID => socketID;
 
         [Inject]
-        public void Construct(UIManager uiManager)
+        public void Construct(UIManager uiManager, GameplayActionManager actions)
         {
             _uiManager = uiManager;
+            _actions   = actions;
+            if(isActiveAndEnabled) _actions.RegisterSocket(this);
+        }
+
+        private void OnEnable()
+        {
+            if(_actions != null) _actions.RegisterSocket(this);
+        }
+
+        private void OnDisable()
+        {
+            if(_actions != null) _actions.UnregisterSocket(this);
         }
 
         private void Start()
@@ -78,6 +92,7 @@ namespace TowerSystem
 
         public bool CanInteract(Team playerTeam)
         {
+            if(model == null) return false;
             var  socketTeam  = (Team)model.teamID;
             bool teamAllowed = socketTeam == Team.Neutral || socketTeam == playerTeam;
             return teamAllowed && model.stateID == (int)SocketState.Empty;
@@ -111,14 +126,19 @@ namespace TowerSystem
         // --- Host Helper Methods ---
 
         // Host kuleyi spawnladığında bu soketin state'ini günceller
-        public void SetOccupiedByHost(Team team, TowerType type)
+        public bool IsOccupiedBy(Team team, TowerType type) =>
+            model != null && model.stateID == (int)SocketState.Occupied &&
+            model.teamID == (int)team && model.towerTypeID == (int)type;
+
+        public bool TryOccupyByHost(Team team, TowerType type)
         {
-            if(realtime.clientID != 0) return;
+            if(realtime.clientID != 0 || model == null || !CanInteract(team)) return false;
 
             realtimeView.RequestOwnership();
             model.towerTypeID = (int)type;
             model.teamID      = (int)team;
             model.stateID     = (int)SocketState.Occupied;
+            return true;
         }
 
         // Düşman tarafından kule yıkıldığında çağrılır

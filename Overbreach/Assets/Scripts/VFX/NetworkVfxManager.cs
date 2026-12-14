@@ -1,9 +1,8 @@
 using System.Collections.Generic;
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using Enums;
 using Models;
 using Normal.Realtime;
+using Normal.Realtime.Serialization;
 using UnityEngine;
 using VContainer;
 
@@ -11,125 +10,66 @@ namespace VFX
 {
     public class NetworkVfxManager : RealtimeComponent<VfxModel>
     {
-        private VfxPoolManager _poolManager;
-
-        private struct VfxRequest
-        {
-            public bool       IsStopRequest;
-            public VfxType    Type;
-            public Vector3    Position;
-            public Quaternion Rotation;
-            public int        AttachedEntityId;
-        }
-
-        private Queue<VfxRequest>       _requestQueue = new Queue<VfxRequest>();
-        private bool                    _isProcessing = false;
-        private CancellationTokenSource _cts;
+        private          VfxPoolManager                  _poolManager;
+        private readonly Queue<(uint id, float expires)> _sent = new();
+        private          ushort                          _sequence;
 
         [Inject]
-        public void Construct(VfxPoolManager poolManager)
-        {
-            _poolManager = poolManager;
-        }
+        public void Construct(VfxPoolManager poolManager) => _poolManager = poolManager;
 
-        protected void Awake()
-        {
-            _cts = new CancellationTokenSource();
-        }
-
-        private void OnDestroy()
-        {
-            _cts?.Cancel();
-            _cts?.Dispose();
-        }
-
-        // --- SENDER ---
         public void BroadcastVfx(VfxType type, Vector3 pos, Quaternion rot, int attachedEntityId = 0)
         {
-            if(model == null) return;
-
-            _requestQueue.Enqueue(new VfxRequest
-                                  {
-                                      IsStopRequest    = false,
-                                      Type             = type,
-                                      Position         = pos,
-                                      Rotation         = rot,
-                                      AttachedEntityId = attachedEntityId
-                                  });
-
-            ProcessQueueAsync(_cts.Token).Forget();
+            Send(type, pos, rot, attachedEntityId, false);
         }
 
         public void BroadcastStopVfx(VfxType type, int attachedEntityId)
         {
-            if(model == null) return;
-
-            _requestQueue.Enqueue(new VfxRequest
-                                  {
-                                      IsStopRequest    = true,
-                                      Type             = type,
-                                      AttachedEntityId = attachedEntityId
-                                  });
-
-            ProcessQueueAsync(_cts.Token).Forget();
+            Send(type, Vector3.zero, Quaternion.identity, attachedEntityId, true);
         }
 
-        private async UniTaskVoid ProcessQueueAsync(CancellationToken token)
+        public void BroadcastTeslaArc(Vector3 start, Vector3 end, int bounce)
         {
-            if(_isProcessing) return;
-            _isProcessing = true;
-
-            while(_requestQueue.Count > 0)
-            {
-                if(token.IsCancellationRequested || model == null) break;
-
-                var request = _requestQueue.Dequeue();
-
-                if(request.IsStopRequest)
-                {
-                    model.stopVfxTypeId = (int)request.Type;
-                    model.stopEntityId  = request.AttachedEntityId;
-                    model.stopTriggerCounter++;
-                }
-                else
-                {
-                    model.vfxTypeId        = (int)request.Type;
-                    model.position         = request.Position;
-                    model.rotation         = request.Rotation;
-                    model.attachedEntityId = request.AttachedEntityId;
-                    model.triggerCounter++;
-                }
-
-                await UniTask.Delay(50, cancellationToken: token);
-            }
-
-            _isProcessing = false;
+            Send(VfxType.Chain_Tesla, start, Quaternion.identity, 0, false, end, bounce);
         }
 
-        // --- RECEIVER (Alıcı Kısmı) ---
+        private void Send(VfxType type,             Vector3 position, Quaternion rotation, int entity, bool stop,
+            Vector3               arcEnd = default, int     bounce = 0)
+        {
+            if(model == null || type == VfxType.None || realtime.clientID < 0) return;
+
+            // Multiple clients share this manager. Keep each sender's keys separate.
+            uint prefix = (uint)realtime.clientID << 16;
+            uint id     = prefix | ++_sequence;
+            if(model.events.TryGetValue(id, out _)) return;
+
+            model.events.Add(id, new VfxEventModel
+                                 {
+                                     typeId = (int)type, position = position, rotation = rotation, entityId = entity, stop = stop,
+                                     arcEnd = arcEnd, bounce      = bounce
+                                 });
+            _sent.Enqueue((id, Time.unscaledTime + 1f));
+        }
+
+        private void Update()
+        {
+            while(_sent.Count > 0 && _sent.Peek().expires <= Time.unscaledTime)
+                model.events.Remove(_sent.Dequeue().id);
+        }
+
         protected override void OnRealtimeModelReplaced(VfxModel previousModel, VfxModel currentModel)
         {
-            if(previousModel != null)
-            {
-                previousModel.triggerCounterDidChange     -= OnTriggerChanged;
-                previousModel.stopTriggerCounterDidChange -= OnStopTriggerChanged;
-            }
-
-            if(currentModel != null)
-            {
-                currentModel.triggerCounterDidChange     += OnTriggerChanged;
-                currentModel.stopTriggerCounterDidChange += OnStopTriggerChanged;
-            }
+            _sent.Clear();
+            if(previousModel != null) previousModel.events.modelAdded -= OnEvent;
+            if(currentModel != null) currentModel.events.modelAdded   += OnEvent;
         }
 
-        private void OnTriggerChanged(VfxModel currentModel, int value)
+        private void OnEvent(RealtimeDictionary<VfxEventModel> events, uint id, VfxEventModel entry, bool remote)
         {
-            _poolManager.PlayVfx((VfxType)currentModel.vfxTypeId, currentModel.position, currentModel.rotation, currentModel.attachedEntityId);
-        }
-
-        private void OnStopTriggerChanged(VfxModel currentModel, int value)
-        {
-            _poolManager.StopVfx((VfxType)currentModel.stopVfxTypeId, currentModel.stopEntityId);
+            var type = (VfxType)entry.typeId;
+            if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
+            else if(type == VfxType.Chain_Tesla)
+                _poolManager.PlayTeslaArc(entry.position, entry.arcEnd, entry.bounce);
+            else _poolManager.PlayVfx(type, entry.position, entry.rotation, entry.entityId);
         }
     }
 }

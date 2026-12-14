@@ -10,7 +10,7 @@ namespace Character
     [RequireComponent(typeof(RealtimeView))]
     public class PlayerActionBroadcaster : RealtimeComponent<PlayerActionModel>
     {
-        public delegate void PlayerActionHandler(uint requesterClientID, GameActionType actionType, int targetSocketID, int extraData);
+        public delegate void PlayerActionHandler(uint requesterClientID, GameActionType actionType, int targetID, int extraData);
 
         public static event PlayerActionHandler OnGlobalActionRequested;
 
@@ -21,14 +21,14 @@ namespace Character
             SendAction(GameActionType.BuildTower, socketID, (int)type);
         }
 
-        public void RequestUpgradeTower(int socketID)
+        public void RequestUpgradeTower(int entityID, int expectedLevel)
         {
-            SendAction(GameActionType.UpgradeTower, socketID, 0);
+            SendAction(GameActionType.UpgradeTower, entityID, expectedLevel);
         }
 
-        public void RequestDestroyTower(int socketID)
+        public void RequestDestroyTower(int entityID, int expectedLevel)
         {
-            SendAction(GameActionType.DestroyTower, socketID, 0);
+            SendAction(GameActionType.DestroyTower, entityID, expectedLevel);
         }
 
         public void RequestSpawnSpecialMinion(MinionType minionType)

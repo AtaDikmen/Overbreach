@@ -1,3 +1,4 @@
+using Character;
 using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
@@ -37,11 +38,12 @@ namespace UI.Modals
 
         private UniTaskCompletionSource<TowerModalAction> _tcs;
 
-        private EconomyManager _economyManager;
-        private Team           _playerTeam;
-        private TowerData      _currentTowerData;
-        private int            _currentLevel;
-        private int            _currentRefundAmount;
+        private EconomyManager   _economyManager;
+        private Team             _playerTeam;
+        private TowerData        _currentTowerData;
+        private int              _currentLevel;
+        private HealthController _health;
+        private string           _levelLabel = "Lv";
 
         private void Awake()
         {
@@ -81,6 +83,7 @@ namespace UI.Modals
         // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
+            _levelLabel          = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Twr_Level");
             _lblHealth.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "MaxHealth");
             _lblDamage.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Damage");
             _lblAttackSpeed.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "AttackSpeed");
@@ -92,18 +95,20 @@ namespace UI.Modals
 
             if(_currentTowerData != null)
             {
+                SetupStaticUI();
                 _txtTowerName.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, _currentTowerData.NameKey);
                 UpdateButtonsDynamicAsync(_economyManager.GetTeamGold(_playerTeam)).Forget();
             }
         }
 
-        public async UniTask<TowerModalAction> ShowAndAwaitSelectionAsync(TowerData towerData, int currentLevel, int destroyCost, EconomyManager economyManager, Team playerTeam)
+        public async UniTask<TowerModalAction> ShowAndAwaitSelectionAsync(TowerData towerData, int currentLevel, HealthController health, EconomyManager economyManager, Team playerTeam)
         {
-            _currentTowerData    = towerData;
-            _currentLevel        = currentLevel;
-            _currentRefundAmount = destroyCost;
-            _economyManager      = economyManager;
-            _playerTeam          = playerTeam;
+            _currentTowerData = towerData;
+            _currentLevel     = currentLevel;
+            _health           = health;
+            _health.OnHealthChanged.AddListener(UpdateRefund);
+            _economyManager = economyManager;
+            _playerTeam     = playerTeam;
 
             TranslateDynamicTextsAsync().Forget();
 
@@ -158,8 +163,8 @@ namespace UI.Modals
             var currentData = _currentTowerData.GetLevelData(_currentLevel);
             var nextData    = isMaxLevel ? null : _currentTowerData.GetLevelData(_currentLevel + 1);
 
-            _txtLevelInfo.text   = $"Level: {_currentLevel} / {_currentTowerData.MaxLevel}";
-            _txtDestroyCost.text = $"-{_currentRefundAmount} Gold";
+            _txtLevelInfo.text = $"{_levelLabel} {_currentLevel} / {_currentTowerData.MaxLevel}";
+            if(_health != null) UpdateRefund(_health.CurrentHealth, _health.MaxHealth);
 
             UpdateStatRow(_rowHealth, currentData.Stats.MaxHealth.ToString("F0"), nextData?.Stats.MaxHealth.ToString("F0"));
             UpdateStatRow(_rowDamage, currentData.Stats.BaseDamage.ToString("F0"), nextData?.Stats.BaseDamage.ToString("F0"));
@@ -167,7 +172,7 @@ namespace UI.Modals
             UpdateStatRow(_rowArmor, currentData.Stats.BaseArmor.ToString("F0"), nextData?.Stats.BaseArmor.ToString("F0"));
             UpdateStatRow(_rowRange, currentData.AttackRange.ToString("F0"), nextData?.AttackRange.ToString("F0"));
 
-            _txtUpgradeCost.text = isMaxLevel ? "MAX LEVEL" : $"{nextData?.Cost} Gold";
+            _txtUpgradeCost.text = isMaxLevel ? "—" : $"{nextData?.Cost} G";
         }
 
         private async UniTaskVoid UpdateButtonsDynamicAsync(int playerGold)
@@ -229,11 +234,37 @@ namespace UI.Modals
             }
         }
 
+        private void UpdateRefund(float current, float max)
+        {
+            _txtDestroyCost.text        = $"+{_currentTowerData.GetRefund(_currentLevel, current, max)} G";
+            _txtDestroyCost.style.color = new StyleColor(new Color32(255, 220, 96, 255));
+        }
+
+        private void Update()
+        {
+            if(_tcs != null && (_health == null || _health.IsDead)) CloseWithResult(TowerModalAction.None);
+        }
+
+        private void Unbind()
+        {
+            if(_health != null) _health.OnHealthChanged.RemoveListener(UpdateRefund);
+            _health = null;
+            UnsubscribeFromEconomyEvents();
+        }
+
+        protected override void OnDestroy()
+        {
+            Unbind();
+            base.OnDestroy();
+        }
+
         private void CloseWithResult(TowerModalAction result)
         {
-            UnsubscribeFromEconomyEvents();
+            Unbind();
 
-            _tcs?.TrySetResult(result);
+            var completion = _tcs;
+            _tcs = null;
+            completion?.TrySetResult(result);
             base.Hide();
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible   = false;

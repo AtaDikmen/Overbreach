@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Classes;
 using Enums;
 using Interfaces;
@@ -32,6 +31,15 @@ namespace Character.Combat.Projectile
         protected bool         HasHit;
 
         protected float FinalDamage;
+        private   bool  _despawning;
+
+        protected bool CheckOwner()
+        {
+            if(_despawning) return false;
+            if(OwnerBroadcaster != null && OwnerBroadcaster.isActiveAndEnabled) return true;
+            NetworkDestroy();
+            return false;
+        }
 
         protected virtual void Awake()
         {
@@ -60,7 +68,7 @@ namespace Character.Combat.Projectile
         protected virtual void OnTriggerEnter(Collider other)
         {
             if(!RealtimeView.isOwnedLocallySelf) return;
-            if(HasHit) return;
+            if(HasHit || !CheckOwner()) return;
 
             if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
@@ -72,7 +80,8 @@ namespace Character.Combat.Projectile
 
             HealthController targetHealth = other.GetComponentInParent<HealthController>();
 
-            bool isDamageable = targetHealth != null && targetHealth.EntityID != 0;
+            if(targetHealth != null && (targetHealth.IsDead || targetHealth.EntityID == 0)) return;
+            bool isDamageable = targetHealth != null;
 
             if(isDamageable)
             {
@@ -90,18 +99,13 @@ namespace Character.Combat.Projectile
 
         private void ApplyDamage(HealthController targetHealth)
         {
-            var hitList = new List<CombatHitData>
-                          {
-                              new CombatHitData
-                              {
-                                  TargetEntityID = targetHealth.EntityID,
-                                  Damage         = FinalDamage,
-                                  DamageType     = damageType,
-                                  IsCritical     = false // İleride Critical Hit perk'i eklersen burayı da dışarıdan alabiliriz.
-                              }
-                          };
-
-            OwnerBroadcaster.BroadcastHits(hitList);
+            OwnerBroadcaster.BroadcastHit(new CombatHitData
+                                          {
+                                              TargetEntityID = targetHealth.EntityID,
+                                              Damage         = FinalDamage,
+                                              DamageType     = damageType,
+                                              IsCritical     = false // İleride Critical Hit perk'i eklersen burayı da dışarıdan alabiliriz.
+                                          });
         }
 
         protected void PlayCastVfx()
@@ -137,8 +141,11 @@ namespace Character.Combat.Projectile
 
         protected void NetworkDestroy()
         {
-            if(RealtimeView.isOwnedLocallySelf)
-                Realtime.Destroy(gameObject);
+            if(_despawning || !RealtimeView.isOwnedLocallySelf) return;
+            _despawning = true;
+            HasHit      = true;
+            CancelInvoke(nameof(NetworkDestroy));
+            Realtime.Destroy(gameObject);
         }
     }
 }

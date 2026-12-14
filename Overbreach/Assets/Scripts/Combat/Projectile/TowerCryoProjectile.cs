@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Character;
 using Classes;
 using Enums;
+using TowerSystem;
 using UnityEngine;
 
 namespace Combat.Projectile
@@ -12,15 +13,16 @@ namespace Combat.Projectile
         [SerializeField] private float explosionRadius = 3.5f;
         [SerializeField] private LayerMask enemyLayer;
 
-        private readonly Collider[] _hitColliders = new Collider[20];
+        private readonly HashSet<int> _hitEntities = new HashSet<int>();
+        private          Collider[]   _hitColliders;
 
         protected override void OnTriggerEnter(Collider other)
         {
-            if(!RealtimeView.isOwnedLocallySelf || HasHit) return;
+            if(!RealtimeView.isOwnedLocallySelf || HasHit || !CheckOwner()) return;
 
-            if(OwnerBroadcaster != null && other.gameObject == OwnerBroadcaster.gameObject) return;
+            if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
-            var myTeam     = GetEntityTeam(OwnerBroadcaster?.transform);
+            var myTeam     = GetEntityTeam(OwnerBroadcaster.transform);
             var targetTeam = GetEntityTeam(other.transform);
 
             if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
@@ -30,11 +32,11 @@ namespace Combat.Projectile
 
             if(other.isTrigger && targetHealth == null) return;
 
-            HasHit = true;
+            HasHit            = true;
             Rb.linearVelocity = Vector3.zero;
             Rb.isKinematic    = true;
 
-            var col = GetComponent<Collider>();
+            var col                     = GetComponent<Collider>();
             if(col != null) col.enabled = false;
 
             PlayImpactVfx(transform.position);
@@ -46,22 +48,21 @@ namespace Combat.Projectile
 
         private void ApplyCryoExplosion(Team myTeam, HealthController primaryTarget)
         {
-            var hitList = new List<CombatHitData>();
-
             if(primaryTarget != null && primaryTarget.EntityID != 0 && !primaryTarget.IsDead)
             {
-                hitList.Add(new CombatHitData
-                {
-                    TargetEntityID = primaryTarget.EntityID,
-                    Damage         = FinalDamage,
-                    DamageType     = DamageType.Ice,
-                    IsCritical     = false
-                });
+                _hitEntities.Add(primaryTarget.EntityID);
+                OwnerBroadcaster.BroadcastHit(new CombatHitData
+                                              {
+                                                  TargetEntityID = primaryTarget.EntityID,
+                                                  Damage         = FinalDamage,
+                                                  DamageType     = DamageType.Ice,
+                                                  IsCritical     = false
+                                              });
 
                 PlayAttachedStatusVfx(primaryTarget.EntityID);
             }
 
-            int hitCount = Physics.OverlapSphereNonAlloc(transform.position, explosionRadius, _hitColliders, enemyLayer);
+            int hitCount = TowerOverlap.Query(transform.position, explosionRadius, enemyLayer, ref _hitColliders);
 
             for(int i = 0; i < hitCount; i++)
             {
@@ -69,24 +70,21 @@ namespace Combat.Projectile
                 var health = hitCol.GetComponentInParent<HealthController>();
 
                 if(health == null || health.EntityID == 0 || health.IsDead) continue;
-                if(primaryTarget != null && health.EntityID == primaryTarget.EntityID) continue;
+                if(!_hitEntities.Add(health.EntityID)) continue;
 
                 var targetTeam = GetEntityTeam(hitCol.transform);
                 if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam) continue;
 
-                hitList.Add(new CombatHitData
-                {
-                    TargetEntityID = health.EntityID,
-                    Damage         = 0f,
-                    DamageType     = DamageType.Ice,
-                    IsCritical     = false
-                });
+                OwnerBroadcaster.BroadcastHit(new CombatHitData
+                                              {
+                                                  TargetEntityID = health.EntityID,
+                                                  Damage         = 0f,
+                                                  DamageType     = DamageType.Ice,
+                                                  IsCritical     = false
+                                              });
 
                 PlayAttachedStatusVfx(health.EntityID);
             }
-
-            if(hitList.Count > 0)
-                OwnerBroadcaster.BroadcastHits(hitList);
         }
     }
 }

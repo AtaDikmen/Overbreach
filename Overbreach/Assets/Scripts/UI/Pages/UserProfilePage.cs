@@ -172,7 +172,7 @@ namespace UI.Pages
             if(_contentRegistry.AllTowers != null && _conTowers != null)
             {
                 foreach(var towerData in _contentRegistry.AllTowers)
-                    CreateItemCard(_conTowers, towerData.TowerID, towerData.NameKey, towerData.Icon);
+                    CreateItemCard(_conTowers, towerData.TowerID, towerData.NameKey.Replace("Twr_", ""), towerData.Icon);
             }
         }
 
@@ -224,15 +224,15 @@ namespace UI.Pages
             // (Bu işlem actualCardRoot'u TemplateContainer'dan koparıp alır, böylece aracı katman yok olur)
             parentContainer.Add(actualCardRoot);
         }
-        
+
         private void HandleItemUnlocked(string unlockedItemID)
         {
             // Eğer sayfa şu an açıksa, listeyi tazele
             // (Performans için sadece o kartı bulup değiştirebilirsin ama Populate hızlı bir işlemdir)
-            if (this.gameObject.activeSelf)
+            if(this.gameObject.activeSelf)
             {
                 Debug.Log($"<color=green>[UI Sync]</color> {unlockedItemID} açıldı, liste tazeleniyor.");
-                PopulateAllContainers(); 
+                PopulateAllContainers();
             }
         }
 
@@ -241,7 +241,7 @@ namespace UI.Pages
             base.OnDestroy();
             if(_btnBack != null) _btnBack.clicked -= OnBackClicked;
 
-            if (_userDataManager != null)
+            if(_userDataManager != null)
                 _userDataManager.OnItemUnlocked -= HandleItemUnlocked;
         }
     }

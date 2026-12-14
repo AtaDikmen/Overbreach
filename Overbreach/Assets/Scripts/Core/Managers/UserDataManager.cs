@@ -38,13 +38,13 @@ namespace Core.Managers
 
         public async UniTask InitializeAsync()
         {
-            if (IsDataLoaded) 
+            if(IsDataLoaded)
             {
                 OnDataLoaded?.Invoke(ProgressData);
                 OnCoinsChanged?.Invoke(CurrentCoins);
-                return; 
+                return;
             }
-            
+
             IsDataLoaded = false;
 
             var (dataResult, currencyResult) = await UniTask.WhenAll(
@@ -55,9 +55,10 @@ namespace Core.Managers
             if(dataResult.isSuccess)
             {
                 ProgressData  = dataResult.progress;
-                InventoryData = dataResult.inventory;
-                LoadoutData   = dataResult.loadout;
-                SettingsData  = dataResult.settings;
+                InventoryData = dataResult.inventory ?? new PlayerInventory();
+                InventoryData.IncludePrism();
+                LoadoutData  = dataResult.loadout;
+                SettingsData = dataResult.settings;
 
                 CurrentCoins = currencyResult.balance;
                 IsDataLoaded = true;
@@ -93,16 +94,16 @@ namespace Core.Managers
 
             _userDataService.SaveSpecificDataAsync(PlayFabUserDataService.KeyProgress, ProgressData).Forget();
         }
-        
+
         public async UniTaskVoid GrantMatchRewardAsync(bool isVictory)
         {
-            if (!IsDataLoaded) return;
+            if(!IsDataLoaded) return;
 
             // 1. CloudScript'i tetikle ve sonucu bekle
             var result = await _userDataService.ProcessMatchRewardViaCloudAsync(isVictory);
 
             // 2. Eğer sunucu işlemi başarıyla yaptıysa, RAM'deki bakiyeyi 'Sunucunun Gerçek Bakiyesiyle' eşitle
-            if (result.isSuccess)
+            if(result.isSuccess)
             {
                 CurrentCoins = result.newBalance;
                 OnCoinsChanged?.Invoke(CurrentCoins); // UI anında güncellenir
@@ -144,10 +145,10 @@ namespace Core.Managers
             LoadoutData = newLoadout;
             _userDataService.SaveSpecificDataAsync(PlayFabUserDataService.KeyLoadout, LoadoutData).Forget();
         }
-        
+
         public void SaveLoadout()
         {
-            if (!IsDataLoaded) return;
+            if(!IsDataLoaded) return;
             _userDataService.SaveSpecificDataAsync(PlayFabUserDataService.KeyLoadout, LoadoutData).Forget();
         }
 
@@ -161,7 +162,7 @@ namespace Core.Managers
                 _userDataService.SaveSpecificDataAsync(PlayFabUserDataService.KeySettings, SettingsData)
             );
         }
-        
+
         public void SaveSettings()
         {
             if(!IsDataLoaded) return;

@@ -18,11 +18,43 @@ namespace TowerSystem
         [SerializeField] private float pitchLimitMin = -60f;
         [SerializeField] private float pitchLimitMax = 90f;
 
+        [SerializeField, Range(1, 20)] private float aimTolerance = 6f;
+        [Header("Shot feedback")]
+        [SerializeField] private ParticleSystem shotFlash;
+        [SerializeField]         private Transform movingHead;
+        [SerializeField, Min(0)] private float     recoilDistance = 0.24f;
+
+        private Vector3   _restPosition;
+        private float     _shotTime = float.NegativeInfinity;
         private TowerSync _sync;
+        private Transform _muzzle;
+        private Transform _lastTarget;
+        private Collider  _targetCollider;
+
+        public bool IsAligned(Vector3 target) =>
+            _muzzle != null && Vector3.Angle(_muzzle.forward, target - _muzzle.position) <= aimTolerance;
 
         private void Awake()
         {
-            _sync = GetComponent<TowerSync>();
+            _sync   = GetComponent<TowerSync>();
+            _muzzle = GetComponent<TowerController>().FirePoint;
+            if(movingHead != null) _restPosition = movingHead.localPosition;
+        }
+
+        public void PlayShot()
+        {
+            _shotTime = Time.time;
+            if(shotFlash != null) shotFlash.Play(true);
+        }
+
+        private void LateUpdate()
+        {
+            if(movingHead == null || _muzzle == null || float.IsNegativeInfinity(_shotTime)) return;
+            float age    = Time.time - _shotTime;
+            float weight = age < 0.045f ? age / 0.045f : 1f - Mathf.SmoothStep(0, 1, (age - 0.045f) / 0.19f);
+            var   offset = movingHead.parent.InverseTransformVector(_muzzle.forward * (weight * recoilDistance));
+            movingHead.localPosition = _restPosition - offset;
+            if(age >= 0.235f) _shotTime = float.NegativeInfinity;
         }
 
         private void Update()
@@ -48,9 +80,13 @@ namespace TowerSystem
 
         private void AimAtTarget(Transform target)
         {
-            var targetCollider = target.GetComponent<Collider>() ?? target.GetComponentInChildren<Collider>();
-            var targetPos = targetCollider != null
-                ? targetCollider.bounds.center
+            if(_lastTarget != target || _targetCollider == null || !_targetCollider.enabled)
+            {
+                _lastTarget     = target;
+                _targetCollider = target.GetComponentInChildren<Collider>();
+            }
+            var targetPos = _targetCollider != null
+                ? _targetCollider.bounds.center
                 : target.position + (Vector3.up * 1.0f);
 
             // 1. YATAY ROTASYON (Horizontal Base) - Sadece Y Ekseninde Dönüş
@@ -63,24 +99,15 @@ namespace TowerSystem
                 horizontalBase.rotation = Quaternion.Slerp(horizontalBase.rotation, targetHorizontalRot, Time.deltaTime * rotationSpeed);
             }
 
-            // 2. DİKEY ROTASYON (Vertical Gun) - Sadece Local X Ekseninde Dönüş
-            var verticalDir = targetPos - verticalGun.position;
-            if(verticalDir.sqrMagnitude > 0.001f)
-            {
-                Quaternion targetLookRot = Quaternion.LookRotation(verticalDir);
-
-                // Namlunun parent'ına göre local rotasyonunu buluyoruz ki kule kendi ekseni etrafında dönerken bozulma olmasın
-                Quaternion localTargetRot = Quaternion.Inverse(verticalGun.parent.rotation) * targetLookRot;
-
-                float pitch            = localTargetRot.eulerAngles.x;
-                if(pitch > 180f) pitch -= 360f;
-
-                pitch = Mathf.Clamp(pitch, pitchLimitMin, pitchLimitMax);
-
-                // Sadece X ekseninde (Pitch) rotasyon veriyoruz.
-                var finalLocalRot = Quaternion.Euler(pitch, 0f, 0f);
-                verticalGun.localRotation = Quaternion.Slerp(verticalGun.localRotation, finalLocalRot, Time.deltaTime * rotationSpeed);
-            }
+            // The imported pivot's local forward points up. Measure from the actual muzzle.
+            if(_muzzle == null) return;
+            Vector3 toTarget = targetPos - _muzzle.position;
+            Vector3 planar   = Vector3.ProjectOnPlane(toTarget, horizontalBase.right);
+            if(planar.sqrMagnitude < 0.0001f) return;
+            float correction = Vector3.SignedAngle(_muzzle.forward, planar, horizontalBase.right);
+            float current    = Mathf.DeltaAngle(0, verticalGun.localEulerAngles.x);
+            float pitch      = Mathf.Clamp(current + correction, pitchLimitMin, pitchLimitMax);
+            verticalGun.localRotation = Quaternion.Euler(Mathf.Lerp(current, pitch, Time.deltaTime * rotationSpeed), 0, 0);
         }
 
         private void ReturnToIdle()

@@ -21,15 +21,12 @@ MonoBehaviour:
     Duration: 1.5
   - Type: 400
     Prefab: {fileID: 871312489320899015, guid: 2d2512403e1ec3149916914c3e6331e9, type: 3}
-    Duration: 1.5
+    Duration: 3.1
   - Type: 100
     Prefab: {fileID: 8184599392683462342, guid: 819d56d561992c744896fe3e31c3a13c, type: 3}
     Duration: 1.5
   - Type: 300
     Prefab: {fileID: 8006205019836680389, guid: 0508fd827ae4c4e4796b2b01fa4a056b, type: 3}
-    Duration: 1.5
-  - Type: 101
-    Prefab: {fileID: 4516154863890805629, guid: 20500c467e5bd38409ade86cab21b4de, type: 3}
     Duration: 1.5
   - Type: 101
     Prefab: {fileID: 4516154863890805629, guid: 20500c467e5bd38409ade86cab21b4de, type: 3}
@@ -61,3 +58,12 @@ MonoBehaviour:
   - Type: 305
     Prefab: {fileID: 1195302997532419056, guid: 157f1307e9b65434b93c77a77017f3b0, type: 3}
     Duration: 3
+  - Type: 204
+    Prefab: {fileID: 7650842582992889932, guid: 2ca10b8f5901ceb44bf77a19eb385a83, type: 3}
+    Duration: 0.45
+  - Type: 205
+    Prefab: {fileID: 6317271577733880711, guid: bc2f51eb4e15eff47bc76557173bc13c, type: 3}
+    Duration: 0.16
+  - Type: 601
+    Prefab: {fileID: 3647171796972245064, guid: 3ca3a5eab805ccc49af1a7fb004e6aba, type: 3}
+    Duration: 1.55

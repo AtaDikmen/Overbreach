@@ -11,13 +11,56 @@ namespace Combat.Projectile
     {
         private readonly HashSet<int> _hitEntities = new HashSet<int>();
 
+        private readonly RaycastHit[]    _contacts = new RaycastHit[32];
+        private          CapsuleCollider _capsule;
+        private          int             _layers;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            _capsule = GetComponent<CapsuleCollider>();
+            for(int layer = 0; layer < 32; layer++)
+                if(!Physics.GetIgnoreLayerCollision(gameObject.layer, layer))
+                    _layers |= 1 << layer;
+        }
+
+        private void FixedUpdate()
+        {
+            if(!RealtimeView.isOwnedLocallySelf || HasHit || !CheckOwner() || _capsule == null) return;
+            Vector3 step = Rb.linearVelocity * Time.fixedDeltaTime;
+            if(step.sqrMagnitude < 0.000001f) return;
+
+            // Sweep the Z-axis capsule over this physics step, nearest contacts first.
+            Vector3 center = transform.TransformPoint(_capsule.center);
+            float   radius = _capsule.radius;
+            Vector3 extent = transform.forward * Mathf.Max(0, _capsule.height * 0.5f - radius);
+            int count = Physics.CapsuleCastNonAlloc(center - extent, center + extent, radius,
+                step.normalized, _contacts, step.magnitude, _layers, QueryTriggerInteraction.Collide);
+            for(int i = 0; i < count && !HasHit; i++)
+            {
+                int nearest = i;
+                for(int j = i + 1; j < count; j++)
+                    if(_contacts[j].distance < _contacts[nearest].distance)
+                        nearest = j;
+                var hit = _contacts[nearest];
+                _contacts[nearest] = _contacts[i];
+                if(hit.collider != null && hit.collider.attachedRigidbody != Rb &&
+                   !Physics.GetIgnoreCollision(_capsule, hit.collider))
+                    ResolveContact(hit.collider, hit.point);
+            }
+        }
+
         protected override void OnTriggerEnter(Collider other)
         {
-            if(!RealtimeView.isOwnedLocallySelf) return;
+            if(!RealtimeView.isOwnedLocallySelf || HasHit || !CheckOwner()) return;
+            ResolveContact(other, transform.position);
+        }
 
-            if(OwnerBroadcaster != null && other.gameObject == OwnerBroadcaster.gameObject) return;
+        private void ResolveContact(Collider other, Vector3 point)
+        {
+            if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
-            var myTeam     = GetEntityTeam(OwnerBroadcaster?.transform);
+            var myTeam     = GetEntityTeam(OwnerBroadcaster.transform);
             var targetTeam = GetEntityTeam(other.transform);
 
             if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
@@ -27,22 +70,20 @@ namespace Combat.Projectile
 
             if(targetHealth != null && targetHealth.EntityID != 0)
             {
-                if(!targetHealth.IsDead && !_hitEntities.Contains(targetHealth.EntityID))
+                if(!targetHealth.IsDead && _hitEntities.Add(targetHealth.EntityID))
                 {
-                    _hitEntities.Add(targetHealth.EntityID);
-
                     ApplyPiercingDamage(targetHealth);
                     PlayAttachedStatusVfx(targetHealth.EntityID);
 
                     // Mermi hedefin içinden geçerken ufak bir kan/kıvılcım efekti oynat
-                    PlayImpactVfx(transform.position);
+                    PlayImpactVfx(point);
                 }
             }
             // Hasar alabilen bir obje değilse ve Trigger bir alan da değilse (Duvar, Zemin, Engel vs.)
             else if(!other.isTrigger)
             {
                 HasHit = true;
-                PlayImpactVfx(transform.position);
+                PlayImpactVfx(point);
                 NetworkDestroy();
             }
         }
@@ -51,18 +92,13 @@ namespace Combat.Projectile
         {
             if(OwnerBroadcaster == null) return;
 
-            var hitList = new List<CombatHitData>
-                          {
-                              new CombatHitData
-                              {
-                                  TargetEntityID = targetHealth.EntityID,
-                                  Damage         = FinalDamage,
-                                  DamageType     = damageType,
-                                  IsCritical     = false
-                              }
-                          };
-
-            OwnerBroadcaster.BroadcastHits(hitList);
+            OwnerBroadcaster.BroadcastHit(new CombatHitData
+                                          {
+                                              TargetEntityID = targetHealth.EntityID,
+                                              Damage         = FinalDamage,
+                                              DamageType     = damageType,
+                                              IsCritical     = false
+                                          });
         }
     }
 }

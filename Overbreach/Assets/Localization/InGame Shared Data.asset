@@ -123,6 +123,50 @@ MonoBehaviour:
     m_Key: Victory
     m_Metadata:
       m_Items: []
+  - m_Id: 8246694044786690
+    m_Key: "Twr_Scorch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786691
+    m_Key: "Twr_ScorchDesc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786692
+    m_Key: "Twr_Tesla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786693
+    m_Key: "Twr_TeslaDesc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786694
+    m_Key: "Twr_Cryo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786695
+    m_Key: "Twr_CryoDesc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786696
+    m_Key: "Twr_Hawk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786697
+    m_Key: "Twr_HawkDesc"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786698
+    m_Key: "Twr_Level"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786700
+    m_Key: "Twr_Prism"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786701
+    m_Key: "Twr_PrismDesc"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

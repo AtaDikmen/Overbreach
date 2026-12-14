@@ -17,4 +17,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 73b1309a7a2cba747859030c31144d65, type: 2}
   - {fileID: 11400000, guid: c740d35abe2de2d4f86a1c75e5ad9273, type: 2}
   - {fileID: 11400000, guid: 45af1e1259d15a44a957c0675f47afc8, type: 2}
-  DestroyCost: 100
+  - {fileID: 11400000, guid: b92f330fdccb4d63a9299e6bd830fb6c, type: 2}
+  TowerKillReward: 100

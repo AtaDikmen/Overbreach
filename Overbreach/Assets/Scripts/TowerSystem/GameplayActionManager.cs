@@ -13,8 +13,7 @@ namespace Core.Systems
 {
     public class GameplayActionManager : MonoBehaviour
     {
-        [Header("Tower Prefabs")]
-        [SerializeField] private List<GameObject> towerPrefabs; // Tüm kule prefabları burada olacak
+        private readonly Dictionary<int, TowerSocket> _sockets = new();
 
         private EconomyManager _economyManager;
         private LobbyManager   _lobbyManager;
@@ -45,18 +44,20 @@ namespace Core.Systems
         {
             if(!IsHost) return;
 
-            Team playerTeam = GetPlayerTeam(requesterID);
+            if(_lobbyManager.AllPlayers == null) return;
+            Team playerTeam = GetPlayerTeam(requesterID, out string loadout);
+            if(playerTeam != Team.Blue && playerTeam != Team.Red) return;
 
             switch(actionType)
             {
                 case GameActionType.BuildTower:
-                    HandleBuildTower(playerTeam, targetID, (TowerType)extraData);
+                    HandleBuildTower(playerTeam, targetID, (TowerType)extraData, loadout);
                     break;
                 case GameActionType.UpgradeTower:
-                    HandleUpgradeTower(playerTeam, targetID);
+                    HandleUpgradeTower(playerTeam, targetID, extraData);
                     break;
                 case GameActionType.DestroyTower:
-                    HandleDestroyTower(playerTeam, targetID);
+                    HandleDestroyTower(playerTeam, targetID, extraData);
                     break;
                 case GameActionType.SpawnSpecialMinion:
                     HandleSpawnSpecialMinion(playerTeam, (MinionType)extraData);
@@ -64,68 +65,86 @@ namespace Core.Systems
             }
         }
 
-        private void HandleBuildTower(Team playerTeam, int socketID, TowerType requestedType)
+        private void HandleBuildTower(Team team, int socketID, TowerType type, string loadout)
         {
-            var towerData = _towerDB.GetTowerData(requestedType);
-            if(towerData == null) return;
+            var data = _towerDB.GetTowerData(type);
+            if(data == null || !data.CanBuildLevel(1) || string.IsNullOrEmpty(loadout) ||
+               System.Array.IndexOf(loadout.Split(','), data.TowerID) < 0) return;
 
-            int towerCost = towerData.GetLevelData(1).Cost;
+            var level  = data.GetLevelData(1);
+            var prefab = data.TowerPrefab;
+            if(!_sockets.TryGetValue(socketID, out var socket) || socket == null ||
+               !socket.isActiveAndEnabled || socket.towerAttachPoint == null || !socket.CanInteract(team) ||
+               !prefab.TryGetComponent<TowerController>(out var template) || template.Data != data ||
+               !prefab.TryGetComponent<TowerSync>(out _)) return;
 
-            if(_economyManager.TrySpendGoldHost(playerTeam, towerCost))
+            if(!_economyManager.TrySpendGoldHost(team, level.Cost)) return;
+            GameObject tower     = null;
+            bool       committed = false;
+            try
             {
-                TowerSocket targetSocket = FindSocketByID(socketID);
-                if(targetSocket != null)
+                var point = socket.towerAttachPoint;
+                tower = Realtime.Instantiate("Towers/" + prefab.name, point.position, point.rotation,
+                    new Realtime.InstantiateOptions
+                    {
+                        ownedByClient            = true,
+                        preventOwnershipTakeover = true,
+                        destroyWhenOwnerLeaves   = false,
+                        useInstance              = _realtime
+                    });
+
+                if(tower == null || !tower.TryGetComponent<TowerSync>(out var sync) ||
+                   !tower.TryGetComponent<TowerController>(out var controller) || controller.Data != data) return;
+
+                controller.SetSocket(socket);
+                sync.SocketID  = socketID;
+                sync.TowerType = type;
+                sync.Team      = team; // TowerSync initializes stats and health on team change.
+                var health = tower.GetComponent<HealthController>();
+                if(health == null || health.EntityID == 0 || health.CurrentHealth <= 0) return;
+                committed = socket.TryOccupyByHost(team, type);
+            }
+            finally
+            {
+                if(!committed)
                 {
-                    targetSocket.SetOccupiedByHost(playerTeam, requestedType);
-                    SpawnTowerNetworked(targetSocket, playerTeam, requestedType);
+                    _economyManager.TryAddGoldHost(team, level.Cost);
+                    if(tower != null) Realtime.Destroy(tower);
+                    Debug.LogWarning($"Kule kurulamadı, altın iade edildi. Socket: {socketID}");
                 }
             }
         }
 
-        private void HandleUpgradeTower(Team playerTeam, int socketID)
+        private static bool TryGetManagedTower(Team team,       int           entityID, int expectedLevel,
+            out TowerController                     controller, out TowerSync sync)
         {
-            var towerNetData = FindTowerNetDataBySocketID(socketID);
-            if(towerNetData == null) return;
-
-            var towerData = _towerDB.GetTowerData(towerNetData.TowerType);
-            if(towerNetData.Level >= towerData.MaxLevel) return; // Güvenlik kontrolü
-
-            int upgradeCost = towerData.GetLevelData(towerNetData.Level + 1).Cost;
-
-            if(_economyManager.TrySpendGoldHost(playerTeam, upgradeCost))
-            {
-                towerNetData.Level++; // Normcore otomatik senkronize edecek
-            }
+            var target = EntityRegistry.GetTransform(entityID);
+            controller = target != null ? target.GetComponent<TowerController>() : null;
+            sync       = controller != null ? controller.GetComponent<TowerSync>() : null;
+            return sync != null && sync.Team == team && sync.Level == expectedLevel && expectedLevel > 0 &&
+                   controller.Data != null && controller.Data.TowerType == sync.TowerType && controller.CanManage(team);
         }
 
-        private void HandleDestroyTower(Team playerTeam, int socketID)
+        private void HandleUpgradeTower(Team team, int entityID, int expectedLevel)
         {
-            var towerNetData = FindTowerNetDataBySocketID(socketID);
-            if(towerNetData == null) return;
+            if(!TryGetManagedTower(team, entityID, expectedLevel, out var tower, out var sync) ||
+               expectedLevel >= tower.Data.MaxLevel) return;
 
-            var controller = towerNetData.GetComponent<TowerController>();
-            var healthCtrl = towerNetData.GetComponent<HealthController>();
-            var towerData  = _towerDB.GetTowerData(towerNetData.TowerType);
+            var next = tower.Data.GetLevelData(expectedLevel + 1);
+            if(tower.Data.CanBuildLevel(expectedLevel + 1) &&
+               _economyManager.TrySpendGoldHost(team, next.Cost))
+                sync.Level = expectedLevel + 1;
+        }
 
-            if(controller != null && healthCtrl != null && towerData != null)
-            {
-                // 1. Toplam yatırımı bul
-                int totalInvested = towerData.GetTotalCost(towerNetData.Level);
+        private void HandleDestroyTower(Team team, int entityID, int expectedLevel)
+        {
+            if(!TryGetManagedTower(team, entityID, expectedLevel, out var tower, out _)) return;
+            var health = tower.GetComponent<HealthController>();
+            if(health.MaxHealth <= 0) return;
 
-                // 2. Can yüzdesini hesapla
-                float healthPercentage = healthCtrl.CurrentHealth / healthCtrl.MaxHealth;
-
-                // 3. İade miktarını hesapla (%50 * Can Yüzdesi)
-                int refundAmount = Mathf.FloorToInt((totalInvested * 0.5f) * healthPercentage);
-
-                // 4. Parayı takıma iade et
-                _economyManager.TryAddGoldHost(playerTeam, refundAmount);
-
-                // 5. Kuleyi yık
-                controller.DemolishTower();
-
-                Debug.Log($"<color=cyan>[Refund]</color> {playerTeam} takımı kuleyi yıktı ve {refundAmount} Gold iade aldı. (Can: %{healthPercentage * 100})");
-            }
+            int refund = tower.Data.GetRefund(expectedLevel, health.CurrentHealth, health.MaxHealth);
+            if(tower.TryDemolishTower(team))
+                _economyManager.TryAddGoldHost(team, refund);
         }
 
         private void HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType)
@@ -150,61 +169,30 @@ namespace Core.Systems
             }
         }
 
-        private void SpawnTowerNetworked(TowerSocket socket, Team team, TowerType type)
+        public void RegisterSocket(TowerSocket socket)
         {
-            int index = (int)type - 1;
-            if(index < 0 || index >= towerPrefabs.Count) return;
-
-            var towerPrefab = towerPrefabs[index];
-            var options = new Realtime.InstantiateOptions
-                          {
-                              ownedByClient            = true, // Host çağırıyor, yani sahibi Host olacak!
-                              preventOwnershipTakeover = false,
-                              destroyWhenOwnerLeaves   = false,
-                              useInstance              = _realtime
-                          };
-
-            var towerObj = Realtime.Instantiate("Towers/" + towerPrefab.name, socket.towerAttachPoint.position, socket.towerAttachPoint.rotation, options);
-
-            var netData = towerObj.GetComponent<TowerSync>();
-            if(netData != null)
+            if(_sockets.TryGetValue(socket.SocketID, out var existing) && existing != null && existing != socket)
             {
-                netData.Team      = team;
-                netData.SocketID  = socket.SocketID;
-                netData.TowerType = type;
+                Debug.LogError($"Tekrarlanan kule soketi: {socket.SocketID}", socket);
+                return;
             }
-
-            var controller = towerObj.GetComponent<TowerController>();
-            if(controller != null)
-            {
-                controller.InitializeTower(team);
-                controller.SetSocket(socket);
-            }
+            _sockets[socket.SocketID] = socket;
         }
 
-        private TowerSocket FindSocketByID(int id)
+        public void UnregisterSocket(TowerSocket socket)
         {
-            var sockets = FindObjectsByType<TowerSocket>(FindObjectsSortMode.None);
-            foreach(var s in sockets)
-                if(s.SocketID == id)
-                    return s;
-            return null;
+            if(_sockets.TryGetValue(socket.SocketID, out var current) && current == socket)
+                _sockets.Remove(socket.SocketID);
         }
 
-        private TowerSync FindTowerNetDataBySocketID(int socketID)
+        private Team GetPlayerTeam(uint clientID, out string loadout)
         {
-            var towers = FindObjectsByType<TowerSync>(FindObjectsSortMode.None);
-            foreach(var t in towers)
-                if(t.SocketID == socketID)
-                    return t;
-            return null;
-        }
-
-        private Team GetPlayerTeam(uint clientID)
-        {
+            loadout = null;
             foreach(var p in _lobbyManager.AllPlayers)
             {
-                if(p.Key == clientID) return (Team)p.Value.teamID;
+                if(p.Key != clientID) continue;
+                loadout = p.Value.loadoutData;
+                return (Team)p.Value.teamID;
             }
             return Team.Neutral;
         }

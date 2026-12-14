@@ -57,7 +57,23 @@ namespace UI.Modals
 
             _towerCards = root.Query<VisualElement>("Card_Tower").ToList();
 
+            foreach(var card in _towerCards)
+                card.RegisterCallback<ClickEvent>(OnCardClick);
+
             base.Hide();
+        }
+
+        private void OnCardClick(ClickEvent evt)
+        {
+            var card = (VisualElement)evt.currentTarget;
+            if(card.userData is TowerType type) OnCardClicked(card, type);
+        }
+
+        protected override void OnDestroy()
+        {
+            foreach(var card in _towerCards) card.UnregisterCallback<ClickEvent>(OnCardClick);
+            UnsubscribeFromEconomyEvents();
+            base.OnDestroy();
         }
 
         // --- Lokalization ---
@@ -84,6 +100,7 @@ namespace UI.Modals
 
         private async UniTaskVoid SetupTowerCardAsync(VisualElement card, TowerData data, TowerType type)
         {
+            card.userData = type;
             var iconRoot = card.Q<VisualElement>("Img_TowerIcon");
             var nameLbl  = card.Q<Label>("Txt_TowerName");
             var priceLbl = card.Q<Label>("Txt_TowerPrice");
@@ -91,14 +108,12 @@ namespace UI.Modals
 
             if(data.Icon != null) iconRoot.style.backgroundImage = new StyleBackground(data.Icon);
 
-            nameLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.NameKey);
-            descLbl.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.DescriptionKey);
-
-            var lvl1Data                       = data.GetLevelData(1);
-            if(lvl1Data != null) priceLbl.text = $"{lvl1Data.Cost} Gold";
-
-            card.UnregisterCallback<ClickEvent>(ev => OnCardClicked(card, type));
-            card.RegisterCallback<ClickEvent>(ev => OnCardClicked(card, type));
+            var name        = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.NameKey);
+            var description = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, data.DescriptionKey);
+            if(!Equals(card.userData, type)) return;
+            nameLbl.text  = name;
+            descLbl.text  = description;
+            priceLbl.text = $"{data.GetLevelData(1).Cost} G";
         }
 
         public async UniTask<TowerType?> ShowAndAwaitSelectionAsync(Team playerTeam)
@@ -106,6 +121,7 @@ namespace UI.Modals
             _playerTeam = playerTeam;
 
             PopulateTowersFromLoadout();
+            foreach(var card in _towerCards) card.userData = null;
             TranslateUIAsync().Forget();
 
             DeselectAllCards();
@@ -127,23 +143,14 @@ namespace UI.Modals
         private void PopulateTowersFromLoadout()
         {
             _dynamicTowers.Clear();
-            string   loadout = GetLocalPlayerLoadout();
+            string   loadout = GetLocalPlayerLoadout() ?? string.Empty;
             string[] items   = loadout.Split(',');
 
             foreach(var itemID in items)
             {
-                if(!itemID.StartsWith("twr_")) continue;
-
-                foreach(TowerType type in System.Enum.GetValues(typeof(TowerType)))
-                {
-                    if(type is TowerType.None) continue;
-
-                    var data = _towerDB.GetTowerData(type);
-                    if(data == null || data.TowerID != itemID)
-                        continue;
-                    _dynamicTowers.Add((data, type));
-                    break;
-                }
+                var data = _towerDB.GetTowerData(itemID);
+                if(data != null && data.CanBuildLevel(1))
+                    _dynamicTowers.Add((data, data.TowerType));
             }
         }
 

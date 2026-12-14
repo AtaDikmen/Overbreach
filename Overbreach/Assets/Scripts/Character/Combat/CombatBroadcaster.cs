@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
+using Normal.Realtime.Serialization;
 using Classes;
 using Cysharp.Threading.Tasks;
 using Enums;
@@ -21,9 +21,7 @@ namespace Character.Combat
         public event        Action<CombatHitData> OnLocalHitCaused;
 
         private HealthController _myHealthController;
-        private int              _lastTriggerValue = 0;
-
-        private CancellationTokenSource _broadcastCts;
+        private uint             _nextHitID;
 
         private void Awake()
         {
@@ -32,65 +30,54 @@ namespace Character.Combat
 
         public void BroadcastHits(List<CombatHitData> hits)
         {
-            if(!realtimeView.isOwnedLocallySelf) return;
-            if(hits == null || hits.Count == 0) return;
-
-            BroadcastHitsAsync(hits).Forget();
+            if(hits == null) return;
+            foreach(var hit in hits) BroadcastHit(hit);
         }
 
-        private async UniTaskVoid BroadcastHitsAsync(List<CombatHitData> hits)
+        public void BroadcastHit(CombatHitData hit)
         {
-            if(this == null || gameObject == null) return;
+            if(model == null || !realtimeView.isOwnedLocallySelf) return;
 
-            int myEntityID = _myHealthController != null ? _myHealthController.EntityID : 0;
-
-            foreach(var hit in hits)
+            var stream = model.hits;
+            var entry = new CombatHitModel
+                        {
+                            attackerEntityID = _myHealthController != null ? _myHealthController.EntityID : 0,
+                            targetEntityID   = hit.TargetEntityID,
+                            damageAmount     = hit.Damage,
+                            isCritical       = hit.IsCritical,
+                            damageType       = (int)hit.DamageType
+                        };
+            while(stream.TryGetValue(++_nextHitID, out _))
             {
-                SendSingleHit(myEntityID, hit);
-
-                // Lokal sistemlere (Pasif yetenekler, Yük biriktirme vs.) haber ver
-                OnLocalHitCaused?.Invoke(hit);
-
-                await UniTask.Yield(PlayerLoopTiming.Update);
             }
+            uint id = _nextHitID;
+            stream.Add(id, entry);
+            RetireHitAsync(stream, id).Forget();
+            OnLocalHitCaused?.Invoke(hit);
         }
 
-        private void SendSingleHit(int attackerID, CombatHitData hit)
+        // Keep only recent events in the room. Removal never applies damage.
+        private async UniTask RetireHitAsync(RealtimeDictionary<CombatHitModel> stream, uint id)
         {
-            model.attackerEntityID = attackerID;
-            model.targetEntityID   = hit.TargetEntityID;
-            model.damageAmount     = hit.Damage;
-            model.isCritical       = hit.IsCritical;
-            model.damageType       = (int)hit.DamageType;
-
-            model.attackTrigger++;
+            await UniTask.Delay(1000, ignoreTimeScale: true, cancellationToken: destroyCancellationToken);
+            if(model?.hits == stream && realtimeView.isOwnedLocallySelf)
+                stream.Remove(id);
         }
 
-        // --- RECEIVER (Tüm Clientlar Bunu Duyar) ---
         protected override void OnRealtimeModelReplaced(CombatModel previousModel, CombatModel currentModel)
         {
             if(previousModel != null)
-                previousModel.attackTriggerDidChange -= OnAttackTriggerChanged;
+                previousModel.hits.modelAdded -= OnHitAdded;
 
+            // Subscribe to new additions only, never replay the initial snapshot.
             if(currentModel != null)
-            {
-                currentModel.attackTriggerDidChange += OnAttackTriggerChanged;
-                _lastTriggerValue                   =  currentModel.attackTrigger;
-            }
+                currentModel.hits.modelAdded += OnHitAdded;
         }
 
-        private void OnAttackTriggerChanged(CombatModel model, int value)
+        private void OnHitAdded(RealtimeDictionary<CombatHitModel> stream, uint id, CombatHitModel hit, bool remote)
         {
-            if(value == _lastTriggerValue) return;
-            _lastTriggerValue = value;
-
-            OnGlobalDamageEvent?.Invoke(
-                model.attackerEntityID,
-                model.targetEntityID,
-                model.damageAmount,
-                model.isCritical,
-                (DamageType)model.damageType
-            );
+            OnGlobalDamageEvent?.Invoke(hit.attackerEntityID, hit.targetEntityID, hit.damageAmount,
+                hit.isCritical, (DamageType)hit.damageType);
         }
     }
 }

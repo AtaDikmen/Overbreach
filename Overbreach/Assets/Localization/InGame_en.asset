@@ -131,6 +131,50 @@ MonoBehaviour:
     m_Localized: 'Profile Level: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 8246694044786690
+    m_Localized: "Scorch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786691
+    m_Localized: "Heavy fire damage to one target."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786692
+    m_Localized: "Tesla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786693
+    m_Localized: "Lightning jumps to 3 more enemies, losing damage with each jump."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786694
+    m_Localized: "Cryo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786695
+    m_Localized: "Slows movement and attacks in an area for 3 seconds."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786696
+    m_Localized: "Hawk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786697
+    m_Localized: "Pierces enemies in a straight line."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786698
+    m_Localized: "Level"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786700
+    m_Localized: "Prism"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786701
+    m_Localized: "Beam damage doubles over 3 seconds. Switching targets resets it."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

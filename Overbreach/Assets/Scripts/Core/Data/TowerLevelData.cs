@@ -11,7 +11,6 @@ namespace Core.Data
         public int Cost;
 
         [Header("Visuals")]
-        public GameObject Prefab;
         public GameObject ProjectilePrefab;
 
         [Header("Core Stats")]

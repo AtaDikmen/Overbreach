@@ -16,10 +16,10 @@ MonoBehaviour:
   DescriptionKey: Twr_HawkDesc
   TowerID: twr_hawk
   TowerType: 4
+  TowerPrefab: {fileID: 7605210154360097313, guid: c72787b000cab644a89117d4c788f59a, type: 3}
   Icon: {fileID: 21300000, guid: 46c90cdb4143c9741b785c46bf9e309c, type: 3}
   Levels:
   - Cost: 400
-    Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 8671384412927720519, guid: f02c6c4b175a38c45be8eba503c17206, type: 3}
     Stats:
       MaxHealth: 2000
@@ -29,7 +29,6 @@ MonoBehaviour:
       BaseArmor: 30
     AttackRange: 15
   - Cost: 800
-    Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 8671384412927720519, guid: f02c6c4b175a38c45be8eba503c17206, type: 3}
     Stats:
       MaxHealth: 3500
@@ -39,7 +38,6 @@ MonoBehaviour:
       BaseArmor: 45
     AttackRange: 15
   - Cost: 1500
-    Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 8671384412927720519, guid: f02c6c4b175a38c45be8eba503c17206, type: 3}
     Stats:
       MaxHealth: 5500

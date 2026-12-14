@@ -8,10 +8,12 @@ namespace TowerSystem
     public class TowerSync : RealtimeComponent<TowerModel>, ITeamable
     {
         private TowerController _controller;
+        private TowerTurretAim  _aim;
 
         private void Awake()
         {
             _controller = GetComponent<TowerController>();
+            _aim        = GetComponent<TowerTurretAim>();
         }
 
         public Team Team
@@ -37,19 +39,24 @@ namespace TowerSystem
             get { return (TowerType)model.towerTypeID; }
             set { model.towerTypeID = (int)value; }
         }
-        
+
         public int TargetEntityID
         {
-            get { return model.targetEntityID; }
+            get { return model?.targetEntityID ?? 0; }
             set { model.targetEntityID = value; }
         }
+
+        public void NotifyShot() => model.shotSequence++;
+
+        private void OnShot(TowerModel source, int sequence) => _aim?.PlayShot();
 
         protected override void OnRealtimeModelReplaced(TowerModel previousModel, TowerModel currentModel)
         {
             if(previousModel != null)
             {
-                previousModel.teamIDDidChange -= OnStateChanged;
-                previousModel.levelDidChange  -= OnStateChanged;
+                previousModel.teamIDDidChange       -= OnStateChanged;
+                previousModel.levelDidChange        -= OnLevelChanged;
+                previousModel.shotSequenceDidChange -= OnShot;
             }
 
             if(currentModel != null)
@@ -59,9 +66,17 @@ namespace TowerSystem
 
                 UpdateTowerState();
 
-                currentModel.teamIDDidChange += OnStateChanged;
-                currentModel.levelDidChange  += OnStateChanged;
+                currentModel.teamIDDidChange       += OnStateChanged;
+                currentModel.levelDidChange        += OnLevelChanged;
+                currentModel.shotSequenceDidChange += OnShot;
             }
+        }
+
+        private void OnLevelChanged(TowerModel source, int value)
+        {
+            UpdateTowerState();
+            if(value > 1 && realtimeView.isOwnedLocallySelf)
+                _controller.PlayUpgradeEffect();
         }
 
         private void OnStateChanged(TowerModel model, int value)

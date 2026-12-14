@@ -1,3 +1,4 @@
+using Normal.Realtime.Serialization;
 using UnityEngine;
 
 namespace Models
@@ -5,28 +6,20 @@ namespace Models
     [RealtimeModel]
     public partial class VfxModel
     {
-        [RealtimeProperty(1, true, true)]
-        private int _triggerCounter;
+        // IDs 1-8 were used by the old single-event counters.
+        [RealtimeProperty(9, true)]
+        private RealtimeDictionary<VfxEventModel> _events;
+    }
 
-        [RealtimeProperty(2, true, false)]
-        private int _vfxTypeId;
-
-        [RealtimeProperty(3, true, false)]
-        private Vector3 _position;
-
-        [RealtimeProperty(4, true, false)]
-        private Quaternion _rotation;
-
-        [RealtimeProperty(5, true, true)]
-        private int _attachedEntityId;
-
-        [RealtimeProperty(6, true, true)]
-        private int _stopTriggerCounter;
-
-        [RealtimeProperty(7, true, true)]
-        private int _stopVfxTypeId;
-
-        [RealtimeProperty(8, true, true)]
-        private int _stopEntityId;
+    [RealtimeModel]
+    public partial class VfxEventModel
+    {
+        [RealtimeProperty(1, true)] private int        _typeId;
+        [RealtimeProperty(2, true)] private Vector3    _position;
+        [RealtimeProperty(3, true)] private Quaternion _rotation;
+        [RealtimeProperty(4, true)] private int        _entityId;
+        [RealtimeProperty(5, true)] private bool       _stop;
+        [RealtimeProperty(6, true)] private Vector3    _arcEnd;
+        [RealtimeProperty(7, true)] private int        _bounce;
     }
 }

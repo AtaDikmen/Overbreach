@@ -3,6 +3,7 @@ using Character;
 using Classes;
 using Cysharp.Threading.Tasks;
 using Enums;
+using TowerSystem;
 using UnityEngine;
 
 namespace Combat.Projectile
@@ -10,23 +11,23 @@ namespace Combat.Projectile
     public class TowerLightningProjectile : HomingProjectile
     {
         [Header("Chain Lightning Settings")]
-        [SerializeField] private int       maxBounces         = 3;
-        [SerializeField] private float     bounceRadius       = 6.0f;
+        [SerializeField] private int maxBounces = 3;
+        [SerializeField] private float     bounceRadius = 6.0f;
         [SerializeField] private LayerMask enemyLayer;
         [SerializeField] private float     timeBetweenBounces = 0.1f;
         [Range(0f, 1f)]
-        [SerializeField] private float     damageFalloff      = 1.0f;
+        [SerializeField] private float damageFalloff = 1.0f;
 
-        private readonly Collider[]   _hitColliders    = new Collider[20];
+        private          Collider[]   _hitColliders;
         private readonly HashSet<int> _damagedEntities = new HashSet<int>();
 
         protected override void OnTriggerEnter(Collider other)
         {
-            if(!RealtimeView.isOwnedLocallySelf || HasHit) return;
+            if(!RealtimeView.isOwnedLocallySelf || HasHit || !CheckOwner()) return;
 
-            if(OwnerBroadcaster != null && other.gameObject == OwnerBroadcaster.gameObject) return;
+            if(other.gameObject == OwnerBroadcaster.gameObject) return;
 
-            var myTeam     = GetEntityTeam(OwnerBroadcaster != null ? OwnerBroadcaster.transform : null);
+            var myTeam     = GetEntityTeam(OwnerBroadcaster.transform);
             var targetTeam = GetEntityTeam(other.transform);
 
             if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
@@ -38,12 +39,13 @@ namespace Combat.Projectile
 
             if(targetHealth != null && targetHealth.EntityID != 0 && !targetHealth.IsDead)
             {
-                HasHit = true; // FixedUpdate'teki homing hareketini durdurur.
+                HasHit = true;
+                CancelInvoke(nameof(NetworkDestroy)); // Chain owns the remaining lifetime.
 
                 Rb.linearVelocity = Vector3.zero;
                 Rb.isKinematic    = true;
 
-                var col = GetComponent<Collider>();
+                var col                     = GetComponent<Collider>();
                 if(col != null) col.enabled = false;
 
                 PlayImpactVfx(transform.position);
@@ -68,20 +70,23 @@ namespace Combat.Projectile
 
             if(initialHealth != null)
             {
-                HitTarget(initialHealth, currentPos, currentDamage);
+                HitTarget(initialHealth, currentDamage);
                 _damagedEntities.Add(initialHealth.EntityID);
                 currentDamage *= damageFalloff;
             }
 
             for(int i = 0; i < maxBounces; i++)
             {
-                await UniTask.Delay(Mathf.RoundToInt(timeBetweenBounces * 1000));
+                await UniTask.Delay(Mathf.RoundToInt(timeBetweenBounces * 1000),
+                    cancellationToken: destroyCancellationToken);
+                if(!RealtimeView.isOwnedLocallySelf || !CheckOwner()) return;
 
                 var nextTarget = FindNextTarget(currentPos, myTeam, out Vector3 nextPos);
 
                 if(nextTarget == null) break;
 
-                HitTarget(nextTarget, nextPos, currentDamage);
+                VfxManager?.BroadcastTeslaArc(currentPos, nextPos, i);
+                HitTarget(nextTarget, currentDamage);
                 _damagedEntities.Add(nextTarget.EntityID);
 
                 currentDamage *= damageFalloff;
@@ -91,33 +96,28 @@ namespace Combat.Projectile
             NetworkDestroy();
         }
 
-        private void HitTarget(HealthController targetHealth, Vector3 targetCenter, float damage)
+        private void HitTarget(HealthController targetHealth, float damage)
         {
             if(OwnerBroadcaster == null) return;
 
             PlayAttachedStatusVfx(targetHealth.EntityID);
 
-            var hitList = new List<CombatHitData>
-            {
-                new CombatHitData
-                {
-                    TargetEntityID = targetHealth.EntityID,
-                    Damage         = damage,
-                    DamageType     = damageType,
-                    IsCritical     = false
-                }
-            };
-
-            OwnerBroadcaster.BroadcastHits(hitList);
+            OwnerBroadcaster.BroadcastHit(new CombatHitData
+                                          {
+                                              TargetEntityID = targetHealth.EntityID,
+                                              Damage         = damage,
+                                              DamageType     = damageType,
+                                              IsCritical     = false
+                                          });
         }
 
         private HealthController FindNextTarget(Vector3 searchCenter, Team myTeam, out Vector3 targetPos)
         {
-            targetPos                    = searchCenter;
+            targetPos = searchCenter;
             HealthController bestTarget  = null;
             float            closestDist = float.MaxValue;
 
-            int hitCount = Physics.OverlapSphereNonAlloc(searchCenter, bounceRadius, _hitColliders, enemyLayer);
+            int hitCount = TowerOverlap.Query(searchCenter, bounceRadius, enemyLayer, ref _hitColliders);
 
             for(int i = 0; i < hitCount; i++)
             {
@@ -132,12 +132,13 @@ namespace Combat.Projectile
                 var targetTeam = GetEntityTeam(hitCol.transform);
                 if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam) continue;
 
-                float dist = Vector3.Distance(searchCenter, hitCol.bounds.center);
+                var   center = hitCol.bounds.center;
+                float dist   = (searchCenter - center).sqrMagnitude;
                 if(dist < closestDist)
                 {
                     closestDist = dist;
                     bestTarget  = health;
-                    targetPos   = hitCol.bounds.center;
+                    targetPos   = center;
                 }
             }
             return bestTarget;

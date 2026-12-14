@@ -15,6 +15,8 @@ namespace Enums
         Hit_Arrow    = 201,
         Hit_Meteor   = 202,
         Hit_Cryo     = 203,
+        Hit_Hawk     = 204,
+        Chain_Tesla  = 205,
 
         // Status: 300 - 399
         Status_Lightning     = 300,

@@ -1,24 +1,22 @@
+using Normal.Realtime.Serialization;
+
 namespace Models
 {
     [RealtimeModel]
     public partial class CombatModel
     {
-        [RealtimeProperty(1, false, true)]
-        private int _attackerEntityID;
+        // IDs 1-6 belonged to the old single-hit snapshot.
+        [RealtimeProperty(7, true)]
+        private RealtimeDictionary<CombatHitModel> _hits;
+    }
 
-        [RealtimeProperty(2, false, true)]
-        private int _targetEntityID;
-
-        [RealtimeProperty(3, false, true)]
-        private float _damageAmount;
-
-        [RealtimeProperty(4, false, true)]
-        private bool _isCritical;
-
-        [RealtimeProperty(5, false, true)]
-        private int _attackTrigger;
-        
-        [RealtimeProperty(6, false, true)]
-        private int _damageType;
+    [RealtimeModel]
+    public partial class CombatHitModel
+    {
+        [RealtimeProperty(1, true)] private int   _attackerEntityID;
+        [RealtimeProperty(2, true)] private int   _targetEntityID;
+        [RealtimeProperty(3, true)] private float _damageAmount;
+        [RealtimeProperty(4, true)] private bool  _isCritical;
+        [RealtimeProperty(5, true)] private int   _damageType;
     }
 }

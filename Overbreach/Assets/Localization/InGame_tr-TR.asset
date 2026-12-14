@@ -131,6 +131,50 @@ MonoBehaviour:
     m_Localized: 'Profil Seviyesi: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 8246694044786690
+    m_Localized: "Scorch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786691
+    m_Localized: "Tek hedefe yüksek ateş hasarı verir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786692
+    m_Localized: "Tesla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786693
+    m_Localized: "Yıldırım 3 düşmana daha sıçrar. Her sıçramada hasarı azalır."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786694
+    m_Localized: "Cryo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786695
+    m_Localized: "Bölgedeki düşmanların hareket ve saldırı hızını 3 saniye azaltır."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786696
+    m_Localized: "Hawk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786697
+    m_Localized: "Aynı doğrultudaki düşmanları delip geçer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786698
+    m_Localized: "Seviye"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786700
+    m_Localized: "Prism"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786701
+    m_Localized: "Işın hasarı 3 saniyede iki katına çıkar. Hedef değişince sıfırlanır."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

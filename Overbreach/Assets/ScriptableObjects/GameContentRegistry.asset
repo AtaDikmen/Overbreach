@@ -16,11 +16,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5f83fdc88a342154b8ef1eda06bc6a54, type: 2}
   - {fileID: 11400000, guid: 11a0d16b6cba18e4d9b3192616f7ec88, type: 2}
   - {fileID: 11400000, guid: ea45d16356d302c4c84b7c6357d239c9, type: 2}
-  AllTowers:
-  - {fileID: 11400000, guid: a0fc63589ddd1ef4bb6610a6c7f5cc21, type: 2}
-  - {fileID: 11400000, guid: 73b1309a7a2cba747859030c31144d65, type: 2}
-  - {fileID: 11400000, guid: c740d35abe2de2d4f86a1c75e5ad9273, type: 2}
-  - {fileID: 11400000, guid: 45af1e1259d15a44a957c0675f47afc8, type: 2}
+  towerDB: {fileID: 11400000, guid: 6a0b15cae1e770c449eb3e6bfdecded1, type: 2}
   AllUnits:
   - {fileID: 11400000, guid: 1f78a687cb988bc4d92ae45fdbed88ef, type: 2}
   - {fileID: 11400000, guid: 5236c0ce8180e2742a091bb281574e59, type: 2}

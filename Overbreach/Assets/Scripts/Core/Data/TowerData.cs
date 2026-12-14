@@ -13,8 +13,9 @@ namespace Core.Data
 
         [Header("Identity")]
         public string TowerID;
-        public TowerType TowerType;
-        public Sprite    Icon;
+        public TowerType  TowerType;
+        public Sprite     Icon;
+        public GameObject TowerPrefab;
 
         [Header("Progression")]
         public List<TowerLevelData> Levels = new List<TowerLevelData>();
@@ -31,6 +32,21 @@ namespace Core.Data
         }
 
         public int MaxLevel => Levels?.Count ?? 1;
+
+        public bool CanBuildLevel(int level)
+        {
+            if(level < 1 || level > MaxLevel || TowerPrefab == null) return false;
+            var data = GetLevelData(level);
+            return data != null && data.Cost >= 0 && data.AttackRange > 0 &&
+                   (TowerType == TowerType.Prism
+                       ? TowerPrefab.TryGetComponent<TowerSystem.PrismBeam>(out _)
+                       : data.ProjectilePrefab != null);
+        }
+
+        public int GetRefund(int level, float current, float max)
+        {
+            return max <= 0 ? 0 : Mathf.FloorToInt(GetTotalCost(level) * 0.5f * Mathf.Clamp01(current / max));
+        }
 
         public int GetTotalCost(int currentLevel)
         {

@@ -28,7 +28,7 @@ namespace Core.Managers
             _economyManager  = economyManager;
             _networkAudio    = networkAudio;
             _realtime        = realtime;
-            _userDataManager = userDataManager; 
+            _userDataManager = userDataManager;
         }
 
         private void OnEnable()
@@ -44,7 +44,7 @@ namespace Core.Managers
             GameplayEvents.OnTowerDestroyed -= HandleTowerDestroyReward;
             GameplayEvents.OnPlayerDied     -= HandlePlayerDeathReward;
         }
-        
+
         public void ProcessMatchEndRewards(Team winningTeam, Team localPlayerTeam)
         {
             if(_userDataManager == null || !_userDataManager.IsDataLoaded) return;
@@ -62,9 +62,9 @@ namespace Core.Managers
         private void HandleMinionDeathReward(Team deadMinionTeam, Vector3 minionDeathPosition, int rewardGold, int rewardXP)
         {
             // İşlemleri sadece yetkili (Host) makinede yapıyoruz!
-            if (!IsHost) return;
+            if(!IsHost) return;
 
-            Team enemyTeam = deadMinionTeam == Team.Red ? Team.Blue : Team.Red;
+            Team enemyTeam              = deadMinionTeam == Team.Red ? Team.Blue : Team.Red;
             bool isAnyAllyInRewardRange = false;
 
             for(int i = 0; i < PlayerRegistry.Players.Count; i++)
@@ -79,7 +79,7 @@ namespace Core.Managers
                 if(sqrDistance <= _rewardRangeSqr)
                 {
                     isAnyAllyInRewardRange = true;
-                    
+
                     // TODO: İleride In-Match Leveling XP dağıtımı burada oyuncu bazlı yapılacak
                     // player.GetComponent<InGameLevelManager>()?.AddXP(rewardXP);
 
@@ -89,7 +89,7 @@ namespace Core.Managers
 
             if(isAnyAllyInRewardRange)
             {
-                if (_economyManager.TryAddGoldHost(enemyTeam, rewardGold))
+                if(_economyManager.TryAddGoldHost(enemyTeam, rewardGold))
                 {
                     // Sadece host broadcast ettiği için network spamı engellenmiş oldu!
                     _networkAudio.BroadcastPlaySound(SoundType.Sfx_Minion_Coin, minionDeathPosition);
@@ -99,26 +99,25 @@ namespace Core.Managers
 
         private void HandleTowerDestroyReward(Team destroyedTowerTeam, Vector3 towerPosition, int rewardGold)
         {
-            if (!IsHost) return;
+            if(!IsHost) return;
 
             Team enemyTeam = destroyedTowerTeam == Team.Red ? Team.Blue : Team.Red;
 
             // Kule yıkımı globaldir, menzil aranmaz, tüm takıma direkt altın eklenir.
-            if (_economyManager.TryAddGoldHost(enemyTeam, rewardGold))
+            if(_economyManager.TryAddGoldHost(enemyTeam, rewardGold))
             {
-                _networkAudio.BroadcastPlaySound(SoundType.Sfx_Tower_Destroy, towerPosition);
                 Debug.Log($"<color=yellow>[Reward System]</color> {enemyTeam} takımı kule yıktığı için {rewardGold} altın kazandı.");
             }
         }
 
         private void HandlePlayerDeathReward(Team deadPlayerTeam, Vector3 deathPosition, int rewardGold, int rewardXP)
         {
-            if (!IsHost) return;
+            if(!IsHost) return;
 
             Team enemyTeam = deadPlayerTeam == Team.Red ? Team.Blue : Team.Red;
 
             // Oyuncu öldürme altını tüm takıma yansır (Asist sistemi istenirse ileride buraya menzil eklenebilir)
-            if (_economyManager.TryAddGoldHost(enemyTeam, rewardGold))
+            if(_economyManager.TryAddGoldHost(enemyTeam, rewardGold))
             {
                 // Örn: Sfx_Player_Kill_Reward gibi bir ses çalınabilir
                 // _networkAudio.BroadcastPlaySound(SoundType.Sfx_Kill_Reward, deathPosition);

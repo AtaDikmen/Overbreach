@@ -1,5 +1,6 @@
 using Audio;
 using Character;
+using Classes;
 using Character.Combat;
 using Character.Combat.Projectile;
 using Combat.Projectile;
@@ -8,7 +9,6 @@ using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
-using Helpers;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
@@ -45,23 +45,32 @@ namespace TowerSystem
         private TowerDB                    _towerDB;
         private UIManager                  _uiManager;
         private TowerSync                  _sync;
+        private TowerTurretAim             _aim;
+        private PrismBeam                  _beam;
+        private WorldHealthBar             _bar;
         private EconomyManager             _economyManager;
         private NetworkNotificationManager _notificationManager;
         private NetworkAudioManager        _networkAudio;
-        private TeamVisuals                _teamVisuals;
 
-        private Team        _myTeam;
-        private Transform   _currentTarget;
-        private float       _lastAttackTime;
-        private float       _attackRange;
-        private TowerSocket _mySocket;
-        private int         _playerLayer;
+        private Team             _myTeam;
+        private HealthController _currentTarget;
+        private float            _lastAttackTime;
+        private float            _attackRange;
+        private TowerSocket      _mySocket;
+        private int              _playerLayer;
 
-        private          float      _targetScanTimer;
-        private const    float      TargetScanInterval = 0.25f;
-        private readonly Collider[] _hitResults        = new Collider[20];
+        private       float      _targetScanTimer;
+        private const float      TargetScanInterval = 0.25f;
+        private       Collider[] _hitResults;
 
         private bool _isAggroLockedOnPlayer;
+        private bool _removed;
+
+        public TowerData Data      => towerData;
+        public Transform FirePoint => firePoint;
+        public bool CanManage(Team team) => !_removed && _realtimeView.isOwnedLocallySelf &&
+                                            CanInteract(team) && _health.CurrentHealth > 0 && _mySocket != null &&
+                                            _mySocket.SocketID == _sync.SocketID && _mySocket.IsOccupiedBy(team, _sync.TowerType);
 
         [Inject]
         public void Construct(NetworkVfxManager vfxManager, TowerDB towerDB, UIManager uiManager, EconomyManager economyManager, NetworkNotificationManager notificationManager, NetworkAudioManager audioManager)
@@ -77,6 +86,8 @@ namespace TowerSystem
         public void SetSocket(TowerSocket socket)
         {
             _mySocket = socket;
+            // Spread newly built towers across the scan interval.
+            _targetScanTimer = Mathf.Repeat(socket.SocketID * 0.618034f, 1f) * TargetScanInterval;
         }
 
         private void Awake()
@@ -86,7 +97,9 @@ namespace TowerSystem
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _realtimeView = GetComponent<RealtimeView>();
             _sync         = GetComponent<TowerSync>();
-            _teamVisuals  = GetComponent<TeamVisuals>();
+            _aim          = GetComponent<TowerTurretAim>();
+            _beam         = GetComponent<PrismBeam>();
+            _bar          = GetComponentInChildren<WorldHealthBar>(true);
 
             _playerLayer = LayerMask.NameToLayer("Player");
         }
@@ -111,30 +124,40 @@ namespace TowerSystem
         {
             _myTeam = team;
 
-            if(towerData != null)
+            var level = towerData?.GetLevelData(currentLevel);
+            if(level == null) return;
+            _bar?.SetTower(team, currentLevel);
+            _attackRange = level.AttackRange;
+            var stats = level.Stats;
+            if(!_stats.IsInitialized)
             {
-                var currentLevelData = towerData.GetLevelData(currentLevel);
-
-                if(currentLevelData != null)
-                {
-                    _stats.Initialize(currentLevelData.Stats);
-                    _health.Initialize();
-                    _attackRange = currentLevelData.AttackRange;
-                }
+                _stats.Initialize(stats);
+                _health.Initialize();
+                return;
             }
 
-            _teamVisuals?.UpdateTeamVisuals(team);
+            // Keep active modifiers and the amount of health already lost.
+            float previousMax = _stats.Health.Value;
+            _stats.Health.SetBaseValue(stats.MaxHealth);
+            _stats.Damage.SetBaseValue(stats.BaseDamage);
+            _stats.AttackSpeed.SetBaseValue(stats.BaseAttackSpeed);
+            _stats.MoveSpeed.SetBaseValue(stats.BaseMoveSpeed);
+            _stats.Armor.SetBaseValue(stats.BaseArmor);
+            float gained = _stats.Health.Value - previousMax;
+            if(gained > 0 && _realtimeView.isOwnedLocallySelf) _health.Heal(gained);
         }
 
         private void Update()
         {
             if(!_realtimeView.isOwnedLocallySelf) return;
 
-            if(_health.IsDead) return;
+            if(_removed || _health.IsDead) return;
 
-            // Eğer oyuncuya kilitlendiysek hedefin hala geçerli (hayatta ve menzilde) olup olmadığını kontrol et
             if(_isAggroLockedOnPlayer && !IsValidTarget(_currentTarget))
+            {
                 UpdateTarget(null, false);
+                _targetScanTimer = 0f;
+            }
 
             _targetScanTimer -= Time.deltaTime;
             if(_targetScanTimer <= 0f)
@@ -149,100 +172,55 @@ namespace TowerSystem
 
         private void FindTarget()
         {
-            // 1. KURAL: Eğer dostumuzu korumak için bir oyuncuya kilitlendiysek ve adam hala menzildeyse hedef arama!
-            if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
+            if(IsValidTarget(_currentTarget) &&
+               (_isAggroLockedOnPlayer || _currentTarget.gameObject.layer != _playerLayer)) return;
 
-            // 2. KURAL: Mevcut hedefimiz geçerliyse ve bu bir MİNYONSA, vurmaya devam et (hedef sapmasın).
-            bool hasValidTarget        = IsValidTarget(_currentTarget);
-            bool isCurrentTargetPlayer = hasValidTarget && _currentTarget.gameObject.layer == _playerLayer;
-
-            if(hasValidTarget && !isCurrentTargetPlayer) return;
-
-            _currentTarget         = null;
-            _isAggroLockedOnPlayer = false;
-
-            int hitCount = Physics.OverlapSphereNonAlloc(transform.position, _attackRange, _hitResults, enemyLayer);
-
-            Transform bestMinion = null;
-            float     minionDist = Mathf.Infinity;
-            Transform bestPlayer = null;
-            float     playerDist = Mathf.Infinity;
-
-            for(int i = 0; i < hitCount; i++)
+            Vector3          center       = transform.position;
+            int              count        = TowerOverlap.Query(center, _attackRange, enemyLayer, ref _hitResults);
+            HealthController best         = null;
+            bool             bestIsPlayer = false;
+            float            bestDistance = float.PositiveInfinity;
+            for(int i = 0; i < count; i++)
             {
-                var hitCollider = _hitResults[i];
-                if(hitCollider.transform == transform) continue;
+                var candidate = _hitResults[i].GetComponentInParent<HealthController>();
+                if(candidate == null || candidate == best || !candidate.isActiveAndEnabled || candidate.EntityID == 0 ||
+                   candidate.IsDead || candidate.CurrentHealth <= 0) continue;
 
-                var targetHealth = hitCollider.GetComponentInParent<HealthController>();
-                if(targetHealth != null && !targetHealth.IsDead)
-                {
-                    if(IsEnemy(hitCollider.transform))
-                    {
-                        float dist     = Vector3.Distance(transform.position, hitCollider.transform.position);
-                        bool  isPlayer = hitCollider.gameObject.layer == _playerLayer;
-
-                        if(isPlayer)
-                        {
-                            if(dist < playerDist)
-                            {
-                                playerDist = dist;
-                                bestPlayer = hitCollider.transform;
-                            }
-                        }
-                        else
-                        {
-                            if(dist < minionDist)
-                            {
-                                minionDist = dist;
-                                bestMinion = hitCollider.transform;
-                            }
-                        }
-                    }
-                }
+                bool  player   = candidate.gameObject.layer == _playerLayer;
+                float distance = (candidate.transform.position - center).sqrMagnitude;
+                if(distance > _attackRange * _attackRange) continue;
+                // Minions take priority unless a player has drawn aggro.
+                if(best != null && (player == bestIsPlayer ? distance >= bestDistance : player)) continue;
+                if(!IsEnemy(candidate.transform)) continue;
+                best         = candidate;
+                bestIsPlayer = player;
+                bestDistance = distance;
             }
 
-            // 3. KURAL: Odakta kilitli bir oyuncu yoksa ÖNCELİK MİNYONUN, yoksa Oyuncunun.
-            UpdateTarget(bestMinion != null ? bestMinion : bestPlayer, false);
+            UpdateTarget(best, false);
         }
-        
-        private void UpdateTarget(Transform newTarget, bool isAggroLocked)
+
+        private void UpdateTarget(HealthController target, bool aggroLocked)
         {
-            _currentTarget         = newTarget;
-            _isAggroLockedOnPlayer = isAggroLocked;
-
-            int targetEntityId = 0;
-            if (newTarget != null)
-            {
-                var targetHealth = newTarget.GetComponentInParent<HealthController>();
-                if (targetHealth != null)
-                    targetEntityId = targetHealth.EntityID;
-            }
-
-            if (_sync.TargetEntityID != targetEntityId)
-                _sync.TargetEntityID = targetEntityId;
+            _currentTarget         = target;
+            _isAggroLockedOnPlayer = aggroLocked;
+            int id                                              = target != null ? target.EntityID : 0;
+            if(_sync.TargetEntityID != id) _sync.TargetEntityID = id;
+            if(_beam != null) _beam.Track(id);
         }
 
         private bool IsEnemy(Transform target)
         {
-            var teamable = target.GetComponentInParent<ITeamable>();
-            if(teamable != null)
-                return teamable.Team != Team.Neutral && teamable.Team != _myTeam;
-
-            return false;
+            var team = target.GetComponentInParent<ITeamable>()?.Team ?? Team.Neutral;
+            return team != Team.Neutral && team != _myTeam;
         }
 
-        private bool IsValidTarget(Transform target)
+        private bool IsValidTarget(HealthController target)
         {
-            if(target == null)
-                return false;
-
-            if(target.TryGetComponent(out HealthController health) && health.IsDead)
-                return false;
-
-            if(Vector3.Distance(transform.position, target.position) > _attackRange)
-                return false;
-
-            return true;
+            return target != null && target.isActiveAndEnabled && target.EntityID != 0 &&
+                   !target.IsDead && target.CurrentHealth > 0 &&
+                   (target.transform.position - transform.position).sqrMagnitude <= _attackRange * _attackRange &&
+                   IsEnemy(target.transform);
         }
 
         private void TryAttack()
@@ -253,24 +231,45 @@ namespace TowerSystem
             if(!(Time.time >= _lastAttackTime + cooldown))
                 return;
 
-            Fire();
-            _lastAttackTime = Time.time;
+            if(!IsValidTarget(_currentTarget))
+            {
+                UpdateTarget(null, false);
+                _targetScanTimer = 0f;
+                return;
+            }
+            if(Fire()) _lastAttackTime = Time.time;
         }
 
-        private void Fire()
+        public void PlayUpgradeEffect()
         {
+            _vfxManager?.BroadcastVfx(VfxType.LvlUp_Tower, transform.position, Quaternion.identity);
+        }
+
+        private bool Fire()
+        {
+            if(_beam != null)
+            {
+                _broadcaster.BroadcastHit(new CombatHitData
+                                          {
+                                              TargetEntityID = _currentTarget.EntityID,
+                                              Damage         = _stats.Damage.Value * _beam.DamageMultiplier,
+                                              DamageType     = DamageType.Default
+                                          });
+                return true;
+            }
+
             var currentLvlData = towerData.GetLevelData(_sync.Level);
-            if(currentLvlData?.ProjectilePrefab == null || _currentTarget == null) return;
+            if(currentLvlData?.ProjectilePrefab == null || firePoint == null) return false;
 
             var targetCollider = _currentTarget.GetComponent<Collider>()
-                                 ?? _currentTarget.GetComponentInChildren<Collider>()
-                                 ?? _currentTarget.GetComponentInParent<Collider>();
+                                 ?? _currentTarget.GetComponentInChildren<Collider>();
 
             var targetCenter = targetCollider != null
                 ? targetCollider.bounds.center
-                : _currentTarget.position + (Vector3.up * 1.0f);
+                : _currentTarget.transform.position + (Vector3.up * 1.0f);
 
-            var fireDirection      = (targetCenter - firePoint.position).normalized;
+            var fireDirection = (targetCenter - firePoint.position).normalized;
+            if(_aim != null && !_aim.IsAligned(targetCenter)) return false;
             var projectileRotation = Quaternion.LookRotation(fireDirection);
 
             float absoluteDamage = _stats.Damage.Value;
@@ -283,61 +282,52 @@ namespace TowerSystem
 
             var projectileObj = Realtime.Instantiate("Projectile/" + currentLvlData.ProjectilePrefab.name, firePoint.position, projectileRotation, options);
 
-            var projectile = projectileObj.GetComponent<BaseProjectile>();
+            if(projectileObj == null) return false;
+            if(!projectileObj.TryGetComponent<BaseProjectile>(out var projectile))
+            {
+                Realtime.Destroy(projectileObj);
+                return false;
+            }
 
-            // HomingProjectile kontrolü yapıp EntityID gönderiyoruz
-            var targetHealth = _currentTarget.GetComponentInParent<HealthController>();
-            int targetId     = targetHealth?.EntityID ?? 0;
-
-            if(projectile is HomingProjectile homingProj && targetId != 0)
-                homingProj.InitializeHoming(_broadcaster, _vfxManager, fireDirection, absoluteDamage, targetId);
+            if(projectile is HomingProjectile homingProj)
+                homingProj.InitializeHoming(_broadcaster, _vfxManager, fireDirection, absoluteDamage, _currentTarget.EntityID);
             else
                 projectile.Initialize(_broadcaster, _vfxManager, fireDirection, absoluteDamage);
+            if(_aim != null) _sync.NotifyShot();
+            return true;
         }
 
         private void HandleGlobalDamage(int attackerID, int targetID, float damage, bool isCritical, DamageType damageType)
         {
             // Sadece host kule mantığını işletir
-            if(!_realtimeView.isOwnedLocallySelf || _health.IsDead) return;
-
-            if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
+            if(_removed || !_realtimeView.isOwnedLocallySelf || _health.IsDead) return;
 
             var attacker = EntityRegistry.GetTransform(attackerID);
-            var victim   = EntityRegistry.GetTransform(targetID);
+            if(attacker == null || attacker.gameObject.layer != _playerLayer) return;
+            var victim = EntityRegistry.GetTransform(targetID);
+            if(victim == null || victim.gameObject.layer != _playerLayer) return;
+            if(_isAggroLockedOnPlayer && IsValidTarget(_currentTarget)) return;
+            if(victim.GetComponentInParent<ITeamable>()?.Team != _myTeam) return;
 
-            if(attacker == null || victim == null) return;
-
-            bool isVictimAlly    = !IsEnemy(victim) && victim.GetComponentInParent<ITeamable>()?.Team == _myTeam;
-            bool isAttackerEnemy = IsEnemy(attacker);
-
-            if(isVictimAlly && isAttackerEnemy)
-            {
-                // Hasar alan ve saldıran nesneler OYUNCU mu? (Minyon minyona vurunca kule tepki vermesin)
-                bool isVictimPlayer   = victim.gameObject.layer == _playerLayer;
-                bool isAttackerPlayer = attacker.gameObject.layer == _playerLayer;
-
-                if(isVictimPlayer && isAttackerPlayer)
-                {
-                    // Rakip oyuncu bizim kule menzilimizde mi?
-                    float dist = Vector3.Distance(transform.position, attacker.position);
-                    if(dist <= _attackRange)
-                    {
-                        UpdateTarget(attacker, true);
-                        _lastAttackTime = 0f;
-                    }
-                }
-            }
+            var health = attacker.GetComponentInParent<HealthController>();
+            if(!IsValidTarget(health)) return;
+            UpdateTarget(health, true);
+            _lastAttackTime = 0f;
         }
 
         // Düşman kuleyi yıktığında tetiklenen normal akış
         private void HandleTowerDeath()
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
-            _networkAudio.BroadcastPlaySound(SoundType.Sfx_Tower_Destroy, gameObject.transform.position);
+            if(_removed || !_realtimeView.isOwnedLocallySelf) return;
+            _removed = true;
+            if(_towerDB != null && _towerDB.TowerKillReward > 0 && _myTeam != Team.Neutral)
+                GameplayEvents.OnTowerDestroyed?.Invoke(_myTeam, transform.position, _towerDB.TowerKillReward);
+
+            _networkAudio?.BroadcastPlaySound(SoundType.Sfx_Tower_Destroy, gameObject.transform.position);
 
             Debug.Log($"<color=red>[Tower Destroyed]</color> {_myTeam} takımının kulesi yıkıldı!");
 
-            _notificationManager.BroadcastNotification(NotificationType.TowerDestroyed, _myTeam);
+            _notificationManager?.BroadcastNotification(NotificationType.TowerDestroyed, _myTeam);
 
             _mySocket?.MarkAsDestroyed();
 
@@ -346,11 +336,12 @@ namespace TowerSystem
             Realtime.Destroy(gameObject);
         }
 
-        // Oyuncu UI üzerinden bedelini ödeyerek kuleyi yıktığında çağrılır (Host Only)
-        public void DemolishTower()
+        // Satış yalnızca iade verir, karşı takıma yıkım ödülü vermez.
+        public bool TryDemolishTower(Team team)
         {
-            if(!_realtimeView.isOwnedLocallySelf) return;
-            _networkAudio.BroadcastPlaySound(SoundType.Sfx_Tower_Destroy, gameObject.transform.position);
+            if(!CanManage(team)) return false;
+            _removed = true;
+            _networkAudio?.BroadcastPlaySound(SoundType.Sfx_Tower_Destroy, gameObject.transform.position);
 
             Debug.Log($"<color=yellow>[Tower Demolished]</color> {_myTeam} takımının kulesi oyuncu tarafından yıkıldı!");
 
@@ -365,6 +356,7 @@ namespace TowerSystem
                 _vfxManager.BroadcastVfx(VfxType.Destroy_Tower, transform.position, Quaternion.identity);
 
             Realtime.Destroy(gameObject);
+            return true;
         }
 
         // --- IInteractable Implementation ---
@@ -373,7 +365,7 @@ namespace TowerSystem
 
         public bool CanInteract(Team playerTeam)
         {
-            return _myTeam == playerTeam && !_health.IsDead;
+            return !_removed && _myTeam == playerTeam && !_health.IsDead;
         }
 
         public void Interact(CharacterCore instigator)
@@ -392,22 +384,21 @@ namespace TowerSystem
             {
                 var data = _towerDB.GetTowerData(_sync.TowerType);
 
-                int   totalInvested    = data.GetTotalCost(_sync.Level);
-                float healthPercentage = _health.CurrentHealth / _health.MaxHealth;
-                int   refundAmount     = Mathf.FloorToInt((totalInvested * 0.5f) * healthPercentage);
+                int entityID      = _health.EntityID;
+                int expectedLevel = _sync.Level;
+                var result        = await modal.ShowAndAwaitSelectionAsync(data, expectedLevel, _health, _economyManager, instigator.PlayerTeam);
 
-                var result = await modal.ShowAndAwaitSelectionAsync(data, _sync.Level, refundAmount, _economyManager, instigator.PlayerTeam);
-
+                if(this == null || instigator == null || _removed) return;
                 var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();
                 if(actionBroadcaster != null)
                 {
                     switch(result)
                     {
                         case TowerModalAction.Upgrade:
-                            actionBroadcaster.RequestUpgradeTower(_sync.SocketID);
+                            actionBroadcaster.RequestUpgradeTower(entityID, expectedLevel);
                             break;
                         case TowerModalAction.Destroy:
-                            actionBroadcaster.RequestDestroyTower(_sync.SocketID);
+                            actionBroadcaster.RequestDestroyTower(entityID, expectedLevel);
                             break;
                     }
                 }

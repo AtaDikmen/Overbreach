@@ -16,10 +16,10 @@ MonoBehaviour:
   DescriptionKey: Twr_TeslaDesc
   TowerID: twr_tesla
   TowerType: 2
+  TowerPrefab: {fileID: 8796266764205013271, guid: 685df0f4e5152ec4f81137f0fcba920a, type: 3}
   Icon: {fileID: 21300000, guid: e9d0f8839527f38458638e07bec10a4f, type: 3}
   Levels:
   - Cost: 450
-    Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 2628209273592586550, guid: de79aa3d96ed3804db2af4878fa1c711, type: 3}
     Stats:
       MaxHealth: 2000
@@ -29,7 +29,6 @@ MonoBehaviour:
       BaseArmor: 30
     AttackRange: 15
   - Cost: 850
-    Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 2628209273592586550, guid: de79aa3d96ed3804db2af4878fa1c711, type: 3}
     Stats:
       MaxHealth: 3500
@@ -39,7 +38,6 @@ MonoBehaviour:
       BaseArmor: 45
     AttackRange: 15
   - Cost: 1600
-    Prefab: {fileID: 0}
     ProjectilePrefab: {fileID: 2628209273592586550, guid: de79aa3d96ed3804db2af4878fa1c711, type: 3}
     Stats:
       MaxHealth: 5500
