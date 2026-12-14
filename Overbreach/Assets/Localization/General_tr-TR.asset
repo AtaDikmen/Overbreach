@@ -18,6 +18,22 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
+  - m_Id: 306409110720000
+    m_Localized: Mühendis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720001
+    m_Localized: Nekromant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720002
+    m_Localized: Druid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720003
+    m_Localized: Paladin
+    m_Metadata:
+      m_Items: []
   - m_Id: 1056648454144
     m_Localized: "\u0130ptal"
     m_Metadata:

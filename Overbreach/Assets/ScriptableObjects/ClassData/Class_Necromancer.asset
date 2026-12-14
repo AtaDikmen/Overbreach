@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac4a81a05f441aabca650474e5143f2, type: 3}
+  m_Name: Class_Necromancer
+  m_EditorClassIdentifier: 
+  NameKey: Necromancer
+  ClassID: class_necromancer
+  Prefab: {fileID: 6849859387108930758, guid: f5b0997b687a08b459e84e57012b6806, type: 3}
+  Icon: {fileID: 21300000, guid: bb898cae9a9918840adbf9b9a88ec1db, type: 3}
+  Description: "Can \xE7eker ve d\xFC\u015Fen minyonlar\u0131n ruhlar\u0131n\u0131 \xE7a\u011F\u0131r\u0131r."
+  Stats:
+    MaxHealth: 570
+    BaseDamage: 78
+    BaseAttackSpeed: 1.22
+    BaseMoveSpeed: 12
+    BaseArmor: 6
+  HitSound: 113
+  FootstepSound: 114
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Ruh Avcısı"
+      Description: "Ruh toplama menzili {0} birim olur."
+      EnglishTitle: "Soul Hunter"
+      EnglishDescription: "Collect souls within {0} units."
+      Skill: 2
+      Modifiers:
+      - Stat: 500
+        Operation: 0
+        Value: 35
+    Right:
+      Title: "Sonsuz Yas"
+      Description: "Yeni ruhlar 30 yerine {0} saniye saklanır."
+      EnglishTitle: "Lasting Grief"
+      EnglishDescription: "New souls last {0} seconds instead of 30."
+      Skill: 2
+      Modifiers:
+      - Stat: 501
+        Operation: 0
+        Value: 60
+  - XpCost: 210
+    Left:
+      Title: "Kan Bağı"
+      Description: "Can çekmenin iyileştirmesi {0} katına çıkar."
+      EnglishTitle: "Blood Pact"
+      EnglishDescription: "Drain heals you for {0}× the normal amount."
+      Skill: 1
+      Modifiers:
+      - Stat: 502
+        Operation: 2
+        Value: 2
+    Right:
+      Title: "Lanet"
+      Description: "Can çekmenin alan hasarı %{0+} artar."
+      EnglishTitle: "Hex"
+      EnglishDescription: "Drain deals {0+}% more area damage."
+      Skill: 1
+      Modifiers:
+      - Stat: 503
+        Operation: 2
+        Value: 1.6
+  - XpCost: 300
+    Left:
+      Title: "İkiz Hayalet"
+      Description: "Ulti, toplanan ruhlara ek olarak {0} ruh çağırır."
+      EnglishTitle: "Twin Ghosts"
+      EnglishDescription: "Summon {0} spirits plus the souls collected."
+      Skill: 2
+      Modifiers:
+      - Stat: 504
+        Operation: 0
+        Value: 2
+    Right:
+      Title: "Öfkeli Ruhlar"
+      Description: "Çağrılan ruhlar %{0+} fazla hasar verir."
+      EnglishTitle: "Wrathful Souls"
+      EnglishDescription: "Summoned spirits deal {0+}% more damage."
+      Skill: 2
+      Modifiers:
+      - Stat: 505
+        Operation: 2
+        Value: 1.4

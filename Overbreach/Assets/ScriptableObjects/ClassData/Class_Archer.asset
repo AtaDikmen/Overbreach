@@ -25,3 +25,67 @@ MonoBehaviour:
     BaseArmor: 5
   HitSound: 113
   FootstepSound: 114
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Avcı Oku"
+      Description: "Normal oklar %{0+} fazla hasar verir."
+      EnglishTitle: "Hunter’s Arrow"
+      EnglishDescription: "Basic arrows deal {0+}% more damage."
+      Skill: 0
+      Modifiers:
+      - Stat: 200
+        Operation: 0
+        Value: 1.2
+    Right:
+      Title: "Zincirleme"
+      Description: "Seken ok {0} kez daha seker."
+      EnglishTitle: "Chain Shot"
+      EnglishDescription: "Ricochet gains {0} extra bounces."
+      Skill: 1
+      Modifiers:
+      - Stat: 201
+        Operation: 0
+        Value: 2
+  - XpCost: 210
+    Left:
+      Title: "Uzak Sıçrama"
+      Description: "Her sekme {0} birim daha uzağa ulaşır."
+      EnglishTitle: "Long Bounce"
+      EnglishDescription: "Each bounce reaches {0} units farther."
+      Skill: 1
+      Modifiers:
+      - Stat: 202
+        Operation: 0
+        Value: 5
+    Right:
+      Title: "Güç Aktarımı"
+      Description: "Sekme başına hasar kaybı {0%} yüzde puan azalır."
+      EnglishTitle: "Momentum"
+      EnglishDescription: "Each bounce loses {0%} percentage points less damage."
+      Skill: 1
+      Modifiers:
+      - Stat: 203
+        Operation: 0
+        Value: 0.15
+  - XpCost: 300
+    Left:
+      Title: "Hızlı Germe"
+      Description: "Delici okun hazırlanma süresi normal sürenin %{0%}’sine iner."
+      EnglishTitle: "Quick Draw"
+      EnglishDescription: "Piercing arrow takes {0%}% of its normal charge time."
+      Skill: 2
+      Modifiers:
+      - Stat: 204
+        Operation: 2
+        Value: 0.5
+    Right:
+      Title: "Tam Germe"
+      Description: "Delici ok %{0+} fazla hasar verir."
+      EnglishTitle: "Full Draw"
+      EnglishDescription: "Piercing arrow deals {0+}% more damage."
+      Skill: 2
+      Modifiers:
+      - Stat: 205
+        Operation: 2
+        Value: 1.4

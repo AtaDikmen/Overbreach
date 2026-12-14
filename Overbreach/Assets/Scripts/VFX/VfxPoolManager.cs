@@ -77,7 +77,7 @@ namespace VFX
             }
         }
 
-        public void PlayVfx(VfxType type, Vector3 position, Quaternion rotation, int attachedEntityId = 0)
+        public void PlayVfx(VfxType type, Vector3 position, Quaternion rotation, int attachedEntityId = 0, Vector3 scale = default)
         {
             if(type == VfxType.None) return;
 
@@ -88,7 +88,8 @@ namespace VFX
             if(attachedEntityId != 0 && targetTransform == null) return;
 
             bool tracked = attachedEntityId != 0 && (entry.Duration <= 0 ||
-                                                     type == VfxType.Status_Cold || type == VfxType.Status_Lightning);
+                                                     type == VfxType.Status_Cold || type == VfxType.Status_Lightning ||
+                                                     type == VfxType.Guard);
             if(tracked)
             {
                 if(!EntityRegistry.IsAlive(attachedEntityId)) return;
@@ -109,6 +110,9 @@ namespace VFX
                 vfxInstance.transform.SetParent(_rootContainer);
                 vfxInstance.transform.position = position;
                 vfxInstance.transform.rotation = rotation;
+                // Always restore the prefab scale when reusing a previously enlarged effect.
+                vfxInstance.transform.localScale = Vector3.Scale(entry.Prefab.transform.localScale,
+                    scale == Vector3.zero ? Vector3.one : scale);
             }
             vfxInstance.SetActive(true);
 

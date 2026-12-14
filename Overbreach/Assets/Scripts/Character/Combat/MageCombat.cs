@@ -12,6 +12,9 @@ namespace Character.Combat
 {
     public class MageCombat : CharacterCombat
     {
+        private float Siphon   => Modified(PerkStat.MageHealPerMark);
+        private float OrbPower => Modified(PerkStat.MageOrbPower, 1f);
+
         [Header("Mage Settings")]
         [SerializeField] private GameObject magicOrbPrefab;
         [SerializeField] private GameObject meteorPrefab;
@@ -20,28 +23,32 @@ namespace Character.Combat
         [SerializeField] private float markDuration = 6.0f;
         [SerializeField] private int   maxMarks                 = 5;
         [SerializeField] private float baseDetonationMultiplier = 0.5f;
-        [SerializeField] private float damageMultiplierPerMark  = 0.25f;
+        private                  float BaseDetonationMultiplier => Modified(PerkStat.MageDetonationPower, baseDetonationMultiplier);
+        [SerializeField] private float damageMultiplierPerMark = 0.25f;
+        private                  float DamageMultiplierPerMark => Modified(PerkStat.MageMarkPower, damageMultiplierPerMark);
 
         [SerializeField] private VfxType statusVfxType;
         [SerializeField] private VfxType detonateVfxType;
 
         [Header("Ultimate Settings")]
         [SerializeField] private float ultimateRange = 20f;
+        private                  float UltimateRange => Modified(PerkStat.MageMeteorRange, ultimateRange);
         [SerializeField] private float meteorDuration   = 3.0f;
         [SerializeField] private int   meteorsPerSecond = 4;
-        [SerializeField] private float meteorHeight     = 15f;
-        [SerializeField] private float spawnRadius      = 8f;
+        private                  int   MeteorsPerSecond => Mathf.Max(1, Mathf.RoundToInt(Modified(PerkStat.MageMeteorRate, meteorsPerSecond)));
+        [SerializeField] private float meteorHeight = 15f;
+        [SerializeField] private float spawnRadius  = 8f;
 
         [Header("Fire Points")]
         [SerializeField] private Transform leftHandFirePoint;
         [SerializeField] private Transform rightHandFirePoint;
 
-        private bool _useRightHand   = false;
+        private bool _useRightHand = false;
 
 
         private CombatMarkTracker _passiveMarks;
-        public CombatMarkTracker Marks => _passiveMarks;
-        public float MarkDuration => markDuration;
+        public  CombatMarkTracker Marks        => _passiveMarks;
+        public  float             MarkDuration => markDuration;
 
         private readonly static int IsRightHand     = Animator.StringToHash("IsRightHand");
         private readonly static int Attack          = Animator.StringToHash("Attack");
@@ -125,7 +132,7 @@ namespace Character.Combat
             return type switch
                    {
                        SkillType.Basic    => new IndicatorData { Range = 0f, Radius            = 0f },
-                       SkillType.Ultimate => new IndicatorData { Range = ultimateRange, Radius = spawnRadius },
+                       SkillType.Ultimate => new IndicatorData { Range = UltimateRange, Radius = spawnRadius },
                        _                  => new IndicatorData { Range = 0f, Radius            = 0f }
                    };
         }
@@ -174,7 +181,7 @@ namespace Character.Combat
             if(selectedFirePoint == null)
                 selectedFirePoint = leftHandFirePoint != null ? leftHandFirePoint : transform;
 
-            if(magicOrbPrefab != null) Aim.Queue(magicOrbPrefab, selectedFirePoint, Core.StatsController.Damage.Value);
+            if(magicOrbPrefab != null) Aim.Queue(magicOrbPrefab, selectedFirePoint, Core.StatsController.Damage.Value * OrbPower);
         }
 
         protected override void SpawnSecondaryAttack()
@@ -186,10 +193,12 @@ namespace Character.Combat
             var   detonationHits  = new List<CombatHitData>();
             float baseStatsDamage = Core.StatsController != null ? Core.StatsController.Damage.Value : 0f;
 
+            int consumed = 0;
             foreach((int targetId, int stacks) in consumedTargets)
             {
-                float baseDetonationDamage  = baseStatsDamage * baseDetonationMultiplier;
-                float markDamage            = stacks * (baseStatsDamage * damageMultiplierPerMark);
+                consumed += stacks;
+                float baseDetonationDamage  = baseStatsDamage * BaseDetonationMultiplier;
+                float markDamage            = stacks * (baseStatsDamage * DamageMultiplierPerMark);
                 float totalDetonationDamage = baseDetonationDamage + markDamage;
 
                 detonationHits.Add(new CombatHitData
@@ -208,13 +217,14 @@ namespace Character.Combat
             }
 
             Core.CombatBroadcaster.BroadcastHits(detonationHits);
+            if(Siphon > 0f) Core.HealthController.Heal(Mathf.Min(Modified(PerkStat.MageHealPerMarkCap), consumed * Siphon));
         }
 
         protected override void SpawnUltimate(SoundType sound)
         {
             if(aoeIndicatorPrefab != null)
             {
-                var zone = Instantiate(aoeIndicatorPrefab, LastAimedPosition + Vector3.up * 0.08f, Quaternion.identity);
+                var zone                                                                           = Instantiate(aoeIndicatorPrefab, LastAimedPosition + Vector3.up * 0.08f, Quaternion.identity);
                 foreach(var collider in zone.GetComponentsInChildren<Collider>()) collider.enabled = false;
                 zone.transform.localScale = new Vector3(2f * spawnRadius, 0.01f, 2f * spawnRadius);
                 StyleIndicator(zone, 1, new Color(0.64f, 0.48f, 1f, 0.65f));
@@ -232,7 +242,7 @@ namespace Character.Combat
         private async UniTaskVoid MeteorShowerAsync(Vector3 targetCenter, CancellationToken token)
         {
             float timer   = 0;
-            int   delayMs = (int)(1000f / meteorsPerSecond);
+            int   delayMs = (int)(1000f / MeteorsPerSecond);
 
             float meteorDamage = Core.StatsController.Damage.Value * 1.5f;
 

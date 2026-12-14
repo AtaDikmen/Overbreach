@@ -61,8 +61,7 @@ namespace Core.Managers
 
         private void HandleMinionDeathReward(Team deadMinionTeam, Vector3 minionDeathPosition, int rewardGold, int rewardXP)
         {
-            // İşlemleri sadece yetkili (Host) makinede yapıyoruz!
-            if(!IsHost) return;
+            if(!IsHost || deadMinionTeam == Team.Neutral) return;
 
             Team enemyTeam              = deadMinionTeam == Team.Red ? Team.Blue : Team.Red;
             bool isAnyAllyInRewardRange = false;
@@ -80,10 +79,7 @@ namespace Core.Managers
                 {
                     isAnyAllyInRewardRange = true;
 
-                    // TODO: İleride In-Match Leveling XP dağıtımı burada oyuncu bazlı yapılacak
-                    // player.GetComponent<InGameLevelManager>()?.AddXP(rewardXP);
-
-                    break; // Optimizasyon: Takım altını olduğu için 1 kişi bulmamız yeterli, döngüden çık.
+                    _economyManager.AwardBonusXp(player, rewardXP);
                 }
             }
 
@@ -101,7 +97,11 @@ namespace Core.Managers
         {
             if(!IsHost) return;
 
+            if(destroyedTowerTeam == Team.Neutral) return;
             Team enemyTeam = destroyedTowerTeam == Team.Red ? Team.Blue : Team.Red;
+            foreach(var player in PlayerRegistry.Players)
+                if(player != null && player.PlayerTeam == enemyTeam)
+                    _economyManager.AwardBonusXp(player, 30);
 
             // Kule yıkımı globaldir, menzil aranmaz, tüm takıma direkt altın eklenir.
             if(_economyManager.TryAddGoldHost(enemyTeam, rewardGold))

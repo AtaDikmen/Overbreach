@@ -22,6 +22,13 @@ namespace Character.Combat.Projectile
 
         private int _lastHitEntityID = 0;
 
+        public void ApplyPerks(ArcherCombat archer)
+        {
+            maxBounces    += archer.BonusBounces;
+            bounceRadius  += archer.BounceReach;
+            damageFalloff =  Mathf.Clamp01(damageFalloff + archer.RetentionBonus);
+        }
+
         private void Update()
         {
             if(Rb != null && Rb.linearVelocity.sqrMagnitude > 0.1f)

@@ -29,6 +29,7 @@ namespace UI.Pages
         private SkillSlotUI _mobilitySkillSlot;
 
         private CharacterCore           _connectedCore;
+        private PerkPanel               _perkPanel;
         private EconomyManager          _economyManager;
         private CancellationTokenSource _countdownCts;
 
@@ -41,9 +42,15 @@ namespace UI.Pages
         private void LateUpdate()
         {
             if(_pageRoot?.panel == null) return;
+            _perkPanel?.Tick();
             var combat = _connectedCore != null && !_connectedCore.HealthController.IsDead
                 ? _connectedCore.CombatSystem : null;
-            float charge = combat is ArcherCombat archer ? archer.ChargeProgress : -1f;
+            float charge = combat switch
+                           {
+                               ArcherCombat archer           => archer.ChargeProgress,
+                               NecromancerCombat necromancer => necromancer.SoulCount / 3f,
+                               _                             => -1f
+                           };
             _drawMeter.style.display = charge >= 0f ? DisplayStyle.Flex : DisplayStyle.None;
             if(charge >= 0f) _drawFill.style.width = Length.Percent(100f * charge);
 
@@ -146,7 +153,11 @@ namespace UI.Pages
 
         public void Initialize(CharacterCore characterCore, EconomyManager economyManager)
         {
-            _connectedCore  = characterCore;
+            _connectedCore = characterCore;
+            _perkPanel?.Dispose();
+            _perkPanel = new PerkPanel(_pageRoot, characterCore, economyManager);
+            _drawFill.style.backgroundColor = characterCore.CombatSystem is NecromancerCombat
+                ? new Color(0.74f, 0.44f, 1f) : new Color(0.3f, 0.94f, 1f);
             _economyManager = economyManager;
 
             _connectedCore.HealthController.OnHealthChanged.AddListener(UpdateHealthUI);
@@ -280,6 +291,7 @@ namespace UI.Pages
 
         protected override void OnDestroy()
         {
+            _perkPanel?.Dispose();
             base.OnDestroy();
             _damageTween.Stop();
 

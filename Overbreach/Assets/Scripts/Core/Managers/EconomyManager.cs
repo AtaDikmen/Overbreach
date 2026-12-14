@@ -19,11 +19,11 @@ namespace Core.Managers
 
         public event Action<int> OnBlueTeamGoldChanged;
         public event Action<int> OnRedTeamGoldChanged;
-        
+
         // --- Brüt (Toplam) Kazanç Takibi ---
         public int TotalEarnedBlueGold { get; private set; }
         public int TotalEarnedRedGold  { get; private set; }
-        
+
         private int _previousBlueGold = 0;
         private int _previousRedGold  = 0;
 
@@ -31,6 +31,33 @@ namespace Core.Managers
         private CancellationTokenSource _passiveIncomeCts;
 
         private bool IsHost => realtime.clientID == 0;
+
+        public bool IsPlaying => _matchManager != null && _matchManager.CurrentState == MatchState.InGame;
+
+        // One XP per match second comes from the room clock. Only the host writes bonus XP.
+        public int GetMatchXp(CharacterCore player)
+        {
+            if(!player || !player.IsInitialized) return 0;
+            int entityId = player.HealthController.EntityID;
+            if(!IsPlaying || model == null || entityId == 0) return 0;
+            int bonus = model.bonusXp.TryGetValue((uint)entityId, out var entry) ? entry.total : 0;
+            return Mathf.Min(player.ClassData.MaxMatchXp, Mathf.FloorToInt(_matchManager.StateElapsed) + bonus);
+        }
+
+        public void AwardBonusXp(CharacterCore player, int amount)
+        {
+            if(!player || !player.IsInitialized) return;
+            int entityId = player.HealthController.EntityID;
+            if(model == null || !IsHost || !IsPlaying || entityId == 0 || amount <= 0) return;
+            if(GetMatchXp(player) >= player.ClassData.MaxMatchXp) return;
+            uint key = (uint)entityId;
+            if(!model.bonusXp.TryGetValue(key, out var entry))
+            {
+                entry = new MatchXpModel();
+                model.bonusXp.Add(key, entry);
+            }
+            entry.total = Mathf.Min(player.ClassData.MaxMatchXp, entry.total + amount);
+        }
 
         [Inject]
         public void Construct(MatchManager matchManager)
@@ -77,7 +104,7 @@ namespace Core.Managers
                     currentModel.blueTeamGold = startingGold;
                     currentModel.redTeamGold  = startingGold;
                 }
-                
+
                 // Delta takibi için değerleri sıfırlıyoruz ki startingGold (+500) eklendiğinde Toplam'a yansısın!
                 _previousBlueGold   = 0;
                 _previousRedGold    = 0;
@@ -94,16 +121,16 @@ namespace Core.Managers
 
         private void BlueGoldChanged(EconomyModel model, int value)
         {
-            int delta                          = value - _previousBlueGold;
-            if (delta > 0) TotalEarnedBlueGold += delta; // Sadece artışları (Gelirleri) say
+            int delta                         = value - _previousBlueGold;
+            if(delta > 0) TotalEarnedBlueGold += delta; // Sadece artışları (Gelirleri) say
             _previousBlueGold = value;
 
             OnBlueTeamGoldChanged?.Invoke(value);
         }
         private void RedGoldChanged(EconomyModel model, int value)
         {
-            int delta                         = value - _previousRedGold;
-            if (delta > 0) TotalEarnedRedGold += delta; // Sadece artışları (Gelirleri) say
+            int delta                        = value - _previousRedGold;
+            if(delta > 0) TotalEarnedRedGold += delta; // Sadece artışları (Gelirleri) say
             _previousRedGold = value;
 
             OnRedTeamGoldChanged?.Invoke(value);
@@ -173,7 +200,7 @@ namespace Core.Managers
 
             return false;
         }
-        
+
         /// <summary>
         /// Takıma altın ekler (Kule iadeleri, Minyon ölümleri vb. için).
         /// Sadece Host tarafından çağrılabilir.

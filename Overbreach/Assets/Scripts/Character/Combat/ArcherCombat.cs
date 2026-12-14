@@ -9,6 +9,12 @@ namespace Character.Combat
 {
     public class ArcherCombat : CharacterCombat
     {
+        private  float BasicPower     => Modified(PerkStat.ArcherArrowPower, 1f);
+        private  float PiercePower    => Modified(PerkStat.ArcherPiercePower, 2.5f);
+        internal int   BonusBounces   => Mathf.RoundToInt(Modified(PerkStat.ArcherBounces));
+        internal float BounceReach    => Modified(PerkStat.ArcherBounceRange);
+        internal float RetentionBonus => Modified(PerkStat.ArcherRetention);
+
         [Header("Prefabs")]
         [SerializeField] private GameObject normalArrowPrefab;
         [SerializeField] private GameObject ricochetArrowPrefab;
@@ -17,14 +23,16 @@ namespace Character.Combat
         [Header("Archer Settings")]
         [SerializeField] private Transform firePoint;
         [SerializeField] private float ultimateChargeTime = 1.5f;
+        private                  float UltimateChargeTime => Modified(PerkStat.ArcherChargeTime, ultimateChargeTime);
 
         [Header("Animation Correction")]
         [SerializeField] private ArcherSpineCorrection spineCorrection;
         [SerializeField] private float aimResetDelay = 0.8f;
 
         private float _chargeStart = -1f;
+
         public float ChargeProgress => _chargeStart < 0f ? -1f :
-            Mathf.Clamp01((Time.time - _chargeStart) / Mathf.Max(0.01f, ultimateChargeTime));
+            Mathf.Clamp01((Time.time - _chargeStart) / Mathf.Max(0.01f, UltimateChargeTime));
 
         private StatModifier            _ultimateSlowModifier;
         private CancellationTokenSource _ultCts;
@@ -122,7 +130,7 @@ namespace Character.Combat
             _chargeStart = Time.time;
             Core.Animator.SetTrigger(UltimateLoad);
 
-            bool canceled = await UniTask.Delay(System.TimeSpan.FromSeconds(ultimateChargeTime), cancellationToken: token).SuppressCancellationThrow();
+            bool canceled = await UniTask.Delay(System.TimeSpan.FromSeconds(UltimateChargeTime), cancellationToken: token).SuppressCancellationThrow();
             if(canceled) return;
 
             Core.Animator.SetTrigger(UltimateRelease);
@@ -136,7 +144,7 @@ namespace Character.Combat
 
         protected override void SpawnBasicAttack(int side)
         {
-            SpawnProjectile(normalArrowPrefab, 1f);
+            SpawnProjectile(normalArrowPrefab, BasicPower);
         }
 
         protected override void SpawnSecondaryAttack()
@@ -148,7 +156,7 @@ namespace Character.Combat
         protected override void SpawnUltimate(SoundType sound)
         {
             _chargeStart = -1f;
-            SpawnProjectile(piercingArrowPrefab, 2.5f);
+            SpawnProjectile(piercingArrowPrefab, PiercePower);
             TriggerAimResetDelay();
 
             if(Core.StatsController != null)

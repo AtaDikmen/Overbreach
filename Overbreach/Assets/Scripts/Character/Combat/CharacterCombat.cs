@@ -40,29 +40,32 @@ namespace Character.Combat
 
         protected float CalculatedMainCooldown;
         protected float LastMainAttackTime = float.NegativeInfinity;
-        protected float LastSecondaryTime = float.NegativeInfinity;
-        protected float LastUltimateTime = float.NegativeInfinity;
-        protected float LastMobilityTime = float.NegativeInfinity;
+        protected float LastSecondaryTime  = float.NegativeInfinity;
+        protected float LastUltimateTime   = float.NegativeInfinity;
+        protected float LastMobilityTime   = float.NegativeInfinity;
 
-        protected int  AnimIDAttackSpeedMult;
-        private bool _isMainAttackPressed;
-        private SkillType? _pending;
-        private SkillType? _buffered;
-        private float _bufferUntil;
-        private float _committedAt;
-        private float _releaseDeadline;
-        private float _recoverUntil;
-        private float _lastFeedback = float.NegativeInfinity;
+        protected int        AnimIDAttackSpeedMult;
+        private   bool       _isMainAttackPressed;
+        private   SkillType? _pending;
+        private   SkillType? _buffered;
+        private   float      _bufferUntil;
+        private   float      _committedAt;
+        private   float      _releaseDeadline;
+        private   float      _recoverUntil;
+        private   float      _lastFeedback = float.NegativeInfinity;
+
         private bool CanAct => Core.IsInitialized && Core.RealtimeView.isOwnedLocallySelf &&
                                !Core.HealthController.IsDead && !IsCasting && !IsInvulnerable;
+
         protected bool PreparingUltimate => _pending == SkillType.Ultimate ||
-            (_isAimingSkill && _currentlyAimingSkill == SkillType.Ultimate);
+                                            (_isAimingSkill && _currentlyAimingSkill == SkillType.Ultimate);
 
         // Targeting State
         private bool       _isAimingSkill;
         private SkillType  _currentlyAimingSkill;
         private GameObject _activeIndicator;
-        private Material _aimMaterial;
+        private int        _indicatorPerkCount;
+        private Material   _aimMaterial;
 
         protected virtual void OnDestroy()
         {
@@ -78,9 +81,9 @@ namespace Character.Combat
             _aimMaterial.SetFloat("_Radius", radius);
             _aimMaterial.SetFloat("_HalfAngle", halfAngle);
             var surface = indicator.GetComponentInChildren<Renderer>();
-            surface.sharedMaterial = _aimMaterial;
+            surface.sharedMaterial    = _aimMaterial;
             surface.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            surface.receiveShadows = false;
+            surface.receiveShadows    = false;
         }
 
         // Ateşleme anında kullanmak üzere kaydedilen son konum
@@ -92,7 +95,7 @@ namespace Character.Combat
         protected virtual void Awake()
         {
             Core                  = GetComponent<CharacterCore>();
-            Aim = gameObject.AddComponent<ProjectileAim>();
+            Aim                   = gameObject.AddComponent<ProjectileAim>();
             AnimIDAttackSpeedMult = Animator.StringToHash("AttackSpeedMult");
         }
 
@@ -117,7 +120,7 @@ namespace Character.Combat
         {
             _isAimingSkill = false;
             HideIndicator();
-            _pending = _buffered = null;
+            _pending             = _buffered = null;
             _isMainAttackPressed = false;
             UnlockMovement();
             if(Core.StatsController != null && Core.StatsController.IsInitialized)
@@ -184,9 +187,20 @@ namespace Character.Combat
 
         protected abstract IndicatorData GetIndicatorData(SkillType type);
 
+        // Ordered pairs for levels 2, 3 and 4. Apply to this spawn only.
+        protected float Modified(PerkStat stat, float value = 0f) =>
+            Core != null && Core.Perks != null ? Core.Perks.Modify(stat, value) : value;
+
         private void HandleIndicatorAiming()
         {
             if(!_isAimingSkill || _activeIndicator == null || Core.MainCameraTransform == null) return;
+
+            // A level-up can be accepted while a targeting key is held.
+            if(Core.Perks != null && _indicatorPerkCount != Core.Perks.SelectedCount)
+            {
+                ShowIndicator(GetSkillTargetType(_currentlyAimingSkill));
+                if(_activeIndicator == null) return;
+            }
 
             var ray           = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
             var targetType    = GetSkillTargetType(_currentlyAimingSkill);
@@ -250,6 +264,7 @@ namespace Character.Combat
         {
             HideIndicator();
 
+            _indicatorPerkCount = Core.Perks?.SelectedCount ?? 0;
             if(PreviewFlight(_currentlyAimingSkill)) return;
             var prefabToUse = targetType == SkillTargetType.AoE ? aoeIndicatorPrefab : directionalIndicatorPrefab;
             if(prefabToUse != null)
@@ -276,7 +291,9 @@ namespace Character.Combat
             }
         }
 
-        protected virtual void ConfigureDirection(GameObject indicator, SkillType skill) { }
+        protected virtual void ConfigureDirection(GameObject indicator, SkillType skill)
+        {
+        }
 
         private void HideIndicator()
         {
@@ -303,7 +320,7 @@ namespace Character.Combat
         }
 
         public void OnSecondaryAttackInput(bool pressed) => ProcessSkillInput(SkillType.Secondary, pressed);
-        public void OnUltimateInput(bool pressed) => ProcessSkillInput(SkillType.Ultimate, pressed);
+        public void OnUltimateInput(bool        pressed) => ProcessSkillInput(SkillType.Ultimate, pressed);
 
         public void OnMobilityInput()
         {
@@ -313,7 +330,7 @@ namespace Character.Combat
             bool held = _isMainAttackPressed;
             CancelAllActions();
             _isMainAttackPressed = held;
-            LastMobilityTime = Time.time;
+            LastMobilityTime     = Time.time;
             StartMobilityAnimation();
             PerformMobilityLogic();
             OnSkillUsed?.Invoke(SkillType.Mobility, _mobilityCooldown);
@@ -337,8 +354,8 @@ namespace Character.Combat
                 if(!CanAct || !Ready(type) || _isAimingSkill || (_pending.HasValue && _pending != SkillType.Basic)) return;
                 if(GetSkillTargetType(type) != SkillTargetType.Instant)
                 {
-                    _buffered = null;
-                    _isAimingSkill = true;
+                    _buffered             = null;
+                    _isAimingSkill        = true;
                     _currentlyAimingSkill = type;
                     ShowIndicator(GetSkillTargetType(type));
                     HandleIndicatorAiming();
@@ -349,7 +366,7 @@ namespace Character.Combat
             if(!CanAct || !Ready(type)) return;
             if(_pending.HasValue || Time.time < _recoverUntil)
             {
-                _buffered = type;
+                _buffered    = type;
                 _bufferUntil = _pending == SkillType.Basic ? _releaseDeadline : Time.time + 0.1f;
                 return;
             }
@@ -364,7 +381,7 @@ namespace Character.Combat
             if(!CanCommit(type)) return;
             _pending = type;
             PreviewFlight(type);
-            _committedAt = Time.time;
+            _committedAt     = Time.time;
             _releaseDeadline = Time.time + (type == SkillType.Basic ? Mathf.Max(2f, CalculatedMainCooldown * 2f) : 4f);
             switch(type)
             {
@@ -381,7 +398,6 @@ namespace Character.Combat
                     break;
             }
         }
-
     #endregion
 
         protected abstract void StartAttackAnimation();
@@ -430,7 +446,7 @@ namespace Character.Combat
 
         protected abstract void SpawnBasicAttack(int side);
         protected abstract void SpawnSecondaryAttack();
-        protected virtual bool UltimateSoundOnImpact => false;
+        protected virtual  bool UltimateSoundOnImpact => false;
         protected abstract void SpawnUltimate(SoundType sound);
 
         protected virtual void ExecuteMobility()
@@ -468,8 +484,8 @@ namespace Character.Combat
 
         public virtual void CancelAllActions()
         {
-            _pending = null;
-            _buffered = null;
+            _pending      = null;
+            _buffered     = null;
             _recoverUntil = 0f;
             if(Core.Animator != null && Core.Animator.isActiveAndEnabled)
             {

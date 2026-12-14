@@ -56,7 +56,7 @@ namespace Core.Managers
             {
                 ProgressData  = dataResult.progress;
                 InventoryData = dataResult.inventory ?? new PlayerInventory();
-                InventoryData.IncludePrism();
+                InventoryData.IncludeStarterContent();
                 LoadoutData  = dataResult.loadout;
                 SettingsData = dataResult.settings;
 

@@ -15,6 +15,22 @@ MonoBehaviour:
   m_TableCollectionName: General
   m_TableCollectionNameGuidString: a99e9d6dac6ceeb4f811ead29b99a114
   m_Entries:
+  - m_Id: 306409110720000
+    m_Key: Engineer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720001
+    m_Key: Necromancer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720002
+    m_Key: Druid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720003
+    m_Key: Paladin
+    m_Metadata:
+      m_Items: []
   - m_Id: 22473905528835
     m_Key: Archer
     m_Metadata:

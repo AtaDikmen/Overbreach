@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac4a81a05f441aabca650474e5143f2, type: 3}
+  m_Name: Class_Engineer
+  m_EditorClassIdentifier: 
+  NameKey: Engineer
+  ClassID: class_engineer
+  Prefab: {fileID: 6849859387108930758, guid: 49b76c5c6e0bdfa42beb340022ee4784, type: 3}
+  Icon: {fileID: 21300000, guid: 2305caa7af0193542869acacf945aeae, type: 3}
+  Description: "Kuleleri onar\u0131r ve ge\xE7ici bir Tesla tareti kurar."
+  Stats:
+    MaxHealth: 680
+    BaseDamage: 68
+    BaseAttackSpeed: 1.4
+    BaseMoveSpeed: 12
+    BaseArmor: 14
+  HitSound: 113
+  FootstepSound: 114
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Kaynak Ustası"
+      Description: "Kule onarımı %{0+} artar."
+      EnglishTitle: "Master Welder"
+      EnglishDescription: "Repair restores {0+}% more tower HP."
+      Skill: 1
+      Modifiers:
+      - Stat: 400
+        Operation: 2
+        Value: 1.75
+    Right:
+      Title: "Yüksek Voltaj"
+      Description: "Onarım darbesi %{0+} fazla hasar verir."
+      EnglishTitle: "High Voltage"
+      EnglishDescription: "Repair pulse deals {0+}% more damage."
+      Skill: 1
+      Modifiers:
+      - Stat: 401
+        Operation: 2
+        Value: 1.5
+  - XpCost: 210
+    Left:
+      Title: "Bakım Ekibi"
+      Description: "Onarım alanındaki dost minyonlar {0} can yeniler."
+      EnglishTitle: "Field Service"
+      EnglishDescription: "Repair also heals allied minions for {0} HP."
+      Skill: 1
+      Modifiers:
+      - Stat: 402
+        Operation: 0
+        Value: 100
+    Right:
+      Title: "Uzaktan Kurulum"
+      Description: "Onarım ve taret kurma menzili {0} artar."
+      EnglishTitle: "Remote Rig"
+      EnglishDescription: "Gain {0} cast range for repair and sentry."
+      Skill: 2
+      Modifiers:
+      - Stat: 403
+        Operation: 1
+        Value: 10
+  - XpCost: 300
+    Left:
+      Title: "Hızlı Bobin"
+      Description: "Taret 9 saniyede 12 yerine {0} atış yapar."
+      EnglishTitle: "Rapid Coil"
+      EnglishDescription: "Sentry fires {0} times in 9 seconds instead of 12."
+      Skill: 2
+      Modifiers:
+      - Stat: 404
+        Operation: 0
+        Value: 18
+    Right:
+      Title: "Çatal Ark"
+      Description: "Taret atışları ikinci bir hedefe %{0%} hasar verir."
+      EnglishTitle: "Forked Arc"
+      EnglishDescription: "Sentry shots hit a second enemy for {0%}% damage."
+      Skill: 2
+      Modifiers:
+      - Stat: 405
+        Operation: 0
+        Value: 0.75

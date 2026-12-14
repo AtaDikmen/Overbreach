@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac4a81a05f441aabca650474e5143f2, type: 3}
+  m_Name: Class_Druid
+  m_EditorClassIdentifier: 
+  NameKey: Druid
+  ClassID: class_druid
+  Prefab: {fileID: 6849859387108930758, guid: eca72d2a2f8cf8140b3ac689b46363fe, type: 3}
+  Icon: {fileID: 21300000, guid: 981906d297c16004bb8a03e5562fe496, type: 3}
+  Description: "Dikenlerle yava\u015Flat\u0131r ve \u015Fifal\u0131 bir koru olu\u015Fturur."
+  Stats:
+    MaxHealth: 620
+    BaseDamage: 64
+    BaseAttackSpeed: 1.35
+    BaseMoveSpeed: 12
+    BaseArmor: 9
+  HitSound: 113
+  FootstepSound: 114
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Sivri Diken"
+      Description: "Dikenler %{0+} fazla hasar verir."
+      EnglishTitle: "Briars"
+      EnglishDescription: "Brambles deal {0+}% more damage."
+      Skill: 1
+      Modifiers:
+      - Stat: 600
+        Operation: 2
+        Value: 1.5
+    Right:
+      Title: "Uzayan Kökler"
+      Description: "Diken ve koru menzili {0} artar."
+      EnglishTitle: "Long Roots"
+      EnglishDescription: "Gain {0} cast range for brambles and grove."
+      Skill: 1
+      Modifiers:
+      - Stat: 601
+        Operation: 1
+        Value: 10
+  - XpCost: 210
+    Left:
+      Title: "Filizlenme"
+      Description: "Dikenlerin içindeki dostlar {0} can yeniler."
+      EnglishTitle: "Regrowth"
+      EnglishDescription: "Brambles heal allies in the area for {0} HP."
+      Skill: 1
+      Modifiers:
+      - Stat: 602
+        Operation: 0
+        Value: 70
+    Right:
+      Title: "Özsu"
+      Description: "Dikenlerin vurduğu her düşman sana {0} can verir. Sınır {1}."
+      EnglishTitle: "Sap"
+      EnglishDescription: "Recover {0} HP per enemy hit by brambles, up to {1}."
+      Skill: 1
+      Modifiers:
+      - Stat: 603
+        Operation: 0
+        Value: 30
+      - Stat: 653
+        Operation: 0
+        Value: 150
+  - XpCost: 300
+    Left:
+      Title: "Bahar Yağmuru"
+      Description: "Korunun iyileştirmesi %{0+} artar."
+      EnglishTitle: "Spring Rain"
+      EnglishDescription: "Grove heals {0+}% more per pulse."
+      Skill: 2
+      Modifiers:
+      - Stat: 604
+        Operation: 2
+        Value: 1.5
+    Right:
+      Title: "Yabani Koru"
+      Description: "Koru her dalgada düşmanlara {0} hasar verir."
+      EnglishTitle: "Wild Grove"
+      EnglishDescription: "Grove also deals {0} damage per pulse to enemies."
+      Skill: 2
+      Modifiers:
+      - Stat: 605
+        Operation: 0
+        Value: 35

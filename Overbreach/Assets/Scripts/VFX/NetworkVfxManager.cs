@@ -17,9 +17,9 @@ namespace VFX
         [Inject]
         public void Construct(VfxPoolManager poolManager) => _poolManager = poolManager;
 
-        public void BroadcastVfx(VfxType type, Vector3 pos, Quaternion rot, int attachedEntityId = 0)
+        public void BroadcastVfx(VfxType type, Vector3 pos, Quaternion rot, int attachedEntityId = 0, Vector3 scale = default)
         {
-            Send(type, pos, rot, attachedEntityId, false);
+            Send(type, pos, rot, attachedEntityId, false, scale: scale);
         }
 
         public void BroadcastStopVfx(VfxType type, int attachedEntityId)
@@ -32,8 +32,8 @@ namespace VFX
             Send(VfxType.Chain_Tesla, start, Quaternion.identity, 0, false, end, bounce);
         }
 
-        private void Send(VfxType type,             Vector3 position, Quaternion rotation, int entity, bool stop,
-            Vector3               arcEnd = default, int     bounce = 0)
+        private void Send(VfxType type,             Vector3 position,   Quaternion rotation, int entity, bool stop,
+            Vector3               arcEnd = default, int     bounce = 0, Vector3    scale = default)
         {
             if(model == null || type == VfxType.None || realtime.clientID < 0) return;
 
@@ -45,7 +45,7 @@ namespace VFX
             model.events.Add(id, new VfxEventModel
                                  {
                                      typeId = (int)type, position = position, rotation = rotation, entityId = entity, stop = stop,
-                                     arcEnd = arcEnd, bounce      = bounce
+                                     arcEnd = arcEnd, bounce      = bounce, scale      = scale
                                  });
             _sent.Enqueue((id, Time.unscaledTime + 1f));
         }
@@ -69,7 +69,7 @@ namespace VFX
             if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
             else if(type == VfxType.Chain_Tesla)
                 _poolManager.PlayTeslaArc(entry.position, entry.arcEnd, entry.bounce);
-            else _poolManager.PlayVfx(type, entry.position, entry.rotation, entry.entityId);
+            else _poolManager.PlayVfx(type, entry.position, entry.rotation, entry.entityId, entry.scale);
         }
     }
 }

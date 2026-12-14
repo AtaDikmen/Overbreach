@@ -55,6 +55,7 @@ namespace Character
         // --- STATE ---
         public bool               IsInitialized       { get; private set; } = false;
         public CharacterClassData ClassData           { get; private set; }
+        public MatchPerks         Perks               { get; private set; }
         public Transform          MainCameraTransform { get; private set; }
 
         public Team PlayerTeam => Sync != null ? Sync.Team : Team.Neutral;
@@ -145,6 +146,7 @@ namespace Character
 
         private void HandleLocalPlayerSetup(CharacterClassData data)
         {
+            Perks = new MatchPerks(data.PerkTiers);
             //Spawn sırasında bazı durumlarda ownership tam olarak alınamayabiliyor, bu yüzden burada tekrar talep ediyoruz.
             RealtimeView.RequestOwnershipOfSelfAndChildren();
             gameObject.name = $"{data.NameKey} (Local)";

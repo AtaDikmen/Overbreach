@@ -41,19 +41,26 @@ namespace Character.Combat
             {
                 //Debug.Log($"<color=red>[HIT]</color> Entity {targetID} hasar aldı. Vuran: {attackerID}, Miktar: {damage}");
                 _healthController.TakeDamage(damage, isCritical);
-                
+
                 ProcessStatusEffects(damageType);
             }
         }
-        
+
         private void ProcessStatusEffects(DamageType damageType)
         {
             // İleride farklı hasar tipleri (Örn: Ateş için Burn, Elektrik için Stun) geldiğinde 
             // buradaki Switch yapısını genişletebilirsin.
-            switch (damageType)
+            switch(damageType)
             {
                 case DamageType.Ice:
                     ApplyCryoSlow();
+                    break;
+                case DamageType.Brambles:
+                    _statusEffectController?.ApplyEffect(StatusEffectType.Brambles,
+                        new List<(StatType, StatModifier)>
+                        {
+                            (StatType.MoveSpeed, new StatModifier(-0.65f, StatModType.PercentAdd, 200, _statusEffectController))
+                        }, 2.5f);
                     break;
             }
         }

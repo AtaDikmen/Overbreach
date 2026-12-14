@@ -11,5 +11,8 @@ namespace Enums
         TrueDamage    = 6, // İleride lazım olur: Zırhı (Armor) yok sayan net (True) hasar
         Ice           = 7, // Buz hasarı (Yavaşlatır)
         Fire          = 8, // Ateş hasarı (Yakma efekti)
+        Heal          = 9,
+        Guard         = 10,
+        Brambles      = 11,
     }
 }

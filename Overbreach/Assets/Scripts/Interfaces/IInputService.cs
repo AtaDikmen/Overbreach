@@ -13,6 +13,7 @@ namespace Interfaces
         event Action<bool>    OnUltimate;
         event Action          OnMobilitySkill;
         event Action          OnEscape;
+        event Action<int>     OnPerkChoice;
 
         Vector2 GetLookDelta();
         Vector2 MousePosition { get; }

@@ -105,8 +105,10 @@ namespace UI.Pages
                                   })
                 _strings[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Lobby, key);
 
-            foreach(string key in new[] { "BlueTeam", "RedTeam", "Class", "Warrior", "Mage", "Archer" })
+            foreach(string key in new[] { "BlueTeam", "RedTeam", "Class" })
                 _strings[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, key);
+            foreach(var hero in _contentRegistry.AllClasses)
+                _strings[hero.NameKey] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, hero.NameKey);
             foreach(string key in new[] { "RoomID", "Loadout" })
                 _strings[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, key);
 

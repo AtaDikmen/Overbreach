@@ -40,5 +40,16 @@ namespace Enums
         //Skills 700 - 799
         Skill_Dash       = 700,
         Skill_Detonation = 701,
+        Sentry           = 710,
+        Repair           = 711,
+        SoulDrain        = 712,
+        Revenant         = 713,
+        Brambles         = 714,
+        Grove            = 715,
+        Guard            = 716,
+        Consecration     = 717,
+        SparkHit         = 718,
+        LeafHit          = 719,
+        SpiritHit        = 720,
     }
 }

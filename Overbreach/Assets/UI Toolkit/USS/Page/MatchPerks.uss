@@ -1,0 +1,58 @@
+.match-perks {
+    position: absolute;
+    left: 32px;
+    top: 106px;
+    width: 384px;
+    -unity-font-definition: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Font/Kurale-Regular.ttf");
+    color: #fff3d3;
+}
+.match-perks .unity-label { margin: 0; padding: 0; }
+.perk-header, .perk-card, .perk-history {
+    background-color: rgba(14, 20, 33, 0.92);
+    border-radius: 5px;
+    border-left-width: 3px;
+    border-left-color: #d7aa54;
+}
+.perk-header, .perk-card, .perk-row {
+    flex-direction: row;
+    align-items: center;
+}
+.perk-header { width: 294px; padding: 7px 13px 8px 8px; }
+.perk-portrait { width: 46px; height: 46px; border-radius: 4px; margin-right: 10px; }
+.perk-track { flex-grow: 1; }
+.perk-row { justify-content: space-between; }
+.perk-level { font-size: 21px; color: #ffdc88; }
+.perk-xp { font-size: 16px; color: #cae8ee; }
+.perk-bar { height: 6px; margin-top: 5px; background-color: #374459; overflow: hidden; border-radius: 3px; }
+.perk-fill { height: 100%; background-color: #50decb; }
+.perk-choices { margin-top: 12px; }
+.match-perks .perk-prompt {
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #ffda87;
+    background-color: rgba(25, 25, 33, 0.91);
+    padding: 6px 12px;
+    border-radius: 4px;
+}
+.perk-card { padding: 10px; margin-top: 4px; min-height: 88px; }
+.match-perks .perk-key {
+    width: 32px;
+    height: 32px;
+    font-size: 21px;
+    color: #1e1c26;
+    background-color: #ffda87;
+    border-radius: 4px;
+    -unity-text-align: middle-center;
+}
+.perk-icon { width: 40px; height: 40px; margin: 0 12px; -unity-background-scale-mode: scale-to-fit; }
+.perk-copy { flex-grow: 1; flex-basis: 0; }
+.perk-title { font-size: 22px; color: #ffdc88; }
+.perk-description { font-size: 17px; color: #e3ecf7; white-space: normal; }
+.match-perks .perk-history {
+    width: 230px;
+    padding: 3px 10px;
+    margin-top: 4px;
+    font-size: 17px;
+    color: #b7f7ea;
+    border-left-color: #50decb;
+}

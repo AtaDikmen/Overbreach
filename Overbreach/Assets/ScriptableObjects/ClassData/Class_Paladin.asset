@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac4a81a05f441aabca650474e5143f2, type: 3}
+  m_Name: Class_Paladin
+  m_EditorClassIdentifier: 
+  NameKey: Paladin
+  ClassID: class_paladin
+  Prefab: {fileID: 2658364417331605428, guid: cc788355282a51d48953d3e846582c27, type: 3}
+  Icon: {fileID: 21300000, guid: 229606b2d387f814780d00ab151ca2ba, type: 3}
+  Description: "Yak\u0131ndaki m\xFCttefiklerine z\u0131rh verir ve kutsal alan\u0131yla onlar\u0131 iyile\u015Ftirir."
+  Stats:
+    MaxHealth: 980
+    BaseDamage: 72
+    BaseAttackSpeed: 1
+    BaseMoveSpeed: 11
+    BaseArmor: 30
+  HitSound: 113
+  FootstepSound: 114
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Siper"
+      Description: "Koruma yarıçapı {0} birim olur."
+      EnglishTitle: "Bulwark"
+      EnglishDescription: "Guard radius increases to {0} units."
+      Skill: 1
+      Modifiers:
+      - Stat: 700
+        Operation: 0
+        Value: 11
+    Right:
+      Title: "Çelik Yemin"
+      Description: "Koruma 65 yerine {0} zırh sağlar."
+      EnglishTitle: "Iron Oath"
+      EnglishDescription: "Guard grants {0} armor instead of 65."
+      Skill: 1
+      Modifiers:
+      - Stat: 701
+        Operation: 0
+        Value: 100
+  - XpCost: 210
+    Left:
+      Title: "Kutsama"
+      Description: "Koruma ayrıca {0} can yeniler."
+      EnglishTitle: "Blessing"
+      EnglishDescription: "Guard also heals each ally for {0} HP."
+      Skill: 1
+      Modifiers:
+      - Stat: 702
+        Operation: 0
+        Value: 80
+    Right:
+      Title: "Hüküm"
+      Description: "Koruma alanındaki düşmanlara {0} hasar verir."
+      EnglishTitle: "Judgment"
+      EnglishDescription: "Guard deals {0} damage to nearby enemies."
+      Skill: 1
+      Modifiers:
+      - Stat: 703
+        Operation: 0
+        Value: 110
+  - XpCost: 300
+    Left:
+      Title: "Merhamet"
+      Description: "Kutsal alanın iyileştirmesi %{0+} artar."
+      EnglishTitle: "Mercy"
+      EnglishDescription: "Consecration heals {0+}% more."
+      Skill: 2
+      Modifiers:
+      - Stat: 704
+        Operation: 2
+        Value: 1.6
+    Right:
+      Title: "İlahi Gazap"
+      Description: "Kutsal alanın hasarı {0} katına çıkar."
+      EnglishTitle: "Divine Wrath"
+      EnglishDescription: "Consecration deals {0}× damage."
+      Skill: 2
+      Modifiers:
+      - Stat: 705
+        Operation: 2
+        Value: 2

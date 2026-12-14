@@ -25,3 +25,67 @@ MonoBehaviour:
     BaseArmor: 25
   HitSound: 113
   FootstepSound: 114
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Geniş Savuruş"
+      Description: "Normal vuruş yarıçapı {0} artar."
+      EnglishTitle: "Wide Swing"
+      EnglishDescription: "Basic attacks gain {0} radius."
+      Skill: 0
+      Modifiers:
+      - Stat: 100
+        Operation: 1
+        Value: 0.6
+    Right:
+      Title: "Son Darbe"
+      Description: "Serinin üçüncü vuruşu %{0+} fazla hasar verir."
+      EnglishTitle: "Finisher"
+      EnglishDescription: "Every third combo hit deals {0+}% more damage."
+      Skill: 0
+      Modifiers:
+      - Stat: 101
+        Operation: 0
+        Value: 1.6
+  - XpCost: 210
+    Left:
+      Title: "Keskin Dalga"
+      Description: "Kesik dalgası %{0+} fazla hasar verir."
+      EnglishTitle: "Razor Wave"
+      EnglishDescription: "Slash deals {0+}% more damage."
+      Skill: 1
+      Modifiers:
+      - Stat: 102
+        Operation: 2
+        Value: 1.4
+    Right:
+      Title: "İkinci Nefes"
+      Description: "Üçüncü vuruş isabet ederse {0} can yeniler."
+      EnglishTitle: "Second Wind"
+      EnglishDescription: "Landing the third combo hit restores {0} HP."
+      Skill: 0
+      Modifiers:
+      - Stat: 103
+        Operation: 0
+        Value: 60
+  - XpCost: 300
+    Left:
+      Title: "Fay Hattı"
+      Description: "Yer darbesi {0} birim daha uzağa ulaşır."
+      EnglishTitle: "Fault Line"
+      EnglishDescription: "Ground slam reaches {0} units farther."
+      Skill: 2
+      Modifiers:
+      - Stat: 104
+        Operation: 1
+        Value: 4
+    Right:
+      Title: "Sarsıntı"
+      Description: "Yer darbesinin açısı {0}° genişler."
+      EnglishTitle: "Aftershock"
+      EnglishDescription: "Ground slam widens by {0}°."
+      Skill: 2
+      Modifiers:
+      - Stat: 105
+        Operation: 1
+        Value: 40

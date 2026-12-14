@@ -22,16 +22,19 @@ namespace Core.Data
         // Tüm kilitli/açık eşyaların ID'leri
         public List<string> UnlockedItems;
 
-        // Older inventories predate Prism. Do not touch equipped decks or remove existing items.
-        public void IncludePrism()
+        // Keep old saves playable without modifying deck selections.
+        public void IncludeStarterContent()
         {
             UnlockedItems ??= new List<string>();
-            if(!UnlockedItems.Contains("twr_prism")) UnlockedItems.Add("twr_prism");
+            foreach(string id in new[] { "twr_prism", "class_engineer", "class_necromancer", "class_druid", "class_paladin" })
+                if(!UnlockedItems.Contains(id))
+                    UnlockedItems.Add(id);
         }
 
         public PlayerInventory()
         {
-            UnlockedItems = new List<string> { "twr_scorch", "twr_tesla", "twr_cryo", "twr_hawk", "twr_prism", "unit_golem", "unit_healerdrone", "unit_caraxes", "class_warrior" };
+            UnlockedItems = new List<string> { "twr_scorch", "twr_tesla", "twr_cryo", "twr_hawk", "unit_golem", "unit_healerdrone", "unit_caraxes", "class_warrior" };
+            IncludeStarterContent();
         }
     }
 

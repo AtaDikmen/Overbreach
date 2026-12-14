@@ -25,3 +25,70 @@ MonoBehaviour:
     BaseArmor: 5
   HitSound: 113
   FootstepSound: 114
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Kor Küresi"
+      Description: "Büyü küreleri %{0+} fazla hasar verir."
+      EnglishTitle: "Ember Orb"
+      EnglishDescription: "Magic orbs deal {0+}% more damage."
+      Skill: 0
+      Modifiers:
+      - Stat: 300
+        Operation: 0
+        Value: 1.2
+    Right:
+      Title: "Kıvılcım"
+      Description: "Patlamaya temel hasarın %{0%}’ı eklenir."
+      EnglishTitle: "Spark"
+      EnglishDescription: "Detonation adds {0%}% of base damage per target."
+      Skill: 1
+      Modifiers:
+      - Stat: 301
+        Operation: 1
+        Value: 0.4
+  - XpCost: 210
+    Left:
+      Title: "Aşırı Yük"
+      Description: "Her yük için temel hasara %{0%} eklenir."
+      EnglishTitle: "Overload"
+      EnglishDescription: "Each stack adds another {0%}% of base damage."
+      Skill: 1
+      Modifiers:
+      - Stat: 302
+        Operation: 1
+        Value: 0.15
+    Right:
+      Title: "Ruh Bağı"
+      Description: "Patlatılan yük başına {0} can yeniler. Üst sınır {1}."
+      EnglishTitle: "Siphon"
+      EnglishDescription: "Heal {0} HP per detonated stack, up to {1} HP."
+      Skill: 1
+      Modifiers:
+      - Stat: 303
+        Operation: 0
+        Value: 12
+      - Stat: 353
+        Operation: 0
+        Value: 120
+  - XpCost: 300
+    Left:
+      Title: "Kuyruklu Yıldız"
+      Description: "Meteor yağmuru saniyede {0} ek meteor düşürür."
+      EnglishTitle: "Comet Storm"
+      EnglishDescription: "Meteor shower drops {0} extra meteors per second."
+      Skill: 2
+      Modifiers:
+      - Stat: 304
+        Operation: 1
+        Value: 2
+    Right:
+      Title: "Uzak Yörünge"
+      Description: "Meteor yağmurunun hedef menzili {0} artar."
+      EnglishTitle: "Far Orbit"
+      EnglishDescription: "Meteor shower gains {0} cast range."
+      Skill: 2
+      Modifiers:
+      - Stat: 305
+        Operation: 1
+        Value: 12

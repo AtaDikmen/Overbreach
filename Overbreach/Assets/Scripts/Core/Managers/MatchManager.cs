@@ -19,7 +19,8 @@ namespace Core.Managers
 
         public MatchState CurrentState    => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
         public int        WarmupDuration  => warmupDuration;
-        public float      WarmupElapsed   => Mathf.Max(0f, (float)(_realtime.room.time - model.stateStartTime));
+        public float      StateElapsed    => Mathf.Max(0f, (float)(_realtime.room.time - model.stateStartTime));
+        public float      WarmupElapsed   => StateElapsed;
         public float      WarmupRemaining => MapIntro.Duration + WarmupDuration - WarmupElapsed;
 
         private Realtime _realtime;

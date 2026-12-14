@@ -18,6 +18,7 @@ namespace Inputs
         public event Action<bool>    OnUltimate;
         public event Action          OnMobilitySkill;
         public event Action          OnEscape;
+        public event Action<int>     OnPerkChoice;
 
         public InputManager()
         {
@@ -49,6 +50,11 @@ namespace Inputs
             _inputActions.Player.Interact.canceled  += _ => OnInteract?.Invoke(false);
 
             _inputActions.Player.Escape.performed += _ => OnEscape?.Invoke();
+            _inputActions.Player.AlphaNumbers.performed += ctx =>
+            {
+                int digit = Mathf.RoundToInt(ctx.ReadValue<float>());
+                if(digit is 1 or 2) OnPerkChoice?.Invoke(digit - 1);
+            };
         }
 
         public Vector2 GetLookDelta() => _inputActions.Player.Look.ReadValue<Vector2>();

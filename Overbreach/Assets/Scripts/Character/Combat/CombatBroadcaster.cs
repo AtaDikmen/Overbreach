@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Normal.Realtime.Serialization;
 using Classes;
+using Core.Managers;
+using Interfaces;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Models;
@@ -53,7 +55,8 @@ namespace Character.Combat
             uint id = _nextHitID;
             stream.Add(id, entry);
             RetireHitAsync(stream, id).Forget();
-            OnLocalHitCaused?.Invoke(hit);
+            if(hit.DamageType is not (DamageType.Heal or DamageType.Guard))
+                OnLocalHitCaused?.Invoke(hit);
         }
 
         // Keep only recent events in the room. Removal never applies damage.
@@ -76,6 +79,23 @@ namespace Character.Combat
 
         private void OnHitAdded(RealtimeDictionary<CombatHitModel> stream, uint id, CombatHitModel hit, bool remote)
         {
+            // Support shares the reliable hit stream, but must never trigger damage or tower aggro.
+            var kind = (DamageType)hit.damageType;
+            if(kind is DamageType.Heal or DamageType.Guard)
+            {
+                var target = EntityRegistry.GetTransform(hit.targetEntityID);
+                if(!target || !target.TryGetComponent(out HealthController health) || health.IsDead ||
+                   !health.realtimeView.isOwnedLocallySelf || hit.damageAmount <= 0f) return;
+                var team = GetComponent<ITeamable>()?.Team ?? Team.Neutral;
+                if(team == Team.Neutral || target.GetComponent<ITeamable>()?.Team != team) return;
+                if(kind == DamageType.Heal) health.Heal(hit.damageAmount);
+                else if(target.TryGetComponent(out StatusEffectController effects))
+                    effects.ApplyEffect(StatusEffectType.Guard, new List<(StatType, StatModifier)>
+                                                                {
+                                                                    (StatType.Armor, new StatModifier(hit.damageAmount, StatModType.Flat, 100, effects))
+                                                                }, 5f);
+                return;
+            }
             OnGlobalDamageEvent?.Invoke(hit.attackerEntityID, hit.targetEntityID, hit.damageAmount,
                 hit.isCritical, (DamageType)hit.damageType);
         }

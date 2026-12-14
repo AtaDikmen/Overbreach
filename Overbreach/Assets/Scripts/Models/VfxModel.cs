@@ -21,5 +21,6 @@ namespace Models
         [RealtimeProperty(5, true)] private bool       _stop;
         [RealtimeProperty(6, true)] private Vector3    _arcEnd;
         [RealtimeProperty(7, true)] private int        _bounce;
+        [RealtimeProperty(8, true)] private Vector3    _scale;
     }
 }
