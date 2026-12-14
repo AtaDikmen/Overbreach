@@ -32,11 +32,11 @@ namespace UI.Pages
         private EconomyManager          _economyManager;
         private CancellationTokenSource _countdownCts;
 
-        private Tween _damageTween;
-        private VisualElement _drawMeter;
-        private VisualElement _drawFill;
-        private readonly List<Label> _markLabels = new();
-        private Camera _view;
+        private          Tween         _damageTween;
+        private          VisualElement _drawMeter;
+        private          VisualElement _drawFill;
+        private readonly List<Label>   _markLabels = new();
+        private          Camera        _view;
 
         private void LateUpdate()
         {
@@ -69,7 +69,7 @@ namespace UI.Pages
                             point.y - _pageRoot.worldBound.y - 12f);
                         if(label.userData is not int stacks || stacks != pair.Value.Stacks)
                         {
-                            label.text = pair.Value.Stacks.ToString();
+                            label.text     = pair.Value.Stacks.ToString();
                             label.userData = pair.Value.Stacks;
                         }
                         float remaining = Mathf.Clamp01((pair.Value.ExpireTime - Time.time) / mage.MarkDuration);
@@ -85,20 +85,20 @@ namespace UI.Pages
         {
             if(index < _markLabels.Count) return _markLabels[index];
             var label = new Label { pickingMode = PickingMode.Ignore };
-            label.style.position = Position.Absolute;
-            label.style.left = label.style.top = 0;
-            label.style.width = 30;
-            label.style.height = 24;
-            label.style.backgroundColor = new Color(0.08f, 0.05f, 0.19f, 0.9f);
-            label.style.color = Color.white;
-            label.style.fontSize = 15;
-            label.style.unityTextAlign = TextAnchor.MiddleCenter;
-            label.style.borderTopLeftRadius = label.style.borderTopRightRadius = 7;
+            label.style.position               = Position.Absolute;
+            label.style.left                   = label.style.top = 0;
+            label.style.width                  = 30;
+            label.style.height                 = 24;
+            label.style.backgroundColor        = new Color(0.08f, 0.05f, 0.19f, 0.9f);
+            label.style.color                  = Color.white;
+            label.style.fontSize               = 15;
+            label.style.unityTextAlign         = TextAnchor.MiddleCenter;
+            label.style.borderTopLeftRadius    = label.style.borderTopRightRadius    = 7;
             label.style.borderBottomLeftRadius = label.style.borderBottomRightRadius = 7;
-            var timer = new VisualElement { pickingMode = PickingMode.Ignore };
-            timer.style.position = Position.Absolute;
-            timer.style.bottom = timer.style.left = 0;
-            timer.style.height = 3;
+            var timer                                                                = new VisualElement { pickingMode = PickingMode.Ignore };
+            timer.style.position        = Position.Absolute;
+            timer.style.bottom          = timer.style.left = 0;
+            timer.style.height          = 3;
             timer.style.backgroundColor = new Color(0.77f, 0.57f, 1f);
             label.Add(timer);
             _pageRoot.Add(label);
@@ -110,20 +110,20 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _pageRoot      = root.Q<VisualElement>("Root");
-            _drawMeter = new VisualElement { pickingMode = PickingMode.Ignore };
-            _drawMeter.style.position = Position.Absolute;
-            _drawMeter.style.left = Length.Percent(50);
-            _drawMeter.style.top = Length.Percent(50);
-            _drawMeter.style.marginLeft = -48;
-            _drawMeter.style.marginTop = 36;
-            _drawMeter.style.width = 96;
-            _drawMeter.style.height = 5;
+            _pageRoot                        = root.Q<VisualElement>("Root");
+            _drawMeter                       = new VisualElement { pickingMode = PickingMode.Ignore };
+            _drawMeter.style.position        = Position.Absolute;
+            _drawMeter.style.left            = Length.Percent(50);
+            _drawMeter.style.top             = Length.Percent(50);
+            _drawMeter.style.marginLeft      = -48;
+            _drawMeter.style.marginTop       = 36;
+            _drawMeter.style.width           = 96;
+            _drawMeter.style.height          = 5;
             _drawMeter.style.backgroundColor = new Color(0.03f, 0.08f, 0.13f, 0.8f);
-            _drawMeter.style.display = DisplayStyle.None;
-            _drawFill = new VisualElement { pickingMode = PickingMode.Ignore };
-            _drawFill.style.height = Length.Percent(100);
-            _drawFill.style.backgroundColor = new Color(0.3f, 0.94f, 1f);
+            _drawMeter.style.display         = DisplayStyle.None;
+            _drawFill                        = new VisualElement { pickingMode = PickingMode.Ignore };
+            _drawFill.style.height           = Length.Percent(100);
+            _drawFill.style.backgroundColor  = new Color(0.3f, 0.94f, 1f);
             _drawMeter.Add(_drawFill);
             _pageRoot.Add(_drawMeter);
             _healthFillBar = root.Q<VisualElement>("Img_HealthFill");
@@ -229,22 +229,23 @@ namespace UI.Pages
                 ease: Ease.OutQuad);
         }
 
-        public void ShowCountdown(int seconds)
+        public void ShowCountdown(MatchManager match)
         {
             if(_countdownText == null) return;
 
             _countdownCts?.Cancel();
             _countdownCts = new CancellationTokenSource();
 
-            CountdownRoutineAsync(seconds, _countdownCts.Token).Forget();
+            CountdownRoutineAsync(match, _countdownCts.Token).Forget();
         }
 
-        private async UniTaskVoid CountdownRoutineAsync(int seconds, CancellationToken token)
+        private async UniTaskVoid CountdownRoutineAsync(MatchManager match, CancellationToken token)
         {
             _countdownText.style.display = DisplayStyle.Flex;
 
-            for(int i = seconds; i > 0; i--)
+            while(match.CurrentState == MatchState.Warmup)
             {
+                int i = Mathf.Max(1, Mathf.CeilToInt(match.WarmupRemaining));
                 _countdownText.text = i.ToString();
 
                 _countdownText.style.scale = new StyleScale(new Scale(new Vector3(1.5f, 1.5f, 1f)));
@@ -252,7 +253,15 @@ namespace UI.Pages
                         _countdownText.style.scale = new StyleScale(new Scale(new Vector3(val, val, 1f))),
                     ease: Ease.OutBack);
 
-                await UniTask.Delay(1000, cancellationToken: token);
+                await UniTask.WaitUntil(() => match.CurrentState != MatchState.Warmup ||
+                                              (i > 1 && match.WarmupRemaining <= i - 1),
+                    cancellationToken: token);
+            }
+
+            if(match.CurrentState != MatchState.InGame)
+            {
+                _countdownText.style.display = DisplayStyle.None;
+                return;
             }
 
             _countdownText.text = "Ready!";

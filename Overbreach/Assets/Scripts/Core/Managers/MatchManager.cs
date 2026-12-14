@@ -11,14 +11,16 @@ namespace Core.Managers
     public class MatchManager : RealtimeComponent<MatchStateModel>
     {
         [Header("Match Settings")]
-        [Tooltip("Warmup state'inde oyunun başlaması için beklenecek saniye.")]
+        [Tooltip("Harita turundan sonraki geri sayım (saniye).")]
         [SerializeField] private int warmupDuration = 10;
 
         public event Action<MatchState> OnMatchStateChanged;
         public event Action<Team>       OnGameEnded;
 
-        public MatchState CurrentState   => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
-        public int        WarmupDuration => warmupDuration;
+        public MatchState CurrentState    => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
+        public int        WarmupDuration  => warmupDuration;
+        public float      WarmupElapsed   => Mathf.Max(0f, (float)(_realtime.room.time - model.stateStartTime));
+        public float      WarmupRemaining => MapIntro.Duration + WarmupDuration - WarmupElapsed;
 
         private Realtime _realtime;
 
@@ -63,7 +65,7 @@ namespace Core.Managers
                 if(currentModel.isFreshModel && IsHost)
                 {
                     currentModel.matchStateID   = (int)MatchState.Lobby;
-                    currentModel.stateStartTime = (float)_realtime.room.time;
+                    currentModel.stateStartTime = _realtime.room.time;
                     currentModel.winningTeamID  = (int)Team.Neutral;
                 }
 
@@ -128,7 +130,8 @@ namespace Core.Managers
 
             if(!IsHost) return;
 
-            await UniTask.Delay(TimeSpan.FromSeconds(WarmupDuration), cancellationToken: this.GetCancellationTokenOnDestroy());
+            await UniTask.WaitUntil(() => CurrentState != MatchState.Warmup || WarmupRemaining <= 0f,
+                cancellationToken: this.GetCancellationTokenOnDestroy());
 
             if(CurrentState == MatchState.Warmup)
             {
@@ -155,8 +158,8 @@ namespace Core.Managers
             // Edge Case: Lobiye yeniden dönüldüğünde modelin initialize olmasını frame dondurmadan bekliyoruz.
             await UniTask.WaitUntil(() => model != null, cancellationToken: this.GetCancellationTokenOnDestroy());
 
+            model.stateStartTime = _realtime.room.time;
             model.matchStateID   = (int)newState;
-            model.stateStartTime = (float)_realtime.room.time;
         }
 
         public void EndGameNetworked(Team winningTeam)

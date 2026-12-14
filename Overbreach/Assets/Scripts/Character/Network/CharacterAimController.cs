@@ -44,7 +44,7 @@ namespace Character.Network
 
         private void CalculateLocalPitch()
         {
-            if(Core.HealthController.IsDead)
+            if(Core.HealthController.IsDead || !Core.StateMachine.InputEnabled)
                 return;
 
             if(_mainCamera == null)

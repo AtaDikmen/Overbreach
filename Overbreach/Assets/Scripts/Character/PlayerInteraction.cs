@@ -30,7 +30,7 @@ namespace Character
 
         private void FixedUpdate()
         {
-            if(!_core.IsInitialized || !_core.RealtimeView.isOwnedLocallySelf) return;
+            if(!_core.IsInitialized || !_core.RealtimeView.isOwnedLocallySelf || !_core.StateMachine.InputEnabled) return;
 
             DetectInteractable();
         }
@@ -62,9 +62,9 @@ namespace Character
 
         private void HandleInteraction(bool isPressed)
         {
-            if (isPressed)
+            if(isPressed && _core.StateMachine.InputEnabled)
             {
-                if (_currentInteractable != null)
+                if(_currentInteractable != null)
                 {
                     Debug.Log("Interact Input Received -> Executing Logic");
                     _currentInteractable.Interact(_core);

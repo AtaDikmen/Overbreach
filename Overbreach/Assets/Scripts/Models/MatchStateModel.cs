@@ -6,8 +6,9 @@ namespace Models
         [RealtimeProperty(1, true, true)]
         private int _matchStateID;
 
-        [RealtimeProperty(2, false, true)]
-        private float _stateStartTime; // Geri sayımlar (Warmup vs.) için referans zaman
+        // Room.time is Unix time. Retire the old float property (2) to keep sub-second precision.
+        [RealtimeProperty(4, true, true)]
+        private double _stateStartTime;
 
         [RealtimeProperty(3, true, true)]
         private int _winningTeamID; // Maç bittiğinde kazanan takım

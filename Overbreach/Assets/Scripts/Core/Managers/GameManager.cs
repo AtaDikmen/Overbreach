@@ -51,9 +51,10 @@ namespace Core.Managers
         private MatchStatisticManager _statisticManager;
         private GameContentRegistry   _contentRegistry;
 
-        private bool _isCharacterSpawned = false;
-        private bool _isSpawning         = false;
-        private bool _isWarmupHandled    = false;
+        private bool     _isCharacterSpawned = false;
+        private bool     _isSpawning         = false;
+        private MapIntro _intro;
+        private bool     _countdownStarted;
 
         public Team LocalPlayerTeam { get; private set; }
 
@@ -87,6 +88,7 @@ namespace Core.Managers
 
         private void OnDisable()
         {
+            StopIntro();
             if(_matchManager != null)
             {
                 _matchManager.OnMatchStateChanged -= HandleMatchStateChanged;
@@ -102,25 +104,20 @@ namespace Core.Managers
             if(_matchManager != null)
             {
                 var state = _matchManager.CurrentState;
+                if(state is MatchState.Loading or MatchState.Syncing or MatchState.Warmup)
+                    _intro = MapIntro.Create(gameObject, blueNexusSpawnPoint, redNexusSpawnPoint);
+
                 if(state is MatchState.Syncing or MatchState.Warmup or MatchState.InGame)
                 {
                     SpawnLocalPlayerAsync().Forget();
-                }
-
-                // GEÇ BAĞLANANLAR İÇİN: Eventi kaçırdıysa, sistemi manuel tetikle!
-                if(state == MatchState.Warmup)
-                {
-                    HandleWarmupStateAsync().Forget();
                 }
             }
         }
 
         private void HandleMatchStateChanged(MatchState newState)
         {
-            if(newState == MatchState.Lobby)
-            {
-                _isWarmupHandled = false;
-            }
+            if(newState is not (MatchState.Loading or MatchState.Syncing or MatchState.Warmup))
+                StopIntro();
 
             if(newState is MatchState.Syncing or MatchState.Warmup or MatchState.InGame)
             {
@@ -133,31 +130,48 @@ namespace Core.Managers
 
                 if(newState == MatchState.InGame)
                 {
+                    if(_isCharacterSpawned && !_countdownStarted)
+                        _uiManager.OpenPage(UIPageType.PlayerHUD);
                     EnableLocalPlayerInput();
                 }
             }
-
-            // Warmup eventini yakaladığımızda güvenli asenkron metoda yolluyoruz
-            if(newState == MatchState.Warmup)
-            {
-                HandleWarmupStateAsync().Forget();
-            }
         }
 
-        private async UniTaskVoid HandleWarmupStateAsync()
+        private void StopIntro()
         {
-            // Sadece bir kere çalışmasını garanti altına alıyoruz
-            if(_isWarmupHandled) return;
-            _isWarmupHandled = true;
+            if(_intro == null) return;
+            _intro.Stop();
+            _intro = null;
+        }
 
-            // KRİTİK NOKTA: Karakter sahneye tamamen spawn olana (Kamera/AudioListener var olana) kadar bekle!
-            await UniTask.WaitUntil(() => _isCharacterSpawned, cancellationToken: this.GetCancellationTokenOnDestroy());
+        private void Update()
+        {
+            if(_countdownStarted || _matchManager == null) return;
+            var state = _matchManager.CurrentState;
+            if(state is MatchState.Loading or MatchState.Syncing)
+            {
+                _intro?.ShowOverview();
+                return;
+            }
+            if(state != MatchState.Warmup)
+            {
+                StopIntro();
+                return;
+            }
 
-            // Artık eminiz, karakter sahnede. Sesi çal ve UI'ı göster.
+            float elapsed = _matchManager.WarmupElapsed;
+            if(!_isCharacterSpawned || elapsed < MapIntro.Duration)
+            {
+                if(_isCharacterSpawned) _intro?.ShowTeamRoute(LocalPlayerTeam, elapsed);
+                else _intro?.ShowOverview();
+                return;
+            }
+
+            StopIntro();
+            _countdownStarted = true;
+            _uiManager.OpenPage(UIPageType.PlayerHUD);
             _narrator.QueueAnnouncement(SoundType.Narrator_OnStart);
-
-            var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
-            hud?.ShowCountdown(_matchManager.WarmupDuration);
+            _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD)?.ShowCountdown(_matchManager);
         }
 
         private void HandleGameEnded(Team winningTeam)
@@ -313,7 +327,8 @@ namespace Core.Managers
                 if(hud != null)
                 {
                     hud.Initialize(core, _economyManager);
-                    _uiManager.OpenPage(UIPageType.PlayerHUD);
+                    if(_matchManager.CurrentState == MatchState.InGame)
+                        _uiManager.OpenPage(UIPageType.PlayerHUD);
                 }
 
                 OnLocalPlayerSpawned?.Invoke(core);
@@ -321,7 +336,6 @@ namespace Core.Managers
 
             Cursor.lockState = CursorLockMode.Locked;
 
-            // Bayrağı TRUE yapıyoruz. Artık HandleWarmupStateAsync içindeki UniTask devam edebilir!
             _isCharacterSpawned = true;
 
             Debug.Log($"<color=green>[Spawn Success]</color> {selectedClass.NameKey} ({playerObj.name}) takımı için ({teamToAssign}) oluşturuldu.");

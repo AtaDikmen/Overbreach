@@ -21,11 +21,11 @@ namespace Character.StateMachine
         [SerializeField] private Transform cameraPivot;
         [Tooltip("Fare hareketinin piksel başına yatay ve dikey dönüşü (derece).")]
         [SerializeField] private Vector2 lookSensitivity = new Vector2(0.12f, 0.085f);
-        [SerializeField] private Vector2 pitchLimits  = new Vector2(-18f, 38f);
-        [SerializeField] private float   initialPitch = 8f;
-        private                  float   _pitch;
-        [SerializeField, Range(0f, 1f)] private float impactStrength = 1f;
-        private float _roll;
+        [SerializeField] private                Vector2 pitchLimits  = new Vector2(-18f, 38f);
+        [SerializeField] private                float   initialPitch = 8f;
+        private                                 float   _pitch;
+        [SerializeField, Range(0f, 1f)] private float   impactStrength = 1f;
+        private                                 float   _roll;
 
         public void PulseCamera(float degrees)
         {
@@ -75,9 +75,12 @@ namespace Character.StateMachine
             AssignAnimationIDs();
         }
 
+        public bool InputEnabled { get; private set; }
+
         public void EnableInput()
         {
             DisableInput();
+            InputEnabled = true;
 
             if(cameraPivot != null)
                 SetPitch(initialPitch);
@@ -97,6 +100,7 @@ namespace Character.StateMachine
 
         public void DisableInput()
         {
+            InputEnabled = false;
             if(_core.InputService == null)
                 return;
 
@@ -115,10 +119,10 @@ namespace Character.StateMachine
             if(_jumpBufferCounter > 0)
                 _jumpBufferCounter -= Time.deltaTime;
 
-            UpdateLook();
+            if(InputEnabled) UpdateLook();
             if(_roll > 0f && cameraPivot != null)
             {
-                _roll = Mathf.MoveTowards(_roll, 0f, Time.deltaTime * 4f);
+                _roll                     = Mathf.MoveTowards(_roll, 0f, Time.deltaTime * 4f);
                 cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, _roll);
             }
             _currentState.UpdateState();
