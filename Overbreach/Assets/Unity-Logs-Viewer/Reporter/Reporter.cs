@@ -1,4 +1,4 @@
-#if UNITY_CHANGE1 || UNITY_CHANGE2 || UNITY_CHANGE3 || UNITY_CHANGE4
+#if UNITY_CHANGE1 || UNITY_CHANGE2 || UNITY_CHANGE3
 #warning UNITY_CHANGE has been set manually
 #elif UNITY_4_0 || UNITY_4_1 || UNITY_4_2 || UNITY_4_3 || UNITY_4_4 || UNITY_4_5 || UNITY_4_6 || UNITY_4_7
 #define UNITY_CHANGE1
@@ -7,13 +7,9 @@
 #else
 #define UNITY_CHANGE3
 #endif
-#if UNITY_2018_3_OR_NEWER
-#define UNITY_CHANGE4
-#endif
 //use UNITY_CHANGE1 for unity older than "unity 5"
 //use UNITY_CHANGE2 for unity 5.0 -> 5.3 
 //use UNITY_CHANGE3 for unity 5.3 (fix for new SceneManger system)
-//use UNITY_CHANGE4 for unity 2018.3 (Networking system)
 
 using UnityEngine;
 using System.IO;
@@ -21,9 +17,6 @@ using System.Collections;
 using System.Collections.Generic;
 #if UNITY_CHANGE3
 using UnityEngine.SceneManagement;
-#endif
-#if UNITY_CHANGE4
-using UnityEngine.Networking;
 #endif
 
 
@@ -193,7 +186,6 @@ public class Reporter : MonoBehaviour
     bool showCopyButton = true;
     bool showSaveButton = true;
 
-    string buildDate;
 	string logDate;
 	float logsMemUsage;
 	float graphMemUsage;
@@ -396,7 +388,7 @@ public class Reporter : MonoBehaviour
         closeContent = new GUIContent("", images.closeImage, "Hide logs");
 		userContent = new GUIContent("", images.userImage, "User");
 
-		buildFromContent = new GUIContent("", images.buildFromImage, "Build From");
+		buildFromContent = new GUIContent("", images.buildFromImage, "Game Version");
 		systemInfoContent = new GUIContent("", images.systemInfoImage, "System Info");
 		graphicsInfoContent = new GUIContent("", images.graphicsInfoImage, "Graphics Info");
 		backContent = new GUIContent("", images.backImage, "Back");
@@ -596,7 +588,6 @@ public class Reporter : MonoBehaviour
 	void Start()
 	{
 		logDate = System.DateTime.Now.ToString();
-		StartCoroutine("readInfo");
 	}
 
 	//clear all logs
@@ -749,7 +740,7 @@ public class Reporter : MonoBehaviour
 		GUILayout.Space(size.x);
 		GUILayout.Box(buildFromContent, nonStyle, GUILayout.Width(size.x), GUILayout.Height(size.y));
 		GUILayout.Space(size.x);
-		GUILayout.Label(buildDate, nonStyle, GUILayout.Height(size.y));
+		GUILayout.Label(Application.version, nonStyle, GUILayout.Height(size.y));
 		GUILayout.FlexibleSpace();
 		GUILayout.EndHorizontal();
 
@@ -2062,47 +2053,6 @@ public class Reporter : MonoBehaviour
 		PlayerPrefs.SetInt("Reporter_showSearchText", (showSearchText == true) ? 1 : 0);
 
 		PlayerPrefs.Save();
-	}
-
-	//read build information 
-	IEnumerator readInfo()
-	{
-		string prefFile = "build_info"; 
-		string url = prefFile; 
-
-		if (prefFile.IndexOf("://") == -1) {
-			string streamingAssetsPath = Application.streamingAssetsPath;
-			if (streamingAssetsPath == "")
-				streamingAssetsPath = Application.dataPath + "/StreamingAssets/";
-			url = System.IO.Path.Combine(streamingAssetsPath, prefFile);
-		}
-
-		//if (Application.platform != RuntimePlatform.OSXWebPlayer && Application.platform != RuntimePlatform.WindowsWebPlayer)
-			if (!url.Contains("://"))
-				url = "file://" + url;
-
-
-		// float startTime = Time.realtimeSinceStartup;
-#if UNITY_CHANGE4
-		UnityWebRequest www = UnityWebRequest.Get(url);
-		yield return www.SendWebRequest();
-#else
-		WWW www = new WWW(url);
-		yield return www;
-#endif
-
-		if (!string.IsNullOrEmpty(www.error)) {
-			Debug.LogError(www.error);
-		}
-		else {
-#if UNITY_CHANGE4
-			buildDate = www.downloadHandler.text;
-#else
-			buildDate = www.text;
-#endif
-		}
-
-		yield break;
 	}
 
     private void SaveLogsToDevice()
