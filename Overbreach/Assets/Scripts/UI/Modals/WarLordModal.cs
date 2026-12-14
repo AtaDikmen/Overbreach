@@ -15,13 +15,19 @@ namespace UI.Modals
     {
         public override UIModalType ModalType => UIModalType.WarLord;
 
-        private Label _title;
+        private          Label                        _title;
+        private          Label                        _hint;
+        private          LaneType                     _lane;
+        private          bool                         _nextWave;
+        private          string                       _selectText = "Select minion", _summonText = "Summon", _queueText = "Queue", _gold = "Gold";
+        private readonly Dictionary<LaneType, Button> _lanes      = new();
+        private          Button                       _now, _next;
 
         private Button              _btnSpawn;
         private Button              _btnCancel;
         private List<VisualElement> _minionCards = new List<VisualElement>();
 
-        private UniTaskCompletionSource<MinionType?> _tcs;
+        private UniTaskCompletionSource<(MinionType Type, LaneType Lane, bool NextWave)?> _tcs;
 
         private MinionType? _selectedMinionType = null;
         private int         _selectedMinionCost = 0;
@@ -54,7 +60,37 @@ namespace UI.Modals
 
             _minionCards = root.Query<VisualElement>("Card_Minion").ToList();
 
+            foreach(var card in _minionCards)
+                card.RegisterCallback<ClickEvent>(_ =>
+                {
+                    if(card.userData is MinionData data) OnCardClicked(card, data);
+                });
+
+            _hint = root.Q<Label>("Txt_OrderHint");
+            foreach(var lane in new[] { LaneType.Top, LaneType.Mid, LaneType.Bottom })
+            {
+                var button = root.Q<Button>("Btn_" + lane);
+                _lanes.Add(lane, button);
+                button.clicked += () => SetOptions(lane, _nextWave);
+            }
+            _now          =  root.Q<Button>("Btn_Now");
+            _next         =  root.Q<Button>("Btn_NextWave");
+            _now.clicked  += () => SetOptions(_lane, false);
+            _next.clicked += () => SetOptions(_lane, true);
+
             base.Hide();
+        }
+
+        private void SetOptions(LaneType lane, bool nextWave)
+        {
+            _lane     = lane;
+            _nextWave = nextWave;
+            foreach(var option in _lanes)
+                option.Value.EnableInClassList("war-selected", option.Key == lane);
+            _now.EnableInClassList("war-selected", !nextWave);
+            _next.EnableInClassList("war-selected", nextWave);
+            _hint.style.visibility = nextWave ? Visibility.Visible : Visibility.Hidden;
+            UpdateSpawnButtonState();
         }
 
         // --- LOKALİZASYON ---
@@ -68,13 +104,28 @@ namespace UI.Modals
             if(_btnCancel != null)
                 _btnCancel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
 
-            UpdateSpawnButtonTextAsync().Forget();
+            var root = uiDocument.rootVisualElement;
+            root.Q<Label>("Txt_Lane").text   = await Translate("WarLane");
+            root.Q<Label>("Txt_Timing").text = await Translate("WarTiming");
+            foreach(var option in _lanes)
+                option.Value.text = await Translate("War" + option.Key);
+            _now.text   = await Translate("WarNow");
+            _next.text  = await Translate("WarNextWave");
+            _hint.text  = await Translate("WarHint");
+            _queueText  = await Translate("WarQueue");
+            _selectText = await Translate("SelectMinion");
+            _summonText = await Translate("Summon");
+            _gold       = await Translate("WarGold");
+            UpdateSpawnButtonState();
 
             if(_minionDB != null)
                 await PopulateCardsFromDBAsync();
         }
 
-        public async UniTask<MinionType?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam, MinionDB minionDB)
+        private async UniTask<string> Translate(string key) =>
+            await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, key);
+
+        public async UniTask<(MinionType Type, LaneType Lane, bool NextWave)?> ShowAndAwaitSelectionAsync(EconomyManager economyManager, Team playerTeam, MinionDB minionDB)
         {
             _economyManager = economyManager;
             _playerTeam     = playerTeam;
@@ -86,7 +137,7 @@ namespace UI.Modals
             _selectedMinionType = null;
             _selectedMinionCost = 0;
 
-            UpdateSpawnButtonState();
+            SetOptions(LaneType.Mid, false);
             SubscribeToEconomyEvents();
 
             base.Show();
@@ -94,7 +145,7 @@ namespace UI.Modals
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
 
-            _tcs = new UniTaskCompletionSource<MinionType?>();
+            _tcs = new UniTaskCompletionSource<(MinionType Type, LaneType Lane, bool NextWave)?>();
             return await _tcs.Task;
         }
 
@@ -122,6 +173,7 @@ namespace UI.Modals
             {
                 if(i < filteredMinions.Count)
                 {
+                    _minionCards[i].userData      = filteredMinions[i];
                     _minionCards[i].style.display = DisplayStyle.Flex;
                     await SetupMinionCardAsync(_minionCards[i], filteredMinions[i]);
                 }
@@ -165,10 +217,7 @@ namespace UI.Modals
             }
 
             if(priceLbl != null)
-                priceLbl.text = $"{data.Cost} Gold";
-
-            card.UnregisterCallback<ClickEvent>(ev => OnCardClicked(card, data));
-            card.RegisterCallback<ClickEvent>(ev => OnCardClicked(card, data));
+                priceLbl.text = $"{data.Cost} {_gold}";
         }
 
         private void OnCardClicked(VisualElement clickedCard, MinionData data)
@@ -242,24 +291,14 @@ namespace UI.Modals
                 }
             }
 
-            UpdateSpawnButtonTextAsync().Forget();
-        }
-
-        private async UniTaskVoid UpdateSpawnButtonTextAsync()
-        {
-            if(LocalizationService == null || _btnSpawn == null) return;
-
-            if(_selectedMinionType.HasValue)
-                _btnSpawn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Summon");
-            else
-                _btnSpawn.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "SelectMinion");
+            _btnSpawn.text = !_selectedMinionType.HasValue ? _selectText : _nextWave ? _queueText : _summonText;
         }
 
         private void OnSpawnClicked()
         {
             if(_selectedMinionType.HasValue)
             {
-                _tcs?.TrySetResult(_selectedMinionType.Value);
+                _tcs?.TrySetResult((_selectedMinionType.Value, _lane, _nextWave));
                 CloseModal();
             }
         }

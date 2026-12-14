@@ -60,7 +60,9 @@ namespace Core.Systems
                     HandleDestroyTower(playerTeam, targetID, extraData);
                     break;
                 case GameActionType.SpawnSpecialMinion:
-                    HandleSpawnSpecialMinion(playerTeam, (MinionType)extraData);
+                case GameActionType.QueueSpecialMinion:
+                    HandleSpawnSpecialMinion(playerTeam, (MinionType)extraData, (LaneType)targetID,
+                        actionType == GameActionType.QueueSpecialMinion);
                     break;
             }
         }
@@ -147,8 +149,9 @@ namespace Core.Systems
                 _economyManager.TryAddGoldHost(team, refund);
         }
 
-        private void HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType)
+        private void HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType, LaneType lane, bool nextWave)
         {
+            if(!_economyManager.IsPlaying || lane is not (LaneType.Top or LaneType.Mid or LaneType.Bottom)) return;
             var cooldownKey = (playerTeam, requestedType);
 
             if(_specialSpawnCooldowns.TryGetValue(cooldownKey, out float lastSpawnTime))
@@ -162,11 +165,21 @@ namespace Core.Systems
 
             int cost = _waveManager.GetSpecialMinionCost(requestedType);
 
-            if(_economyManager.TrySpendGoldHost(playerTeam, cost))
+            if(cost <= 0 || !_economyManager.TrySpendGoldHost(playerTeam, cost)) return;
+
+            bool accepted = false;
+            try
             {
-                _specialSpawnCooldowns[cooldownKey] = Time.time;
-                _waveManager.SpawnSpecialMinionHost(playerTeam, requestedType, LaneType.Mid);
+                accepted = _waveManager.TrySpawnSpecialMinionHost(playerTeam, requestedType, lane, nextWave);
             }
+            finally
+            {
+                if(!accepted) _economyManager.TryAddGoldHost(playerTeam, cost);
+            }
+
+            if(!accepted) return;
+            _specialSpawnCooldowns[cooldownKey] = Time.time;
+            if(!nextWave) _waveManager.NotifySpecialSpawn(playerTeam, requestedType);
         }
 
         public void RegisterSocket(TowerSocket socket)

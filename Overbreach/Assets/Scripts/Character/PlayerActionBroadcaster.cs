@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Character
 {
-    public enum GameActionType { BuildTower = 1, UpgradeTower = 2, DestroyTower = 3, SpawnSpecialMinion = 4 }
+    public enum GameActionType { BuildTower = 1, UpgradeTower = 2, DestroyTower = 3, SpawnSpecialMinion = 4, QueueSpecialMinion = 5 }
 
     [RequireComponent(typeof(RealtimeView))]
     public class PlayerActionBroadcaster : RealtimeComponent<PlayerActionModel>
@@ -31,9 +31,9 @@ namespace Character
             SendAction(GameActionType.DestroyTower, entityID, expectedLevel);
         }
 
-        public void RequestSpawnSpecialMinion(MinionType minionType)
+        public void RequestSpawnSpecialMinion(MinionType minionType, LaneType lane, bool nextWave)
         {
-            SendAction(GameActionType.SpawnSpecialMinion, 0, (int)minionType);
+            SendAction(nextWave ? GameActionType.QueueSpecialMinion : GameActionType.SpawnSpecialMinion, (int)lane, (int)minionType);
         }
 
         private void SendAction(GameActionType actionType, int targetNetworkID, int extraData)

@@ -10,7 +10,7 @@ namespace AI
         [SerializeField] private float hoverDistance = 0.5f; // Süzülme esnekliği
         [SerializeField] private float hoverDuration = 1.5f; // Yukarı/aşağı hareket hızı
 
-        private void Start()
+        private void OnEnable()
         {
             transform.localPosition = new Vector3(transform.localPosition.x, flightHeight, transform.localPosition.z);
             Tween.LocalPositionY(transform, endValue: flightHeight + hoverDistance, duration: hoverDuration, ease: Ease.InOutSine, cycles: -1, cycleMode: CycleMode.Yoyo);

@@ -1,18 +1,17 @@
 using System.Collections.Generic;
-using System.Threading;
 using Character;
 using Character.Combat;
 using Classes;
 using Combat;
 using Core.Data;
 using Core.Managers;
-using Cysharp.Threading.Tasks;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
 using UnityEngine;
 using VFX;
+using VContainer;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -41,21 +40,38 @@ namespace AI
         [Tooltip("Sahne ekranında AoE (Alan Hasarı) konisini çizdirir.")]
         [SerializeField] private bool drawAoEGizmo = true;
 
-        private RealtimeView      _realtimeView;
-        private CombatBroadcaster _broadcaster;
-        private StatsController   _stats;
-        private MinionAICore      _core;
-        private VfxPoolManager    _vfxPool;
+        private          RealtimeView      _realtimeView;
+        private          CombatBroadcaster _broadcaster;
+        private          StatsController   _stats;
+        private          MinionAICore      _core;
+        [Inject] private VfxPoolManager    _vfxPool;
+        [Inject] private MinionPool        _pool;
+
+        internal Transform BreathOrigin => aoeOriginPoint;
 
         private MinionAttackType _attackType;
         public  MinionType       MinionType { get; private set; }
         public  MinionAttackType AttackType => _attackType;
 
+        public MinionData Data => minionData;
+
+        public void SendHeal(int entityID, float amount)
+        {
+            _broadcaster.BroadcastHit(new CombatHitData
+                                      {
+                                          TargetEntityID = entityID,
+                                          Damage         = amount,
+                                          DamageType     = DamageType.Heal
+                                      });
+        }
+
         // AoE Data
-        private          float                   _aoeConeAngle;
-        private          float                   _aoeTickRate;
-        private          CancellationTokenSource _aoeCts;
-        private readonly Collider[]              _aoeHitBuffer = new Collider[20];
+        private          float        _aoeConeAngle;
+        private          float        _aoeTickRate;
+        private          bool         _breathing;
+        private          float        _untilNextTick;
+        private readonly HashSet<int> _damaged      = new();
+        private readonly Collider[]   _aoeHitBuffer = new Collider[64];
 
         private void Awake()
         {
@@ -63,7 +79,6 @@ namespace AI
             _broadcaster  = GetComponent<CombatBroadcaster>();
             _stats        = GetComponent<StatsController>();
             _core         = GetComponent<MinionAICore>();
-            _vfxPool      = FindFirstObjectByType<VfxPoolManager>();
         }
 
         // Client objeyi ağdan aldığında kendi datasını okur ve başlatır.
@@ -76,6 +91,7 @@ namespace AI
 
         public void InitializeCombat(MinionData data)
         {
+            minionData    = data;
             MinionType    = data.Type;
             _attackType   = data.AttackType;
             _aoeConeAngle = data.AoeConeAngle;
@@ -107,6 +123,11 @@ namespace AI
             switch(_attackType)
             {
                 case MinionAttackType.Melee:
+                    var shape   = actualTarget.GetComponent<Collider>();
+                    var contact = shape != null ? shape.ClosestPoint(transform.position + Vector3.up) : actualTarget.position;
+                    if(MinionType == MinionType.Golem) _core.MinionSync.Feedback?.Slam(contact);
+                    _vfxPool?.PlayVfx(VfxType.SparkHit, contact, Quaternion.identity,
+                        scale: Vector3.one * (MinionType == MinionType.Golem ? 1.2f : 0.38f));
                     if(isHost && targetHealth.EntityID != 0)
                         SendDirectDamage(targetHealth, damageAmount);
                     break;
@@ -114,25 +135,17 @@ namespace AI
                     FireProjectile(damageAmount, isHost, actualTarget, targetHealth);
                     break;
                 case MinionAttackType.AoE:
-                    if(_aoeCts == null || _aoeCts.IsCancellationRequested)
+                    if(isHost && !_breathing && _aoeTickRate > 0f)
                     {
-                        _aoeCts = new CancellationTokenSource();
-                        if(isHost) DragonBreathDamageRoutineAsync(damageAmount, _aoeCts.Token).Forget();
+                        _breathing     = true;
+                        _untilNextTick = _aoeTickRate;
+                        ApplyAoEDamage(damageAmount);
                     }
                     break;
             }
         }
 
-        public void StopAttack()
-        {
-            if(_aoeCts != null)
-            {
-                _aoeCts.Cancel();
-                _aoeCts.Dispose();
-                _aoeCts = null;
-            }
-        }
-
+        public void StopAttack() => _breathing = false;
 
         private void SendDirectDamage(HealthController targetHealth, float damageAmount)
         {
@@ -145,7 +158,7 @@ namespace AI
                               DamageType     = DamageType.Default,
                               IsCritical     = false
                           };
-            _broadcaster.BroadcastHits(new List<CombatHitData> { hitData });
+            _broadcaster.BroadcastHit(hitData);
         }
 
         private void FireProjectile(float damageAmount, bool isHost, Transform targetTransform, HealthController targetHealth)
@@ -153,26 +166,34 @@ namespace AI
             if(projectilePrefab == null || projectileSpawnPoint == null || targetTransform == null)
                 return;
 
-            var proj = Instantiate(projectilePrefab, projectileSpawnPoint.position, projectileSpawnPoint.rotation);
+            var proj = _pool.RentProjectile(projectilePrefab, projectileSpawnPoint);
             proj.Initialize(targetTransform, targetHealth.EntityID, damageAmount, _broadcaster, isHost, _vfxPool);
         }
 
-        private async UniTaskVoid DragonBreathDamageRoutineAsync(float damageAmount, CancellationToken token)
+        private void Update()
         {
-            while(!token.IsCancellationRequested && _core.CurrentTarget != null)
+            if(!_breathing) return;
+            if(!_realtimeView.isOwnedLocallySelf || !_core.MinionSync.IsActive ||
+               _core.CurrentTarget == null || _core.MinionSync.CurrentStateEnum != MinionStateEnum.Attacking)
             {
-                ApplyAoEDamage(damageAmount);
-                await UniTask.Delay(System.TimeSpan.FromSeconds(_aoeTickRate), cancellationToken: token);
+                StopAttack();
+                return;
             }
+
+            // Tick in clip time so slowing the attack also slows the breath ticks.
+            _untilNextTick -= Time.deltaTime * _stats.AttackSpeedMultiplier;
+            if(_untilNextTick > 0f) return;
+            _untilNextTick += _aoeTickRate;
+            ApplyAoEDamage(_stats.Damage.Value);
         }
 
         private void ApplyAoEDamage(float damageAmount)
         {
             if(aoeOriginPoint == null) return;
 
-            int  hitCount        = Physics.OverlapSphereNonAlloc(aoeOriginPoint.position, _core.AttackRange, _aoeHitBuffer, enemyLayer, QueryTriggerInteraction.Ignore);
-            var  hitsToBroadcast = new List<CombatHitData>();
-            Team myTeam          = _core.MinionSync.Team;
+            int hitCount = Physics.OverlapSphereNonAlloc(aoeOriginPoint.position, _core.AttackRange, _aoeHitBuffer, enemyLayer, QueryTriggerInteraction.Ignore);
+            _damaged.Clear();
+            Team myTeam = _core.MinionSync.Team;
 
             for(int i = 0; i < hitCount; i++)
             {
@@ -187,29 +208,24 @@ namespace AI
                     if(Vector3.Angle(aoeOriginPoint.forward, dirToTarget) <= _aoeConeAngle / 2f)
                     {
                         var targetHealth = hitCollider.GetComponentInParent<HealthController>();
-                        if(targetHealth != null && !targetHealth.IsDead && targetHealth.EntityID != 0)
+                        if(targetHealth != null && !targetHealth.IsDead && targetHealth.EntityID != 0 &&
+                           _damaged.Add(targetHealth.EntityID))
                         {
-                            hitsToBroadcast.Add(new CombatHitData
-                                                {
-                                                    TargetEntityID = targetHealth.EntityID,
-                                                    Damage         = damageAmount,
-                                                    DamageType     = DamageType.Default,
-                                                    IsCritical     = false
-                                                });
+                            _broadcaster.BroadcastHit(new CombatHitData
+                                                      {
+                                                          TargetEntityID = targetHealth.EntityID,
+                                                          Damage         = damageAmount,
+                                                          DamageType     = DamageType.Default
+                                                      });
                         }
                     }
                 }
-            }
-
-            if(hitsToBroadcast.Count > 0)
-            {
-                _broadcaster.BroadcastHits(hitsToBroadcast);
             }
         }
 
         private void OnDisable()
         {
-            StopAttack(); // Minyon ölürse veya kapanırsa DoT döngüsünü kesin durdur.
+            StopAttack();
         }
 
 #if UNITY_EDITOR

@@ -13,6 +13,66 @@ MonoBehaviour:
   m_Name: SoundDB
   m_EditorClassIdentifier: 
   soundEntries:
+  - Type: 103
+    Clips:
+    - {fileID: 8300000, guid: bd887092e719350fe20d569a6423eb6b, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.94, y: 1.06}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.23, y: 0.28}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 28
+  - Type: 127
+    Clips:
+    - {fileID: 8300000, guid: 7c8d2d47369a75f6ab38d9d254276f78, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.94, y: 1.06}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.24, y: 0.29}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 28
+  - Type: 128
+    Clips:
+    - {fileID: 8300000, guid: e93f1e9af2d2e4ff0c34ae200cd76bb8, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.94, y: 1.06}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.5, y: 0.55}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 48
+  - Type: 129
+    Clips:
+    - {fileID: 8300000, guid: ec8c47b1a341bda2bb195f2ac823d58c, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.94, y: 1.06}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.22, y: 0.27}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 28
+  - Type: 130
+    Clips:
+    - {fileID: 8300000, guid: e798a75045e962330d6d01af7833b9c6, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.94, y: 1.06}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.19, y: 0.24}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 28
   - Type: 116
     Clips:
     - {fileID: 8300000, guid: 7ae5deaa0b1f35774ad220440ef96819, type: 3}

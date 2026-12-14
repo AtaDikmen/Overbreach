@@ -8,7 +8,9 @@ using Enums;
 using Interfaces;
 using Normal.Realtime;
 using Stats;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using UnityEngine.AI;
 using VContainer;
@@ -45,10 +47,10 @@ namespace AI
         private MinionStateFactory _states;
         private MinionState        _currentState;
 
-        public int       CurrentWaypointIndex { get; set; } = 0;
-        public Transform CurrentTarget        { get; set; }
-        public Vector3   LeashAnchor          { get; set; }
-        public bool      IsReturningToLane    { get; set; }
+        public   int             CurrentWaypointIndex { get; set; } = 0;
+        internal MinionTargeting Targeting            { get; private set; }
+        public   Transform       CurrentTarget        => Targeting?.Target;
+        public   Vector3         LeashAnchor          { get; set; }
 
         public float DetectionRadius  { get; private set; } = 8f;
         public float AttackRange      { get; private set; } = 1.5f;
@@ -80,7 +82,7 @@ namespace AI
             Agent           = GetComponent<NavMeshAgent>();
             Stats           = GetComponent<StatsController>();
             MinionCombat    = GetComponent<MinionCombat>();
-            VoiceController = GetComponentInChildren<MinionVoiceController>();
+            VoiceController = GetComponentInChildren<MinionVoiceController>(true);
 
             Agent.stoppingDistance = 0f;
             Agent.updateRotation   = false;
@@ -99,13 +101,7 @@ namespace AI
         private void OnEnable()
         {
             CurrentWaypointIndex = 0;
-            CurrentTarget        = null;
-
-            if(_states != null && MinionCombat != null)
-            {
-                _currentState = MinionCombat.MinionType == MinionType.Healer ? _states.Healer() : _states.Move();
-                _currentState?.EnterState();
-            }
+            Targeting?.Reset();
 
             var health = GetComponent<HealthController>();
             health.OnDeath.AddListener(TriggerDeath);
@@ -113,6 +109,7 @@ namespace AI
 
         private void OnDisable()
         {
+            Targeting?.Reset();
             _isRouteInitialized = false;
 
             var health = GetComponent<HealthController>();
@@ -131,14 +128,11 @@ namespace AI
 
             RewardGold = data.RewardGold;
             RewardXP   = data.RewardXP;
-
-            VoiceController.Initialize(data);
-            // ResetBrain enters the state once the pooled agent is ready.
         }
 
         private void Update()
         {
-            if(!RealtimeView.isOwnedLocallySelf || !MinionSync.IsActive || !Stats.IsInitialized)
+            if(!RealtimeView.isOwnedLocallySelf || !MinionSync.IsActive || !Stats.IsInitialized || Targeting == null)
                 return;
 
             if(!_isRouteInitialized && MinionSync.Team != Team.Neutral)
@@ -150,6 +144,8 @@ namespace AI
                 Agent.speed         = Stats.MoveSpeed.Value;
             }
 
+            if(_currentState != _states.Dead() && Targeting.RefreshFocus())
+                SwitchState(_states.Move());
             _currentState?.UpdateState();
         }
 
@@ -162,16 +158,17 @@ namespace AI
 
         public void TriggerDeath()
         {
-            if(_currentState != _states.Dead())
+            if(RealtimeView.isOwnedLocallySelf && MinionSync.IsActive && _currentState != _states.Dead())
                 SwitchState(_states.Dead());
         }
 
-        public void ResetBrain()
+        public void ResetBrain(AttackSlots slots)
         {
-            _isRouteInitialized = false;
-            CurrentTarget       = null;
-            IsReturningToLane   = false;
-            LeashAnchor         = transform.position;
+            _isRouteInitialized  =   false;
+            CurrentWaypointIndex =   0;
+            Targeting            ??= new MinionTargeting(this, slots);
+            Targeting.Reset();
+            LeashAnchor = transform.position;
 
             var col = GetComponent<Collider>();
             col.enabled = true;

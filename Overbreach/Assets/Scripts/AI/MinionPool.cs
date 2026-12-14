@@ -1,6 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using Character;
+using Combat;
+using Character.Combat;
+using Core.Managers;
+using Interfaces;
 using Classes;
 using Core;
 using Core.Data;
@@ -24,6 +28,37 @@ namespace AI
         private const int       CreatesPerFrame = 2;
 
         private readonly Dictionary<MinionType, Queue<GameObject>> _pools = new Dictionary<MinionType, Queue<GameObject>>();
+
+        private readonly Dictionary<MinionProjectile, MinionProjectilePool> _projectiles = new();
+
+        public MinionProjectile RentProjectile(MinionProjectile prefab, Transform muzzle)
+        {
+            if(!_projectiles.TryGetValue(prefab, out var pool))
+                _projectiles.Add(prefab, pool = new MinionProjectilePool(prefab, transform));
+            return pool.Rent(muzzle.position, muzzle.rotation);
+        }
+
+        private readonly AttackSlots           _slots  = new();
+        private readonly HashSet<MinionAICore> _active = new();
+
+        private void OnEnable()  => CombatBroadcaster.OnGlobalDamageEvent += DefendAlly;
+        private void OnDisable() => CombatBroadcaster.OnGlobalDamageEvent -= DefendAlly;
+
+        private void DefendAlly(int attackerId, int victimId, float damage, bool critical, DamageType type)
+        {
+            if(_active.Count == 0 || damage <= 0 || _realtime == null || _realtime.clientID != 0) return;
+            var attacker = EntityRegistry.GetTransform(attackerId);
+            if(!attacker || !attacker.TryGetComponent<CharacterCore>(out _)) return;
+            var victim = EntityRegistry.GetTransform(victimId);
+            if(!victim || !victim.TryGetComponent<CharacterCore>(out _)) return;
+            var team  = victim.GetComponent<ITeamable>()?.Team ?? Team.Neutral;
+            var enemy = attacker.GetComponent<ITeamable>()?.Team ?? Team.Neutral;
+            if(team == Team.Neutral || enemy == Team.Neutral || enemy == team) return;
+
+            foreach(var unit in _active)
+                if(unit != null && unit.MinionSync.Team == team && unit.MinionSync.CurrentStateEnum != MinionStateEnum.Dead)
+                    unit.Targeting.Provoke(attackerId, attacker.position, victim.position);
+        }
 
         private void Awake()
         {
@@ -73,6 +108,11 @@ namespace AI
         {
             if(_prewarm != null) StopCoroutine(_prewarm);
             _prewarm = null;
+            foreach(var unit in _active)
+                if(unit != null)
+                    unit.Targeting.Reset();
+            _active.Clear();
+            foreach(var pool in _projectiles.Values) pool.RecallAll();
             foreach(var pool in _pools.Values) pool.Clear();
         }
 
@@ -99,6 +139,7 @@ namespace AI
                     var syncComp = minionObj.GetComponent<MinionSync>();
                     if(syncComp != null) syncComp.SetActiveStatus(false);
 
+                    minionObj.GetComponent<NavMeshAgent>().enabled = false;
                     _pools[config.Type].Enqueue(minionObj);
                 }
             }
@@ -127,7 +168,8 @@ namespace AI
                 minionToSpawn = targetPool.Dequeue();
             if(minionToSpawn == null)
             {
-                var prefab = poolConfigs.Find(c => c.Type == type).Prefab;
+                var prefab = poolConfigs.Find(c => c.Type == type)?.Prefab;
+                if(prefab == null) return null;
                 minionToSpawn = Realtime.Instantiate("Minions/" + prefab.name, spawnPosition, Quaternion.identity, new Realtime.InstantiateOptions { ownedByClient = true, useInstance = _realtime });
             }
 
@@ -135,35 +177,37 @@ namespace AI
             var realtimeView = minionToSpawn.GetComponent<RealtimeView>();
             realtimeView.RequestOwnershipOfSelfAndChildren();
 
-            minionToSpawn.transform.position = spawnPosition;
-            var agent = minionToSpawn.GetComponent<NavMeshAgent>();
-            if(agent != null)
-            {
-                agent.enabled                    = false;
-                minionToSpawn.transform.position = spawnPosition;
-                agent.enabled                    = true;
-                agent.Warp(spawnPosition);
-            }
-            else
-                minionToSpawn.transform.position = spawnPosition;
-
-            var syncComp = minionToSpawn.GetComponent<MinionSync>();
-            syncComp?.SetupSpawnData(team, lane, data.Stats.MaxHealth, MinionStateEnum.Walking);
-
-            var stats = minionToSpawn.GetComponent<StatsController>();
-            if(stats != null && !stats.IsInitialized)
-                stats.Initialize(data.Stats);
-
+            var agent  = minionToSpawn.GetComponent<NavMeshAgent>();
+            var sync   = minionToSpawn.GetComponent<MinionSync>();
+            var stats  = minionToSpawn.GetComponent<StatsController>();
             var combat = minionToSpawn.GetComponent<MinionCombat>();
-            combat?.InitializeCombat(data);
-
             var health = minionToSpawn.GetComponent<HealthController>();
-            health?.Initialize();
-            health?.Resurrect();
+            var brain  = minionToSpawn.GetComponent<MinionAICore>();
 
-            var brain = minionToSpawn.GetComponent<MinionAICore>();
-            brain?.InitializeStaticData(data);
-            brain?.ResetBrain();
+            agent.enabled = false;
+            minionToSpawn.transform.SetPositionAndRotation(spawnPosition, Quaternion.identity);
+            agent.enabled = true;
+            if(!agent.Warp(spawnPosition))
+            {
+                agent.enabled = false;
+                targetPool.Enqueue(minionToSpawn);
+                return null;
+            }
+
+            if(!stats.IsInitialized) stats.Initialize(data.Stats);
+            else minionToSpawn.GetComponent<StatusEffectController>()?.ResetForPool();
+            combat.InitializeCombat(data);
+            health.Initialize();
+            brain.InitializeStaticData(data);
+            sync.SetupSpawnData(team, lane, data.Stats.MaxHealth, MinionStateEnum.Walking);
+            if(!sync.IsActive)
+            {
+                agent.enabled = false;
+                targetPool.Enqueue(minionToSpawn);
+                return null;
+            }
+            brain.ResetBrain(_slots);
+            _active.Add(brain);
 
             return minionToSpawn;
         }
@@ -171,7 +215,13 @@ namespace AI
         public void ReturnToPool(GameObject minion, MinionType type)
         {
             var syncComp = minion.GetComponent<MinionSync>();
-            syncComp?.SetActiveStatus(false);
+            if(syncComp == null || !syncComp.IsActive) return;
+            var brain = minion.GetComponent<MinionAICore>();
+            _active.Remove(brain);
+            brain.Targeting?.Reset();
+            syncComp.SetActiveStatus(false);
+            minion.GetComponent<MinionCombat>().StopAttack();
+            minion.GetComponent<StatusEffectController>()?.ResetForPool();
 
             if(_pools.TryGetValue(type, out Queue<GameObject> pool))
                 pool.Enqueue(minion);

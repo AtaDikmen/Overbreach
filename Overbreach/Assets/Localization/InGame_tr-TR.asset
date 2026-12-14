@@ -175,6 +175,46 @@ MonoBehaviour:
     m_Localized: "Işın hasarı 3 saniyede iki katına çıkar. Hedef değişince sıfırlanır."
     m_Metadata:
       m_Items: []
+  - m_Id: 8246694044786702
+    m_Localized: "Koridor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786703
+    m_Localized: "Gönderim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786704
+    m_Localized: "Üst"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786705
+    m_Localized: "Orta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786706
+    m_Localized: "Alt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786707
+    m_Localized: "Hemen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786708
+    m_Localized: "Sonraki dalga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786709
+    m_Localized: "Sıraya al"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786710
+    m_Localized: "Altın şimdi harcanır. Minyon bir sonraki dalgayla yola çıkar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786711
+    m_Localized: "Altın"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

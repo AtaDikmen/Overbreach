@@ -13,6 +13,7 @@ namespace AI.StateMachine.States
 
         public override void EnterState()
         {
+            _ctx.Targeting.Reset();
             _ctx.MinionSync.SetState(MinionStateEnum.Dead);
 
             var col                     = _ctx.GetComponent<Collider>();
@@ -29,7 +30,8 @@ namespace AI.StateMachine.States
 
         private async UniTaskVoid ReturnToPoolDelayAsync()
         {
-            await UniTask.Delay(3000);
+            if(await UniTask.Delay(3000, cancellationToken: _ctx.destroyCancellationToken).SuppressCancellationThrow()) return;
+            if(!_ctx.MinionSync.IsActive || _ctx.MinionSync.CurrentStateEnum != MinionStateEnum.Dead) return;
 
             var pool = Object.FindAnyObjectByType<MinionPool>();
             if(pool != null)

@@ -16,6 +16,9 @@ namespace AI
 
         private TeamVisuals _teamVisuals;
 
+        internal MinionFeedback Feedback { get; private set; }
+        internal event Action   OnHealPulse;
+
         public event Action<MinionStateEnum> OnStateChanged;
 
         public bool            IsActive         => model is { isActive: true };
@@ -34,15 +37,17 @@ namespace AI
         private void Awake()
         {
             _teamVisuals = GetComponent<TeamVisuals>();
+            if(visualRoot != null) Feedback = visualRoot.AddComponent<MinionFeedback>();
         }
 
         protected override void OnRealtimeModelReplaced(MinionModel previousModel, MinionModel currentModel)
         {
             if(previousModel != null)
             {
-                previousModel.isActiveDidChange -= OnActiveStateChanged;
-                previousModel.stateDidChange    -= OnModelStateChanged;
-                previousModel.teamDidChange     -= OnModelTeamChanged;
+                previousModel.healPulseDidChange -= HandlePulse;
+                previousModel.isActiveDidChange  -= OnActiveStateChanged;
+                previousModel.stateDidChange     -= OnModelStateChanged;
+                previousModel.teamDidChange      -= OnModelTeamChanged;
             }
 
             if(currentModel != null)
@@ -54,14 +59,22 @@ namespace AI
 
                 UpdateVisibility(currentModel.isActive);
 
-                currentModel.isActiveDidChange += OnActiveStateChanged;
-                currentModel.stateDidChange    += OnModelStateChanged;
-                currentModel.teamDidChange     += OnModelTeamChanged;
+                currentModel.healPulseDidChange += HandlePulse;
+                currentModel.isActiveDidChange  += OnActiveStateChanged;
+                currentModel.stateDidChange     += OnModelStateChanged;
+                currentModel.teamDidChange      += OnModelTeamChanged;
 
                 _teamVisuals?.UpdateTeamVisuals((Team)currentModel.team);
                 OnStateChanged?.Invoke((MinionStateEnum)currentModel.state);
             }
         }
+
+        internal void SendHealPulse()
+        {
+            if(IsActive && realtimeView.isOwnedLocallySelf) model.healPulse++;
+        }
+
+        private void HandlePulse(MinionModel source, uint value) => OnHealPulse?.Invoke();
 
         private void OnActiveStateChanged(MinionModel minionModel, bool value)
         {
@@ -70,6 +83,7 @@ namespace AI
 
         private void OnModelStateChanged(MinionModel minionModel, uint value)
         {
+            if(minionCollider != null) minionCollider.enabled = IsActive && (MinionStateEnum)value != MinionStateEnum.Dead;
             OnStateChanged?.Invoke((MinionStateEnum)value);
         }
 
@@ -81,7 +95,7 @@ namespace AI
         private void UpdateVisibility(bool isVisible)
         {
             if(visualRoot != null) visualRoot.SetActive(isVisible);
-            if(minionCollider != null) minionCollider.enabled = isVisible;
+            if(minionCollider != null) minionCollider.enabled = isVisible && CurrentStateEnum != MinionStateEnum.Dead;
         }
 
 
@@ -89,11 +103,12 @@ namespace AI
         {
             if(model == null) return;
 
-            model.team     = (uint)team;
-            model.lane     = (uint)lane;
-            model.health   = health;
-            model.state    = (uint)stateEnum;
-            model.isActive = true;
+            model.targetEntityID = 0;
+            model.team           = (uint)team;
+            model.lane           = (uint)lane;
+            model.health         = health;
+            model.state          = (uint)stateEnum;
+            model.isActive       = true;
         }
 
         /// <summary>
@@ -102,6 +117,7 @@ namespace AI
         public void SetActiveStatus(bool status)
         {
             if(model == null) return;
+            if(!status) model.targetEntityID = 0;
             model.isActive = status;
         }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Core.Data;
 using Core.Managers;
@@ -33,16 +34,19 @@ namespace AI
         private MatchManager               _matchManager;
         private NetworkNotificationManager _notificationManager;
 
-        private CancellationTokenSource _waveCts;
+        private          EconomyManager                                               _economyManager;
+        private readonly Queue<(Team Team, MinionType Type, LaneType Lane, int Cost)> _orders = new();
+        private          CancellationTokenSource                                      _waveCts;
 
         [Inject]
-        public void Construct(MinionPool minionPool, Realtime realtime, IWaypointService waypointService, MatchManager matchManager, NetworkNotificationManager notificationManager)
+        public void Construct(MinionPool minionPool, Realtime realtime, IWaypointService waypointService, MatchManager matchManager, NetworkNotificationManager notificationManager, EconomyManager economyManager)
         {
             _minionPool          = minionPool;
             _realtime            = realtime;
             _waypointService     = waypointService;
             _matchManager        = matchManager;
             _notificationManager = notificationManager;
+            _economyManager      = economyManager;
         }
 
         private void OnEnable()
@@ -84,6 +88,13 @@ namespace AI
 
         private void StopWaveSpawner()
         {
+            while(_orders.Count > 0)
+            {
+                var order = _orders.Dequeue();
+                if(_realtime != null && _realtime.connected && _economyManager != null)
+                    _economyManager.TryAddGoldHost(order.Team, order.Cost);
+            }
+
             if(_waveCts != null)
             {
                 _waveCts.Cancel();
@@ -97,6 +108,7 @@ namespace AI
         {
             while(!token.IsCancellationRequested && _matchManager.CurrentState == MatchState.InGame)
             {
+                DispatchOrders();
                 SpawnWaveForBothTeamsAsync(LaneType.Top, token).Forget();
                 SpawnWaveForBothTeamsAsync(LaneType.Mid, token).Forget();
                 SpawnWaveForBothTeamsAsync(LaneType.Bottom, token).Forget();
@@ -145,6 +157,28 @@ namespace AI
             }
         }
 
+        private void DispatchOrders()
+        {
+            for(int remaining = _orders.Count; remaining > 0; remaining--)
+            {
+                var  order   = _orders.Dequeue();
+                bool spawned = false;
+                try
+                {
+                    spawned = TrySpawnSpecialMinionHost(order.Team, order.Type, order.Lane, false);
+                    if(spawned) NotifySpecialSpawn(order.Team, order.Type);
+                }
+                catch(Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+                finally
+                {
+                    if(!spawned) _economyManager.TryAddGoldHost(order.Team, order.Cost);
+                }
+            }
+        }
+
         public int GetSpecialMinionCost(MinionType type)
         {
             if(type == MinionType.Golem && golemData != null)
@@ -157,10 +191,10 @@ namespace AI
             return 0;
         }
 
-        public void SpawnSpecialMinionHost(Team team, MinionType type, LaneType lane)
+        public bool TrySpawnSpecialMinionHost(Team team, MinionType type, LaneType lane, bool nextWave)
         {
-            if(_minionPool == null || _waypointService == null) return;
-            if(_realtime.clientID != 0) return;
+            if(_minionPool == null || _waypointService == null) return false;
+            if(_realtime == null || _realtime.clientID != 0 || team is not (Team.Blue or Team.Red)) return false;
 
             var dataToSpawn = type switch
                               {
@@ -170,25 +204,35 @@ namespace AI
                                   _                  => null
                               };
 
-            if(dataToSpawn == null) return;
+            if(dataToSpawn == null) return false;
 
             int waypointCount = _waypointService.GetWaypointCount(lane);
-            if(waypointCount < 4) return;
+            if(waypointCount < 4) return false;
 
-            var spawnPos = team switch
-                           {
-                               Team.Blue => _waypointService.GetWaypoint(lane, 1) ?? Vector3.zero,
-                               Team.Red  => _waypointService.GetWaypoint(lane, waypointCount - 2) ?? Vector3.zero,
-                               _         => Vector3.zero
-                           };
+            int index    = team == Team.Blue ? 1 : waypointCount - 2;
+            var spawnPos = _waypointService.GetWaypoint(lane, index);
+            if(!spawnPos.HasValue) return false;
+
+            if(nextWave)
+            {
+                if(_waveCts == null || _waveCts.IsCancellationRequested) return false;
+                _orders.Enqueue((team, type, lane, dataToSpawn.Cost));
+                return true;
+            }
+
+            if(_minionPool.SpawnMinion(type, team, lane, spawnPos.Value, dataToSpawn) == null)
+                return false;
 
             Debug.Log($"<color=magenta>[WaveManager]</color> {team} Takımı için {type} ({lane}) sahaya sürüldü!");
 
-            _minionPool.SpawnMinion(type, team, lane, spawnPos, dataToSpawn);
+            return true;
+        }
 
+        public void NotifySpecialSpawn(Team team, MinionType type)
+        {
             var notifyType = GetNotificationTypeForMinion(type);
             if(notifyType != NotificationType.None)
-                _notificationManager.BroadcastNotification(notifyType, team);
+                _notificationManager?.BroadcastNotification(notifyType, team);
         }
 
         private NotificationType GetNotificationTypeForMinion(MinionType type)

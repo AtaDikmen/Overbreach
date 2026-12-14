@@ -21,5 +21,8 @@ namespace Models
         // İstemcilerin mermiyi kime atacağını bilmesi için
         [RealtimeProperty(6, true, true)]
         private int _targetEntityID;
+
+        [RealtimeProperty(7, true, true)]
+        private uint _healPulse;
     }
 }

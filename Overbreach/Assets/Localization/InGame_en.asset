@@ -175,6 +175,46 @@ MonoBehaviour:
     m_Localized: "Beam damage doubles over 3 seconds. Switching targets resets it."
     m_Metadata:
       m_Items: []
+  - m_Id: 8246694044786702
+    m_Localized: "Lane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786703
+    m_Localized: "Dispatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786704
+    m_Localized: "Top"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786705
+    m_Localized: "Mid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786706
+    m_Localized: "Bottom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786707
+    m_Localized: "Now"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786708
+    m_Localized: "Next wave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786709
+    m_Localized: "Queue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786710
+    m_Localized: "Gold is spent now. The minion joins the next wave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786711
+    m_Localized: "Gold"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

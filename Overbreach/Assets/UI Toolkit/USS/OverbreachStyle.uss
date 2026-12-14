@@ -186,3 +186,49 @@
 .unity-base-dropdown__checkmark {
     -unity-background-image-tint-color: rgb(255, 153, 0);
 }
+
+.war-row {
+    flex-direction: row;
+    align-self: center;
+    width: 800px;
+    height: 62px;
+    align-items: center;
+}
+
+.war-row > Label {
+    width: 166px;
+    font-size: 26px;
+    color: rgb(255, 218, 150);
+}
+
+.war-row > Button {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 50px;
+    margin: 0 5px;
+    border-width: 2px;
+    border-color: rgb(151, 113, 65);
+    border-radius: 6px;
+    background-color: rgb(40, 26, 22);
+    color: rgb(255, 235, 205);
+    font-size: 24px;
+}
+
+.war-row > Button:hover {
+    border-color: rgb(255, 226, 158);
+    background-color: rgb(91, 57, 30);
+}
+
+.war-row > Button.war-selected {
+    border-color: rgb(255, 222, 147);
+    background-color: rgb(224, 156, 61);
+    color: rgb(38, 22, 13);
+    -unity-font-style: bold;
+}
+
+.war-hint {
+    -unity-text-align: middle-center;
+    height: 38px;
+    font-size: 20px;
+    color: rgb(255, 231, 184);
+}

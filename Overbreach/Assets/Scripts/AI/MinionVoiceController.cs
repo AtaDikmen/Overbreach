@@ -3,7 +3,6 @@ using Cysharp.Threading.Tasks;
 using System.Threading;
 using Enums;
 using Core.Data;
-using UnityEngine.Serialization;
 
 namespace AI
 {
@@ -15,6 +14,7 @@ namespace AI
         private MinionSFXProfile        _sfx;
         private CancellationTokenSource _voiceCts;
         private bool                    _isInitialized = false;
+        private bool                    _deathPlayed;
 
         private void Awake()
         {
@@ -22,10 +22,15 @@ namespace AI
                 Debug.LogError("[MinionVoiceController] AI Core NULL");
         }
 
-        // MinionPool veya Core veriyi setlediğinde bu metod çağrılır
-        public void Initialize(MinionData data)
+        private void OnEnable() => TryInitialize();
+        private void Start()    => TryInitialize();
+
+        private void TryInitialize()
         {
-            _sfx           = data.SFXProfile;
+            if(_isInitialized || core == null || core.MinionSync == null || !core.MinionSync.IsActive ||
+               core.MinionCombat == null || core.AudioPool == null) return;
+            _sfx = core.MinionCombat.Data?.SFXProfile;
+            if(_sfx == null) return;
             _isInitialized = true;
 
             // Spawn sesini hemen patlat
@@ -64,9 +69,10 @@ namespace AI
         private void OnDisable()
         {
             CleanUpCts();
+            _deathPlayed   = false;
             _isInitialized = false;
         }
-        
+
         private void CleanUpCts()
         {
             if(_voiceCts != null)
@@ -80,7 +86,12 @@ namespace AI
         // Animator'dan gelen talepler için yardımcı metodlar
         public void PlayAttackSfx()   => PlaySfx(_sfx?.Attack ?? SoundType.None);
         public void PlayFootstepSfx() => PlaySfx(_sfx?.Footstep ?? SoundType.None);
-        public void PlayDeathSfx()    => PlaySfx(_sfx?.DeathSound ?? SoundType.None);
+        public void PlayDeathSfx()
+        {
+            if(_deathPlayed || !_isInitialized) return;
+            _deathPlayed = true;
+            PlaySfx(_sfx.DeathSound);
+        }
 
         private void PlaySfx(SoundType type)
         {

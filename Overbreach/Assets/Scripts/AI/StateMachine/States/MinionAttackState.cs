@@ -1,4 +1,3 @@
-using Character;
 using Enums;
 using UnityEngine;
 
@@ -12,6 +11,7 @@ namespace AI.StateMachine.States
 
         public override void EnterState()
         {
+            _ctx.MinionSync.TargetEntityID = _ctx.Targeting.TargetId;
             _ctx.MinionSync.SetState(MinionStateEnum.Attacking);
 
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
@@ -24,61 +24,23 @@ namespace AI.StateMachine.States
 
         public override void UpdateState()
         {
-            if(_ctx.CurrentTarget == null)
+            if(!_ctx.Targeting.Valid)
+            {
+                _ctx.Targeting.Clear();
+                SwitchState(_factory.Move());
+                return;
+            }
+            if(_ctx.Targeting.Distance > _ctx.AttackRange + 0.5f || _ctx.Targeting.TryRetreat())
             {
                 SwitchState(_factory.Move());
                 return;
             }
 
-            var targetHealth = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
-            if(targetHealth == null || targetHealth.IsDead)
-            {
-                _ctx.CurrentTarget = null;
-                SwitchState(_factory.Move());
-                return;
-            }
-            
-            if (_ctx.RealtimeView.isOwnedLocallySelf)
-                _ctx.MinionSync.TargetEntityID = targetHealth.EntityID;
-
-            float distanceToSurface = GetSolidDistanceToTarget(_ctx.transform, _ctx.CurrentTarget);
-
-            if(distanceToSurface > _ctx.AttackRange + 0.5f)
-            {
-                SwitchState(_factory.Move());
-                return;
-            }
-
-            Vector3 lookDir = _ctx.CurrentTarget.position - _ctx.transform.position;
-            lookDir.y = 0;
+            Vector3 lookDir = _ctx.Targeting.Facing();
             if(lookDir != Vector3.zero)
             {
                 _ctx.transform.rotation = Quaternion.Slerp(_ctx.transform.rotation, Quaternion.LookRotation(lookDir), Time.deltaTime * 12f);
             }
-        }
-
-        private float GetSolidDistanceToTarget(Transform me, Transform target)
-        {
-            var      colliders     = target.GetComponentsInChildren<Collider>();
-            Collider solidCollider = null;
-
-            foreach(var col in colliders)
-            {
-                if(!col.isTrigger)
-                {
-                    solidCollider = col;
-                    break;
-                }
-            }
-
-            if(solidCollider != null)
-            {
-                Vector3 closestPoint = solidCollider.ClosestPoint(me.position);
-                closestPoint.y = me.position.y;
-                return Vector3.Distance(me.position, closestPoint);
-            }
-
-            return Vector3.Distance(me.position, target.position);
         }
 
         public override void ExitState()
@@ -86,6 +48,7 @@ namespace AI.StateMachine.States
             if(_ctx.Agent.isActiveAndEnabled && _ctx.Agent.isOnNavMesh)
                 _ctx.Agent.isStopped = false;
 
+            _ctx.MinionSync.TargetEntityID = 0;
             _ctx.MinionCombat.StopAttack();
         }
 

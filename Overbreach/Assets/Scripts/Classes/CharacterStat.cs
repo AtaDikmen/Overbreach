@@ -10,12 +10,12 @@ namespace Classes
     public class CharacterStat
     {
         [SerializeField] private float _baseValue;
-        
-        public float Value 
+
+        public float Value
         {
-            get 
+            get
             {
-                if (_isDirty)
+                if(_isDirty)
                 {
                     _lastValue = CalculateFinalValue();
                     _isDirty   = false;
@@ -56,7 +56,7 @@ namespace Classes
 
         public bool RemoveModifier(StatModifier mod)
         {
-            if (_statModifiers.Remove(mod))
+            if(_statModifiers.Remove(mod))
             {
                 _isDirty = true;
                 OnValueChanged?.Invoke(Value);
@@ -68,7 +68,7 @@ namespace Classes
         public bool RemoveAllModifiersFromSource(object source)
         {
             int removedCount = _statModifiers.RemoveAll(mod => mod.Source == source);
-            if (removedCount > 0)
+            if(removedCount > 0)
             {
                 _isDirty = true;
                 OnValueChanged?.Invoke(Value);
@@ -77,20 +77,28 @@ namespace Classes
             return false;
         }
 
+        public void ClearModifiers()
+        {
+            if(_statModifiers.Count == 0) return;
+            _statModifiers.Clear();
+            _isDirty = true;
+            OnValueChanged?.Invoke(Value);
+        }
+
         private float CalculateFinalValue()
         {
             float finalValue    = _baseValue;
             float sumPercentAdd = 0;
 
             // 1. Adım: Flat ve PercentAdd Toplamı
-            for (int i = 0; i < _statModifiers.Count; i++)
+            for(int i = 0; i < _statModifiers.Count; i++)
             {
                 StatModifier mod = _statModifiers[i];
-                if (mod.Type == StatModType.Flat)
+                if(mod.Type == StatModType.Flat)
                 {
                     finalValue += mod.Value;
                 }
-                else if (mod.Type == StatModType.PercentAdd)
+                else if(mod.Type == StatModType.PercentAdd)
                 {
                     sumPercentAdd += mod.Value;
                 }
@@ -100,10 +108,10 @@ namespace Classes
             finalValue *= 1 + sumPercentAdd;
 
             // 2. Adım: Çarpımsal (PercentMult) - Her biri ayrı ayrı çarpar
-            for (int i = 0; i < _statModifiers.Count; i++)
+            for(int i = 0; i < _statModifiers.Count; i++)
             {
                 StatModifier mod = _statModifiers[i];
-                if (mod.Type == StatModType.PercentMult)
+                if(mod.Type == StatModType.PercentMult)
                 {
                     finalValue *= mod.Value;
                 }

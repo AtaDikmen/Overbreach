@@ -167,6 +167,46 @@ MonoBehaviour:
     m_Key: "Twr_PrismDesc"
     m_Metadata:
       m_Items: []
+  - m_Id: 8246694044786702
+    m_Key: "WarLane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786703
+    m_Key: "WarTiming"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786704
+    m_Key: "WarTop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786705
+    m_Key: "WarMid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786706
+    m_Key: "WarBottom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786707
+    m_Key: "WarNow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786708
+    m_Key: "WarNextWave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786709
+    m_Key: "WarQueue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786710
+    m_Key: "WarHint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8246694044786711
+    m_Key: "WarGold"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -20,7 +20,7 @@ MonoBehaviour:
   AttackType: 1
   SFXProfile:
     SpawnSound: 107
-    DeathSound: 0
+    DeathSound: 118
     VoiceAmbience: 0
     MinVoiceInterval: 5
     MaxVoiceInterval: 12
@@ -30,10 +30,10 @@ MonoBehaviour:
   Cost: 800
   Stats:
     MaxHealth: 3500
-    BaseDamage: 60
+    BaseDamage: 65
     BaseAttackSpeed: 1
     BaseMoveSpeed: 3.5
-    BaseArmor: 40
+    BaseArmor: 35
   AttackRange: 2.5
   DetectionRadius: 12
   MaxChaseDistance: 12
@@ -44,4 +44,4 @@ MonoBehaviour:
   AoeConeAngle: 0
   AoeTickRate: 0
   RewardGold: 100
-  RewardXP: 15
+  RewardXP: 50

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Character;
 using Enums;
 using Interfaces;
@@ -8,7 +9,9 @@ namespace AI.StateMachine.States
 {
     public class MinionHealerState : MinionState
     {
-        private readonly Collider[] _nearbyTargets = new Collider[20];
+        private readonly Collider[]   _nearbyTargets = new Collider[64];
+        private readonly HashSet<int> _healed        = new();
+        private          bool         _wasFollowing;
 
         private       float _healTimer           = 0f;
         private       float _pathUpdateTimer     = 0f;
@@ -30,108 +33,36 @@ namespace AI.StateMachine.States
                 _ctx.Agent.ResetPath();
             }
 
+            ResetProgress();
+            _wasFollowing    = false;
+            _pathUpdateTimer = PATH_UPDATE_INTERVAL;
             _healTimer       = _ctx.HealCooldown;
             _ctx.LeashAnchor = _ctx.transform.position; // Doğduğu/Girdiği yeri merkez alır
         }
 
         public override void UpdateState()
         {
-            FindAllyTarget();
+            if(IsScanDue())
+            {
+                if(_wasFollowing)
+                {
+                    var lanePoint = RecalculateNextWaypoint();
+                    // Escort units along the lane, but never move the leash out into the jungle.
+                    if(NavMesh.SamplePosition(lanePoint, out var hit, _ctx.WaypointThreshold, _ctx.Agent.areaMask))
+                        _ctx.LeashAnchor = hit.position;
+                    if(OutsideLeash) ResumeLane();
+                }
+                _ctx.Targeting.Scan();
+                _wasFollowing = _ctx.CurrentTarget != null;
+            }
             HandleMovement();
             HandleAoEHealing();
             HandleSmoothRotation();
         }
 
-        private void FindAllyTarget()
+        private void Navigate(Vector3 destination)
         {
-            int  currentTargetPriority = -1;
-            bool isCurrentTargetGolem  = false;
-
-            // 1. MEVCUT HEDEFİN GEÇERLİLİĞİNİ KONTROL ET
-            if(_ctx.CurrentTarget != null)
-            {
-                var health = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
-                if(health == null || health.IsDead)
-                {
-                    _ctx.CurrentTarget = null;
-                }
-                else
-                {
-                    var core = _ctx.CurrentTarget.GetComponentInParent<MinionAICore>();
-                    if(core != null)
-                    {
-                        currentTargetPriority = core.MinionCombat.MinionType == MinionType.Golem ? 2 : 1;
-                        isCurrentTargetGolem  = currentTargetPriority == 2;
-
-                        // ÖNEMLİ DÜZELTME: Hedef Minyon veya Golem ise koridordan kopma (Leash) yaşanmaz.
-                        // Çapayı (LeashAnchor) drone'un güncel pozisyonuna taşıyoruz ki kopma tetiklenmesin.
-                        _ctx.LeashAnchor = _ctx.transform.position;
-                    }
-                    else
-                    {
-                        currentTargetPriority = 0; // Oyuncu
-
-                        // LEASH SADECE OYUNCU İÇİN GEÇERLİDİR!
-                        // Oyuncu, drone'u ormana veya üsse çekmeye çalışırsa ve menzil aşılırsa hedefi bırakır.
-                        if(Vector3.Distance(_ctx.transform.position, _ctx.LeashAnchor) > _ctx.MaxChaseDistance)
-                        {
-                            _ctx.CurrentTarget    = null;
-                            currentTargetPriority = -1;
-                        }
-                    }
-                }
-            }
-
-            if(isCurrentTargetGolem && _ctx.CurrentTarget != null) return;
-            if(!IsScanDue()) return;
-
-            // 2. YENİ HEDEF ARAMA
-            int hitCount = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
-
-            Transform bestTarget   = _ctx.CurrentTarget;
-            int       bestPriority = currentTargetPriority;
-            float     closestDist  = Mathf.Infinity;
-
-            Team myTeam = _ctx.MinionSync.Team;
-
-            for(int i = 0; i < hitCount; i++)
-            {
-                Collider hitCollider = _nearbyTargets[i];
-                if(hitCollider.gameObject == _ctx.gameObject || hitCollider.isTrigger) continue;
-
-                ITeamable targetTeamable = hitCollider.GetComponentInParent<ITeamable>();
-                if(targetTeamable != null && targetTeamable.Team == myTeam)
-                {
-                    var targetHealth = hitCollider.GetComponentInParent<HealthController>();
-                    if(targetHealth != null && !targetHealth.IsDead)
-                    {
-                        int priority   = 0;
-                        var minionCore = hitCollider.GetComponentInParent<MinionAICore>();
-
-                        if(minionCore != null)
-                            priority = minionCore.MinionCombat.MinionType == MinionType.Golem ? 2 : 1;
-
-                        float dist = Vector3.Distance(_ctx.transform.position, hitCollider.transform.position);
-
-                        if(priority > bestPriority)
-                        {
-                            bestPriority = priority;
-                            bestTarget   = hitCollider.transform;
-                            closestDist  = dist;
-                        }
-                        else if(priority == bestPriority && priority > currentTargetPriority)
-                        {
-                            if(dist < closestDist)
-                            {
-                                bestTarget  = hitCollider.transform;
-                                closestDist = dist;
-                            }
-                        }
-                    }
-                }
-            }
-
-            _ctx.CurrentTarget = bestTarget;
+            if(ResolvePath(ref destination)) _ctx.Agent.SetDestination(destination);
         }
 
         private void HandleMovement()
@@ -148,21 +79,13 @@ namespace AI.StateMachine.States
                 {
                     Vector3 destination = _ctx.CurrentTarget.position;
 
-                    // GOLEM FORMASYONU: EĞER HEDEF GOLEM İSE ARKASINA GEÇ!
-                    var core = _ctx.CurrentTarget.GetComponentInParent<MinionAICore>();
-                    if(core != null && core.MinionCombat.MinionType == MinionType.Golem)
+                    // Hold a useful support position instead of backing away to a formation offset.
+                    if((_ctx.transform.position - destination).sqrMagnitude <= 16f)
                     {
-                        // Golem'in baktığı yönün tersine (arkasına) 3 birimlik bir nokta belirle
-                        Vector3 behindPos = _ctx.CurrentTarget.position - (_ctx.CurrentTarget.forward * 3.0f);
-
-                        // Bu "arka nokta" NavMesh'in dışında bir duvarın içine falan denk gelmesin diye güvenlik kontrolü yap
-                        if(NavMesh.SamplePosition(behindPos, out NavMeshHit hit, 4f, NavMesh.AllAreas))
-                        {
-                            destination = hit.position;
-                        }
+                        if(_ctx.Agent.hasPath) _ctx.Agent.ResetPath();
+                        ResetProgress();
                     }
-
-                    _ctx.Agent.SetDestination(destination);
+                    else Navigate(destination);
                 }
                 else
                 {
@@ -197,10 +120,17 @@ namespace AI.StateMachine.States
 
                 if(flatDistance < _ctx.WaypointThreshold)
                 {
+                    var next = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, _ctx.CurrentWaypointIndex + step);
+                    if(!next.HasValue)
+                    {
+                        _ctx.Agent.ResetPath();
+                        return;
+                    }
                     _ctx.CurrentWaypointIndex += step;
+                    desiredPosition           =  next.Value;
                 }
 
-                _ctx.Agent.SetDestination(desiredPosition);
+                Navigate(desiredPosition);
             }
         }
 
@@ -222,35 +152,24 @@ namespace AI.StateMachine.States
             int  hitCount = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.HealRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
             Team myTeam   = _ctx.MinionSync.Team;
 
-            // KENDİSİNİ İYİLEŞTİR
-            var myHealth = _ctx.GetComponent<HealthController>();
-            if(myHealth != null && !myHealth.IsDead && myHealth.CurrentHealth < myHealth.MaxHealth)
-            {
-                myHealth.Heal(_ctx.HealAmount);
-                if(_ctx.VfxManager != null)
-                    _ctx.VfxManager.BroadcastVfx(VfxType.Status_Healing, myHealth.transform.position, Quaternion.identity, myHealth.EntityID);
-            }
-
-            // ETRAFI İYİLEŞTİR
+            _healed.Clear();
+            HealOnce(_ctx.GetComponent<HealthController>());
             for(int i = 0; i < hitCount; i++)
             {
-                Collider hitCollider = _nearbyTargets[i];
-                if(hitCollider.gameObject == _ctx.gameObject || hitCollider.isTrigger) continue;
-
-                ITeamable targetTeamable = hitCollider.GetComponentInParent<ITeamable>();
-                if(targetTeamable != null && targetTeamable.Team == myTeam)
-                {
-                    var targetHealth = hitCollider.GetComponentInParent<HealthController>();
-
-                    if(targetHealth != null && !targetHealth.IsDead && targetHealth.CurrentHealth < targetHealth.MaxHealth)
-                    {
-                        targetHealth.Heal(_ctx.HealAmount);
-
-                        if(_ctx.VfxManager != null)
-                            _ctx.VfxManager.BroadcastVfx(VfxType.Status_Healing, targetHealth.transform.position, Quaternion.identity, targetHealth.EntityID);
-                    }
-                }
+                var collider = _nearbyTargets[i];
+                if(collider.GetComponentInParent<ITeamable>()?.Team == myTeam)
+                    HealOnce(collider.GetComponentInParent<HealthController>());
             }
+            if(_healed.Count > 0) _ctx.MinionSync.SendHealPulse();
+        }
+
+        private void HealOnce(HealthController health)
+        {
+            if(health == null || health.IsDead || health.CurrentHealth >= health.MaxHealth ||
+               health.EntityID == 0 || !_healed.Add(health.EntityID)) return;
+
+            _ctx.MinionCombat.SendHeal(health.EntityID, _ctx.HealAmount);
+            _ctx.VfxManager?.BroadcastVfx(VfxType.Status_Healing, health.transform.position, Quaternion.identity, health.EntityID);
         }
 
         private void HandleSmoothRotation()

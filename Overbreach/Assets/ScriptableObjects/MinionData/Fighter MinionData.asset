@@ -20,17 +20,17 @@ MonoBehaviour:
   AttackType: 1
   SFXProfile:
     SpawnSound: 0
-    DeathSound: 0
+    DeathSound: 103
     VoiceAmbience: 0
     MinVoiceInterval: 5
     MaxVoiceInterval: 12
-    Attack: 0
+    Attack: 130
     Footstep: 115
   Icon: {fileID: 0}
   Cost: 0
   Stats:
-    MaxHealth: 300
-    BaseDamage: 15
+    MaxHealth: 320
+    BaseDamage: 18
     BaseAttackSpeed: 1
     BaseMoveSpeed: 5
     BaseArmor: 10

@@ -24,13 +24,13 @@ MonoBehaviour:
     VoiceAmbience: 0
     MinVoiceInterval: 5
     MaxVoiceInterval: 12
-    Attack: 0
+    Attack: 128
     Footstep: 0
   Icon: {fileID: 21300000, guid: 816fc7310552816408882650b23de0fe, type: 3}
   Cost: 1000
   Stats:
     MaxHealth: 1800
-    BaseDamage: 55
+    BaseDamage: 50
     BaseAttackSpeed: 1
     BaseMoveSpeed: 5
     BaseArmor: 20
@@ -44,4 +44,4 @@ MonoBehaviour:
   AoeConeAngle: 90
   AoeTickRate: 0.5
   RewardGold: 150
-  RewardXP: 15
+  RewardXP: 60

@@ -24,7 +24,7 @@ MonoBehaviour:
     VoiceAmbience: 0
     MinVoiceInterval: 5
     MaxVoiceInterval: 12
-    Attack: 0
+    Attack: 127
     Footstep: 0
   Icon: {fileID: 21300000, guid: 18039f19a2e7cf94db2a5916e5aaae1d, type: 3}
   Cost: 600
@@ -38,10 +38,10 @@ MonoBehaviour:
   DetectionRadius: 15
   MaxChaseDistance: 12
   IsFlying: 1
-  HealAmount: 50
+  HealAmount: 45
   HealCooldown: 2
   HealRadius: 10
   AoeConeAngle: 0
   AoeTickRate: 0
   RewardGold: 50
-  RewardXP: 15
+  RewardXP: 30

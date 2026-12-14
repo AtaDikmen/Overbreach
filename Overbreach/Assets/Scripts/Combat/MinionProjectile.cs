@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using Character;
 using Character.Combat;
 using Classes;
 using Enums;
@@ -11,19 +11,48 @@ namespace Combat
     {
         [Header("Settings")]
         [SerializeField] private float speed = 15f;
-        
+
         [Header("VFX Pool Settings")]
         [SerializeField] private VfxType castVfxType = VfxType.None;
-        [SerializeField] private VfxType hitVfxType  = VfxType.None;
+        [SerializeField] private VfxType hitVfxType = VfxType.None;
 
-        private Transform         _target;
-        private Collider          _targetCollider;
-        private int               _targetEntityID;
-        private float             _damage;
-        private CombatBroadcaster _broadcaster;
-        private bool              _hasAuthority;
-        private bool              _isHit = false;
-        private VfxPoolManager    _vfxPool;
+        private Transform            _target;
+        private Collider             _targetCollider;
+        private int                  _targetEntityID;
+        private float                _damage;
+        private CombatBroadcaster    _broadcaster;
+        private bool                 _hasAuthority;
+        private MinionProjectilePool _pool;
+        private HealthController     _health;
+        private TrailRenderer[]      _trails;
+        private float                _expires;
+
+        internal void BeginFlight(MinionProjectilePool pool)
+        {
+            _pool    = pool;
+            _expires = Time.time + 3f;
+            gameObject.SetActive(true);
+            _trails ??= GetComponentsInChildren<TrailRenderer>(true);
+            foreach(var trail in _trails) trail.Clear();
+        }
+
+        internal void Recycle()
+        {
+            if(_pool == null) return;
+            var owner = _pool;
+            _pool           = null;
+            _target         = null;
+            _targetCollider = null;
+            _health         = null;
+            _broadcaster    = null;
+            _vfxPool        = null;
+            _hasAuthority   = false;
+            _targetEntityID = 0;
+            _damage         = 0;
+            owner.Return(this);
+        }
+
+        private VfxPoolManager _vfxPool;
 
         /// <summary>
         /// Mermi üretildiği anda gerekli verilerle başlatılır.
@@ -37,31 +66,21 @@ namespace Combat
             _hasAuthority   = hasAuthority;
             _vfxPool        = vfxPool;
 
-            // Hedefin asıl fiziksel merkezini bulmak için katı (Solid) collider'ını bulup önbelleğe alıyoruz
-            if(_target != null)
-            {
-                var colliders = _target.GetComponentsInChildren<Collider>();
-                foreach(var col in colliders)
-                {
-                    if(!col.isTrigger)
-                    {
-                        _targetCollider = col;
-                        break;
-                    }
-                }
-            }
+            _health         = target.GetComponentInParent<HealthController>();
+            _targetCollider = target.GetComponent<Collider>();
+            if(_targetCollider == null || _targetCollider.isTrigger)
+                _targetCollider = null;
 
-            if (_vfxPool != null && castVfxType != VfxType.None)
+            if(_vfxPool != null && castVfxType != VfxType.None)
                 _vfxPool.PlayVfx(castVfxType, transform.position, transform.rotation);
-
-            Destroy(gameObject, 3f);
         }
 
         private void Update()
         {
-            if(_isHit || _target == null)
+            if(Time.time >= _expires || _target == null || !_target.gameObject.activeInHierarchy ||
+               _health == null || _health.IsDead || _health.EntityID != _targetEntityID)
             {
-                Destroy(gameObject);
+                Recycle();
                 return;
             }
 
@@ -71,6 +90,7 @@ namespace Combat
 
             if(direction.magnitude <= distanceThisFrame)
             {
+                transform.position = targetCenterPoint;
                 HitTarget();
             }
             else
@@ -82,8 +102,6 @@ namespace Combat
 
         private void HitTarget()
         {
-            _isHit = true;
-
             if(_hasAuthority && _broadcaster != null)
             {
                 var hitData = new CombatHitData
@@ -94,13 +112,13 @@ namespace Combat
                                   IsCritical     = false
                               };
 
-                _broadcaster.BroadcastHits(new List<CombatHitData> { hitData });
+                _broadcaster.BroadcastHit(hitData);
             }
 
-            if (_vfxPool != null && hitVfxType != VfxType.None)
+            if(_vfxPool != null && hitVfxType != VfxType.None)
                 _vfxPool.PlayVfx(hitVfxType, transform.position, Quaternion.identity);
 
-            Destroy(gameObject);
+            Recycle();
         }
     }
 }

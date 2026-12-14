@@ -16,6 +16,8 @@ namespace Stats
         public CharacterStat AttackSpeed { get; private set; }
         public CharacterStat Armor       { get; private set; }
 
+        public float AttackSpeedMultiplier => Mathf.Max(0f, AttackSpeed?.Value ?? model?.attackSpeed ?? 1f);
+
         public bool IsInitialized { get; private set; } = false;
 
         public void Initialize(BaseStats baseStats)
@@ -61,6 +63,16 @@ namespace Stats
         {
             if(!IsInitialized) return;
             GetStat(statType)?.RemoveAllModifiersFromSource(source);
+        }
+
+        internal void ClearModifiers()
+        {
+            if(!IsInitialized) return;
+            Health.ClearModifiers();
+            Armor.ClearModifiers();
+            Damage.ClearModifiers();
+            AttackSpeed.ClearModifiers();
+            MoveSpeed.ClearModifiers();
         }
 
         private CharacterStat GetStat(StatType type)

@@ -123,7 +123,8 @@ namespace WarLord
                 if(selectedMinion.HasValue)
                 {
                     var actionBroadcaster = instigator.GetComponent<PlayerActionBroadcaster>();
-                    actionBroadcaster?.RequestSpawnSpecialMinion(selectedMinion.Value);
+                    var order             = selectedMinion.Value;
+                    actionBroadcaster?.RequestSpawnSpecialMinion(order.Type, order.Lane, order.NextWave);
                 }
             }
         }

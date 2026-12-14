@@ -103,7 +103,15 @@ namespace Stats
             _activeEffects.Remove(effectType);
         }
 
-        private void OnDestroy()
+        public void ResetForPool()
+        {
+            CancelTimers();
+            _stats.ClearModifiers();
+        }
+
+        private void OnDestroy() => CancelTimers();
+
+        private void CancelTimers()
         {
             foreach(var cts in _activeEffects.Values)
             {

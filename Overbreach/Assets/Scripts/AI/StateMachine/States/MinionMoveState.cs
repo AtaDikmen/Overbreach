@@ -1,6 +1,4 @@
-using Character;
 using Enums;
-using Interfaces;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -8,9 +6,6 @@ namespace AI.StateMachine.States
 {
     public class MinionMoveState : MinionState
     {
-        private readonly Collider[] _nearbyTargets = new Collider[15];
-        private          Collider   _currentTargetCollider;
-
         private          Vector3 _lastDestination;
         private readonly float   _destinationUpdateThreshold = 0.5f;
 
@@ -36,6 +31,7 @@ namespace AI.StateMachine.States
                 _ctx.Agent.ResetPath();
             }
 
+            ResetProgress();
             if(_ctx.CurrentTarget == null)
             {
                 ScheduleFirstScan();
@@ -45,39 +41,39 @@ namespace AI.StateMachine.States
 
         public override void UpdateState()
         {
-            FindTarget();
-
-            if(_ctx.CurrentTarget != null)
+            var targeting = _ctx.Targeting;
+            if(targeting.TryEngagePlayer())
             {
-                float distanceToSurface = GetDistanceToTargetCached();
+                SwitchState(_factory.Attack());
+                return;
+            }
+            if(targeting.Valid && OutsideLeash && targeting.Distance > _ctx.AttackRange)
+            {
+                ResumeLane();
+                _pathUpdateTimer = PATH_UPDATE_INTERVAL;
+            }
+            if(targeting.TargetId != 0 && (!targeting.Valid || targeting.Distance > _ctx.DetectionRadius))
+            {
+                targeting.Clear();
+                RecalculateNextWaypoint();
+                ResetProgress();
+            }
 
-                if(distanceToSurface <= _ctx.AttackRange)
+            if(targeting.TargetId == 0 && IsScanDue() && targeting.Scan()) ResetProgress();
+
+            targeting.RefreshSlots();
+            if(targeting.Valid)
+            {
+                targeting.TryRetreat();
+                var goal = targeting.Approach(out bool ready);
+                if(ready)
                 {
                     SwitchState(_factory.Attack());
                     return;
                 }
-
-                if(Vector3.Distance(_ctx.transform.position, _ctx.LeashAnchor) > _ctx.MaxChaseDistance)
-                {
-                    _ctx.CurrentTarget     = null;
-                    _currentTargetCollider = null;
-                    RecalculateNextWaypoint();
-                }
-                else
-                {
-                    var moveDest = _currentTargetCollider != null
-                        ? _currentTargetCollider.ClosestPoint(_ctx.transform.position)
-                        : _ctx.CurrentTarget.position;
-
-                    moveDest.y = _ctx.transform.position.y;
-
-                    MoveTowards(moveDest);
-                }
+                MoveTowards(goal);
             }
-            else
-            {
-                MoveAlongWaypoints();
-            }
+            else MoveAlongWaypoints();
 
             HandleSmoothRotation();
         }
@@ -92,146 +88,11 @@ namespace AI.StateMachine.States
         {
         }
 
-        private float GetDistanceToTargetCached()
-        {
-            if(_currentTargetCollider != null)
-            {
-                Vector3 closestPoint = _currentTargetCollider.ClosestPoint(_ctx.transform.position);
-                closestPoint.y = _ctx.transform.position.y;
-                return Vector3.Distance(_ctx.transform.position, closestPoint);
-            }
-
-            return Vector3.Distance(_ctx.transform.position, _ctx.CurrentTarget.position);
-        }
-
-        private void FindTarget()
-        {
-            if(_ctx.CurrentTarget != null)
-            {
-                if(_ctx.CurrentTarget.gameObject == null)
-                {
-                    _ctx.CurrentTarget     = null;
-                    _currentTargetCollider = null;
-                    RecalculateNextWaypoint();
-                    return;
-                }
-
-                var   health             = _ctx.CurrentTarget.GetComponentInParent<HealthController>();
-                float currentSurfaceDist = GetDistanceToTargetCached();
-
-                if(health == null || health.IsDead || currentSurfaceDist > _ctx.DetectionRadius)
-                {
-                    _ctx.CurrentTarget     = null;
-                    _currentTargetCollider = null;
-                    RecalculateNextWaypoint();
-                    return;
-                }
-                return;
-            }
-
-            if(!IsScanDue()) return;
-            int       hitCount     = Physics.OverlapSphereNonAlloc(_ctx.transform.position, _ctx.DetectionRadius, _nearbyTargets, _ctx.TargetLayer, QueryTriggerInteraction.Ignore);
-            float     closestDist  = Mathf.Infinity;
-            Transform bestTarget   = null;
-            Collider  bestCollider = null;
-            Team      myTeam       = _ctx.MinionSync.Team;
-
-            for(int i = 0; i < hitCount; i++)
-            {
-                Collider hitCollider = _nearbyTargets[i];
-                if(hitCollider.gameObject == _ctx.gameObject || hitCollider.isTrigger) continue;
-
-                ITeamable targetTeamable = hitCollider.GetComponentInParent<ITeamable>();
-
-                if(targetTeamable != null && targetTeamable.Team != Team.Neutral && targetTeamable.Team != myTeam)
-                {
-                    var targetHealth = hitCollider.GetComponentInParent<HealthController>();
-                    if(targetHealth != null && !targetHealth.IsDead)
-                    {
-                        var targetCore = hitCollider.GetComponentInParent<MinionAICore>();
-                        if(targetCore != null && targetCore.IsFlying && _ctx.MinionCombat.AttackType == MinionAttackType.Melee)
-                            continue; // Ben yakıncıyım, hedef uçuyor. Vuramam, o yüzden radarımdan çıkar!
-
-                        Vector3 closestSurfacePoint = hitCollider.ClosestPoint(_ctx.transform.position);
-                        closestSurfacePoint.y = _ctx.transform.position.y;
-
-                        float distToSurface = Vector3.Distance(_ctx.transform.position, closestSurfacePoint);
-
-                        if(distToSurface < closestDist)
-                        {
-                            closestDist  = distToSurface;
-                            bestTarget   = hitCollider.transform;
-                            bestCollider = hitCollider;
-                        }
-                    }
-                }
-            }
-
-            _ctx.CurrentTarget     = bestTarget;
-            _currentTargetCollider = bestCollider;
-        }
-
-        private void RecalculateNextWaypoint()
-        {
-            if(_ctx.WaypointService == null) return;
-
-            int count = _ctx.WaypointService.GetWaypointCount(_ctx.MinionSync.CurrentLane);
-            if(count == 0) return;
-
-            int step     = _ctx.MinionSync.Team == Team.Red ? -1 : 1;
-            int oldIndex = _ctx.CurrentWaypointIndex;
-
-            float minDistance  = float.MaxValue;
-            int   closestIndex = oldIndex;
-
-            for(int i = 0; i < count; i++)
-            {
-                Vector3? wp = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, i);
-                if(wp.HasValue)
-                {
-                    float dist = Vector3.Distance(_ctx.transform.position, wp.Value);
-                    if(dist < minDistance)
-                    {
-                        minDistance  = dist;
-                        closestIndex = i;
-                    }
-                }
-            }
-
-            Vector3? closestWp = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, closestIndex);
-            Vector3? nextWp    = _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, closestIndex + step);
-
-            int finalIndex = closestIndex;
-
-            if(closestWp.HasValue && nextWp.HasValue)
-            {
-                Vector3 flatCurrent = closestWp.Value;
-                flatCurrent.y = 0;
-                Vector3 flatNext = nextWp.Value;
-                flatNext.y = 0;
-                Vector3 flatMe = _ctx.transform.position;
-                flatMe.y = 0;
-
-                Vector3 dirToNext = (flatNext - flatCurrent).normalized;
-                Vector3 dirToMe   = (flatMe - flatCurrent).normalized;
-
-                // Ufak bir düzeltme: Tam üstündeyken geri dönmemesi için >= eklendi
-                if(Vector3.Dot(dirToNext, dirToMe) >= 0)
-                {
-                    finalIndex = closestIndex + step;
-                    if(finalIndex >= count) finalIndex = count - 1;
-                    if(finalIndex < 0) finalIndex      = 0;
-                }
-            }
-
-            _ctx.CurrentWaypointIndex = finalIndex;
-            _lastDestination          = Vector3.positiveInfinity;
-        }
-
         private void MoveTowards(Vector3 targetPosition)
         {
             if(!_ctx.Agent.isActiveAndEnabled || !_ctx.Agent.isOnNavMesh) return;
 
+            if(!ResolvePath(ref targetPosition)) return;
             _pathUpdateTimer  += Time.deltaTime;
             _forceUpdateTimer += Time.deltaTime;
 
@@ -251,7 +112,7 @@ namespace AI.StateMachine.States
 
                 Vector3 finalDest = targetPosition;
 
-                if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+                if(NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 5f, _ctx.Agent.areaMask))
                 {
                     finalDest = hit.position;
                 }
@@ -295,6 +156,7 @@ namespace AI.StateMachine.States
                     }
 
                     _ctx.CurrentWaypointIndex += step;
+                    desiredPosition           =  _ctx.WaypointService.GetWaypoint(_ctx.MinionSync.CurrentLane, _ctx.CurrentWaypointIndex) ?? desiredPosition;
                     _lastDestination          =  Vector3.positiveInfinity;
                 }
 

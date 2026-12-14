@@ -63,19 +63,19 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.16796574
-        functionName: PlayFootstepSFX
+      - time: 0.11764706
+        functionName: OnGolemStep
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
-        intParameter: 0
+        intParameter: 1
         messageOptions: 0
-      - time: 0.6696394
-        functionName: PlayFootstepSFX
+      - time: 0.61764706
+        functionName: OnGolemStep
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
-        intParameter: 0
+        intParameter: 2
         messageOptions: 0
       transformMask: []
       maskType: 3
