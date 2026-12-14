@@ -1,11 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
-using Character.Combat.Projectile;
 using Classes;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Interfaces;
-using Normal.Realtime;
 using UnityEngine;
 
 namespace Character.Combat
@@ -34,6 +32,78 @@ namespace Character.Combat
         private readonly Collider[] _hitBuffer = new Collider[20];
 
         private CancellationTokenSource _ultCts;
+        private Mesh _cone;
+        [SerializeField] private Transform swordJoint;
+        private TrailRenderer _trail;
+        private Material _trailMaterial;
+        private static readonly int AttackTree = Animator.StringToHash("Attack Tree");
+        private static readonly int Slash = Animator.StringToHash("Secondary Attack");
+
+        protected override void Start()
+        {
+            base.Start();
+            if(swordJoint == null) return;
+            var tip = new GameObject("Blade tip").transform;
+            tip.SetParent(swordJoint, false);
+            tip.localPosition = new Vector3(-1.12f, -0.008f, 0f);
+            _trail = tip.gameObject.AddComponent<TrailRenderer>();
+            _trailMaterial = new Material(Resources.Load<Shader>("CombatFeedback"));
+            _trailMaterial.SetFloat("_Shape", 3f);
+            _trail.sharedMaterial = _trailMaterial;
+            _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _trail.time = 0.105f;
+            _trail.minVertexDistance = 0.025f;
+            _trail.startWidth = 0.21f;
+            _trail.endWidth = 0f;
+            _trail.startColor = new Color(1f, 0.88f, 0.55f, 0.88f);
+            _trail.endColor = new Color(1f, 0.4f, 0.14f, 0f);
+            _trail.emitting = false;
+        }
+
+        private void LateUpdate()
+        {
+            if(_trail == null || !Core.IsInitialized) return;
+            var state = Core.Animator.GetCurrentAnimatorStateInfo(1);
+            bool swing = state.shortNameHash == AttackTree || state.shortNameHash == Slash;
+            _trail.emitting = swing && state.normalizedTime > 0.13f && state.normalizedTime < 0.49f &&
+                              !Core.HealthController.IsDead && !IsInvulnerable;
+        }
+        private readonly HashSet<int> _hitEntities = new HashSet<int>();
+
+        protected override void ConfigureDirection(GameObject indicator, SkillType skill)
+        {
+            if(skill != SkillType.Ultimate) return;
+            var filter = indicator.GetComponentInChildren<MeshFilter>();
+            if(filter == null) return;
+            indicator.transform.localScale = Vector3.one;
+            filter.transform.localPosition = Vector3.zero;
+            if(_cone == null)
+            {
+                const int segments = 24;
+                var vertices = new Vector3[segments + 2];
+                var triangles = new int[segments * 3];
+                for(int i = 0; i <= segments; i++)
+                {
+                    float angle = (i / (float)segments - 0.5f) * ultimateConeAngle;
+                    vertices[i + 1] = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * ultimateConeRadius;
+                    if(i == segments) break;
+                    triangles[i * 3 + 1] = i + 1;
+                    triangles[i * 3 + 2] = i + 2;
+                }
+                _cone = new Mesh { name = "Ground Smash", vertices = vertices, triangles = triangles };
+                _cone.RecalculateNormals();
+            }
+            filter.sharedMesh = _cone;
+            StyleIndicator(indicator, 2, new Color(1f, 0.63f, 0.23f), ultimateConeRadius,
+                ultimateConeAngle * 0.5f * Mathf.Deg2Rad);
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            if(_trailMaterial != null) Destroy(_trailMaterial);
+            if(_cone != null) Destroy(_cone);
+        }
 
         private readonly static int ComboStep       = Animator.StringToHash("ComboStep");
         private readonly static int Attack          = Animator.StringToHash("Attack");
@@ -62,7 +132,6 @@ namespace Character.Combat
         {
             return type switch
                    {
-                       SkillType.Secondary => new IndicatorData { Range = 15f, Radius                = 2f }, // Slash genişliği
                        SkillType.Ultimate  => new IndicatorData { Range = ultimateConeRadius, Radius = ultimateConeRadius },
                        _                   => new IndicatorData { Range = 0f, Radius                 = 0f }
                    };
@@ -103,37 +172,27 @@ namespace Character.Combat
             DetectAndDamage(damage, attackRange, attackRadius, 360f);
         }
 
+        protected override bool PreviewFlight(SkillType type)
+        {
+            if(type != SkillType.Secondary || slashProjectilePrefab == null) return false;
+            Aim.Preview(slashProjectilePrefab, slashFirePoint);
+            return true;
+        }
+
         protected override void SpawnSecondaryAttack()
         {
-            if(slashProjectilePrefab == null || slashFirePoint == null) return;
-
-            float absoluteDamage = Core.StatsController.Damage.Value * 1.5f;
-
-            var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
-            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
-
-            var targetPoint  = Physics.Raycast(ray, out var hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
-            var direction    = (targetPoint - slashFirePoint.position).normalized;
-            var lookRotation = direction != Vector3.zero ? Quaternion.LookRotation(direction) : transform.rotation;
-
-            var options = new Realtime.InstantiateOptions
-                          {
-                              ownedByClient = true,
-                              useInstance   = Core.RealtimeView.realtime
-                          };
-
-            var newProjectileObj = Realtime.Instantiate("Projectile/" + slashProjectilePrefab.name, slashFirePoint.position, lookRotation, options);
-            var projectile       = newProjectileObj.GetComponent<BaseProjectile>();
-
-            projectile?.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction, absoluteDamage);
+            if(slashProjectilePrefab != null)
+                Aim.Queue(slashProjectilePrefab, slashFirePoint, Core.StatsController.Damage.Value * 1.5f);
         }
 
-        protected override void SpawnUltimate()
+        protected override bool UltimateSoundOnImpact => true;
+
+        protected override void SpawnUltimate(SoundType sound)
         {
-            HandleUltimateImpactAsync(_ultCts.Token).Forget();
+            HandleUltimateImpactAsync(sound, _ultCts.Token).Forget();
         }
 
-        private async UniTaskVoid HandleUltimateImpactAsync(CancellationToken token)
+        private async UniTaskVoid HandleUltimateImpactAsync(SoundType sound, CancellationToken token)
         {
             try
             {
@@ -146,8 +205,9 @@ namespace Character.Combat
 
                 await UniTask.WaitUntil(() => Core.CharacterController != null && Core.CharacterController.isGrounded, cancellationToken: token);
 
+                Core.NetworkAudio.BroadcastPlaySound(sound, transform.position);
                 float damage = Core.StatsController.Damage.Value * ultimateDamageMult;
-                DetectAndDamage(damage, ultimateConeRadius / 2f, ultimateConeRadius, ultimateConeAngle);
+                DetectAndDamage(damage, 0f, ultimateConeRadius, ultimateConeAngle);
 
                 if(ultimateSpikeVfx != VfxType.None && Core.VfxManager != null)
                 {
@@ -166,7 +226,7 @@ namespace Character.Combat
 
                 UnlockMovement();
             }
-            catch(System.OperationCanceledException)
+            catch(System.OperationCanceledException) when(token.IsCancellationRequested)
             {
             }
         }
@@ -175,6 +235,7 @@ namespace Character.Combat
         {
             if(Core.CombatBroadcaster == null) return;
 
+            _hitEntities.Clear();
             var hitList = new List<CombatHitData>();
             var center  = transform.position + (transform.forward * forwardOffset);
 
@@ -202,6 +263,7 @@ namespace Character.Combat
                     if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
                         continue;
 
+                    if(!_hitEntities.Add(targetHealth.EntityID)) continue;
                     hitList.Add(new CombatHitData
                                 {
                                     TargetEntityID = targetHealth.EntityID,
@@ -213,12 +275,18 @@ namespace Character.Combat
             }
 
             if(hitList.Count > 0)
+            {
+                Core.StateMachine.PulseCamera(angle < 360f ? 0.72f : _comboStep == 3 ? 0.42f : 0.18f);
                 Core.CombatBroadcaster.BroadcastHits(hitList);
+            }
         }
 
         public override void CancelAllActions()
         {
             base.CancelAllActions();
+            Core.Animator.ResetTrigger(Ultimate);
+            Core.Animator.Play("FullBody Action Layer.None", 2, 0f);
+            _comboStep = 0;
             _ultCts?.Cancel();
         }
 

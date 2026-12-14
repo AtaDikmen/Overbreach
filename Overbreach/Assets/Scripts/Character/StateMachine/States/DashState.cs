@@ -41,9 +41,10 @@ namespace Character.StateMachine.States
             Vector3 moveVector = _dashDirection * _dashSpeed;
             _ctx.CurrentMovement = new Vector3(moveVector.x, 0f, moveVector.z);
 
-            _ctx.Controller.Move(_ctx.CurrentMovement * Time.deltaTime);
+            float step = Mathf.Min(Time.deltaTime, _dashDuration - _timePassed);
+            _ctx.Controller.Move(_ctx.CurrentMovement * step);
 
-            _timePassed += Time.deltaTime;
+            _timePassed += step;
 
             CheckSwitchStates();
         }

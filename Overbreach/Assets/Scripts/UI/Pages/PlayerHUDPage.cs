@@ -1,4 +1,6 @@
 using Character;
+using Character.Combat;
+using System.Collections.Generic;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
@@ -31,12 +33,99 @@ namespace UI.Pages
         private CancellationTokenSource _countdownCts;
 
         private Tween _damageTween;
+        private VisualElement _drawMeter;
+        private VisualElement _drawFill;
+        private readonly List<Label> _markLabels = new();
+        private Camera _view;
+
+        private void LateUpdate()
+        {
+            if(_pageRoot?.panel == null) return;
+            var combat = _connectedCore != null && !_connectedCore.HealthController.IsDead
+                ? _connectedCore.CombatSystem : null;
+            float charge = combat is ArcherCombat archer ? archer.ChargeProgress : -1f;
+            _drawMeter.style.display = charge >= 0f ? DisplayStyle.Flex : DisplayStyle.None;
+            if(charge >= 0f) _drawFill.style.width = Length.Percent(100f * charge);
+
+            int used = 0;
+            if(combat is MageCombat mage)
+            {
+                if(_view == null || !_view.isActiveAndEnabled) _view = Camera.main;
+                if(_view != null)
+                {
+                    foreach(var pair in mage.Marks)
+                    {
+                        var target = EntityRegistry.GetTransform(pair.Key);
+                        if(target == null) continue;
+                        var screen = _view.WorldToScreenPoint(target.position + Vector3.up * 2.65f);
+                        if(screen.z <= 0 || screen.x < 0 || screen.x > Screen.width ||
+                           screen.y < 0 || screen.y > Screen.height) continue;
+
+                        var point = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel,
+                            new Vector2(screen.x, Screen.height - screen.y));
+                        var label = MarkLabel(used++);
+                        label.style.display = DisplayStyle.Flex;
+                        label.style.translate = new Translate(point.x - _pageRoot.worldBound.x - 15f,
+                            point.y - _pageRoot.worldBound.y - 12f);
+                        if(label.userData is not int stacks || stacks != pair.Value.Stacks)
+                        {
+                            label.text = pair.Value.Stacks.ToString();
+                            label.userData = pair.Value.Stacks;
+                        }
+                        float remaining = Mathf.Clamp01((pair.Value.ExpireTime - Time.time) / mage.MarkDuration);
+                        label[0].style.width = Length.Percent(100f * remaining);
+                    }
+                }
+            }
+            for(int i = used; i < _markLabels.Count; i++)
+                _markLabels[i].style.display = DisplayStyle.None;
+        }
+
+        private Label MarkLabel(int index)
+        {
+            if(index < _markLabels.Count) return _markLabels[index];
+            var label = new Label { pickingMode = PickingMode.Ignore };
+            label.style.position = Position.Absolute;
+            label.style.left = label.style.top = 0;
+            label.style.width = 30;
+            label.style.height = 24;
+            label.style.backgroundColor = new Color(0.08f, 0.05f, 0.19f, 0.9f);
+            label.style.color = Color.white;
+            label.style.fontSize = 15;
+            label.style.unityTextAlign = TextAnchor.MiddleCenter;
+            label.style.borderTopLeftRadius = label.style.borderTopRightRadius = 7;
+            label.style.borderBottomLeftRadius = label.style.borderBottomRightRadius = 7;
+            var timer = new VisualElement { pickingMode = PickingMode.Ignore };
+            timer.style.position = Position.Absolute;
+            timer.style.bottom = timer.style.left = 0;
+            timer.style.height = 3;
+            timer.style.backgroundColor = new Color(0.77f, 0.57f, 1f);
+            label.Add(timer);
+            _pageRoot.Add(label);
+            _markLabels.Add(label);
+            return label;
+        }
 
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
 
             _pageRoot      = root.Q<VisualElement>("Root");
+            _drawMeter = new VisualElement { pickingMode = PickingMode.Ignore };
+            _drawMeter.style.position = Position.Absolute;
+            _drawMeter.style.left = Length.Percent(50);
+            _drawMeter.style.top = Length.Percent(50);
+            _drawMeter.style.marginLeft = -48;
+            _drawMeter.style.marginTop = 36;
+            _drawMeter.style.width = 96;
+            _drawMeter.style.height = 5;
+            _drawMeter.style.backgroundColor = new Color(0.03f, 0.08f, 0.13f, 0.8f);
+            _drawMeter.style.display = DisplayStyle.None;
+            _drawFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            _drawFill.style.height = Length.Percent(100);
+            _drawFill.style.backgroundColor = new Color(0.3f, 0.94f, 1f);
+            _drawMeter.Add(_drawFill);
+            _pageRoot.Add(_drawMeter);
             _healthFillBar = root.Q<VisualElement>("Img_HealthFill");
             _healthText    = root.Q<Label>("Lbl_Health");
             _teamGoldText  = root.Q<Label>("Lbl_TeamGold");

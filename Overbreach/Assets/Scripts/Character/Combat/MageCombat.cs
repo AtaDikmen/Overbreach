@@ -37,9 +37,11 @@ namespace Character.Combat
         [SerializeField] private Transform rightHandFirePoint;
 
         private bool _useRightHand   = false;
-        private bool _spawnFromRight = false;
+
 
         private CombatMarkTracker _passiveMarks;
+        public CombatMarkTracker Marks => _passiveMarks;
+        public float MarkDuration => markDuration;
 
         private readonly static int IsRightHand     = Animator.StringToHash("IsRightHand");
         private readonly static int Attack          = Animator.StringToHash("Attack");
@@ -56,8 +58,7 @@ namespace Character.Combat
         protected override void OnEnable()
         {
             base.OnEnable();
-            if(Core?.CombatBroadcaster != null)
-                Core.CombatBroadcaster.OnLocalHitCaused += OnTargetHit;
+            GetComponent<CombatBroadcaster>().OnLocalHitCaused += OnTargetHit;
 
             // Hedef öldüğünde mark tracker'dan temizle
             EntityRegistry.OnEntityDied += HandleEntityDeath;
@@ -66,8 +67,7 @@ namespace Character.Combat
         protected override void OnDisable()
         {
             base.OnDisable();
-            if(Core?.CombatBroadcaster != null)
-                Core.CombatBroadcaster.OnLocalHitCaused -= OnTargetHit;
+            GetComponent<CombatBroadcaster>().OnLocalHitCaused -= OnTargetHit;
 
             EntityRegistry.OnEntityDied -= HandleEntityDeath;
         }
@@ -82,14 +82,16 @@ namespace Character.Combat
         {
             base.Update();
 
-            if(Core.RealtimeView.isOwnedLocallySelf && _passiveMarks != null)
+            if(Core.RealtimeView.isOwnedLocallySelf) RemoveExpiredMarks();
+        }
+
+        private void RemoveExpiredMarks()
+        {
+            var expiredMarks = _passiveMarks.UpdateAndGetExpired();
+            foreach(int targetId in expiredMarks)
             {
-                var expiredMarks = _passiveMarks.UpdateAndGetExpired();
-                foreach(int targetId in expiredMarks)
-                {
-                    if(statusVfxType != VfxType.None && Core.VfxManager != null)
-                        Core.VfxManager.BroadcastStopVfx(statusVfxType, targetId);
-                }
+                if(statusVfxType != VfxType.None && Core.VfxManager != null)
+                    Core.VfxManager.BroadcastStopVfx(statusVfxType, targetId);
             }
         }
 
@@ -128,6 +130,21 @@ namespace Character.Combat
                    };
         }
 
+        protected override bool CanCommit(SkillType type)
+        {
+            if(type != SkillType.Secondary) return true;
+            RemoveExpiredMarks();
+            if(_passiveMarks.HasActiveMarks()) return true;
+            Core.AudioPool.PlayLocalSound(SoundType.Sfx_EmptyRune, transform.position);
+            return false;
+        }
+
+        public override void CancelAllActions()
+        {
+            base.CancelAllActions();
+            Core.Animator.ResetTrigger(Ultimate);
+        }
+
         protected override void StartAttackAnimation()
         {
             _useRightHand = !_useRightHand;
@@ -148,17 +165,16 @@ namespace Character.Combat
 
         protected override void StartMobilityAnimation()
         {
+            Core.Animator.SetTrigger(Mobility);
         }
 
         protected override void SpawnBasicAttack(int side)
         {
-            _spawnFromRight = !_spawnFromRight;
-
-            var selectedFirePoint = _spawnFromRight ? rightHandFirePoint : leftHandFirePoint;
+            var selectedFirePoint = side == 1 ? rightHandFirePoint : leftHandFirePoint;
             if(selectedFirePoint == null)
                 selectedFirePoint = leftHandFirePoint != null ? leftHandFirePoint : transform;
 
-            SpawnProjectileWithAim(magicOrbPrefab, selectedFirePoint);
+            if(magicOrbPrefab != null) Aim.Queue(magicOrbPrefab, selectedFirePoint, Core.StatsController.Damage.Value);
         }
 
         protected override void SpawnSecondaryAttack()
@@ -194,8 +210,16 @@ namespace Character.Combat
             Core.CombatBroadcaster.BroadcastHits(detonationHits);
         }
 
-        protected override void SpawnUltimate()
+        protected override void SpawnUltimate(SoundType sound)
         {
+            if(aoeIndicatorPrefab != null)
+            {
+                var zone = Instantiate(aoeIndicatorPrefab, LastAimedPosition + Vector3.up * 0.08f, Quaternion.identity);
+                foreach(var collider in zone.GetComponentsInChildren<Collider>()) collider.enabled = false;
+                zone.transform.localScale = new Vector3(2f * spawnRadius, 0.01f, 2f * spawnRadius);
+                StyleIndicator(zone, 1, new Color(0.64f, 0.48f, 1f, 0.65f));
+                Destroy(zone, meteorDuration);
+            }
             var token = this.GetCancellationTokenOnDestroy();
             MeteorShowerAsync(LastAimedPosition, token).Forget();
         }
@@ -209,9 +233,6 @@ namespace Character.Combat
         {
             float timer   = 0;
             int   delayMs = (int)(1000f / meteorsPerSecond);
-
-            if(targetCenter == Vector3.zero)
-                targetCenter = transform.position + transform.forward * ultimateRange;
 
             float meteorDamage = Core.StatsController.Damage.Value * 1.5f;
 
@@ -240,33 +261,6 @@ namespace Character.Combat
                 await UniTask.Delay(delayMs, cancellationToken: token);
                 timer += (delayMs / 1000f);
             }
-        }
-
-        private void SpawnProjectileWithAim(GameObject prefab, Transform originPoint)
-        {
-            if(prefab == null || Core.MainCameraTransform == null) return;
-
-            float absoluteDamage = Core.StatsController.Damage.Value;
-
-            var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
-            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
-
-            var targetPoint = Physics.Raycast(ray, out RaycastHit hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
-
-            var direction    = (targetPoint - originPoint.position).normalized;
-            var lookRotation = Quaternion.LookRotation(direction);
-
-            var options = new Realtime.InstantiateOptions
-                          {
-                              ownedByClient = true,
-                              useInstance   = Core.RealtimeView.realtime
-                          };
-
-            var newProjectileObj = Realtime.Instantiate("Projectile/" + prefab.name, originPoint.position, lookRotation, options);
-            var projectile       = newProjectileObj.GetComponent<BaseProjectile>();
-
-            if(projectile != null)
-                projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction, absoluteDamage);
         }
     }
 }

@@ -20,6 +20,15 @@ namespace Classes
             _maxStacks = maxStacks;
         }
 
+        public Dictionary<int, TrackedMark>.Enumerator GetEnumerator() => _marks.GetEnumerator();
+
+        public bool HasActiveMarks()
+        {
+            foreach(var mark in _marks.Values)
+                if(mark.ExpireTime > Time.time) return true;
+            return false;
+        }
+
         public int AddMark(int targetId)
         {
             if(_marks.TryGetValue(targetId, out var mark))

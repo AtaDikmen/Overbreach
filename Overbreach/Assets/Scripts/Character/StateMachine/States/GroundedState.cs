@@ -103,8 +103,8 @@ namespace Character.StateMachine.States
             float targetAnimX = inputDir.x;
             float targetAnimZ = inputDir.y;
 
-            _currentAnimX = Mathf.SmoothDamp(_currentAnimX, targetAnimX, ref _animSmoothingX, 0.1f);
-            _currentAnimZ = Mathf.SmoothDamp(_currentAnimZ, targetAnimZ, ref _animSmoothingZ, 0.1f);
+            _currentAnimX = Mathf.SmoothDamp(_currentAnimX, targetAnimX, ref _animSmoothingX, 0.065f);
+            _currentAnimZ = Mathf.SmoothDamp(_currentAnimZ, targetAnimZ, ref _animSmoothingZ, 0.065f);
 
             _ctx.Animator.SetFloat(_ctx.AnimIDAnimX, _currentAnimX);
             _ctx.Animator.SetFloat(_ctx.AnimIDAnimZ, _currentAnimZ);
@@ -112,13 +112,14 @@ namespace Character.StateMachine.States
 
             // 4. Foot-Sliding (Ayak Kayması) Önleme Matematiği
             // Anlık Hız / Referans Tasarım Hızı
-            float speedMultiplier = currentMoveSpeed / _ctx.ReferenceRunSpeed;
-            float finalMultiplier = isMoving ? speedMultiplier : 1f;
+            Vector3 velocity = _ctx.Controller.velocity;
+            float speedMultiplier = new Vector2(velocity.x, velocity.z).magnitude / Mathf.Max(0.01f, _ctx.ReferenceRunSpeed);
+            float finalMultiplier = isMoving ? Mathf.Max(0.35f, speedMultiplier) : 1f;
 
             _ctx.Animator.SetFloat(_ctx.AnimIDSpeedMultiplier, finalMultiplier);
 
             // 5. VIRTUAL STEP CYCLE (Ayak Sesi Yönetimi)
-            if(isMoving && _ctx.Controller.isGrounded)
+            if(isMoving && speedMultiplier > 0.05f && _ctx.Controller.isGrounded)
             {
                 // Timer'ı animasyon oynatma hızına göre (speedMultiplier) scale ederek azalt.
                 _stepTimer -= Time.deltaTime * speedMultiplier;

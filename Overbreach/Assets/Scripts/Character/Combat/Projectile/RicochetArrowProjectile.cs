@@ -8,6 +8,8 @@ namespace Character.Combat.Projectile
 {
     public class RicochetArrowProjectile : BaseProjectile
     {
+        public override float WorldRadius => 0.17f;
+
         [Header("Ricochet Settings")]
         [SerializeField] private int maxBounces = 3;
         [SerializeField] private float     bounceRadius = 10.0f;
@@ -28,8 +30,7 @@ namespace Character.Combat.Projectile
 
         protected override void OnTriggerEnter(Collider other)
         {
-            if(!RealtimeView.isOwnedLocallySelf) return;
-            if(HasHit) return;
+            if(!RealtimeView.isOwnedLocallySelf || HasHit || !CheckOwner() || IgnoreContact(other)) return;
 
             if(OwnerBroadcaster != null && other.gameObject == OwnerBroadcaster.gameObject) return;
 

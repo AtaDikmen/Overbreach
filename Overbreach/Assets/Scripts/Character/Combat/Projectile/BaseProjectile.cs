@@ -23,6 +23,12 @@ namespace Character.Combat.Projectile
 
         [SerializeField] protected DamageType damageType = DamageType.Default;
 
+        public float TravelRange => speed * lifeTime;
+        // The broad slash volume hits enemies. Only its central path collides with scenery.
+        public virtual float WorldRadius => 0.09f;
+        private bool _aimed;
+        private Vector3 _previousPosition;
+
         protected CombatBroadcaster OwnerBroadcaster;
         protected NetworkVfxManager VfxManager;
 
@@ -51,7 +57,7 @@ namespace Character.Combat.Projectile
         /// Mermi yaratıldıktan hemen sonra bu fonksiyon çağırılmalı.
         /// absoluteDamage parametresi, oyuncunun perk/level etkileri hesaplanmış NET hasarıdır.
         /// </summary>
-        public void Initialize(CombatBroadcaster owner, NetworkVfxManager vfxManager, Vector3 direction, float absoluteDamage)
+        public void Initialize(CombatBroadcaster owner, NetworkVfxManager vfxManager, Vector3 direction, float absoluteDamage, bool aimed = false)
         {
             OwnerBroadcaster = owner;
             VfxManager       = vfxManager;
@@ -59,16 +65,48 @@ namespace Character.Combat.Projectile
 
             if(RealtimeView.isOwnedLocallySelf)
             {
+                _aimed = aimed;
+                _previousPosition = Rb.position;
                 PlayCastVfx();
                 Rb.linearVelocity = direction * speed;
                 Invoke(nameof(NetworkDestroy), lifeTime);
             }
         }
 
+        // Sweep the segment travelled between physics steps so thin cover cannot be skipped.
+        protected void FixedUpdate()
+        {
+            if(!_aimed || HasHit || !RealtimeView.isOwnedLocallySelf || !CheckOwner()) return;
+            if(!StopAtCover(Rb.position)) _previousPosition = Rb.position;
+        }
+
+        protected bool StopAtCover(Vector3 destination)
+        {
+            if(!_aimed || OwnerBroadcaster == null) return false;
+            Vector3 step = destination - _previousPosition;
+            if(step.sqrMagnitude < 0.000001f) return false;
+            var owner = OwnerBroadcaster.transform;
+            if(!ProjectileAim.WorldHit(new Ray(_previousPosition, step), step.magnitude, WorldRadius,
+                owner, GetEntityTeam(owner), out var hit)) return false;
+            PlayImpactVfx(hit.point);
+            NetworkDestroy();
+            return true;
+        }
+
+        protected bool IgnoreContact(Collider other)
+        {
+            if(!_aimed) return false;
+            if(other.transform.IsChildOf(OwnerBroadcaster.transform) || ((1 << other.gameObject.layer) & Physics.DefaultRaycastLayers) == 0)
+                return true;
+            // Character contacts use the damage collider. Scenery is handled by the sweep.
+            if(other.isTrigger || other.GetComponentInParent<HealthController>() == null) return true;
+            return StopAtCover(other.ClosestPoint(Rb.position));
+        }
+
         protected virtual void OnTriggerEnter(Collider other)
         {
             if(!RealtimeView.isOwnedLocallySelf) return;
-            if(HasHit || !CheckOwner()) return;
+            if(HasHit || !CheckOwner() || IgnoreContact(other)) return;
 
             if(other.gameObject == OwnerBroadcaster.gameObject) return;
 

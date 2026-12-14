@@ -2684,11 +2684,12 @@ MonoBehaviour:
   ultimateSkillIcon: {fileID: 21300000, guid: cb8c3850e9815aa42ae0cea7c37002d9, type: 3}
   mobilitySkillIcon: {fileID: 21300000, guid: 85fb6d4107518df44b2ce643835d732d, type: 3}
   aoeIndicatorPrefab: {fileID: 0}
-  directionalIndicatorPrefab: {fileID: 0}
+  directionalIndicatorPrefab: {fileID: 5532357760960777022, guid: a545edb3c1b6bca42aa2e5185afcb9a0, type: 3}
   attackRadius: 2
   attackRange: 1.5
   slashProjectilePrefab: {fileID: 3876243622460016331, guid: a3d4d14046e2ac445ac941cc4d01156c, type: 3}
-  slashFirePoint: {fileID: 4024044514281294148}
+  swordJoint: {fileID: 7681461904414410947}
+  slashFirePoint: {fileID: 7681461904414410947}
   ultimateConeRadius: 10
   ultimateConeAngle: 50
   ultimateDamageMult: 2
@@ -4399,9 +4400,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebddec61e6fb4700b969b38420f90df0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  basicAttackSound: 0
-  secondarySound: 0
-  ultimateSound: 0
+  basicAttackSound: 116
+  secondarySound: 117
+  ultimateSound: 118
 --- !u!1 &3899294324756792964
 GameObject:
   m_ObjectHideFlags: 0

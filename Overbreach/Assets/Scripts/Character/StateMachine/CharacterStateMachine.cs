@@ -24,6 +24,13 @@ namespace Character.StateMachine
         [SerializeField] private Vector2 pitchLimits  = new Vector2(-18f, 38f);
         [SerializeField] private float   initialPitch = 8f;
         private                  float   _pitch;
+        [SerializeField, Range(0f, 1f)] private float impactStrength = 1f;
+        private float _roll;
+
+        public void PulseCamera(float degrees)
+        {
+            _roll = Mathf.Max(_roll, degrees * impactStrength);
+        }
 
         [Header("Physics Settings")]
         [SerializeField] private float _gravity = -15.0f;
@@ -109,6 +116,11 @@ namespace Character.StateMachine
                 _jumpBufferCounter -= Time.deltaTime;
 
             UpdateLook();
+            if(_roll > 0f && cameraPivot != null)
+            {
+                _roll = Mathf.MoveTowards(_roll, 0f, Time.deltaTime * 4f);
+                cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, _roll);
+            }
             _currentState.UpdateState();
         }
 

@@ -10,6 +10,7 @@ namespace Character.Combat
     public abstract class CharacterCombat : MonoBehaviour
     {
         protected CharacterCore Core;
+        protected ProjectileAim Aim { get; private set; }
 
         protected float CurrentAttackSpeed;
 
@@ -38,18 +39,49 @@ namespace Character.Combat
         public event Action<SkillType, float> OnSkillUsed;
 
         protected float CalculatedMainCooldown;
-        protected float LastMainAttackTime;
-        protected float LastSecondaryTime;
-        protected float LastUltimateTime;
-        protected float LastMobilityTime;
+        protected float LastMainAttackTime = float.NegativeInfinity;
+        protected float LastSecondaryTime = float.NegativeInfinity;
+        protected float LastUltimateTime = float.NegativeInfinity;
+        protected float LastMobilityTime = float.NegativeInfinity;
 
         protected int  AnimIDAttackSpeedMult;
-        private   bool _isMainAttackPressed;
+        private bool _isMainAttackPressed;
+        private SkillType? _pending;
+        private SkillType? _buffered;
+        private float _bufferUntil;
+        private float _committedAt;
+        private float _releaseDeadline;
+        private float _recoverUntil;
+        private float _lastFeedback = float.NegativeInfinity;
+        private bool CanAct => Core.IsInitialized && Core.RealtimeView.isOwnedLocallySelf &&
+                               !Core.HealthController.IsDead && !IsCasting && !IsInvulnerable;
+        protected bool PreparingUltimate => _pending == SkillType.Ultimate ||
+            (_isAimingSkill && _currentlyAimingSkill == SkillType.Ultimate);
 
         // Targeting State
         private bool       _isAimingSkill;
         private SkillType  _currentlyAimingSkill;
         private GameObject _activeIndicator;
+        private Material _aimMaterial;
+
+        protected virtual void OnDestroy()
+        {
+            if(_aimMaterial != null) Destroy(_aimMaterial);
+        }
+
+        protected void StyleIndicator(GameObject indicator, int shape, Color tint, float radius = 1f, float halfAngle = 0f)
+        {
+            if(_aimMaterial == null)
+                _aimMaterial = new Material(Resources.Load<Shader>("CombatFeedback"));
+            _aimMaterial.SetColor("_Tint", tint);
+            _aimMaterial.SetFloat("_Shape", shape);
+            _aimMaterial.SetFloat("_Radius", radius);
+            _aimMaterial.SetFloat("_HalfAngle", halfAngle);
+            var surface = indicator.GetComponentInChildren<Renderer>();
+            surface.sharedMaterial = _aimMaterial;
+            surface.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            surface.receiveShadows = false;
+        }
 
         // Ateşleme anında kullanmak üzere kaydedilen son konum
         protected Vector3 LastAimedPosition;
@@ -60,6 +92,7 @@ namespace Character.Combat
         protected virtual void Awake()
         {
             Core                  = GetComponent<CharacterCore>();
+            Aim = gameObject.AddComponent<ProjectileAim>();
             AnimIDAttackSpeedMult = Animator.StringToHash("AttackSpeedMult");
         }
 
@@ -77,21 +110,26 @@ namespace Character.Combat
                 UpdateAttackSpeed(Core.StatsController.AttackSpeed.Value);
             }
 
-            if(Core.CombatBroadcaster != null)
-                Core.CombatBroadcaster.OnLocalHitCaused += HandleHitFeedback;
+            GetComponent<CombatBroadcaster>().OnLocalHitCaused += HandleHitFeedback;
         }
 
         protected virtual void OnDisable()
         {
+            _isAimingSkill = false;
+            HideIndicator();
+            _pending = _buffered = null;
+            _isMainAttackPressed = false;
+            UnlockMovement();
             if(Core.StatsController != null && Core.StatsController.IsInitialized)
                 Core.StatsController.AttackSpeed.OnValueChanged -= UpdateAttackSpeed;
 
-            if(Core.CombatBroadcaster != null)
-                Core.CombatBroadcaster.OnLocalHitCaused -= HandleHitFeedback;
+            GetComponent<CombatBroadcaster>().OnLocalHitCaused -= HandleHitFeedback;
         }
 
         public void InitializeCombatStats()
         {
+            Core.StatsController.AttackSpeed.OnValueChanged -= UpdateAttackSpeed;
+            Core.StatsController.AttackSpeed.OnValueChanged += UpdateAttackSpeed;
             UpdateAttackSpeed(Core.StatsController.AttackSpeed.Value);
         }
 
@@ -106,6 +144,8 @@ namespace Character.Combat
         {
             if(!Core.RealtimeView.isOwnedLocallySelf) return;
 
+            if(Time.time - _lastFeedback < 0.06f) return;
+            _lastFeedback = Time.time;
             if(Core.ClassData != null && Core.ClassData.HitSound != SoundType.None)
                 Core.AudioPool.PlayLocalSound(Core.ClassData.HitSound, Vector3.zero);
         }
@@ -121,6 +161,20 @@ namespace Character.Combat
 
             if(!Core.RealtimeView.isOwnedLocallySelf) return;
 
+            // A missing clip event must never leave a movement lock or aim modifier behind.
+            if(_pending.HasValue && Time.time >= _releaseDeadline)
+                CancelAllActions();
+
+            if(_buffered.HasValue)
+            {
+                if(Time.time > _bufferUntil || !Ready(_buffered.Value)) _buffered = null;
+                else if(CanAct && !_pending.HasValue && Time.time >= _recoverUntil)
+                {
+                    var next = _buffered.Value;
+                    _buffered = null;
+                    Commit(next);
+                }
+            }
             HandleMainAttackLogic();
             HandleIndicatorAiming();
         }
@@ -140,6 +194,14 @@ namespace Character.Combat
 
             float   maxRange = indicatorData.Range > 0f ? indicatorData.Range : 20f;
             Vector3 targetPos;
+
+            if(targetType == SkillTargetType.Directional)
+            {
+                // The prefab mesh extends along local +Z from the caster's feet.
+                _activeIndicator.transform.SetPositionAndRotation(transform.position + Vector3.up * 0.08f,
+                    Quaternion.LookRotation(transform.forward));
+                return;
+            }
 
             if(Physics.Raycast(ray, out RaycastHit hitInfo, 100f, groundLayerMask))
             {
@@ -179,41 +241,46 @@ namespace Character.Combat
             _activeIndicator.transform.position = targetPos + Vector3.up * 0.15f;
             LastAimedPosition                   = targetPos;
 
-            if(targetType == SkillTargetType.Directional)
-            {
-                Vector3 dir = (targetPos - transform.position).normalized;
-                dir.y = 0;
-                if(dir != Vector3.zero)
-                    _activeIndicator.transform.rotation = Quaternion.LookRotation(dir);
-            }
+
         }
+
+        protected virtual bool PreviewFlight(SkillType type) => false;
 
         private void ShowIndicator(SkillTargetType targetType)
         {
             HideIndicator();
 
+            if(PreviewFlight(_currentlyAimingSkill)) return;
             var prefabToUse = targetType == SkillTargetType.AoE ? aoeIndicatorPrefab : directionalIndicatorPrefab;
             if(prefabToUse != null)
             {
                 _activeIndicator = Instantiate(prefabToUse);
 
+                foreach(var collider in _activeIndicator.GetComponentsInChildren<Collider>())
+                    collider.enabled = false;
                 var data = GetIndicatorData(_currentlyAimingSkill);
 
                 if(targetType == SkillTargetType.AoE)
                 {
+                    StyleIndicator(_activeIndicator, 1, new Color(0.51f, 0.66f, 1f));
                     float diameter = data.Radius * 2f;
                     _activeIndicator.transform.localScale = new Vector3(diameter, 0.01f, diameter);
                 }
                 else if(targetType == SkillTargetType.Directional)
                 {
+                    StyleIndicator(_activeIndicator, 0, new Color(0.25f, 0.9f, 1f));
                     float width = data.Radius * 2f;
-                    _activeIndicator.transform.localScale = new Vector3(width, 1f, data.Range);
+                    _activeIndicator.transform.localScale = new Vector3(width, 0.025f, data.Range);
+                    ConfigureDirection(_activeIndicator, _currentlyAimingSkill);
                 }
             }
         }
 
+        protected virtual void ConfigureDirection(GameObject indicator, SkillType skill) { }
+
         private void HideIndicator()
         {
+            if(Aim != null) Aim.ClearPreview();
             if(_activeIndicator != null)
             {
                 Destroy(_activeIndicator);
@@ -230,73 +297,91 @@ namespace Character.Combat
 
         private void HandleMainAttackLogic()
         {
-            if(_isMainAttackPressed && Time.time >= LastMainAttackTime + CalculatedMainCooldown)
-            {
-                LastMainAttackTime = Time.time;
-                StartAttackAnimation();
-                OnSkillUsed?.Invoke(SkillType.Basic, CalculatedMainCooldown);
-            }
+            if(!CanAct || _isAimingSkill || _pending.HasValue || _buffered.HasValue || Time.time < _recoverUntil) return;
+            if(_isMainAttackPressed && CurrentAttackSpeed > 0f && Time.time >= LastMainAttackTime + CalculatedMainCooldown)
+                Commit(SkillType.Basic);
         }
 
-        public void OnSecondaryAttackInput(bool isPressed)
-        {
-            if(!Core.RealtimeView.isOwnedLocallySelf) return;
-            ProcessSkillInput(SkillType.Secondary, isPressed, ref LastSecondaryTime, _secondaryCooldown, StartSecondaryAnimation);
-        }
-
-        public void OnUltimateInput(bool isPressed)
-        {
-            if(!Core.RealtimeView.isOwnedLocallySelf) return;
-            ProcessSkillInput(SkillType.Ultimate, isPressed, ref LastUltimateTime, _ultimateCooldown, StartUltimateAnimation);
-        }
+        public void OnSecondaryAttackInput(bool pressed) => ProcessSkillInput(SkillType.Secondary, pressed);
+        public void OnUltimateInput(bool pressed) => ProcessSkillInput(SkillType.Ultimate, pressed);
 
         public void OnMobilityInput()
         {
-            if(!Core.RealtimeView.isOwnedLocallySelf) return;
-
-            if(Time.time >= LastMobilityTime + _mobilityCooldown)
-            {
-                LastMobilityTime = Time.time;
-                StartMobilityAnimation();
-                PerformMobilityLogic();
-                OnSkillUsed?.Invoke(SkillType.Mobility, _mobilityCooldown);
-            }
+            if(!CanAct || Time.time < LastMobilityTime + _mobilityCooldown) return;
+            // Dash cancels aiming and basic windup, but never spends an unreleased special.
+            if(_pending.HasValue && _pending != SkillType.Basic) return;
+            bool held = _isMainAttackPressed;
+            CancelAllActions();
+            _isMainAttackPressed = held;
+            LastMobilityTime = Time.time;
+            StartMobilityAnimation();
+            PerformMobilityLogic();
+            OnSkillUsed?.Invoke(SkillType.Mobility, _mobilityCooldown);
         }
 
-        private void ProcessSkillInput(SkillType skillType, bool isPressed, ref float lastTimeTrack, float cooldown, Action startAnimationFunc)
+        private bool Ready(SkillType type) => type == SkillType.Secondary
+            ? Time.time >= LastSecondaryTime + _secondaryCooldown
+            : Time.time >= LastUltimateTime + _ultimateCooldown;
+
+        private void ProcessSkillInput(SkillType type, bool pressed)
         {
-            if(Time.time < lastTimeTrack + cooldown) return;
-
-            var targetType = GetSkillTargetType(skillType);
-
-            if(isPressed)
+            if(!pressed)
             {
-                if(targetType != SkillTargetType.Instant)
-                {
-                    _isAimingSkill        = true;
-                    _currentlyAimingSkill = skillType;
-                    ShowIndicator(targetType);
-                }
-                else
-                {
-                    lastTimeTrack = Time.time;
-                    startAnimationFunc?.Invoke();
-                    OnSkillUsed?.Invoke(skillType, cooldown);
-                }
+                if(!_isAimingSkill || _currentlyAimingSkill != type) return;
+                HandleIndicatorAiming();
+                _isAimingSkill = false;
+                HideIndicator();
             }
             else
             {
-                if(_isAimingSkill && _currentlyAimingSkill == skillType)
+                if(!CanAct || !Ready(type) || _isAimingSkill || (_pending.HasValue && _pending != SkillType.Basic)) return;
+                if(GetSkillTargetType(type) != SkillTargetType.Instant)
                 {
-                    _isAimingSkill = false;
-                    HideIndicator();
-
-                    lastTimeTrack = Time.time;
-                    startAnimationFunc?.Invoke();
-                    OnSkillUsed?.Invoke(skillType, cooldown);
+                    _buffered = null;
+                    _isAimingSkill = true;
+                    _currentlyAimingSkill = type;
+                    ShowIndicator(GetSkillTargetType(type));
+                    HandleIndicatorAiming();
+                    return;
                 }
             }
+
+            if(!CanAct || !Ready(type)) return;
+            if(_pending.HasValue || Time.time < _recoverUntil)
+            {
+                _buffered = type;
+                _bufferUntil = _pending == SkillType.Basic ? _releaseDeadline : Time.time + 0.1f;
+                return;
+            }
+            Commit(type);
         }
+
+        protected virtual bool CanCommit(SkillType type) => true;
+
+        private void Commit(SkillType type)
+        {
+            _buffered = null;
+            if(!CanCommit(type)) return;
+            _pending = type;
+            PreviewFlight(type);
+            _committedAt = Time.time;
+            _releaseDeadline = Time.time + (type == SkillType.Basic ? Mathf.Max(2f, CalculatedMainCooldown * 2f) : 4f);
+            switch(type)
+            {
+                case SkillType.Basic:
+                    LastMainAttackTime = Time.time;
+                    StartAttackAnimation();
+                    OnSkillUsed?.Invoke(type, CalculatedMainCooldown);
+                    break;
+                case SkillType.Secondary:
+                    StartSecondaryAnimation();
+                    break;
+                case SkillType.Ultimate:
+                    StartUltimateAnimation();
+                    break;
+            }
+        }
+
     #endregion
 
         protected abstract void StartAttackAnimation();
@@ -304,22 +389,37 @@ namespace Character.Combat
         protected abstract void StartUltimateAnimation();
         protected abstract void StartMobilityAnimation();
 
-        public void PerformAttackLogic(int side = 0)
+        public void Release(SkillType type, SoundType sound, int side = 0)
         {
-            if(!Core.RealtimeView.isOwnedLocallySelf) return;
-            SpawnBasicAttack(side);
-        }
+            if(!isActiveAndEnabled || !Core.IsInitialized || Core.HealthController.IsDead) return;
+            if(Core.RealtimeView.isOwnedLocallySelf)
+            {
+                if(_pending != type) return;
+                _pending = null;
+                if(type != SkillType.Basic) Aim.ClearPreview();
+                if(!CanCommit(type)) return;
+                if(type == SkillType.Basic)
+                    SpawnBasicAttack(side);
+                else
+                {
+                    _recoverUntil = Time.time + 0.16f;
+                    if(type == SkillType.Secondary)
+                    {
+                        LastSecondaryTime = _committedAt;
+                        SpawnSecondaryAttack();
+                        OnSkillUsed?.Invoke(type, Mathf.Max(0f, LastSecondaryTime + _secondaryCooldown - Time.time));
+                    }
+                    else
+                    {
+                        LastUltimateTime = _committedAt;
+                        SpawnUltimate(sound);
+                        OnSkillUsed?.Invoke(type, Mathf.Max(0f, LastUltimateTime + _ultimateCooldown - Time.time));
+                    }
+                }
+            }
 
-        public void PerformSecondaryLogic()
-        {
-            if(!Core.RealtimeView.isOwnedLocallySelf) return;
-            SpawnSecondaryAttack();
-        }
-
-        public void PerformUltimateLogic()
-        {
-            if(!Core.RealtimeView.isOwnedLocallySelf) return;
-            SpawnUltimate();
+            if(type != SkillType.Ultimate || !UltimateSoundOnImpact)
+                Core.AudioPool.PlayLocalSound(sound, transform.position);
         }
 
         public void PerformMobilityLogic()
@@ -330,7 +430,8 @@ namespace Character.Combat
 
         protected abstract void SpawnBasicAttack(int side);
         protected abstract void SpawnSecondaryAttack();
-        protected abstract void SpawnUltimate();
+        protected virtual bool UltimateSoundOnImpact => false;
+        protected abstract void SpawnUltimate(SoundType sound);
 
         protected virtual void ExecuteMobility()
         {
@@ -367,6 +468,17 @@ namespace Character.Combat
 
         public virtual void CancelAllActions()
         {
+            _pending = null;
+            _buffered = null;
+            _recoverUntil = 0f;
+            if(Core.Animator != null && Core.Animator.isActiveAndEnabled)
+            {
+                Core.Animator.ResetTrigger("Attack");
+                Core.Animator.ResetTrigger("SecondaryAttack");
+                Core.Animator.ResetTrigger("Mobility");
+                Core.Animator.Play("Combat Layer.None", 1, 0f);
+                Core.Animator.Play("Dash Layer.None", 3, 0f);
+            }
             _isMainAttackPressed = false;
             _isAimingSkill       = false;
             HideIndicator();

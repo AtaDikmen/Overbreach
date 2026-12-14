@@ -8,6 +8,8 @@ namespace Character.Combat.Projectile
 {
     public class UltimateArrowProjectile : BaseProjectile
     {
+        public override float WorldRadius => 0.25f;
+
         private readonly HashSet<int> _damagedEntities = new HashSet<int>();
 
         private void Update()
@@ -18,7 +20,7 @@ namespace Character.Combat.Projectile
 
         protected override void OnTriggerEnter(Collider other)
         {
-            if(!RealtimeView.isOwnedLocallySelf) return;
+            if(!RealtimeView.isOwnedLocallySelf || HasHit || !CheckOwner() || IgnoreContact(other)) return;
 
             if(OwnerBroadcaster != null && other.gameObject == OwnerBroadcaster.gameObject) return;
 

@@ -21,20 +21,19 @@ namespace Character.Animation
 
         public void OnAttackTrigger(int side)
         {
-            _core.AudioPool.PlayLocalSound(basicAttackSound, transform.position);
-            _core.CombatSystem.PerformAttackLogic(side);
+            var sound = _core.CombatSystem is Combat.WarriorCombat && _core.Animator.GetFloat("ComboStep") == 3f
+                ? SoundType.Sfx_BladeFinish : basicAttackSound;
+            _core.CombatSystem.Release(SkillType.Basic, sound, side);
         }
 
         public void OnSecondaryAttackTrigger()
         {
-            _core.AudioPool.PlayLocalSound(secondarySound, transform.position);
-            _core.CombatSystem.PerformSecondaryLogic();
+            _core.CombatSystem.Release(SkillType.Secondary, secondarySound);
         }
 
         public void OnUltimateTrigger()
         {
-            _core.AudioPool.PlayLocalSound(ultimateSound, transform.position);
-            _core.CombatSystem.PerformUltimateLogic();
+            _core.CombatSystem.Release(SkillType.Ultimate, ultimateSound);
         }
 
         // İsteğe bağlı: Okçu yayını çekerken ses çalmak vb. için

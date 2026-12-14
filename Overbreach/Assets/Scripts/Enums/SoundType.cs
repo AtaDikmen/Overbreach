@@ -22,6 +22,18 @@ namespace Enums
         Sfx_Footstep        = 114,
         Sfx_Minion_Footstep = 115,
 
+        Sfx_BladeSweep      = 116,
+        Sfx_WindSlash       = 117,
+        Sfx_GroundBreak     = 118,
+        Sfx_BowSnap         = 119,
+        Sfx_EchoArrow       = 120,
+        Sfx_PiercingShot    = 121,
+        Sfx_BowTension      = 122,
+        Sfx_RuneBurst       = 123,
+        Sfx_MeteorCall      = 124,
+        Sfx_BladeFinish     = 125,
+        Sfx_EmptyRune       = 126,
+
         // --- UI (200 - 299) ---
         UI_Click       = 200,
         UI_BtnCancel   = 201,

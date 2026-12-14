@@ -1,7 +1,5 @@
-using Character.Combat.Projectile;
 using Classes;
 using Enums;
-using Normal.Realtime;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 using System.Threading;
@@ -24,6 +22,10 @@ namespace Character.Combat
         [SerializeField] private ArcherSpineCorrection spineCorrection;
         [SerializeField] private float aimResetDelay = 0.8f;
 
+        private float _chargeStart = -1f;
+        public float ChargeProgress => _chargeStart < 0f ? -1f :
+            Mathf.Clamp01((Time.time - _chargeStart) / Mathf.Max(0.01f, ultimateChargeTime));
+
         private StatModifier            _ultimateSlowModifier;
         private CancellationTokenSource _ultCts;
         private CancellationTokenSource _aimCts;
@@ -40,7 +42,7 @@ namespace Character.Combat
             if(spineCorrection == null) spineCorrection = GetComponentInChildren<ArcherSpineCorrection>();
 
             // %20 Yavaşlatma Modifier'ı
-            _ultimateSlowModifier = new StatModifier(0.2f, StatModType.PercentMult, 1, this);
+            _ultimateSlowModifier = new StatModifier(0.8f, StatModType.PercentMult, 1, this);
         }
 
         protected override void OnDisable()
@@ -61,15 +63,20 @@ namespace Character.Combat
                    };
         }
 
-        protected override IndicatorData GetIndicatorData(SkillType type)
+        protected override IndicatorData GetIndicatorData(SkillType type) => default;
+
+        protected override bool PreviewFlight(SkillType type)
         {
-            return new IndicatorData { Range = 0f, Radius = 0f };
+            if(type != SkillType.Ultimate || piercingArrowPrefab == null) return false;
+            Aim.Preview(piercingArrowPrefab, firePoint);
+            return true;
         }
 
         public override void SetMainAttackInput(bool isPressed)
         {
             base.SetMainAttackInput(isPressed);
 
+            if(PreparingUltimate) return;
             if(isPressed)
             {
                 _aimCts?.Cancel();
@@ -81,15 +88,15 @@ namespace Character.Combat
 
         protected override void StartAttackAnimation()
         {
-            CleanUpStates();
-            spineCorrection.SetAiming(true);
+            _aimCts?.Cancel();
+            spineCorrection?.SetAiming(true);
             Core.Animator.SetTrigger(Attack);
         }
 
         protected override void StartSecondaryAnimation()
         {
-            CleanUpStates();
-            spineCorrection.SetAiming(true);
+            _aimCts?.Cancel();
+            spineCorrection?.SetAiming(true);
             Core.Animator.SetTrigger(SecondaryAttack);
         }
 
@@ -97,7 +104,8 @@ namespace Character.Combat
         {
             CleanUpStates();
 
-            spineCorrection.SetAiming(true);
+            spineCorrection?.SetAiming(true);
+            Core.AudioPool.PlayLocalSound(SoundType.Sfx_BowTension, transform.position);
 
             if(Core.StatsController != null)
             {
@@ -111,6 +119,7 @@ namespace Character.Combat
 
         private async UniTaskVoid HandleUltimateSequenceAsync(CancellationToken token)
         {
+            _chargeStart = Time.time;
             Core.Animator.SetTrigger(UltimateLoad);
 
             bool canceled = await UniTask.Delay(System.TimeSpan.FromSeconds(ultimateChargeTime), cancellationToken: token).SuppressCancellationThrow();
@@ -136,8 +145,9 @@ namespace Character.Combat
             TriggerAimResetDelay();
         }
 
-        protected override void SpawnUltimate()
+        protected override void SpawnUltimate(SoundType sound)
         {
+            _chargeStart = -1f;
             SpawnProjectile(piercingArrowPrefab, 2.5f);
             TriggerAimResetDelay();
 
@@ -152,29 +162,8 @@ namespace Character.Combat
 
         private void SpawnProjectile(GameObject prefab, float skillDamageMultiplier)
         {
-            if(prefab == null || Core.MainCameraTransform == null) return;
-
-            float baseDamage     = Core.StatsController != null ? Core.StatsController.Damage.Value : 0f;
-            float absoluteDamage = baseDamage * skillDamageMultiplier;
-
-            var ray       = new Ray(Core.MainCameraTransform.position, Core.MainCameraTransform.forward);
-            int layerMask = ~LayerMask.GetMask("Player", "Ignore Raycast");
-
-            var targetPoint  = Physics.Raycast(ray, out var hitInfo, 100f, layerMask) ? hitInfo.point : ray.GetPoint(100f);
-            var direction    = (targetPoint - firePoint.position).normalized;
-            var lookRotation = Quaternion.LookRotation(direction);
-
-            var options = new Realtime.InstantiateOptions
-                          {
-                              ownedByClient = true,
-                              useInstance   = Core.RealtimeView.realtime
-                          };
-
-            var newProjectileObj = Realtime.Instantiate("Projectile/" + prefab.name, firePoint.position, lookRotation, options);
-            var projectile       = newProjectileObj.GetComponent<BaseProjectile>();
-
-            if(projectile != null)
-                projectile.Initialize(Core.CombatBroadcaster, Core.VfxManager, direction, absoluteDamage);
+            if(prefab != null)
+                Aim.Queue(prefab, firePoint, Core.StatsController.Damage.Value * skillDamageMultiplier);
         }
 
         private void TriggerAimResetDelay()
@@ -188,7 +177,7 @@ namespace Character.Combat
         private async UniTaskVoid ResetAimingWithDelayAsync(CancellationToken token)
         {
             bool canceled = await UniTask.Delay(System.TimeSpan.FromSeconds(aimResetDelay), cancellationToken: token).SuppressCancellationThrow();
-            if(canceled) return;
+            if(canceled || PreparingUltimate) return;
 
             spineCorrection?.SetAiming(false);
         }
@@ -196,11 +185,15 @@ namespace Character.Combat
         public override void CancelAllActions()
         {
             base.CancelAllActions();
+            Core.Animator.ResetTrigger(UltimateLoad);
+            Core.Animator.ResetTrigger(UltimateRelease);
             CleanUpStates();
         }
 
         private void CleanUpStates()
         {
+            _chargeStart = -1f;
+            _aimCts?.Cancel();
             _ultCts?.Cancel();
 
             if(spineCorrection != null)

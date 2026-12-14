@@ -76,7 +76,7 @@ namespace Audio
             else
             {
                 // CancellationToken eklendi: Obje veya sistem yok olursa Task iptal edilir.
-                ReturnToPoolDelayed(audioSource, type, audioSource.clip.length, this.GetCancellationTokenOnDestroy()).Forget();
+                ReturnToPoolDelayed(audioSource, type, audioSource.clip.length / Mathf.Max(0.01f, Mathf.Abs(audioSource.pitch)), this.GetCancellationTokenOnDestroy()).Forget();
             }
         }
 

@@ -13,6 +13,140 @@ MonoBehaviour:
   m_Name: SoundDB
   m_EditorClassIdentifier: 
   soundEntries:
+  - Type: 116
+    Clips:
+    - {fileID: 8300000, guid: 7ae5deaa0b1f35774ad220440ef96819, type: 3}
+    - {fileID: 8300000, guid: 79cad28790baa099fd4ab8d2abf3f1d7, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.35, y: 0.39}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 117
+    Clips:
+    - {fileID: 8300000, guid: 2ead937ead196aa8f014eaa4344ac6c5, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.42, y: 0.46}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 118
+    Clips:
+    - {fileID: 8300000, guid: 58ddd9a99147fe34bc90f1948dfb130f, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.44, y: 0.48}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 119
+    Clips:
+    - {fileID: 8300000, guid: 917acf070269bbbeb034a2d2d6741063, type: 3}
+    - {fileID: 8300000, guid: 9dca84b5be04642b1261ab3fd451738d, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.36, y: 0.4}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 120
+    Clips:
+    - {fileID: 8300000, guid: 76c270ffff0014d0ed0366b5ca37f0a5, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.35, y: 0.39}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 121
+    Clips:
+    - {fileID: 8300000, guid: e5552ba6c8052098b7fe0f232a370696, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.46, y: 0.5}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 122
+    Clips:
+    - {fileID: 8300000, guid: 5bfdb221e5b51002050063723b00f631, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.23, y: 0.27}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 123
+    Clips:
+    - {fileID: 8300000, guid: 66eed24436f18e9a8430df5473926b0f, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.39, y: 0.43}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 124
+    Clips:
+    - {fileID: 8300000, guid: a12786c67a611c5a959200e9c66951a2, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.40, y: 0.44}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 125
+    Clips:
+    - {fileID: 8300000, guid: 6bdd1f00b6a756f8ceeed79a1a92af86, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.42, y: 0.46}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
+  - Type: 126
+    Clips:
+    - {fileID: 8300000, guid: ecbd641377d309ae14781311ad64316e, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.97, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.16, y: 0.2}
+    Is3D: 1
+    MinDistance: 4
+    MaxDistance: 40
   - Type: 100
     Clips:
     - {fileID: 8300000, guid: 39b2dc61deea08c43aba1d8065534dcc, type: 3}
