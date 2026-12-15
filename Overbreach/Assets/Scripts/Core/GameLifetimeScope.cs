@@ -80,6 +80,7 @@ namespace Core
             builder.RegisterComponent(networkAudioManager);
             builder.RegisterComponent(minionPool);
             builder.RegisterComponent(waveManager);
+            builder.RegisterComponentInHierarchy<Boss.GuardianArena>();
             builder.RegisterComponent(narratorManager);
             builder.RegisterComponent(notificationManager);
             builder.RegisterComponent(gameplayRewardManager);

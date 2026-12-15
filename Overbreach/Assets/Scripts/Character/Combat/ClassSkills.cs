@@ -20,7 +20,12 @@ namespace Character.Combat
                 var target = collider.GetComponentInParent<HealthController>();
                 if(!target || target.IsDead || target.EntityID == 0 || !seen.Add(target.EntityID)) continue;
                 var other = target.GetComponent<ITeamable>()?.Team ?? Team.Neutral;
-                if(other == Team.Neutral || (team == other) != allies) continue;
+                if(other == Team.Neutral)
+                {
+                    if(!allies && target.TryGetComponent<Boss.GuardianMech>(out _)) yield return target;
+                    continue;
+                }
+                if((team == other) != allies) continue;
                 if(!structures && !target.TryGetComponent<CharacterCore>(out _) && !target.TryGetComponent<AI.MinionSync>(out _))
                     continue;
                 yield return target;

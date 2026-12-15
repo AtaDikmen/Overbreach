@@ -25,6 +25,9 @@
 # Unity YAML files
 *.anim                  unity-yaml
 *.asset                 unity-yaml
+# Unity stores these terrain and navigation assets as binary data.
+"Overbreach/Assets/Game Terrain.asset" -text -merge -diff
+Overbreach/Assets/Scenes/Game/ThreeLanes.asset -text -merge -diff
 *.brush                 unity-yaml
 *.controller            unity-yaml
 *.flare                 unity-yaml
