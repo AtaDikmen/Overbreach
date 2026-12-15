@@ -15,10 +15,11 @@ namespace Character
         private StatsController _stats;
         private bool            _isInitialized = false;
 
-        public UnityEvent               OnDeath;
-        public UnityEvent               OnRevive;
-        public UnityEvent<float, float> OnHealthChanged;
-        public UnityEvent               OnDamageTaken;
+        public UnityEvent                 OnDeath;
+        public UnityEvent                 OnRevive;
+        public UnityEvent<float, float>   OnHealthChanged;
+        public UnityEvent                 OnDamageTaken;
+        public event System.Action<float> DamageReceived;
 
         public float CurrentHealth => model?.currentHealth ?? 0f;
         public float MaxHealth     => model?.maxHealth ?? 0f;
@@ -103,7 +104,10 @@ namespace Character
             model.currentHealth = Mathf.Max(model.currentHealth - finalDamage, 0f);
 
             if(model.currentHealth < oldHealth)
+            {
+                DamageReceived?.Invoke(oldHealth - model.currentHealth);
                 OnDamageTaken?.Invoke();
+            }
 
             if(model.currentHealth <= 0 && !model.isDead)
             {

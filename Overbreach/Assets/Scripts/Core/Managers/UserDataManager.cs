@@ -125,6 +125,8 @@ namespace Core.Managers
         // Inventory sorgusu
         public bool IsItemUnlocked(string itemID)
         {
+            // Temporary free class rotation. Leave saved ownership untouched.
+            if(itemID?.StartsWith("class_", StringComparison.Ordinal) == true) return true;
             return IsDataLoaded && InventoryData.UnlockedItems.Contains(itemID);
         }
 

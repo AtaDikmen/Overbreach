@@ -1,0 +1,117 @@
+.hud {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    -unity-font-definition: url("../../../TextMesh Pro/Fonts/LiberationSans.ttf");
+    color: #f5faff;
+    --surface: rgba(10, 18, 30, 0.92);
+    --edge: rgba(178, 209, 236, 0.32);
+    --life: #4ae1af;
+    --xp: #71caff;
+    --gold: #ffd27c;
+}
+.hud .unity-label { margin: 0; padding: 0; }
+.hud > .unity-label, .skill .unity-label { -unity-text-align: middle-center; }
+.surface, .skill, .perk-card {
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--edge);
+    background-color: var(--surface);
+}
+#Con_Gold, #Con_Health, #Con_Skills, .health-row, .progress-row {
+    flex-direction: row;
+    align-items: center;
+}
+#Con_Gold, #Con_Health { position: absolute; top: 24px; }
+#Con_Gold { right: 24px; padding: 9px 16px; }
+#Icon_Gold {
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/white/btn_coin.png");
+    -unity-background-image-tint-color: var(--gold);
+}
+#Lbl_TeamGold { font-size: 21px; color: var(--gold); -unity-font-style: bold; }
+#Con_Health { left: 24px; width: 348px; height: 96px; padding: 10px 15px 10px 10px; }
+#HeroPortrait {
+    width: 72px;
+    height: 72px;
+    border-radius: 8px;
+    background-color: #233347;
+    -unity-background-scale-mode: scale-and-crop;
+    margin-right: 13px;
+}
+.vitals { flex-grow: 1; }
+.health-row { height: 27px; margin-bottom: 5px; }
+#Heart {
+    width: 19px;
+    height: 18px;
+    margin-right: 8px;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/white/btn_Heart.png");
+    -unity-background-image-tint-color: var(--life);
+}
+#Lbl_Health { font-size: 24px; -unity-font-style: bold; }
+.health-track, .xp-track { background-color: #344459; overflow: hidden; border-radius: 3px; }
+.health-track { height: 13px; }
+.bar, .division { position: absolute; left: 0; height: 100%; }
+.bar { width: 100%; }
+.division { width: 2px; background-color: rgba(10, 18, 30, 0.65); }
+#Img_HealthTrail { background-color: #ffaf61; }
+#Img_HealthFill { background-color: var(--life); }
+.critical #Img_HealthFill { background-color: #ff5368; }
+.critical #Heart { -unity-background-image-tint-color: #ff5368; }
+.critical #Lbl_Health { color: #ff8792; }
+#Progression { display: none; }
+.progress-row { justify-content: space-between; height: 23px; }
+#Lbl_Level { font-size: 15px; color: var(--xp); -unity-font-style: bold; }
+#Lbl_Xp { font-size: 14px; color: #cfdeed; }
+.xp-track { height: 4px; }
+#XpFill { background-color: var(--xp); }
+#Con_Skills { position: absolute; bottom: 24px; right: 24px; }
+.skill { margin-left: 9px; padding: 4px 4px 0; align-items: center; }
+.skill-icon { width: 68px; height: 68px; border-radius: 8px; overflow: hidden; background-color: #233347; }
+#Slot_UltimateSkill { border-color: var(--gold); }
+#Slot_UltimateSkill .key { color: var(--gold); }
+.cooldown-mask { position: absolute; bottom: 0; width: 100%; background-color: rgba(5, 11, 22, 0.78); }
+.cooldown, #Lbl_Damage {
+    color: white;
+    -unity-text-outline-color: #150f18;
+    -unity-text-outline-width: 2px;
+    -unity-font-style: bold;
+    font-size: 31px;
+}
+.key { height: 25px; font-size: 14px; letter-spacing: 1px; -unity-font-style: bold; }
+.compact #Con_Skills { bottom: 14px; right: 14px; }
+.compact .skill { margin-left: 5px; padding: 3px 3px 0; }
+.compact .skill-icon { width: 50px; height: 50px; }
+.compact .key { height: 21px; font-size: 12px; }
+.compact #Con_Health { width: 300px; left: 14px; top: 14px; }
+.compact #Con_Gold { right: 14px; top: 14px; }
+#Lbl_LevelUp, #Lbl_Damage, #Lbl_Countdown {
+    -unity-font-definition: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Font/Kurale-Regular.ttf");
+}
+.cover { position: absolute; left: 0; top: 0; bottom: 0; right: 0; }
+#Img_DamageOverlay {
+    background-image: url("../../../Sprites/T_A_RageScreen.png");
+    -unity-background-image-tint-color: #ff1515;
+    background-color: rgba(203, 0, 12, 0.1);
+    border-width: 6px;
+    border-color: rgba(255, 42, 36, 0.8);
+    opacity: 0;
+}
+#Lbl_Damage { position: absolute; top: 50%; margin-top: 58px; font-size: 38px; color: #ff7668; opacity: 0; }
+#Lbl_LevelUp {
+    position: absolute;
+    top: 17%;
+    width: 446px;
+    height: 68px;
+    font-size: 32px;
+    letter-spacing: 1px;
+    color: #ffe29a;
+    background-color: rgba(28, 20, 26, 0.94);
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    border-color: #e2bb70;
+    opacity: 0;
+}
+.compact #Lbl_LevelUp { width: 308px; height: 52px; font-size: 23px; }

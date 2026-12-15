@@ -21,6 +21,9 @@ namespace UI.Pages
         private Label         _teamGoldText;
         private Label         _countdownText;
         private VisualElement _damageOverlay;
+        private VisualElement _healthTrail;
+        private Label         _damageAmount;
+        private float         _burstDamage, _lastHit, _trailPercent, _healthPercent;
 
         // Skill Slotları
         private SkillSlotUI _basicAttackSlot;
@@ -117,7 +120,9 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _pageRoot                        = root.Q<VisualElement>("Root");
+            _pageRoot = root.Q<VisualElement>("Root");
+            _pageRoot.RegisterCallback<GeometryChangedEvent>(evt =>
+                _pageRoot.EnableInClassList("compact", evt.newRect.width < 1200 || evt.newRect.height < 680));
             _drawMeter                       = new VisualElement { pickingMode = PickingMode.Ignore };
             _drawMeter.style.position        = Position.Absolute;
             _drawMeter.style.left            = Length.Percent(50);
@@ -139,6 +144,8 @@ namespace UI.Pages
             _countdownText = root.Q<Label>("Lbl_Countdown");
 
             _damageOverlay = root.Q<VisualElement>("Img_DamageOverlay");
+            _healthTrail   = root.Q("Img_HealthTrail");
+            _damageAmount  = root.Q<Label>("Lbl_Damage");
             if(_damageOverlay != null) _damageOverlay.style.opacity = 0f;
 
             _basicAttackSlot    = new SkillSlotUI(root, "Slot_BasicAttack");
@@ -153,15 +160,15 @@ namespace UI.Pages
 
         public void Initialize(CharacterCore characterCore, EconomyManager economyManager)
         {
+            Disconnect();
             _connectedCore = characterCore;
-            _perkPanel?.Dispose();
-            _perkPanel = new PerkPanel(_pageRoot, characterCore, economyManager);
+            _perkPanel     = new PerkPanel(_pageRoot, characterCore, economyManager);
             _drawFill.style.backgroundColor = characterCore.CombatSystem is NecromancerCombat
                 ? new Color(0.74f, 0.44f, 1f) : new Color(0.3f, 0.94f, 1f);
             _economyManager = economyManager;
 
             _connectedCore.HealthController.OnHealthChanged.AddListener(UpdateHealthUI);
-            _connectedCore.HealthController.OnDamageTaken.AddListener(PlayDamageOverlay);
+            _connectedCore.HealthController.DamageReceived += PlayDamageOverlay;
 
             UpdateHealthUI(_connectedCore.HealthController.CurrentHealth, _connectedCore.HealthController.MaxHealth);
 
@@ -182,6 +189,7 @@ namespace UI.Pages
         private void SubscribeToEconomy()
         {
             if(_economyManager == null) return;
+            UpdateGoldUI(_economyManager.GetTeamGold(_connectedCore.PlayerTeam));
 
             switch(_connectedCore.PlayerTeam)
             {
@@ -223,21 +231,49 @@ namespace UI.Pages
         {
             if(_healthFillBar != null)
             {
-                float fillPercentage = maxHealth > 0 ? Mathf.Clamp01(currentHealth / maxHealth) * 100f : 0;
-                _healthFillBar.style.width = Length.Percent(fillPercentage);
+                _healthPercent             = maxHealth > 0 ? Mathf.Clamp01(currentHealth / maxHealth) * 100f : 0;
+                _healthFillBar.style.width = Length.Percent(_healthPercent);
+                _pageRoot.EnableInClassList("critical", _healthPercent <= 25f);
+                if(!_damageTween.isAlive || _healthPercent >= _trailPercent)
+                    SetTrail(_healthPercent);
+                if(_healthPercent >= 100f) ClearDamage();
             }
 
             if(_healthText != null)
-                _healthText.text = $"{Mathf.CeilToInt(currentHealth)} / {maxHealth}";
+                _healthText.text = $"{Mathf.CeilToInt(currentHealth)} <size=75%><color=#B8C9DB>/ {Mathf.CeilToInt(maxHealth)}</color></size>";
         }
 
-        private void PlayDamageOverlay()
+        private void SetTrail(float percent)
         {
-            if(_damageOverlay == null) return;
+            _trailPercent            = percent;
+            _healthTrail.style.width = Length.Percent(percent);
+        }
+
+        private void ClearDamage()
+        {
             _damageTween.Stop();
-            _damageTween = Tween.Custom(startValue: 1f, endValue: 0f, duration: 0.4f,
-                onValueChange: val => _damageOverlay.style.opacity = val,
-                ease: Ease.OutQuad);
+            _burstDamage                = 0;
+            _damageAmount.style.opacity = _damageOverlay.style.opacity = 0;
+        }
+
+        private void PlayDamageOverlay(float lost)
+        {
+            var health = _connectedCore.HealthController;
+            if(health.MaxHealth <= 0) return;
+            _damageTween.Stop();
+            float now = Time.unscaledTime;
+            _burstDamage       = now - _lastHit < 0.35f ? _burstDamage + lost : lost;
+            _lastHit           = now;
+            _damageAmount.text = $"-{Mathf.CeilToInt(_burstDamage)}";
+            float before = Mathf.Max(_trailPercent, 100f * (health.CurrentHealth + lost) / health.MaxHealth);
+            SetTrail(before);
+            _damageTween = Tween.Custom(0f, 1f, 0.95f, onValueChange: t =>
+            {
+                _damageOverlay.style.opacity  = Mathf.Clamp01(1.15f - t * 1.6f);
+                _damageAmount.style.opacity   = Mathf.Clamp01((1f - t) * 3f);
+                _damageAmount.style.translate = new Translate(0, -20f * t);
+                SetTrail(Mathf.Lerp(Mathf.Max(before, _healthPercent), _healthPercent, (t - 0.22f) / 0.58f));
+            }, ease: Ease.Linear);
         }
 
         public void ShowCountdown(MatchManager match)
@@ -289,18 +325,25 @@ namespace UI.Pages
         public override void Show() => _pageRoot.style.display = DisplayStyle.Flex;
         public override void Hide() => _pageRoot.style.display = DisplayStyle.None;
 
-        protected override void OnDestroy()
+        private void Disconnect()
         {
             _perkPanel?.Dispose();
-            base.OnDestroy();
-            _damageTween.Stop();
-
-            if(_connectedCore?.HealthController != null)
+            ClearDamage();
+            if(_economyManager != null)
             {
-                _connectedCore.HealthController.OnHealthChanged.RemoveListener(UpdateHealthUI);
-                _connectedCore.HealthController.OnDamageTaken.RemoveListener(PlayDamageOverlay);
+                _economyManager.OnBlueTeamGoldChanged -= UpdateGoldUI;
+                _economyManager.OnRedTeamGoldChanged  -= UpdateGoldUI;
             }
+            if(_connectedCore == null) return;
+            _connectedCore.HealthController.OnHealthChanged.RemoveListener(UpdateHealthUI);
+            _connectedCore.HealthController.DamageReceived -= PlayDamageOverlay;
+            _connectedCore.CombatSystem.OnSkillUsed        -= HandleSkillUsed;
+        }
 
+        protected override void OnDestroy()
+        {
+            Disconnect();
+            base.OnDestroy();
             _countdownCts?.Cancel();
             _countdownCts?.Dispose();
         }

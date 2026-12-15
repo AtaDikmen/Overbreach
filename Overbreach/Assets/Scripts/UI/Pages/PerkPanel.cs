@@ -1,6 +1,8 @@
 using System;
 using Character;
 using Core.Managers;
+using Enums;
+using PrimeTween;
 using Interfaces;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -15,12 +17,14 @@ namespace UI.Pages
         private readonly CharacterCore   _hero;
         private readonly EconomyManager  _economy;
         private readonly IInputService   _input;
-        private readonly VisualElement   _root,                               _fill,                   _choices;
+        private readonly VisualElement   _root,                               _progression,            _fill, _choices;
         private readonly Label           _level,                              _xp,                     _prompt;
         private readonly Label[]         _titles              = new Label[2], _details = new Label[2], _history;
         private readonly VisualElement[] _icons               = new VisualElement[2];
         private          int             _shownLevel, _lastXp = -1, _lastCount = -1;
         private          bool            _turkish;
+        private readonly Label           _levelUp;
+        private          Tween           _levelTween;
 
         private static T Add<T>(VisualElement parent, string style) where T : VisualElement, new()
         {
@@ -32,19 +36,18 @@ namespace UI.Pages
 
         public PerkPanel(VisualElement hud, CharacterCore hero, EconomyManager economy)
         {
-            _hero               = hero;
-            _history            = new Label[hero.ClassData.PerkTiers.Length];
-            _economy            = economy;
-            _input              = hero.InputService;
-            _root               = Add<VisualElement>(hud, "match-perks");
-            _root.style.display = DisplayStyle.None;
-            var header = Add<VisualElement>(_root, "perk-header");
-            Add<VisualElement>(header, "perk-portrait").style.backgroundImage = new StyleBackground(hero.ClassData.Icon);
-            var track = Add<VisualElement>(header, "perk-track");
-            var row   = Add<VisualElement>(track, "perk-row");
-            _level = Add<Label>(row, "perk-level");
-            _xp    = Add<Label>(row, "perk-xp");
-            _fill  = Add<VisualElement>(Add<VisualElement>(track, "perk-bar"), "perk-fill");
+            _hero                                       = hero;
+            _history                                    = new Label[hero.ClassData.PerkTiers.Length];
+            _economy                                    = economy;
+            _input                                      = hero.InputService;
+            _levelUp                                    = hud.Q<Label>("Lbl_LevelUp");
+            _root                                       = Add<VisualElement>(hud, "match-perks");
+            _root.style.display                         = DisplayStyle.None;
+            hud.Q("HeroPortrait").style.backgroundImage = new StyleBackground(hero.ClassData.Icon);
+            _progression                                = hud.Q("Progression");
+            _level                                      = hud.Q<Label>("Lbl_Level");
+            _xp                                         = hud.Q<Label>("Lbl_Xp");
+            _fill                                       = hud.Q("XpFill");
 
             _choices = Add<VisualElement>(_root, "perk-choices");
             _prompt  = Add<Label>(_choices, "perk-prompt");
@@ -66,16 +69,18 @@ namespace UI.Pages
         {
             if(!_hero || !_economy || !_economy.IsPlaying || _hero.Perks == null)
             {
-                _root.style.display = DisplayStyle.None;
+                _root.style.display = _progression.style.display = DisplayStyle.None;
                 return;
             }
-            var perks = _hero.Perks;
+            var perks         = _hero.Perks;
+            int previousLevel = perks.Level;
             if(!perks.AtCap) perks.SetTotalXp(_economy.GetMatchXp(_hero));
             var  locale = LocalizationSettings.SelectedLocale;
             bool tr     = locale != null && locale.Identifier.Code.StartsWith("tr", StringComparison.OrdinalIgnoreCase);
+            if(perks.Level > previousLevel) ShowLevelUp(perks.Level, tr);
             if(_lastXp == perks.Xp && _lastCount == perks.SelectedCount && _turkish == tr &&
                _root.style.display.value == DisplayStyle.Flex) return;
-            _root.style.display    = DisplayStyle.Flex;
+            _root.style.display    = _progression.style.display = DisplayStyle.Flex;
             _lastXp                = perks.Xp;
             _lastCount             = perks.SelectedCount;
             _turkish               = tr;
@@ -103,6 +108,18 @@ namespace UI.Pages
             }
         }
 
+        private void ShowLevelUp(int level, bool tr)
+        {
+            _hero.AudioPool?.PlayLocalSound(SoundType.UI_LevelUp, Vector3.zero);
+            _levelTween.Stop();
+            _levelUp.text = tr ? $"SEVİYE ATLADIN!   •   {level}" : $"LEVEL UP!   •   {level}";
+            _levelTween = Tween.Custom(0f, 2.5f, 2.5f, onValueChange: t =>
+            {
+                _levelUp.style.opacity   = Mathf.Clamp01((2.5f - t) / 0.5f);
+                _levelUp.style.translate = new Translate(0, 20f * (1f - Mathf.Clamp01(t / 0.2f)));
+            }, ease: Ease.Linear);
+        }
+
         private void Choose(int slot)
         {
             if(_shownLevel == 0 || !_hero || !_economy || !_economy.IsPlaying ||
@@ -115,6 +132,8 @@ namespace UI.Pages
 
         public void Dispose()
         {
+            _levelTween.Stop();
+            _levelUp.style.opacity = 0;
             if(_input != null) _input.OnPerkChoice -= Choose;
             _root.RemoveFromHierarchy();
         }

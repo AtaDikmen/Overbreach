@@ -418,6 +418,18 @@ MonoBehaviour:
     Is3D: 1
     MinDistance: 0
     MaxDistance: 50
+  - Type: 208
+    Clips:
+    - {fileID: 8300000, guid: c6b7cb57d5dc4974393068ee435c8057, type: 3}
+    MixerGroup: {fileID: 6567828323873900073, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 0
+    PitchRange: {x: 1, y: 1}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.5, y: 0.5}
+    Is3D: 0
+    MinDistance: 0
+    MaxDistance: 50
   - Type: 200
     Clips:
     - {fileID: 8300000, guid: e001cd3c6a2232741aeaca1a82e5da4d, type: 3}

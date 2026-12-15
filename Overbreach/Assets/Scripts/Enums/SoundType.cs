@@ -48,6 +48,7 @@ namespace Enums
         UI_Modal_Open  = 205,
         UI_Modal_Close = 206,
         UI_CardSelect  = 207,
+        UI_LevelUp     = 208,
 
         // --- Music & Ambience (300 - 399) ---
         Music_MainMenu  = 300,
