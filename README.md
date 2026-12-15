@@ -15,6 +15,15 @@
 
 ---
 
+## Development timeline
+
+| Milestone | What changed | Explore |
+| --- | --- | --- |
+| **v0.2.0 · In development** | Three lanes, five tower types, match perks and the Guardian Mech | [Changelog](CHANGELOG.md) · [Development journal](docs/devlogs/02-three-lanes.md) |
+| **v0.1.0 · First month** | Playable multiplayer prototype with three classes, tower sockets and a shared economy | [Original README](https://github.com/AtaDikmen/Overbreach/tree/116014ac1e5078c80a152d38a1698540d4749bb7) · [First month](docs/devlogs/01-first-month.md) |
+
+[Download on itch.io](https://atadk.itch.io/overbreach-prototype) · [GitHub releases](https://github.com/AtaDikmen/Overbreach/releases)
+
 ## 📌 Contents
 
 * [Overview](#overview)
@@ -32,7 +41,7 @@
 ---
 
 ## <a id="gameplay-preview"></a>🎬 Gameplay Preview
-This is an early test/prototype build developed solo over the course of 1 month. Mechanics, balance, and visuals are work-in-progress and will evolve over time.
+This video captures the first month of solo development (v0.1.0). The screenshots below also show that original build.
 
 📺 [Watch Gameplay](https://www.youtube.com/watch?v=Hcp-fk1c-dw)
 
@@ -81,13 +90,25 @@ Pick one of three main classes at the start of the match:
 
 ## <a id="core-gameplay--mechanics"></a>🕹️ Core Gameplay & Mechanics
 
-* **Lane Battles:** Minion waves spawn every 30 seconds
+* **Three lanes:** Send WarLord reinforcements to Top, Mid or Bottom.
+* **Neutral objective:** Contest the Guardian Mech between Top and Mid.
+* **Progression:** Configure a loadout, choose perks during a match and earn XP and NX at the end.
 * **Tower Defense:** Build, upgrade or demolish towers on sockets
 * **Permanent Loss:** Destroyed towers disable sockets permanently
 * **Team Economy:** Shared gold system
 * **Resource Points:** Capture zones for passive income
 
 ---
+
+### Tower choices
+
+| Tower | What it does |
+| --- | --- |
+| Scorch | Explodes on impact to cover a group. |
+| Tesla | Chains lightning between nearby enemies. |
+| Cryo | Spreads an ice effect around its target. |
+| Hawk | Fires a piercing shot through aligned enemies. |
+| Prism | Focuses a continuous beam on a target. |
 
 ## <a id="the-warlord--special-units"></a>🐉 The WarLord & Special Units
 
@@ -128,7 +149,7 @@ Each team has a WarLord in base:
 * [x] Basic UI
 * [x] Basic Minion AI and AI Combat
 * [x] Player Data and Version Control
-* [ ] Perk / Level System
+* [x] Perk / Level System
 * [ ] Matchmaking
 * [ ] Advanced UI/UX Polish
 * [ ] Sound & VFX Improvements
@@ -140,11 +161,11 @@ Each team has a WarLord in base:
 * Multiplayer edge-case sync issues may occur
 * No matchmaking system yet
 * Game balance is not finalized
-* AI may stuck in place
+* AI units may get stuck in place
 
 ---
 
-## <a id="screenshots"></a>📸 Screenshots
+## <a id="screenshots"></a>📸 Screenshots — v0.1.0 archive
 
 <p align="center">
   <img width="1575" height="885" alt="image" src="https://github.com/user-attachments/assets/87143cb3-4d6e-48bb-b225-8649399e1c65" />
@@ -169,5 +190,5 @@ Each team has a WarLord in base:
 ## <a id="contact--links"></a>📬 Contact & Links
 
 * [LinkedIn](https://www.linkedin.com/in/ata-dikmen/)
-* [Itch.io](https://atadk.itch.io/)
+* [Itch.io](https://atadk.itch.io/overbreach-prototype)
 * [Youtube](https://www.youtube.com/@atadikmengameportfolio)
