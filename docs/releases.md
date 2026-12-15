@@ -12,6 +12,8 @@ This retrospective release preserves the first month of solo development. Two te
 
 # v0.2.0 — Three Lanes, Five Towers
 
+Four new classes bring the roster to seven. Druid heals allies with a grove, Paladin protects teammates with armor, Necromancer collects souls and summons spirits, and Engineer repairs towers and heals minions.
+
 The new battlefield has three lanes, redesigned bases and a Guardian Mech arena between Top and Mid. Choose a lane for WarLord reinforcements and build defenses with Scorch, Tesla, Cryo, Hawk and Prism.
 
 - Configure a loadout, pick match perks and earn XP and NX at the end of a match.

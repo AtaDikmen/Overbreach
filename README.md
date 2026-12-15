@@ -79,7 +79,16 @@ This video captures the first month of solo development (v0.1.0). The screenshot
 
 ## <a id="playable-classes"></a>🛡️ Playable Classes
 
-Pick one of three main classes at the start of the match:
+Overbreach now has **seven classes**. Druid, Paladin, Necromancer and Engineer join the original Warrior, Archer and Mage in v0.2.0.
+
+| New class | How they help in a lane |
+| --- | --- |
+| **Druid** | Attacks with thorns and creates a grove that heals allies and damages enemies. |
+| **Paladin** | Protects nearby allies with armor and healing. |
+| **Necromancer** | Collects souls, curses enemies and summons spirits. |
+| **Engineer** | Repairs friendly towers and heals minions to keep a push going. |
+
+### Original classes
 
 **Warrior**
 

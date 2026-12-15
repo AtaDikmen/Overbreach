@@ -18,6 +18,8 @@
 
 ### Players and progression
 
+- Added four playable classes, bringing the roster to seven. Druid heals allies with a grove, Paladin guards the team, Necromancer collects souls and summons spirits, and Engineer repairs towers and heals minions.
+
 - Added profiles, owned content, configurable loadouts and in-match access to loadout data.
 - Added match perks and redesigned the results screen with XP and NX rewards.
 - Updated Warrior, Archer and Mage models, animations, aiming and ability sounds.
