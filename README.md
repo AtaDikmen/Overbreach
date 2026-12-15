@@ -19,10 +19,24 @@
 
 | Milestone | What changed | Explore |
 | --- | --- | --- |
-| **v0.2.0 · In development** | Three lanes, five tower types, match perks and the Guardian Mech | [Changelog](CHANGELOG.md) · [Development journal](docs/devlogs/02-three-lanes.md) |
+| **v0.2.0 · Three Lanes, Five Towers** | Three lanes, five tower types, match perks and the Guardian Mech | [Changelog](CHANGELOG.md) · [Development journal](docs/devlogs/02-three-lanes.md) |
 | **v0.1.0 · First month** | Playable multiplayer prototype with three classes, tower sockets and a shared economy | [Original README](https://github.com/AtaDikmen/Overbreach/tree/116014ac1e5078c80a152d38a1698540d4749bb7) · [First month](docs/devlogs/01-first-month.md) |
 
 [Download on itch.io](https://atadk.itch.io/overbreach-prototype) · [GitHub releases](https://github.com/AtaDikmen/Overbreach/releases)
+
+### From the first prototype to v0.2.0
+
+| First month · v0.1.0 | Three lanes · v0.2.0 |
+| --- | --- |
+| ![First prototype](https://github.com/user-attachments/assets/87143cb3-4d6e-48bb-b225-8649399e1c65) | ![Three lanes connecting the two bases](docs/images/lanes.jpg) |
+
+| Scorch | Tesla | Cryo | Hawk | Prism |
+| --- | --- | --- | --- | --- |
+| ![Scorch](Overbreach/Assets/Sprites/Icon/Icon_Twr_Scorch.png) | ![Tesla](Overbreach/Assets/Sprites/Icon/Icon_Twr_Tesla.png) | ![Cryo](Overbreach/Assets/Sprites/Icon/Icon_Twr_Cryo.png) | ![Hawk](Overbreach/Assets/Sprites/Icon/Icon_Twr_Hawk.png) | ![Prism](Overbreach/Assets/Sprites/Icon/Icon_Twr_Prism.png) |
+
+![Guardian Mech in the arena between Top and Mid](docs/images/guardian.jpg)
+
+*The v0.2.0 map and Guardian Mech are Unity editor previews. [See the original screenshot gallery](#screenshots).*
 
 ## 📌 Contents
 

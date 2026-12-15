@@ -10,9 +10,13 @@ That changes how I look at a lane. A bend where minions bunch up is a good place
 
 ## Which lane gets help?
 
+![The new three-lane battlefield in Unity](../images/lanes.jpg)
+
 I rebuilt the map with three lanes and redesigned both bases. You can now send WarLord reinforcements to a specific lane. Between Top and Mid, the Guardian Mech has its own arena. Going there means leaving a lane with one fewer player.
 
 ## Before, during and after a match
+
+![Guardian Mech arena preview in Unity](../images/guardian.jpg)
 
 Your profile shows what you own. You can set up a loadout before joining a match, choose perks as you level up and see XP and NX on the results screen. I also rebuilt the HUD and updated the three classes' visuals, aiming, animations and ability sounds.
 
