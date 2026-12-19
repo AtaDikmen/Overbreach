@@ -19,6 +19,7 @@ namespace UI.Modals
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
+            MenuLayout.Fit(root, "ModalContainer", 1050, 680);
 
             _title             = root.Q<Label>("Lbl_Title");
             _roomNameInput     = root.Q<TextField>("Input_RoomID");
@@ -32,8 +33,9 @@ namespace UI.Modals
             base.Hide();
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             _btnConnect.clicked -= OnConnectClicked;
             _btnCancel.clicked  -= OnCancelClicked;
         }

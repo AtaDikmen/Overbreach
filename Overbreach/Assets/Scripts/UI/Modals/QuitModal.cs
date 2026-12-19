@@ -25,6 +25,7 @@ namespace UI.Modals
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
+            MenuLayout.Fit(root, "ModalContainer", 1200, 700);
 
             _titleLabel = root.Q<Label>("Txt_Title");
 
@@ -40,9 +41,16 @@ namespace UI.Modals
         }
 
         // --- Lokalization ---
+        private int _translationVersion;
+
         protected override async UniTask TranslateUIAsync()
         {
-            _titleLabel.text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit");
+            int version = ++_translationVersion;
+            await UniTask.NextFrame();
+            if (!this || version != _translationVersion) return;
+            var title = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit");
+            if (!this || version != _translationVersion) return;
+            _titleLabel.text = title;
             _btnQuitGame.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit_Game");
             _btnQuitAccount.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit_Account");
             _btnCancel.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Cancel");
@@ -52,6 +60,7 @@ namespace UI.Modals
         {
             base.Show();
             _tcs = new UniTaskCompletionSource<QuitAction>();
+            _btnCancel.Focus();
             return await _tcs.Task;
         }
 

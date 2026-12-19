@@ -15,17 +15,18 @@ namespace UI.Modals
 
         private UniTaskCompletionSource<(bool isSubmitted, string suggestionText)> _tcs;
 
-        protected override void Start()
+        private void Awake()
         {
-            base.Start();
-
             var root = uiDocument.rootVisualElement;
+            MenuLayout.Fit(root, "ModalContainer", 1200, 700);
 
             _titleLabel      = root.Q<Label>("Lbl_Title");
             _suggestionInput = root.Q<TextField>("Input_Suggestion");
             _btnSubmit       = root.Q<Button>("Btn_Submit");
             _btnCancel       = root.Q<Button>("Btn_Cancel");
 
+            _suggestionInput.RegisterValueChangedCallback(e =>
+                _btnSubmit.SetEnabled(!string.IsNullOrWhiteSpace(e.newValue)));
             _btnSubmit.clicked += OnSubmitClicked;
             _btnCancel.clicked += OnCancelClicked;
 
@@ -40,10 +41,16 @@ namespace UI.Modals
         }
 
         // --- Lokalization ---
+        private int _translationVersion;
+
         protected override async UniTask TranslateUIAsync()
         {
-            if(_titleLabel != null)
-                _titleLabel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Suggestion_Title");
+            int version = ++_translationVersion;
+            await UniTask.NextFrame();
+            if (!this || version != _translationVersion) return;
+            var title = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Suggestion_Title");
+            if (!this || version != _translationVersion) return;
+            _titleLabel.text = title;
 
             if(_btnSubmit != null)
                 _btnSubmit.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Submit");
@@ -57,7 +64,9 @@ namespace UI.Modals
             if(_suggestionInput != null)
                 _suggestionInput.value = string.Empty; // Her açılışta içini temizle
 
+            _btnSubmit.SetEnabled(false);
             base.Show();
+            _suggestionInput.Focus();
 
             _tcs = new UniTaskCompletionSource<(bool, string)>();
             return await _tcs.Task;
@@ -66,7 +75,8 @@ namespace UI.Modals
         private void OnSubmitClicked()
         {
             string text = _suggestionInput?.value ?? string.Empty;
-            _tcs?.TrySetResult((true, text));
+            if (string.IsNullOrWhiteSpace(text)) return;
+            _tcs?.TrySetResult((true, text.Trim()));
             base.Hide();
         }
 

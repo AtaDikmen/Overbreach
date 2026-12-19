@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="../../USS/Page/Lobby.uss" />
-    <ui:VisualElement name="Root" class="lobby" style="display: none;">
+    <Style src="../../USS/MenuTheme.uss" />
+    <ui:VisualElement name="Root" class="fortress lobby" style="display: none;">
         <ui:VisualElement name="Board" class="board">
             <ui:VisualElement class="heading">
                 <ui:Button name="Btn_Back" text="Leave lobby" class="leave" />

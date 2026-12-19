@@ -1,13 +1,14 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="../../USS/Page/Loadout.uss" />
-    <ui:VisualElement name="Root" class="loadout" style="display: none;">
+    <Style src="../../USS/MenuTheme.uss" />
+    <ui:VisualElement name="Root" class="fortress loadout" style="display: none;">
         <ui:VisualElement name="Board" class="board">
             <ui:VisualElement class="masthead">
                 <ui:Button name="Btn_Back" text="Back" class="back" />
                 <ui:Label name="Title" text="Loadout" class="title" />
-                <ui:VisualElement class="crest" />
+                <ui:VisualElement class="mast-rule" />
             </ui:VisualElement>
-            <ui:VisualElement class="panels">
+            <ui:VisualElement class="panels" name="DeckPanels">
                 <ui:VisualElement name="Section_ActiveSlots" class="pane">
                     <ui:VisualElement class="deck-picker">
                         <ui:Button name="Btn_PrevDeck" class="arrow prev" />
@@ -25,9 +26,9 @@
                         <ui:Label name="TowerCount" text="0 / 3" class="count" />
                     </ui:VisualElement>
                     <ui:VisualElement name="Con_TowerSlots" class="slots">
-                        <ui:Button name="Slot_Tower_0" class="slot" />
-                        <ui:Button name="Slot_Tower_1" class="slot" />
-                        <ui:Button name="Slot_Tower_2" class="slot" />
+                        <ui:Button name="Slot_Tower_0" class="slot empty" />
+                        <ui:Button name="Slot_Tower_1" class="slot empty" />
+                        <ui:Button name="Slot_Tower_2" class="slot empty" />
                     </ui:VisualElement>
                     <ui:VisualElement class="category">
                         <ui:VisualElement class="symbol unit" />
@@ -36,9 +37,9 @@
                         <ui:Label name="UnitCount" text="0 / 3" class="count" />
                     </ui:VisualElement>
                     <ui:VisualElement name="Con_UnitSlots" class="slots">
-                        <ui:Button name="Slot_Unit_0" class="slot" />
-                        <ui:Button name="Slot_Unit_1" class="slot" />
-                        <ui:Button name="Slot_Unit_2" class="slot" />
+                        <ui:Button name="Slot_Unit_0" class="slot empty" />
+                        <ui:Button name="Slot_Unit_1" class="slot empty" />
+                        <ui:Button name="Slot_Unit_2" class="slot empty" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="Section_Inventory" class="pane inventory">
@@ -48,6 +49,16 @@
                         <ui:Button text="Units" name="Btn_TabUnits" class="tab" />
                     </ui:VisualElement>
                     <ui:ScrollView name="Con_Inventory" horizontal-scroller-visibility="Hidden" />
+                    <ui:VisualElement name="ItemDetails" class="item-details">
+                        <ui:VisualElement class="details-row">
+                            <ui:Label name="DetailName"/>
+                            <ui:VisualElement class="stat-icon hp-icon"/>
+                            <ui:Label name="DetailHP"/>
+                            <ui:VisualElement class="stat-icon cost-icon"/>
+                            <ui:Label name="DetailCost"/>
+                        </ui:VisualElement>
+                        <ui:Label name="DetailDescription"/>
+                    </ui:VisualElement>
                     <ui:Label name="Hint" class="hint" />
                 </ui:VisualElement>
             </ui:VisualElement>

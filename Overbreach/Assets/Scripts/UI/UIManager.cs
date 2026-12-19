@@ -21,11 +21,13 @@ namespace UI
         private Dictionary<UIPopUpType, UIPopUp> _popUpDict = new();
 
         private UIPage _currentPage;
+        public MenuStage Stage { get; private set; }
 
         private Stack<UIPageType> _pageHistory = new Stack<UIPageType>();
 
         private void Awake()
         {
+            Stage = GetComponent<MenuStage>();
             foreach(var page in registeredPages)
             {
                 _pageDict.Add(page.PageType, page);
@@ -83,6 +85,7 @@ namespace UI
         {
             _currentPage?.Hide();
             _currentPage = _pageDict[pageType];
+            Stage?.Open(pageType);
             _currentPage.Show();
         }
 

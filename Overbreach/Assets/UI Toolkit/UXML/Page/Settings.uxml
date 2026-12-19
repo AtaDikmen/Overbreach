@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="../../USS/Page/Settings.uss" />
-    <ui:VisualElement name="Root" class="settings" style="display: none;">
+    <Style src="../../USS/MenuTheme.uss" />
+    <ui:VisualElement name="Root" class="fortress settings" style="display: none;">
         <ui:VisualElement name="Board" class="settings-board">
             <ui:VisualElement class="heading">
                 <ui:Button name="Btn_Back" class="back" text="Back" />

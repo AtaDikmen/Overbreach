@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433984
-    m_Localized: Quit Account
+    m_Localized: Log Out
     m_Metadata:
       m_Items: []
   - m_Id: 14467243433985
@@ -116,7 +116,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2566755988267008
-    m_Localized: Suggestion/Comment/Report
+    m_Localized: Feedback
     m_Metadata:
       m_Items: []
   - m_Id: 6193403023319040
