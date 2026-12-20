@@ -1,3 +1,55 @@
-.row-statistic {
-    margin-top: 50px;
+.results .sheet { width: 784px; max-width: 95%; padding: 18px 34px 24px 34px; border-top-width: 3px; }
+.results .unity-label { margin: 0; padding: 0; }
+.results .result-header, #Con_Top, .row-statistic, #Con_Labels, #Con_NX, #Con_XP {
+    flex-direction: row;
+    align-items: center;
 }
+.results .rule { height: 1px; background-color: var(--line); flex-grow: 1; }
+.results #Lbl_ResultTitle { font-size: 52px; letter-spacing: 4px; margin: 0 24px; }
+.results.defeat #Lbl_ResultTitle { color: #ff9989; }
+.results.defeat .sheet { border-top-color: #c96c62; }
+#Con_Top { margin: 16px 0 24px; }
+#Con_Left { width: 38%; align-items: center; }
+#Img_ClassBG {
+    width: 156px;
+    height: 156px;
+    padding: 5px;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: var(--line);
+    background-color: #13263c;
+}
+#Img_ClassIcon { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
+#Lbl_PlayerName {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 24px;
+    color: var(--gold);
+    margin-top: 6px;
+}
+#Con_Right { flex-grow: 1; margin-left: 20px; }
+.row-statistic {
+    background-color: #162a40;
+    border-radius: 4px;
+    height: 56px;
+    padding: 0 18px;
+    margin: 4px 0;
+    font-size: 22px;
+}
+.medal { width: 30px; height: 30px; margin-right: 14px; -unity-background-scale-mode: scale-to-fit; }
+#Con_Bottom { border-top-width: 1px; border-color: #46556a; padding-top: 18px; }
+#Con_Labels { font-size: 21px; }
+#Lbl_ProfileLevel { flex-grow: 1; }
+#Con_XP { margin-left: 28px; color: var(--sea); }
+#Con_NX { color: var(--gold); }
+#Con_ProgressBar { height: 14px; margin: 12px 0 24px; background-color: #263c50; border-radius: 7px; overflow: hidden; }
+#Img_ProgressFill { width: 0%; height: 100%; background-color: var(--sea); border-radius: 7px; }
+.return-slot { height: 52px; align-items: center; }
+#Btn_ReturnMenu { width: 54%; height: 100%; margin: 0; }
+.swords { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_sword_1.png"); }
+.shield { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_shield.png"); }
+.coin { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_coin.png"); }
+.flag { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_flag_3.png"); }
+.crystal { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/colored_icon/512/crystal_2_512.png"); }

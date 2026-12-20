@@ -94,7 +94,7 @@ namespace WarLord
         }
 
         // --- IInteractable Implementation ---
-        public string    GetInteractionPrompt() => "Savaş Lordu (E)";
+        public string PromptKey => "SummonSpecialMinion";
         public Transform GetTransform()         => transform;
 
         public bool CanInteract(Team playerTeam)

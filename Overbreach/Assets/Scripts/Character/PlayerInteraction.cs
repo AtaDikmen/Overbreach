@@ -5,15 +5,23 @@ namespace Character
 {
     public class PlayerInteraction : MonoBehaviour
     {
-        [SerializeField] private float     interactRange = 3.0f;
+        [SerializeField] private float interactRange = 3f;
         [SerializeField] private LayerMask interactLayer;
 
+        private readonly Collider[] _nearby = new Collider[32];
+        private int _obstacles;
         private CharacterCore _core;
-        private IInteractable _currentInteractable;
+        private Camera _camera;
+        private IInteractable _target;
+
+        public string PromptKey => _target?.PromptKey;
+        public Vector3 PromptPosition { get; private set; }
 
         private void Awake()
         {
             _core = GetComponent<CharacterCore>();
+            // Occupied sockets keep their Interactable collider under the tower.
+            _obstacles = LayerMask.GetMask("Default", "Ground", "Tower");
         }
 
         private void Start()
@@ -28,52 +36,58 @@ namespace Character
                 _core.InputService.OnInteract -= HandleInteraction;
         }
 
-        private void FixedUpdate()
-        {
-            if(!_core.IsInitialized || !_core.RealtimeView.isOwnedLocallySelf || !_core.StateMachine.InputEnabled) return;
-
-            DetectInteractable();
-        }
+        private void Update() => DetectInteractable();
 
         private void DetectInteractable()
         {
-            Vector3 origin    = _core.MainCameraTransform.position;
-            Vector3 direction = _core.MainCameraTransform.forward;
+            var previous = _target;
+            _target = null;
+            if(!_core.IsInitialized || !_core.RealtimeView.isOwnedLocallySelf ||
+               !_core.StateMachine.InputEnabled || _core.HealthController.IsDead ||
+               Cursor.lockState != CursorLockMode.Locked || Time.timeScale == 0f) return;
 
-            Debug.DrawRay(origin, direction * interactRange, Color.red);
+            if(_camera == null || !_camera.isActiveAndEnabled) _camera = Camera.main;
+            if(_camera == null) return;
 
-            if(Physics.Raycast(origin, direction, out RaycastHit hit, interactRange, interactLayer))
+            // Reach starts at the player, independent of the third-person camera offset.
+            Vector3 origin = _core.CharacterController.bounds.center;
+            int count = Physics.OverlapSphereNonAlloc(origin, interactRange, _nearby, interactLayer, QueryTriggerInteraction.Collide);
+            float bestScore = float.MaxValue;
+            for(int i = 0; i < count; i++)
             {
-                //Debug.Log($"Raycast Hit: {hit.collider.gameObject.name} on Layer: {LayerMask.LayerToName(hit.collider.gameObject.layer)}");
+                var collider = _nearby[i];
+                var candidate = collider.GetComponentInParent<IInteractable>();
+                if(candidate is not Behaviour { isActiveAndEnabled: true } || !candidate.CanInteract(_core.PlayerTeam)) continue;
 
-                if(hit.collider.TryGetComponent(out IInteractable interactable))
-                {
-                    if(interactable.CanInteract(_core.PlayerTeam))
-                    {
-                        _currentInteractable = interactable;
-                        //Debug.Log($"<color=green>Interactable Found:</color> {hit.collider.gameObject.name}");
-                        return;
-                    }
-                }
+                var bounds = collider.bounds;
+                var point = bounds.center;
+                point.y = Mathf.Clamp(origin.y, bounds.min.y, bounds.max.y);
+                var viewport = _camera.WorldToViewportPoint(point);
+                if(viewport.z <= 0 || viewport.x < 0 || viewport.x > 1 || viewport.y < -0.15f || viewport.y > 1.15f) continue;
+
+                // Prefer the crosshair, but tolerate looking over low sockets. Keep a small
+                // bias for the visible prompt so adjacent candidates don't flicker.
+                float distance = Vector3.Distance(origin, collider.ClosestPoint(origin));
+                float score = Mathf.Abs(viewport.x - 0.5f) * 2f + Mathf.Abs(viewport.y - 0.5f) * 0.4f
+                              + distance / interactRange * 0.5f;
+                if(candidate == previous) score -= 0.08f;
+                if(score >= bestScore) continue;
+
+                if(Physics.Linecast(origin, point, out var hit, _obstacles, QueryTriggerInteraction.Ignore)
+                   && !hit.collider.transform.IsChildOf(candidate.GetTransform()) && !hit.collider.transform.IsChildOf(transform)) continue;
+
+                bestScore = score;
+                _target = candidate;
+                PromptPosition = new Vector3(point.x, bounds.max.y + 0.25f, point.z);
             }
-
-            _currentInteractable = null;
         }
 
         private void HandleInteraction(bool isPressed)
         {
-            if(isPressed && _core.StateMachine.InputEnabled)
-            {
-                if(_currentInteractable != null)
-                {
-                    Debug.Log("Interact Input Received -> Executing Logic");
-                    _currentInteractable.Interact(_core);
-                }
-                else
-                {
-                    Debug.Log("Interact Input Received but Target is NULL");
-                }
-            }
+            if(!isPressed || !isActiveAndEnabled) return;
+            DetectInteractable();
+            _target?.Interact(_core);
+            _target = null;
         }
     }
 }

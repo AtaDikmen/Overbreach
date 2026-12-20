@@ -56,6 +56,7 @@ namespace Core.Managers
         private MapIntro _intro;
         private bool     _countdownStarted;
 
+        private CharacterCore _localCharacter;
         public Team LocalPlayerTeam { get; private set; }
 
         [Inject]
@@ -242,7 +243,7 @@ namespace Core.Managers
                     winningTeam, LocalPlayerTeam,
                     pName, pSprite,
                     kills, deaths, assists,
-                    1, teamGold,
+                    _localCharacter != null ? _localCharacter.Perks?.Level ?? 1 : 1, teamGold,
                     displayNX, displayXP,
                     oldLevel, newLevel, oldXpPercentage, newXpPercentage
                 );
@@ -316,6 +317,7 @@ namespace Core.Managers
             var core = playerObj.GetComponent<CharacterCore>();
             if(core != null)
             {
+                _localCharacter = core;
                 core.Initialize(selectedClass);
 
                 if(_matchManager.CurrentState != MatchState.InGame)

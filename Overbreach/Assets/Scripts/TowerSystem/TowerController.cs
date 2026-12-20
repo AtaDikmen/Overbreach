@@ -360,7 +360,7 @@ namespace TowerSystem
         }
 
         // --- IInteractable Implementation ---
-        public string    GetInteractionPrompt() => "Manage Tower (E)";
+        public string PromptKey => "Upgrade";
         public Transform GetTransform()         => transform;
 
         public bool CanInteract(Team playerTeam)

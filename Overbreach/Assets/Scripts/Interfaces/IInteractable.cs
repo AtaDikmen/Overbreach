@@ -6,7 +6,7 @@ namespace Interfaces
 {
     public interface IInteractable
     {
-        string GetInteractionPrompt();
+        string PromptKey { get; }
         
         void Interact(CharacterCore instigator);
         

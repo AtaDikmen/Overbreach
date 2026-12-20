@@ -69,6 +69,8 @@ namespace UI
             }
         }
 
+        public virtual bool TryCancel() => false;
+
         public virtual void Show()
         {
             if(uiDocument == null || uiDocument.rootVisualElement == null) return;

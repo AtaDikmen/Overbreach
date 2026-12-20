@@ -85,7 +85,7 @@ namespace UI.Pages
 
             bool isVictory = (winningTeam == playerTeam);
 
-            _lblResultTitle.style.color = isVictory ? new StyleColor(new Color(0.2f, 0.8f, 0.2f)) : new StyleColor(new Color(0.8f, 0.2f, 0.2f));
+            _pageRoot.EnableInClassList("defeat", !isVictory);
 
             _lblPlayerName.text = playerName;
             if(classSprite != null)
