@@ -1,217 +1,150 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/Unity-6-black?style=for-the-badge&logo=unity&logoColor=white" />
-  <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" />
-  <img src="https://img.shields.io/badge/Normcore-Multiplayer-blue?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/VContainer-DI-purple?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/UniTask-Async-orange?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/PlayFab-Backend-red?style=for-the-badge" />
-</p>
+# OVERBREACH
 
-# 🛡️ OVERBREACH
+**Third-person PvP MOBA × Tower Defense** · Unity 6 · Online multiplayer · v0.2.0
 
-<p align="center">
-  <b>A 3rd Person Action Tower Defense & PvP MOBA Prototype built in Unity.</b>
-</p>
+Two teams, three lanes and one shared gold supply per side. Fight alongside your minions, build towers and **destroy the enemy Nexus** before the other team breaks through to yours.
 
----
+![A player reaches level 3 as the blue and red minion waves collide outside the red base](docs/images/from%20v0.2.0/lane-battle.png)
 
-## Development timeline
+[Play on itch.io](https://atadk.itch.io/overbreach-prototype) · [How to play](#how-to-play) · [Classes](#classes) · [Perks](#perks) · [Towers](#towers) · [Reinforcements](#reinforcements) · [Controls](#controls)
 
-| Milestone | What changed | Explore |
+## How to play
+
+You control one hero from a third-person view. Aim attacks, dodge incoming fire and fight for space around your minion wave. Between fights, decide with your teammates where to spend gold. Upgrading a tower in **Top** might save your base, but it could also leave you short of the gold you need to send a Golem down **Mid**.
+
+| Sign in | Choose a class |
+| --- | --- |
+| ![Overbreach sign-in screen beside a glowing portal](docs/images/from%20v0.2.0/login.png) | ![Necromancer selected in the main menu](docs/images/from%20v0.2.0/main-menu.png) |
+
+1. **Prepare a loadout.** Equip up to three tower types and three special units. Your loadout determines what you can build and summon during the match.
+2. **Join a lobby.** Pick a side, check your class and loadout, then ready up. The lobby leader starts the match.
+3. **Fight for a lane.** Minion waves march down Top, Mid and Bottom. Stay near the action to earn bonus XP, clear the opposing wave and escort yours toward enemy towers.
+4. **Manage team gold.** Both teams earn gold over time. Defeating enemy heroes, clearing minions near your heroes and destroying towers add to your team's supply. Spend it on towers, upgrades or special units.
+5. **Break through.** Destroying an enemy tower permanently closes its socket. Use that opening to push the next wave into the enemy base and take down the Nexus.
+
+![Aerial view of the three lanes connecting the blue and red bases](docs/images/from%20v0.2.0/lanes.jpg)
+
+<details>
+<summary>Explore the bases and the Guardian Mech arena</summary>
+
+| Blue base | Red base |
+| --- | --- |
+| ![Blue courtyard and gate](docs/images/from%20v0.2.0/blue-base.png) | ![Red courtyard and gate](docs/images/from%20v0.2.0/red-base.png) |
+
+The **Guardian Mech** is a neutral boss in the arena between Top and Mid. Watch for its ground slam and decide who can leave their lane to contest it.
+
+![Guardian Mech in the arena between Top and Mid](docs/images/from%20v0.2.0/guardian.jpg)
+
+</details>
+
+## Classes
+
+Each of the seven classes has a basic attack, a secondary skill, an ultimate and a mobility skill. Your class also determines which perks you can choose as you level up.
+
+![Player profile showing all seven playable classes](docs/images/from%20v0.2.0/classes.png)
+
+| Class | Fighting style and secondary skill | Ultimate |
 | --- | --- | --- |
-| **v0.2.0 · Three Lanes, Five Towers** | Three lanes, five tower types, match perks and the Guardian Mech | [Changelog](CHANGELOG.md) · [Development journal](docs/devlogs/02-three-lanes.md) |
-| **v0.1.0 · First month** | Playable multiplayer prototype with three classes, tower sockets and a shared economy | [Original README](https://github.com/AtaDikmen/Overbreach/tree/116014ac1e5078c80a152d38a1698540d4749bb7) · [First month](docs/devlogs/01-first-month.md) |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Warrior.png" width="52" alt=""><br>**Warrior** | Fight up close with a three-hit combo. Send a slash forward to reach enemies beyond your swing. | Slam the ground to hit enemies in a cone ahead of you. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Archer.png" width="52" alt=""><br>**Archer** | Pick off targets at range. Fire a ricocheting arrow to hit several enemies in a group. | Charge a piercing arrow and line up multiple targets. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Mage.png" width="52" alt=""><br>**Mage** | Stack marks with magic orbs, then detonate them for burst damage. | Rain meteors on a chosen area to punish enemies holding their ground. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Druid.png" width="52" alt=""><br>**Druid** | Cast brambles to damage and slow enemies. Place them in the path of an advancing wave. | Grow a grove that repeatedly heals allies inside it. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Paladin.png" width="52" alt=""><br>**Paladin** | Stay close to teammates and use Guard to raise their armor before a fight. | Consecration heals nearby allies and damages nearby enemies at the same time. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Necromancer.png" width="52" alt=""><br>**Necromancer** | Collect souls from nearby deaths. Drain enemies in an area to restore your own health. | Spend stored souls to summon extra spirits that strike nearby enemies. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Engineer.png" width="52" alt=""><br>**Engineer** | Repair friendly towers with a pulse that also damages enemies in the area. | Deploy a temporary sentry that fires at nearby enemies for nine seconds. |
 
-[Download on itch.io](https://atadk.itch.io/overbreach-prototype) · [GitHub releases](https://github.com/AtaDikmen/Overbreach/releases)
+## Perks
 
-### From the first prototype to v0.2.0
+Start each match at **level 1**. You gain **1 XP per second**, plus bonus XP when enemy minions die near you. When your team destroys an enemy tower, each teammate earns **30 XP**.
 
-| First month · v0.1.0 | Three lanes · v0.2.0 |
+At each level-up, press **1** or **2** to pick one of two class-specific perks. Your choices stack for the rest of the match. At level 4, you have three perks. A fresh match resets your build.
+
+| Level | Total match XP | Example choice for the Engineer |
+| --- | ---: | --- |
+| 2 | 120 | **Master Welder** repairs 75% more tower HP. **High Voltage** increases pulse damage by 50%. |
+| 3 | 330 | **Field Service** also heals allied minions for 100 HP. **Remote Rig** adds 10 units of cast range to repair and sentry. |
+| 4 | 630 | **Rapid Coil** fires 18 sentry shots instead of 12. **Forked Arc** hits a second enemy for 75% damage. |
+
+<details>
+<summary>Perk choices for the other six classes</summary>
+
+Each row shows the two options at one level.
+
+| Class | Level | 1 | 2 |
+| --- | ---: | --- | --- |
+| Warrior | 2 | **Wide Swing** adds 0.6 to attack radius. | **Finisher** boosts third-hit damage by 60%. |
+| Warrior | 3 | **Razor Wave** boosts slash damage by 40%. | **Second Wind** restores 60 HP on the third hit. |
+| Warrior | 4 | **Fault Line** extends slam range by 4. | **Aftershock** widens the slam by 40°. |
+| Archer | 2 | **Hunter’s Arrow** boosts basic arrow damage by 20%. | **Chain Shot** adds two bounces. |
+| Archer | 3 | **Long Bounce** adds 5 range per bounce. | **Momentum** reduces damage loss per bounce by 15 percentage points. |
+| Archer | 4 | **Quick Draw** halves charge time. | **Full Draw** boosts piercing arrow damage by 40%. |
+| Mage | 2 | **Ember Orb** boosts orb damage by 20%. | **Spark** adds 40% of base damage per detonation target. |
+| Mage | 3 | **Overload** adds 15% of base damage per stack. | **Siphon** restores 12 HP per detonated stack, up to 120 HP. |
+| Mage | 4 | **Comet Storm** adds two meteors per second. | **Far Orbit** extends meteor cast range by 12. |
+| Druid | 2 | **Briars** boosts bramble damage by 50%. | **Long Roots** extends bramble and grove range by 10. |
+| Druid | 3 | **Regrowth** heals allies in the brambles for 70 HP. | **Sap** restores 30 HP per enemy hit, up to 150 HP. |
+| Druid | 4 | **Spring Rain** boosts grove healing by 50%. | **Wild Grove** deals 35 damage to enemies per pulse. |
+| Paladin | 2 | **Bulwark** increases Guard radius to 11. | **Iron Oath** raises Guard armor from 65 to 100. |
+| Paladin | 3 | **Blessing** makes Guard heal each ally for 80 HP. | **Judgment** makes Guard deal 110 damage to nearby enemies. |
+| Paladin | 4 | **Mercy** boosts Consecration healing by 60%. | **Divine Wrath** doubles Consecration damage. |
+| Necromancer | 2 | **Soul Hunter** extends soul collection range to 35. | **Lasting Grief** extends soul lifetime from 30 to 60 seconds. |
+| Necromancer | 3 | **Blood Pact** doubles Drain healing. | **Hex** boosts Drain area damage by 60%. |
+| Necromancer | 4 | **Twin Ghosts** summons two spirits plus one per soul. | **Wrathful Souls** boosts spirit damage by 40%. |
+
+</details>
+
+## Towers
+
+Choose three of the five tower types for your loadout. Each tower has three levels. The prices below show the gold spent at each step.
+
+| Tower | How it works | Build | Level 2 | Level 3 |
+| --- | --- | ---: | ---: | ---: |
+| <img src="Overbreach/Assets/Sprites/Icon/Icon_Twr_Scorch.png" width="52" alt=""><br>**Scorch** | Fires heavy single-target fireballs. Use it where you need to take down one enemy quickly. | 400 | 800 | 1,500 |
+| <img src="Overbreach/Assets/Sprites/Icon/Icon_Twr_Tesla.png" width="52" alt=""><br>**Tesla** | Chains lightning from the first target to nearby enemies. Place it where waves bunch up. | 450 | 850 | 1,600 |
+| <img src="Overbreach/Assets/Sprites/Icon/Icon_Twr_Cryo.png" width="52" alt=""><br>**Cryo** | Slows movement and attacks around the impact point. Pair it with a damage tower to keep enemies in range. | 400 | 800 | 1,500 |
+| <img src="Overbreach/Assets/Sprites/Icon/Icon_Twr_Hawk.png" width="52" alt=""><br>**Hawk** | Pierces enemies in a straight line. A clear shot down a lane can hit several minions at once. | 400 | 800 | 1,500 |
+| <img src="Overbreach/Assets/Sprites/Icon/Icon_Twr_Prism.png" width="52" alt=""><br>**Prism** | Focuses a beam on one target. Damage builds over time and resets when the beam switches targets. | 500 | 900 | 1,650 |
+
+| Build on a socket | Upgrade a tower |
 | --- | --- |
-| ![First prototype](https://github.com/user-attachments/assets/87143cb3-4d6e-48bb-b225-8649399e1c65) | ![Three lanes connecting the two bases](docs/images/lanes.jpg) |
+| ![Build menu showing the three equipped towers](docs/images/from%20v0.2.0/build-tower.png) | ![Tesla upgrade costs and stat changes](docs/images/from%20v0.2.0/upgrade-tower.png) |
 
-| Scorch | Tesla | Cryo | Hawk | Prism |
-| --- | --- | --- | --- | --- |
-| ![Scorch](Overbreach/Assets/Sprites/Icon/Icon_Twr_Scorch.png) | ![Tesla](Overbreach/Assets/Sprites/Icon/Icon_Twr_Tesla.png) | ![Cryo](Overbreach/Assets/Sprites/Icon/Icon_Twr_Cryo.png) | ![Hawk](Overbreach/Assets/Sprites/Icon/Icon_Twr_Hawk.png) | ![Prism](Overbreach/Assets/Sprites/Icon/Icon_Twr_Prism.png) |
+**Sell or defend?** Selling a full-health tower returns half the gold invested and frees its socket. Damaged towers return less. If the enemy destroys the tower, you lose the socket for the rest of the match.
 
-![Guardian Mech in the arena between Top and Mid](docs/images/guardian.jpg)
+## Reinforcements
 
-*The v0.2.0 map and Guardian Mech are Unity editor previews. [See the original screenshot gallery](#screenshots).*
+Visit the **WarLord** at your base to summon a special unit. Choose Top, Mid or Bottom, then dispatch the unit immediately or send it with the next wave. A queued order spends team gold as soon as you place it.
 
-## 📌 Contents
-
-* [Overview](#overview)
-* [Key Features](#key-features)
-* [Playable Classes](#playable-classes)
-* [Core Gameplay & Mechanics](#core-gameplay--mechanics)
-* [Technical Architecture](#technical-architecture--tech-stack)
-* [WarLord & Units](#the-warlord--special-units)
-* [Controls](#controls)
-* [Screenshots](#screenshots)
-* [Roadmap](#roadmap)
-* [Known Issues](#known-issues--limitations)
-* [Contact](#contact--links)
-
----
-
-## <a id="gameplay-preview"></a>🎬 Gameplay Preview
-This video captures the first month of solo development (v0.1.0). The screenshots below also show that original build.
-
-📺 [Watch Gameplay](https://www.youtube.com/watch?v=Hcp-fk1c-dw)
-
----
-
-## <a id="overview"></a>🎮 Overview
-
-**OVERBREACH** is a hybrid of 3rd Person Action Tower Defense and PvP MOBA. Two teams (Red and Blue) fight in a lane battle to push through enemy defenses and destroy their main base (Nexus).
-
----
-
-## <a id="key-features"></a>✨ Key Features
-
-* ⚔️ Hybrid Gameplay (Action + Tower Defense + MOBA)
-* 🌐 Real-time Multiplayer (Normcore)
-* 🏗️ Build / Upgrade / Destroy Tower System
-* 🧠 Lane-based flow with continuously spawning minion waves
-* 🎯 Ability-based Combat System
-
----
-
-## <a id="playable-classes"></a>🛡️ Playable Classes
-
-Overbreach now has **seven classes**. Druid, Paladin, Necromancer and Engineer join the original Warrior, Archer and Mage in v0.2.0.
-
-| New class | How they help in a lane |
+| Loadout | WarLord orders |
 | --- | --- |
-| **Druid** | Attacks with thorns and creates a grove that heals allies and damages enemies. |
-| **Paladin** | Protects nearby allies with armor and healing. |
-| **Necromancer** | Collects souls, curses enemies and summons spirits. |
-| **Engineer** | Repairs friendly towers and heals minions to keep a push going. |
+| ![Loadout with three towers and three special units equipped](docs/images/from%20v0.2.0/loadout.png) | ![WarLord menu with a Golem assigned to Mid](docs/images/from%20v0.2.0/reinforcements.png) |
 
-### Original classes
-
-**Warrior**
-
-* High durability, front-line fighter
-* Slash attack & cone spike ultimate
-* Mobility: Dash
-
-**Archer**
-
-* Long-range attacker
-* Bouncing arrow & piercing ultimate
-* Mobility: Dash
-
-**Mage**
-
-* Stack-based damage system
-* Burst detonation mechanic
-* Meteor AoE ultimate
-* Mobility: Dash
-
----
-
-## <a id="core-gameplay--mechanics"></a>🕹️ Core Gameplay & Mechanics
-
-* **Three lanes:** Send WarLord reinforcements to Top, Mid or Bottom.
-* **Neutral objective:** Contest the Guardian Mech between Top and Mid.
-* **Progression:** Configure a loadout, choose perks during a match and earn XP and NX at the end.
-* **Tower Defense:** Build, upgrade or demolish towers on sockets
-* **Permanent Loss:** Destroyed towers disable sockets permanently
-* **Team Economy:** Shared gold system
-* **Resource Points:** Capture zones for passive income
-
----
-
-### Tower choices
-
-| Tower | What it does |
+| Unit | When to send it |
 | --- | --- |
-| Scorch | Explodes on impact to cover a group. |
-| Tesla | Chains lightning between nearby enemies. |
-| Cryo | Spreads an ice effect around its target. |
-| Hawk | Fires a piercing shot through aligned enemies. |
-| Prism | Focuses a continuous beam on a target. |
+| <img src="Overbreach/Assets/Sprites/Icon/Minion_Golem.png" width="52" alt=""><br>**Golem** | Send it ahead of a siege. It ignores enemy units and heads straight for towers. |
+| <img src="Overbreach/Assets/Sprites/Icon/Minion_HealerDrone.png" width="52" alt=""><br>**Healer Drone** | Send it with a large wave. It follows an ally and periodically heals nearby friendly units. |
+| <img src="Overbreach/Assets/Sprites/Icon/Minion_Caraxes.png" width="52" alt=""><br>**Caraxes** | Send this dragon into a crowded lane to hit groups of enemies with fire breath. |
 
-## <a id="the-warlord--special-units"></a>🐉 The WarLord & Special Units
+## Match results
 
-Each team has a WarLord in base:
+The match ends when a Nexus falls. The results screen shows your combat stats, team gold, profile XP and NX rewards. Profile progress carries over between matches. Your next hero starts at level 1 with a fresh set of perk choices.
 
-* **Golem:** Tank unit, targets towers
-* **Healer Drone:** Supports allies with healing
-* **Caraxes:** Dragon with AoE fire damage
+![Victory screen showing combat statistics, team gold and profile rewards](docs/images/from%20v0.2.0/victory.png)
 
----
+## Controls
 
-## <a id="technical-architecture--tech-stack"></a>⚙️ Technical Architecture & Tech Stack
+| Default input | Action |
+| --- | --- |
+| W A S D | Move |
+| Left mouse button | Basic attack |
+| Right mouse button | Secondary skill |
+| R | Ultimate |
+| Shift | Mobility skill |
+| Hold E | Interact with a socket, tower or the WarLord |
+| 1 / 2 | Choose a perk |
 
-* **Engine:** Unity 6
-* **Networking:** Normcore (Realtime sync)
-* **Dependency Injection:** VContainer
-* **Async:** UniTask (GC-free async flow)
-* **Backend:** PlayFab
-* **Localization:** Unity Localization (EN/TR)
+## Project
 
----
+Overbreach is a multiplayer prototype built in **Unity 6** with **C#**. It uses Normcore for real-time multiplayer, PlayFab for player accounts and progression, VContainer for dependency injection and UniTask for asynchronous tasks. The interface supports English and Turkish.
 
-## <a id="controls"></a>⌨️ Controls
-
-* **Left Click:** Basic Attack
-* **Right Click:** Secondary Skill
-* **R:** Ultimate
-* **Shift:** Dash
-* **E:** Interact
-
----
-
-## <a id="roadmap"></a>🗺️ Roadmap
-
-* [x] Core Combat System
-* [x] Multiplayer Sync
-* [x] Tower System
-* [x] Basic UI
-* [x] Basic Minion AI and AI Combat
-* [x] Player Data and Version Control
-* [x] Perk / Level System
-* [ ] Matchmaking
-* [ ] Advanced UI/UX Polish
-* [ ] Sound & VFX Improvements
-
----
-
-## <a id="known-issues--limitations"></a>⚠️ Known Issues / Limitations
-
-* Multiplayer edge-case sync issues may occur
-* No matchmaking system yet
-* Game balance is not finalized
-* AI units may get stuck in place
-
----
-
-## <a id="screenshots"></a>📸 Screenshots — v0.1.0 archive
-
-<p align="center">
-  <img width="1575" height="885" alt="image" src="https://github.com/user-attachments/assets/87143cb3-4d6e-48bb-b225-8649399e1c65" />
-  
-  <img width="1580" height="883" alt="image" src="https://github.com/user-attachments/assets/1e20d13d-eb37-4019-a0ab-cad04870bb31" />
-
-  <img width="1579" height="883" alt="image" src="https://github.com/user-attachments/assets/bec970b7-3dcf-4968-84c4-c7be525b7c08" />
-
-  <img width="1581" height="880" alt="image" src="https://github.com/user-attachments/assets/4ccf0432-a1d1-4248-a3c5-8c5aa13488c6" />
-
-  <img width="1575" height="883" alt="image" src="https://github.com/user-attachments/assets/6351fbb3-de58-4ce5-9cdd-e6c4a97ec7fb" />
-
-  <img width="1577" height="885" alt="image" src="https://github.com/user-attachments/assets/1a5f89c6-9e00-4b72-bf7d-732200e733c3" />
-
-  <img width="1577" height="881" alt="image" src="https://github.com/user-attachments/assets/c34a5fb5-4d4d-4dc3-8fe9-9dcc98edb659" />
-
-
-</p>
-
----
-
-## <a id="contact--links"></a>📬 Contact & Links
-
-* [LinkedIn](https://www.linkedin.com/in/ata-dikmen/)
-* [Itch.io](https://atadk.itch.io/overbreach-prototype)
-* [Youtube](https://www.youtube.com/@atadikmengameportfolio)
+[Itch.io](https://atadk.itch.io/overbreach-prototype) · [LinkedIn](https://www.linkedin.com/in/ata-dikmen/) · [YouTube](https://www.youtube.com/@atadikmengameportfolio)

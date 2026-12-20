@@ -10,11 +10,11 @@ That changes how I look at a lane. A bend where minions bunch up is a good place
 
 ## Which lane gets help?
 
-![The new three-lane battlefield in Unity](../images/lanes.jpg)
+![The new three-lane battlefield in Unity](../images/from%20v0.2.0/lanes.jpg)
 
 I rebuilt the map with three lanes and redesigned both bases. You can now send WarLord reinforcements to a specific lane. Between Top and Mid, the Guardian Mech has its own arena. Going there means leaving a lane with one fewer player.
 
-![Guardian Mech arena preview in Unity](../images/guardian.jpg)
+![Guardian Mech arena preview in Unity](../images/from%20v0.2.0/guardian.jpg)
 
 ## From three classes to seven
 
