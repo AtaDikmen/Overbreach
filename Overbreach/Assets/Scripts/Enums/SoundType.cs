@@ -67,6 +67,21 @@ namespace Enums
 
         // ---  WarLord (500 - 599) ---
         WarLord_Idle       = 500,
-        Warlord_OnInteract = 501
+        Warlord_OnInteract = 501,
+
+        // --- Guardian Mecha ---
+        Mecha_PulseCharge = 600,
+        Mecha_PulseHit    = 601,
+        Mecha_SlamCharge  = 602,
+        Mecha_SlamHit     = 603,
+        Mecha_SlamClank   = 604,
+        Mecha_Overcharge  = 605,
+        Mecha_OverloadHit = 606,
+        Mecha_OverloadArc = 607,
+        Mecha_Enrage      = 608,
+        Mecha_Sparks      = 609,
+        Mecha_Death       = 610,
+        Mecha_PowerUp     = 611,
+        Mecha_Turn        = 612
     }
 }

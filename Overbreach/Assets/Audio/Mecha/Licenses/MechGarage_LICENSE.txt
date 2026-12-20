@@ -1,0 +1,18 @@
+MECH GARAGE SFX - LICENSE
+
+Copyright (c) 2026 Blackcat Forge. All rights reserved except as granted below.
+
+You MAY:
+  - Use the sounds in any number of commercial or non-commercial projects
+    (games, apps, videos, streams, prototypes, game jams), worldwide, forever.
+  - Edit, layer, pitch, and otherwise modify the sounds for those projects.
+  - Ship the sounds inside your compiled/packaged project.
+
+You MAY NOT:
+  - Resell, sublicense, or redistribute the sounds (original or modified) on
+    their own or as part of another sound/asset pack, library, or template.
+  - Upload the sounds to content-ID or sound-recognition registries.
+  - Use the sounds to train machine-learning / generative models.
+
+No attribution required (appreciated: "SFX: Mech Garage SFX by Blackcat Forge").
+Provided "as is" without warranty of any kind.

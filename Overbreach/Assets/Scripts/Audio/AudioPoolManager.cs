@@ -80,6 +80,19 @@ namespace Audio
             }
         }
 
+        // A caller-owned source lets a timed attack cancel or seek its windup.
+        public void PlayOnSource(AudioSource source, SoundType type, float elapsed)
+        {
+            source.Stop();
+            var entry = soundDatabase.GetEntry(type);
+            if(entry?.Clips == null || entry.Clips.Length == 0) return;
+            ConfigureAudioSource(source, entry);
+            float offset = Mathf.Max(0f, elapsed) * source.pitch;
+            if(!source.clip || offset >= source.clip.length) return;
+            source.time = offset;
+            source.Play();
+        }
+
         public void StopLocalSound(SoundType type, int attachedEntityId)
         {
             var key = (type, attachedEntityId);
