@@ -8,6 +8,10 @@ namespace Enums
         Golem   = 3,
         Healer = 4,
         Caraxes = 5,
+        Commander = 6,
+        Sharpshooter = 7,
+        Assassin = 8,
+        Berserker = 9,
     }
 
     public enum MinionAttackType

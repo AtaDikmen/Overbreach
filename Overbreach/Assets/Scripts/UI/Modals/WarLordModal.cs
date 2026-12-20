@@ -154,20 +154,7 @@ namespace UI.Modals
         {
             if(_minionDB == null) return;
 
-            string   loadout = GetLocalPlayerLoadout();
-            string[] items   = loadout.Split(',');
-
-            var allSpecialMinions = _minionDB.GetSpecialMinions();
-            var filteredMinions   = new List<MinionData>();
-
-            foreach(var itemID in items)
-            {
-                if(!itemID.StartsWith("unit_")) continue;
-
-                var minion = allSpecialMinions.Find(m => m.MinionID == itemID);
-                if(minion != null)
-                    filteredMinions.Add(minion);
-            }
+            var filteredMinions = _minionDB.ResolveLoadout(GetLocalPlayerLoadout());
 
             for(int i = 0; i < _minionCards.Count; i++)
             {
@@ -179,6 +166,7 @@ namespace UI.Modals
                 }
                 else
                 {
+                    _minionCards[i].userData = null;
                     _minionCards[i].style.display = DisplayStyle.None;
                 }
             }

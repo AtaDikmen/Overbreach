@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Sharpshooter AC
+  m_Controller: {fileID: 9100000, guid: 856902ea767c44f47bec19944a35c674, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: d2fa6cc158d1d8e4da35dba21ab4395d, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 0081a5284a5a72a41a401b6554a39301, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 30ea09f4973091c4d96cebd7c631b537, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 316cc6ef3a1e10943a72749db1cca41c, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: e8b6ae497645a274e98d76a6e407ce8b, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 7317e24a1d1d4574a95226a1347804e0, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 46cd827701fed424c817fee08823358d, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 5594dc56c906c484c949eb6fbd1bddb3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 2cd4c7fa9ab8728449da2d7730b71ac2, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 85ae03f569e3ec84cb56356f30993afc, type: 3}

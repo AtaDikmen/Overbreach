@@ -215,6 +215,38 @@ MonoBehaviour:
     m_Localized: "Gold"
     m_Metadata:
       m_Items: []
+  - m_Id: 97407849174917120
+    m_Localized: Commander
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407849212665856
+    m_Localized: Nearby allied minions gain 20% attack speed and 10% movement speed. Does not stack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407850936524800
+    m_Localized: Sharpshooter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407850936524801
+    m_Localized: Fires heavy bolts at long range. Prioritizes flying units, then special minions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407852337422336
+    m_Localized: Assassin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407852337422337
+    m_Localized: Hunts ranged minions. The first strike after a dash deals double damage. Kills reset the dash.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407853679599616
+    m_Localized: Berserker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407853679599617
+    m_Localized: Gains 1% attack speed per 1% missing health and deals 25% extra damage below 30% health.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

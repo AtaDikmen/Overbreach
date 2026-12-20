@@ -10,6 +10,18 @@ namespace AI
         public const float FocusDuration = 2f;
         public const float AggroCooldown = 4f;
 
+        public const float CommandRadius = 8f;
+        public const float RageThreshold = 0.30f;
+
+        public static float Priority(MinionType role, MinionAttackType attack, bool flying, bool special) =>
+            role switch
+            {
+                MinionType.Sharpshooter when flying => 60f,
+                MinionType.Sharpshooter when special => 30f,
+                MinionType.Assassin when attack == MinionAttackType.Ranged => 30f,
+                _ => 0f
+            };
+
         public static bool CanDefend(MinionType type, float attackerDistance, float victimDistance) =>
             type is MinionType.Fighter or MinionType.Mage or MinionType.Caraxes &&
             attackerDistance <= AggroRadius && victimDistance <= AggroRadius;

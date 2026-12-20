@@ -31,6 +31,22 @@ MonoBehaviour:
     m_Key: CaraxesSpawned
     m_Metadata:
       m_Items: []
+  - m_Id: 97407904875274240
+    m_Key: CommanderSpawned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407906599133184
+    m_Key: SharpshooterSpawned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407908000030720
+    m_Key: AssassinSpawned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407909342208000
+    m_Key: BerserkerSpawned
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

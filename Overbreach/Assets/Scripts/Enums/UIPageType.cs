@@ -37,5 +37,9 @@ namespace Enums
         GolemSpawned       = 2,
         HealerDroneSpawned = 3,
         CaraxesSpawned     = 4,
+        CommanderSpawned   = 5,
+        SharpshooterSpawned = 6,
+        AssassinSpawned    = 7,
+        BerserkerSpawned   = 8,
     }
 }

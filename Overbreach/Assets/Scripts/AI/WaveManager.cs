@@ -9,7 +9,6 @@ using VContainer;
 using Enums;
 using Interfaces;
 using Normal.Realtime;
-using UnityEngine.Serialization;
 
 namespace AI
 {
@@ -22,11 +21,7 @@ namespace AI
         [Header("Minion Data")]
         [SerializeField] private MinionData meleeMinionData;
         [SerializeField] private MinionData rangedMinionData;
-        [SerializeField] private MinionData golemData;
-        [SerializeField] private MinionData healerData;
-        [FormerlySerializedAs("caraxedData")]
-        [FormerlySerializedAs("dragonData")]
-        [SerializeField] private MinionData caraxesData;
+        [Inject] private MinionDB _minionDB;
 
         private MinionPool                 _minionPool;
         private Realtime                   _realtime;
@@ -179,16 +174,16 @@ namespace AI
             }
         }
 
-        public int GetSpecialMinionCost(MinionType type)
+        private MinionData SpecialData(MinionType type)
         {
-            if(type == MinionType.Golem && golemData != null)
-                return golemData.Cost;
-            if(type == MinionType.Healer && healerData != null)
-                return healerData.Cost;
-            if(type == MinionType.Caraxes && caraxesData != null)
-                return caraxesData.Cost;
+            var data = _minionDB?.GetMinionData(type);
+            return data != null && data.Category == MinionCategory.Special ? data : null;
+        }
 
-            return 0;
+        public int GetSpecialMinionCost(MinionType type, string loadout)
+        {
+            var data = SpecialData(type);
+            return data != null && _minionDB.ResolveLoadout(loadout).Contains(data) ? data.Cost : 0;
         }
 
         public bool TrySpawnSpecialMinionHost(Team team, MinionType type, LaneType lane, bool nextWave)
@@ -196,13 +191,7 @@ namespace AI
             if(_minionPool == null || _waypointService == null) return false;
             if(_realtime == null || _realtime.clientID != 0 || team is not (Team.Blue or Team.Red)) return false;
 
-            var dataToSpawn = type switch
-                              {
-                                  MinionType.Golem   => golemData,
-                                  MinionType.Healer  => healerData,
-                                  MinionType.Caraxes => caraxesData,
-                                  _                  => null
-                              };
+            var dataToSpawn = SpecialData(type);
 
             if(dataToSpawn == null) return false;
 
@@ -242,6 +231,10 @@ namespace AI
                        MinionType.Golem   => NotificationType.GolemSpawned,
                        MinionType.Healer  => NotificationType.HealerDroneSpawned,
                        MinionType.Caraxes => NotificationType.CaraxesSpawned,
+                       MinionType.Commander => NotificationType.CommanderSpawned,
+                       MinionType.Sharpshooter => NotificationType.SharpshooterSpawned,
+                       MinionType.Assassin => NotificationType.AssassinSpawned,
+                       MinionType.Berserker => NotificationType.BerserkerSpawned,
                        _                  => NotificationType.None
                    };
         }

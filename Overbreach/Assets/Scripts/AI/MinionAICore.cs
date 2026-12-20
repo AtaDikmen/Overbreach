@@ -1,3 +1,4 @@
+using Classes;
 using AI.StateMachine;
 using Audio;
 using Character;
@@ -66,6 +67,25 @@ namespace AI
         public int RewardXP   { get; private set; }
 
         private bool _isRouteInitialized = false;
+        private StatModifier _frenzy;
+        private readonly StatModifier _rage = new(1.25f, StatModType.PercentMult);
+
+        private void UpdateRage(float current, float maximum)
+        {
+            // Only the host initializes the combat stats. Remote animators read replicated speed.
+            if(!Stats.IsInitialized || maximum <= 0) return;
+            float ratio = Mathf.Clamp01(current / maximum);
+            if(_frenzy != null) Stats.AttackSpeed.RemoveModifier(_frenzy);
+            _frenzy = null;
+            if(ratio > 0 && ratio < 1)
+            {
+                _frenzy = new StatModifier(1f - ratio, StatModType.PercentAdd);
+                Stats.AttackSpeed.AddModifier(_frenzy);
+            }
+            bool raging = ratio > 0 && ratio < MinionTactics.RageThreshold;
+            if(!raging) Stats.Damage.RemoveModifier(_rage);
+            else if(!Stats.Damage.StatModifiers.Contains(_rage)) Stats.Damage.AddModifier(_rage);
+        }
 
         [Inject]
         public void Construct(IWaypointService waypointService, AudioPoolManager audioPool, NetworkVfxManager vfxManager)
@@ -105,6 +125,8 @@ namespace AI
 
             var health = GetComponent<HealthController>();
             health.OnDeath.AddListener(TriggerDeath);
+            if(MinionCombat.Data != null && MinionCombat.Data.Type == MinionType.Berserker)
+                health.OnHealthChanged.AddListener(UpdateRage);
         }
 
         private void OnDisable()
@@ -114,6 +136,7 @@ namespace AI
 
             var health = GetComponent<HealthController>();
             health.OnDeath.RemoveListener(TriggerDeath);
+            health.OnHealthChanged.RemoveListener(UpdateRage);
         }
 
         public void InitializeStaticData(MinionData data)

@@ -40,6 +40,7 @@ namespace AI
 
         private void OnEnable()
         {
+            _previousPosition = _sync.transform.position;
             _previous = _health.CurrentHealth;
             _maximum  = _health.MaxHealth;
             _health.OnHealthChanged.AddListener(HealthChanged);
@@ -107,6 +108,8 @@ namespace AI
             _flashing            = false;
         }
 
+        private Vector3 _previousPosition;
+
         private void LateUpdate()
         {
             if(_flashing)
@@ -117,6 +120,27 @@ namespace AI
                 {
                     float kick = Mathf.Sin(remain * Mathf.PI) * (_combat.Data.Type == MinionType.Golem ? 0.024f : 0.055f);
                     transform.localScale = Vector3.Scale(_restScale, new Vector3(1 + kick * 0.5f, 1 - kick, 1 + kick * 0.5f));
+                }
+            }
+            if(_sync.IsActive && _sync.CurrentStateEnum != MinionStateEnum.Dead)
+            {
+                var center = _sync.transform.position + Vector3.up * 0.09f;
+                if(_combat.Data.Type == MinionType.Assassin)
+                {
+                    // Derive the dash cue from replicated motion, including on remote clients.
+                    var position = _sync.transform.position;
+                    float distance = Vector3.Distance(position, _previousPosition);
+                    if(_duration <= 0 && distance > 11f * Time.deltaTime && distance < 6f)
+                        Pulse(_previousPosition, 1.05f, 0.28f, new Color(0.44f, 0.22f, 0.87f));
+                    _previousPosition = position;
+                }
+                if(_combat.Data.Type == MinionType.Commander)
+                    Draw(center, Vector3.forward, MinionTactics.CommandRadius, 360f, new Color(1f, 0.78f, 0.21f, 0.33f), 0.06f);
+                if(_combat.Data.Type == MinionType.Berserker)
+                {
+                    if(_health.CurrentHealth < _health.MaxHealth * MinionTactics.RageThreshold)
+                        Draw(center, Vector3.forward, 0.85f, 360f, new Color(1f, 0.1f, 0.04f), 0.15f + 0.04f * Mathf.Sin(Time.time * 9f));
+                    else Hide();
                 }
             }
             if(_duration <= 0) return;

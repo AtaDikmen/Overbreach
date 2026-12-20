@@ -62,7 +62,7 @@ namespace Core.Systems
                 case GameActionType.SpawnSpecialMinion:
                 case GameActionType.QueueSpecialMinion:
                     HandleSpawnSpecialMinion(playerTeam, (MinionType)extraData, (LaneType)targetID,
-                        actionType == GameActionType.QueueSpecialMinion);
+                        actionType == GameActionType.QueueSpecialMinion, loadout);
                     break;
             }
         }
@@ -149,7 +149,7 @@ namespace Core.Systems
                 _economyManager.TryAddGoldHost(team, refund);
         }
 
-        private void HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType, LaneType lane, bool nextWave)
+        private void HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType, LaneType lane, bool nextWave, string loadout)
         {
             if(!_economyManager.IsPlaying || lane is not (LaneType.Top or LaneType.Mid or LaneType.Bottom)) return;
             var cooldownKey = (playerTeam, requestedType);
@@ -163,7 +163,7 @@ namespace Core.Systems
                 }
             }
 
-            int cost = _waveManager.GetSpecialMinionCost(requestedType);
+            int cost = _waveManager.GetSpecialMinionCost(requestedType, loadout);
 
             if(cost <= 0 || !_economyManager.TrySpendGoldHost(playerTeam, cost)) return;
 

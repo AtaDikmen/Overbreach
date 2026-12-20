@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f794327155f4db591b53bf00637df23, type: 3}
+  m_Name: Berserker MinionData
+  m_EditorClassIdentifier: 
+  NameKey: Berserker
+  DescriptionKey: Berserker_Desc
+  MinionID: unit_berserker
+  Type: 9
+  Category: 1
+  AttackType: 1
+  SFXProfile:
+    SpawnSound: 0
+    DeathSound: 103
+    VoiceAmbience: 0
+    MinVoiceInterval: 5
+    MaxVoiceInterval: 12
+    Attack: 130
+    Footstep: 115
+  Icon: {fileID: 21300000, guid: c1320b5e9562d7b42ba365e7032d7d1e, type: 3}
+  Cost: 750
+  Stats:
+    MaxHealth: 2000
+    BaseDamage: 75
+    BaseAttackSpeed: 1
+    BaseMoveSpeed: 4
+    BaseArmor: 15
+  AttackRange: 2.25
+  DetectionRadius: 12
+  MaxChaseDistance: 12
+  IsFlying: 0
+  HealAmount: 0
+  HealCooldown: 0
+  HealRadius: 0
+  AoeConeAngle: 0
+  AoeTickRate: 0
+  RewardGold: 65
+  RewardXP: 65

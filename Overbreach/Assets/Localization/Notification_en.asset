@@ -34,6 +34,22 @@ MonoBehaviour:
     m_Localized: '{0} summoned Caraxes!'
     m_Metadata:
       m_Items: []
+  - m_Id: 97407904875274240
+    m_Localized: '{0} summoned a Commander!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407906599133184
+    m_Localized: '{0} summoned a Sharpshooter!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407908000030720
+    m_Localized: '{0} summoned an Assassin!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407909342208000
+    m_Localized: '{0} summoned a Berserker!'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

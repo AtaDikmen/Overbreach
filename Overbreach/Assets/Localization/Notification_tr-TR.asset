@@ -34,6 +34,22 @@ MonoBehaviour:
     m_Localized: "{0} sahaya Caraxes \xE7a\u011F\u0131rd\u0131!"
     m_Metadata:
       m_Items: []
+  - m_Id: 97407904875274240
+    m_Localized: "{0} bir Komutan \xE7a\u011F\u0131rd\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407906599133184
+    m_Localized: "{0} bir Keskin Ni\u015Fanc\u0131 \xE7a\u011F\u0131rd\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407908000030720
+    m_Localized: "{0} bir Suikast\xE7\u0131 \xE7a\u011F\u0131rd\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407909342208000
+    m_Localized: "{0} bir Vah\u015Fi Sava\u015F\xE7\u0131 \xE7a\u011F\u0131rd\u0131!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

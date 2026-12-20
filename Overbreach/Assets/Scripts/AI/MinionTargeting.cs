@@ -59,6 +59,7 @@ namespace AI
         public void Clear()
         {
             _slots.Release(_id, _slot);
+            _nextPriorityScan = 0;
             _slot      = -1;
             _target    = default;
             _frontLine = null;
@@ -166,6 +167,9 @@ namespace AI
         {
             if(enemy.Health.EntityID == _focus && Time.time < _focusUntil) return 10000f;
             float score = MinionTactics.EnemyScore(Role, enemy.Unit != null && enemy.Unit.IsFlying, enemy.Distance);
+            if(enemy.Unit != null)
+                score += MinionTactics.Priority(Role, enemy.Unit.MinionCombat.AttackType, enemy.Unit.IsFlying,
+                    enemy.Unit.MinionCombat.Data.Category == MinionCategory.Special);
             if(Role == MinionType.Caraxes)
             {
                 foreach(var other in _nearby)
@@ -245,6 +249,17 @@ namespace AI
             if(Role == MinionType.Fighter && _slot < 0)
                 _slot = _slots.Reserve(_id, chosen.Slots, Position - chosen.Position);
             _nextSlotCheck = Time.time + 0.4f;
+        }
+
+        // Re-evaluate backline targets as they enter sight without interrupting a swing.
+        private float _nextPriorityScan;
+
+        public void RefreshPriority()
+        {
+            if(Role is not (MinionType.Sharpshooter or MinionType.Assassin) || !Valid ||
+               Time.time < _nextPriorityScan || Distance <= _core.AttackRange) return;
+            _nextPriorityScan = Time.time + 0.35f;
+            Scan();
         }
 
         public void RefreshSlots()

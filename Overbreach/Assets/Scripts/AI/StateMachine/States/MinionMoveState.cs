@@ -61,6 +61,7 @@ namespace AI.StateMachine.States
 
             if(targeting.TargetId == 0 && IsScanDue() && targeting.Scan()) ResetProgress();
 
+            targeting.RefreshPriority();
             targeting.RefreshSlots();
             if(targeting.Valid)
             {
@@ -71,7 +72,7 @@ namespace AI.StateMachine.States
                     SwitchState(_factory.Attack());
                     return;
                 }
-                MoveTowards(goal);
+                if(!_ctx.MinionCombat.TryDash(goal)) MoveTowards(goal);
             }
             else MoveAlongWaypoints();
 

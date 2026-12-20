@@ -85,12 +85,43 @@ namespace AI
         private void Start()
         {
             // MinionData verilerini model'de senkronlamak yerine statik veri olduğu için remote client manuel setliyor
-            if(minionData != null)
+            if(minionData != null && MinionType == 0)
                 InitializeCombat(minionData);
+        }
+
+        private float _dashAvailable, _dashUntil;
+        private int _dashTarget;
+
+        internal bool TryDash(Vector3 goal)
+        {
+            if(MinionType != MinionType.Assassin || !_core.Agent.isOnNavMesh) return false;
+            var target = _core.Targeting;
+            var delta = goal - transform.position;
+            delta.y = 0;
+            if(Time.time >= _dashAvailable)
+            {
+                if(target.Distance > 6f || _core.Agent.Raycast(goal, out _)) return false;
+                _dashAvailable = Time.time + 6f;
+                _dashUntil = Time.time + 0.32f;
+                _dashTarget = target.TargetId;
+                _core.Agent.ResetPath();
+            }
+            if(Time.time >= _dashUntil || _dashTarget != target.TargetId) return false;
+            _core.Agent.Move(Vector3.ClampMagnitude(delta, 22f * Time.deltaTime));
+            return true;
+        }
+
+        private float DashStrike(int targetId, float damage)
+        {
+            if(_dashTarget == 0 || targetId != _dashTarget || Time.time >= _dashUntil + 1.5f) return damage;
+            _dashTarget = 0;
+            return damage * 2f;
         }
 
         public void InitializeCombat(MinionData data)
         {
+            _dashAvailable = _dashUntil = 0;
+            _dashTarget = 0;
             minionData    = data;
             MinionType    = data.Type;
             _attackType   = data.AttackType;
@@ -129,7 +160,13 @@ namespace AI
                     _vfxPool?.PlayVfx(VfxType.SparkHit, contact, Quaternion.identity,
                         scale: Vector3.one * (MinionType == MinionType.Golem ? 1.2f : 0.38f));
                     if(isHost && targetHealth.EntityID != 0)
+                    {
+                        if(MinionType == MinionType.Assassin)
+                            damageAmount = DashStrike(targetHealth.EntityID, damageAmount);
                         SendDirectDamage(targetHealth, damageAmount);
+                        if(MinionType == MinionType.Assassin && targetHealth.IsDead)
+                            _dashAvailable = 0;
+                    }
                     break;
                 case MinionAttackType.Ranged:
                     FireProjectile(damageAmount, isHost, actualTarget, targetHealth);

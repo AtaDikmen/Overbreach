@@ -215,6 +215,38 @@ MonoBehaviour:
     m_Localized: "Altın"
     m_Metadata:
       m_Items: []
+  - m_Id: 97407849174917120
+    m_Localized: Komutan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407849212665856
+    m_Localized: "Yak\u0131ndaki dost minyonlara %20 sald\u0131r\u0131 ve %10 hareket h\u0131z\u0131 verir. Ayn\u0131 etki birikmez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407850936524800
+    m_Localized: "Keskin Ni\u015Fanc\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407850936524801
+    m_Localized: "Uzaktan a\u011F\u0131r hasar verir. \xD6nce u\xE7an, sonra \xF6zel minyonlar\u0131 hedefler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407852337422336
+    m_Localized: "Suikast\xE7\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407852337422337
+    m_Localized: "Menzilli minyonlara \xF6ncelik verir. At\u0131lma sonras\u0131 ilk vuru\u015Fu iki kat hasar verir. \xD6ld\xFCr\xFCnce at\u0131lma yenilenir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407853679599616
+    m_Localized: "Vah\u015Fi Sava\u015F\xE7\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97407853679599617
+    m_Localized: "Kaybetti\u011Fi her %1 can i\xE7in %1 sald\u0131r\u0131 h\u0131z\u0131 kazan\u0131r. Can\u0131 %30 alt\u0131ndayken %25 ek hasar verir."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

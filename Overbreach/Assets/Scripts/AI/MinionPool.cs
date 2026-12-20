@@ -41,6 +41,43 @@ namespace AI
         private readonly AttackSlots           _slots  = new();
         private readonly HashSet<MinionAICore> _active = new();
 
+        private readonly HashSet<MinionAICore> _inCommand = new();
+        private readonly HashSet<MinionAICore> _covered = new();
+        private readonly StatModifier _march = new(0.10f, StatModType.PercentAdd);
+        private readonly StatModifier _rally = new(0.20f, StatModType.PercentAdd);
+        private float _nextAuraCheck;
+
+        private static bool Alive(MinionAICore unit) =>
+            unit && unit.MinionSync.IsActive && unit.MinionSync.CurrentStateEnum != MinionStateEnum.Dead;
+
+        private void Update()
+        {
+            if(_active.Count == 0 || Time.time < _nextAuraCheck) return;
+            _nextAuraCheck = Time.time + 0.2f;
+            _covered.Clear();
+            foreach(var leader in _active)
+            {
+                if(!Alive(leader) || leader.MinionCombat.MinionType != MinionType.Commander) continue;
+                foreach(var ally in _active)
+                {
+                    if(leader == ally || !Alive(ally) || ally.MinionSync.Team != leader.MinionSync.Team) continue;
+                    if((ally.transform.position - leader.transform.position).sqrMagnitude >
+                       MinionTactics.CommandRadius * MinionTactics.CommandRadius) continue;
+                    _covered.Add(ally);
+                    if(!_inCommand.Add(ally)) continue;
+                    ally.Stats.MoveSpeed.AddModifier(_march);
+                    ally.Stats.AttackSpeed.AddModifier(_rally);
+                }
+            }
+            foreach(var ally in _inCommand)
+            {
+                if(!ally || _covered.Contains(ally)) continue;
+                ally.Stats.MoveSpeed.RemoveModifier(_march);
+                ally.Stats.AttackSpeed.RemoveModifier(_rally);
+            }
+            _inCommand.IntersectWith(_covered);
+        }
+
         private void OnEnable()  => CombatBroadcaster.OnGlobalDamageEvent += DefendAlly;
         private void OnDisable() => CombatBroadcaster.OnGlobalDamageEvent -= DefendAlly;
 
@@ -112,6 +149,8 @@ namespace AI
                 if(unit != null)
                     unit.Targeting.Reset();
             _active.Clear();
+            _inCommand.Clear();
+            _covered.Clear();
             foreach(var pool in _projectiles.Values) pool.RecallAll();
             foreach(var pool in _pools.Values) pool.Clear();
         }
@@ -218,6 +257,7 @@ namespace AI
             if(syncComp == null || !syncComp.IsActive) return;
             var brain = minion.GetComponent<MinionAICore>();
             _active.Remove(brain);
+            _inCommand.Remove(brain);
             brain.Targeting?.Reset();
             syncComp.SetActiveStatus(false);
             minion.GetComponent<MinionCombat>().StopAttack();
