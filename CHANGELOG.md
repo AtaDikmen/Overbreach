@@ -30,7 +30,7 @@
 
 ## v0.1.0 — Initial Prototype
 
-[First-month source snapshot](https://github.com/AtaDikmen/Overbreach/tree/116014ac1e5078c80a152d38a1698540d4749bb7) · [Gameplay video](https://www.youtube.com/watch?v=Hcp-fk1c-dw)
+[Gameplay video](https://www.youtube.com/watch?v=Hcp-fk1c-dw)
 
 - Introduced real-time team matches with Warrior, Archer and Mage, each with class abilities and a dash.
 - Added minion waves, Nexus defense, tower construction and upgrades, shared gold and resource capture.
