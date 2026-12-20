@@ -1,5 +1,7 @@
 using AI;
 using Character;
+using Character.Network;
+using Core.Managers;
 using Enums;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,11 +18,17 @@ namespace UI
         [SerializeField] private bool lookAtCamera = true;
         [SerializeField] private Vector3 offset = new Vector3(0, 2f, 0); // Karakterin/Kulenin ne kadar tepesinde duracak?
 
-        private Camera     _camera;
-        private MinionSync _minion;
-        private Image      _trailingFill;
-        private Text       _delta;
-        private float      _lastHealth, _lastMax, _trailStart, _deltaStart, _amount;
+        private        Camera      _camera;
+        private        MinionSync  _minion;
+        private        PlayerSync  _player;
+        private static GameManager _gameManager;
+        private        Team        _towerTeam;
+        private        Team        _lastViewer, _lastOwner;
+        private        bool        _hasColor;
+        private        Vector3     _baseScale;
+        private        Image       _trailingFill;
+        private        Text        _delta;
+        private        float       _lastHealth, _lastMax, _trailStart, _deltaStart, _amount;
 
         private void CreateMinionOverlay()
         {
@@ -39,7 +47,7 @@ namespace UI
             _delta.alignment                = TextAnchor.MiddleCenter;
             _delta.raycastTarget            = false;
             _delta.rectTransform.sizeDelta  = new Vector2(200, 56);
-            _delta.rectTransform.localScale = Vector3.one * (0.045f / Mathf.Max(0.5f, transform.parent.lossyScale.x));
+            _delta.rectTransform.localScale = Vector3.one * 0.045f;
             var outline = label.GetComponent<Outline>();
             outline.effectColor    = new Color(0.06f, 0.04f, 0.06f, 0.9f);
             outline.effectDistance = new Vector2(1.6f, -1.6f);
@@ -59,8 +67,10 @@ namespace UI
 
         private void AnimateMinionOverlay()
         {
-            if(Time.time >= _trailStart && _trailingFill.fillAmount > fillImage.fillAmount)
-                _trailingFill.fillAmount = Mathf.MoveTowards(_trailingFill.fillAmount, fillImage.fillAmount, 1.7f * Time.deltaTime);
+            float trail  = _trailingFill.rectTransform.localScale.x;
+            float health = fillImage.rectTransform.localScale.x;
+            if(Time.time >= _trailStart && trail > health)
+                SetWidth(_trailingFill, Mathf.MoveTowards(trail, health, 1.7f * Time.deltaTime));
             if(!_delta.enabled) return;
             float t = Mathf.Clamp01((Time.time - _deltaStart) / 0.65f);
             _delta.rectTransform.anchoredPosition = new Vector2(0, 1.2f + 2.8f * t);
@@ -77,27 +87,48 @@ namespace UI
         public void SetTower(Team team, int level)
         {
             if(fillImage == null || _badge == null || _level == null) return;
-            _badge.color = fillImage.color = team switch
-                                             {
-                                                 Team.Blue => new Color32(52, 174, 255, 255),
-                                                 Team.Red  => new Color32(255, 79, 76, 255),
-                                                 _         => new Color32(180, 185, 196, 255)
-                                             };
+            _towerTeam = team;
+            RefreshColor();
             _level.text = level.ToString();
+        }
+
+        private void RefreshColor()
+        {
+            // Network models and the local team can arrive in either order.
+            Team viewer = _gameManager ? _gameManager.LocalPlayerTeam : Team.Neutral;
+            Team owner  = _minion ? _minion.Team : _player ? _player.Team : _towerTeam;
+            if(_hasColor && viewer == _lastViewer && owner == _lastOwner) return;
+            _lastViewer = viewer;
+            _lastOwner  = owner;
+            _hasColor   = true;
+
+            fillImage.color = viewer == Team.Neutral || owner == Team.Neutral
+                ? new Color32(180, 185, 196, 255)
+                : viewer == owner
+                    ? new Color32(57, 224, 131, 255)
+                    : new Color32(255, 79, 76, 255);
+            if(_badge) _badge.color = fillImage.color;
         }
 
         private void Awake()
         {
-            _camera = Camera.main;
+            _camera    = Camera.main;
+            _baseScale = transform.localScale;
 
             if(healthController == null)
                 healthController = GetComponentInParent<HealthController>();
             if(fillImage != null && healthController != null && healthController.TryGetComponent(out _minion))
                 CreateMinionOverlay();
+            else if(healthController) healthController.TryGetComponent(out _player);
         }
 
         private void OnEnable()
         {
+            if(fillImage && (_minion || _player || _badge))
+            {
+                if(!_gameManager) _gameManager = FindFirstObjectByType<GameManager>();
+                RefreshColor();
+            }
             if(healthController != null)
             {
                 if(_minion)
@@ -116,6 +147,11 @@ namespace UI
                 healthController.OnHealthChanged.RemoveListener(UpdateHealth);
         }
 
+        private static void SetWidth(Image image, float fraction)
+        {
+            image.rectTransform.localScale = new Vector3(fraction, 1, 1);
+        }
+
         private void UpdateHealth(float currentHealth, float maxHealth)
         {
             if(fillImage != null && maxHealth > 0)
@@ -127,21 +163,22 @@ namespace UI
                     bool  changed    = _minion.IsActive && _lastMax == maxHealth && _lastHealth > 0f && difference != 0f;
                     if(changed && difference < 0)
                     {
-                        _trailingFill.fillAmount = Mathf.Max(fillImage.fillAmount, _trailingFill.fillAmount);
-                        _trailStart              = Time.time + 0.16f;
+                        SetWidth(_trailingFill, Mathf.Max(fillImage.rectTransform.localScale.x, _trailingFill.rectTransform.localScale.x));
+                        _trailStart = Time.time + 0.16f;
                     }
-                    else if(!changed || difference > 0) _trailingFill.fillAmount = fillAmount;
+                    else if(!changed || difference > 0) SetWidth(_trailingFill, fillAmount);
                     if(changed) ShowChange(difference);
                     _lastHealth = currentHealth;
                     _lastMax    = maxHealth;
                 }
-                if(_badge != null) fillImage.rectTransform.localScale = new Vector3(fillAmount, 1, 1);
-                else fillImage.fillAmount                             = fillAmount;
+                if(fillImage.type == Image.Type.Filled) fillImage.fillAmount = fillAmount;
+                else SetWidth(fillImage, fillAmount);
             }
         }
 
         private void LateUpdate()
         {
+            if(fillImage && (_minion || _player || _badge)) RefreshColor();
             if(_minion) AnimateMinionOverlay();
             transform.localPosition = offset;
 
@@ -149,13 +186,16 @@ namespace UI
             if(_camera == null || !_camera.isActiveAndEnabled) _camera = Camera.main;
             if(_camera == null) return;
             transform.rotation = _camera.transform.rotation;
-            if(_badge == null) return;
+            if(!_badge && !_minion && !_player) return;
 
-            // Keep the badge readable at distance without growing indefinitely.
+            // Match the tower's distance response without inheriting a giant or tiny unit's scale.
             float depth = Vector3.Dot(transform.position - _camera.transform.position, _camera.transform.forward);
             float viewHeight = _camera.orthographic ? 2f * _camera.orthographicSize :
                 2f * depth * Mathf.Tan(_camera.fieldOfView * Mathf.Deg2Rad * 0.5f);
-            transform.localScale = Vector3.one * Mathf.Clamp(viewHeight * 0.032f, 1f, 3f);
+            float scale = Mathf.Clamp(viewHeight * 0.032f, 1f, 3f);
+            if(!_badge && transform.parent)
+                scale /= Mathf.Max(0.01f, Mathf.Abs(transform.parent.lossyScale.x));
+            transform.localScale = _baseScale * scale;
         }
     }
 }
