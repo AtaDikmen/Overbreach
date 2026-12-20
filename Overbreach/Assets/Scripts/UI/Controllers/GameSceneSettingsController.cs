@@ -37,6 +37,9 @@ namespace UI.Controllers
                 return;
             }
 
+            foreach(var modal in _uiManager.RegisteredModals)
+                if(modal != null && modal.TryCancel()) return;
+
             _previousLock    = Cursor.lockState;
             _previousVisible = Cursor.visible;
             _inputService.SetSettingsOpen(true);

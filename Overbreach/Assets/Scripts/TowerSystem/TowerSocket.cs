@@ -87,7 +87,7 @@ namespace TowerSystem
 
         // --- IInteractable Implementation ---
 
-        public string    GetInteractionPrompt() => model.stateID == (int)SocketState.Empty ? "Build Tower (E)" : "Socket Full";
+        public string PromptKey => "BuildTower";
         public Transform GetTransform()         => transform;
 
         public bool CanInteract(Team playerTeam)

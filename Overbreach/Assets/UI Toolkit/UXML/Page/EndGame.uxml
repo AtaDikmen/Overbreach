@@ -1,43 +1,54 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <Style src="project://database/Assets/UI%20Toolkit/USS/Page/EndGamee.uss?fileID=7433441132597879392&amp;guid=c589e1e100c8af44b803474e7dec66e0&amp;type=3#EndGamee" />
-    <ui:VisualElement name="Root" style="flex-grow: 1; align-self: stretch; justify-content: center; align-items: stretch; align-content: center; flex-direction: column; display: none; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/bg/bg_2.png?fileID=2800000&amp;guid=7f418f76aa87ddc4da26c1c104edd9f0&amp;type=3#bg_2&quot;);">
-        <ui:VisualElement name="Con_Top" style="flex-grow: 1; flex-direction: row;">
-            <ui:VisualElement name="Con_Left" style="min-width: 50%; max-width: 50%; min-height: 100%; max-height: 100%;">
-                <ui:Label text="Victory" name="Lbl_ResultTitle" style="-unity-text-align: middle-left; font-size: 80px; color: rgb(255, 255, 255); align-self: flex-start; width: 600px; margin-left: 60px;" />
-                <ui:VisualElement name="Img_ClassBG" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/character_frame.png?fileID=2800000&amp;guid=a9df96454ca01d94387ee355ed5b96c3&amp;type=3#character_frame&quot;); width: 500px; height: 500px; align-self: center; margin-top: 50px; padding-top: 10px; padding-right: 10px; padding-bottom: 10px; padding-left: 10px;">
-                    <ui:VisualElement name="Img_ClassIcon" style="background-image: url(&quot;project://database/Assets/Sprites/Icon/Player_Mage.png?fileID=2800000&amp;guid=d9d6e33f30c591b46bfb972182a1c020&amp;type=3#Player_Mage&quot;); -unity-background-scale-mode: scale-to-fit; align-self: center; width: 100%; height: 100%;" />
-                </ui:VisualElement>
-                <ui:Label text="Player Name" name="Lbl_PlayerName" style="font-size: 45px; color: rgb(255, 171, 0); -unity-text-align: middle-center;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../USS/MenuTheme.uss" />
+    <Style src="../../USS/Page/EndGamee.uss" />
+    <ui:VisualElement name="Root" class="fortress dialog results" style="display: none;">
+        <ui:VisualElement class="sheet">
+            <ui:VisualElement class="result-header">
+                <ui:VisualElement class="rule" />
+                <ui:Label text="Victory" name="Lbl_ResultTitle" class="title" />
+                <ui:VisualElement class="rule" />
             </ui:VisualElement>
-            <ui:VisualElement name="Con_Right" style="min-width: 50%; max-width: 50%; min-height: 100%; max-height: 100%; align-items: center; justify-content: center;">
-                <ui:VisualElement name="Row_KDA" class="row-statistic" style="align-self: stretch; justify-content: center;">
-                    <ui:Label text="K/D/A: 18/11/21" name="Lbl_KDA" style="-unity-text-align: middle-center; color: rgb(255, 255, 255); font-size: 50px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/supreme.png?fileID=2800000&amp;guid=c5549d0f3630df3479ae3f69c14b5944&amp;type=3#supreme&quot;); -unity-background-scale-mode: stretch-to-fill;" />
+            <ui:VisualElement name="Con_Top">
+                <ui:VisualElement name="Con_Left">
+                    <ui:VisualElement name="Img_ClassBG">
+                        <ui:VisualElement name="Img_ClassIcon" />
+                    </ui:VisualElement>
+                    <ui:Label text="Player Name" name="Lbl_PlayerName" />
                 </ui:VisualElement>
-                <ui:VisualElement name="Row_InGameLvl" class="row-statistic" style="align-self: stretch; justify-content: center;">
-                    <ui:Label text="Oyun İçi Seviye: 15" name="Lbl_InGameLvl" style="-unity-text-align: middle-center; color: rgb(255, 255, 255); font-size: 50px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/premium.png?fileID=2800000&amp;guid=9cf0411968341ed45ba3928fefb2b5dd&amp;type=3#premium&quot;); -unity-background-scale-mode: stretch-to-fill;" />
-                </ui:VisualElement>
-                <ui:VisualElement name="Row_TeamGold" class="row-statistic" style="align-self: stretch; justify-content: center;">
-                    <ui:Label text="Takım Altını: 12425" name="Lbl_TeamGold" style="-unity-text-align: middle-center; color: rgb(255, 255, 255); font-size: 50px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/legendary.png?fileID=2800000&amp;guid=61e4be54bcbfc7346b3a6971f75c3673&amp;type=3#legendary&quot;); -unity-background-scale-mode: stretch-to-fill;" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="Con_Bottom" style="height: 30%; align-items: stretch; justify-content: center;">
-            <ui:VisualElement name="Con_Labels" style="justify-content: center; align-self: stretch; height: 40%; flex-direction: row;">
-                <ui:VisualElement name="Con_NX" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/elite.png?fileID=2800000&amp;guid=d5f037a05e509c34ab92325f9a27524a&amp;type=3#elite&quot;); justify-content: flex-start; width: 350px; height: 80px; flex-direction: row; align-self: center; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px;">
-                    <ui:VisualElement name="Img_IconNX" style="width: 100px; height: 85%; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/colored_icon/512/crystal_2_512.png?fileID=2800000&amp;guid=7ee9c108939fbbd4cbe90540b72560f9&amp;type=3#crystal_2_512&quot;); -unity-background-scale-mode: scale-to-fit; align-self: center;" />
-                    <ui:Label text="+50 NX" name="Lbl_EarnedNX" style="-unity-text-align: middle-center; font-size: 50px; color: rgb(255, 255, 255); align-self: center;" />
-                </ui:VisualElement>
-                <ui:VisualElement name="Con_XP" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/general.png?fileID=2800000&amp;guid=e973d3ee56fb00d45a4e013c3c476a06&amp;type=3#general&quot;); flex-direction: row; align-self: center; width: 350px; height: 80px; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px;">
-                    <ui:VisualElement name="Img_IconNX" style="width: 100px; height: 85%; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_flag_3.png?fileID=2800000&amp;guid=022a130609b0a2147955535b2f6e396f&amp;type=3#btn_flag_3&quot;); -unity-background-scale-mode: scale-to-fit; align-self: center;" />
-                    <ui:Label text="+250 XP" name="Lbl_EarnedXP" style="-unity-text-align: middle-left; font-size: 50px; color: rgb(255, 255, 255);" />
+                <ui:VisualElement name="Con_Right">
+                    <ui:VisualElement name="Row_KDA" class="row-statistic">
+                        <ui:VisualElement class="medal swords" />
+                        <ui:Label text="K/D/A: 18 / 11 / 21" name="Lbl_KDA" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Row_InGameLvl" class="row-statistic">
+                        <ui:VisualElement class="medal shield" />
+                        <ui:Label text="In-Game Level: 5" name="Lbl_InGameLvl" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Row_TeamGold" class="row-statistic">
+                        <ui:VisualElement class="medal coin" />
+                        <ui:Label text="Team Gold: 12425 G" name="Lbl_TeamGold" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label text="Profile Level 15" name="Lbl_ProfileLevel" style="color: rgb(0, 255, 1); -unity-text-align: middle-center; font-size: 25px;" />
-            <ui:VisualElement name="Con_ProgressBar" style="background-color: rgb(197, 197, 197); height: 75px; width: 1200px; align-self: center; border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px;">
-                <ui:VisualElement name="Img_ProgressFill" style="flex-grow: 1; width: 0%; height: 100%; background-color: rgb(255, 159, 0); border-top-left-radius: 20px; border-top-right-radius: 20px; border-bottom-right-radius: 20px; border-bottom-left-radius: 20px;" />
+            <ui:VisualElement name="Con_Bottom">
+                <ui:VisualElement name="Con_Labels">
+                    <ui:Label text="Profile Level: 15" name="Lbl_ProfileLevel" />
+                    <ui:VisualElement name="Con_NX">
+                        <ui:VisualElement class="medal crystal" />
+                        <ui:Label text="+50 NX" name="Lbl_EarnedNX" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="Con_XP">
+                        <ui:VisualElement class="medal flag" />
+                        <ui:Label text="+250 XP" name="Lbl_EarnedXP" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="Con_ProgressBar">
+                    <ui:VisualElement name="Img_ProgressFill" />
+                </ui:VisualElement>
+                <ui:VisualElement class="return-slot">
+                    <ui:Button text="Return To Main Menu" name="Btn_ReturnMenu" class="primary" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Button text="Return To Main Menu" name="Btn_ReturnMenu" style="background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_02.png?fileID=2800000&amp;guid=625c769e2f2ba0547b700146dc05a6a0&amp;type=3#button_02&quot;); width: 375px; height: 75px; align-self: center; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); color: rgb(255, 255, 255); font-size: 30px; margin-bottom: 10px; display: flex; margin-top: 15px;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

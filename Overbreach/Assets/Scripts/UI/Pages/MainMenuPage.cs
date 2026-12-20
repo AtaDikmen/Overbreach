@@ -4,7 +4,7 @@ using Enums;
 using Normal.Realtime;
 using PlayFab;
 using PlayFab.ClientModels;
-using PrimeTween;
+using UnityEngine.Localization.Settings;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -16,6 +16,8 @@ namespace UI.Pages
     {
         public override UIPageType PageType => UIPageType.MainMenu;
 
+        private MenuStage _stage;
+        private HeroPicker _picker;
         private Label _lblUsername;
         private Label _lblVersion;
 
@@ -33,7 +35,8 @@ namespace UI.Pages
 
         private Realtime _realtime;
         private string   _playFabDisplayName = "Username";
-        private int      _currentLocaleIndex = 0;
+        public string DisplayName => _playFabDisplayName;
+        public event Action<string> DisplayNameChanged;
 
         public event Action OnConnectButtonClicked;
         public event Action OnLoadoutButtonClicked;
@@ -52,6 +55,16 @@ namespace UI.Pages
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
+
+            var rail = root.Q(className: "rail");
+            root.Q("Root").RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                var size = evt.newRect.size;
+                if(size.x <= 0 || size.y <= 0) return;
+                float scale = Mathf.Min(size.x / 1200f, size.y / 700f);
+                rail.style.scale = new Scale(new Vector3(scale, scale, 1));
+                rail.style.height = size.y / scale;
+            });
 
             _lblUsername = root.Q<Label>("Lbl_Username");
             _lblVersion  = root.Q<Label>("Lbl_Version");
@@ -79,13 +92,21 @@ namespace UI.Pages
 
             if(_realtime != null) _realtime.didConnectToRoom += OnConnectedToRoom;
 
-            if(_lblVersion != null) _lblVersion.text = $"v({Application.version})";
+            if(_lblVersion != null) _lblVersion.text = $"v{Application.version}";
 
             base.Hide();
         }
 
+        protected override void Start()
+        {
+            _stage = FindAnyObjectByType<MenuStage>();
+            if (_stage) _picker = new HeroPicker(uiDocument.rootVisualElement.Q("Root"), _stage);
+            base.Start();
+        }
+
         protected override void OnDestroy()
         {
+            _picker?.Dispose();
             base.OnDestroy();
             if(_realtime != null) _realtime.didConnectToRoom -= OnConnectedToRoom;
         }
@@ -96,7 +117,6 @@ namespace UI.Pages
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
 
-            AnimateButtons();
             FetchPlayFabDisplayNameAsync().Forget();
         }
 
@@ -109,8 +129,9 @@ namespace UI.Pages
             if(_progressBarXp != null)
             {
                 int requiredXp = level * 1000;
-                _progressBarXp.value     = xp;
+
                 _progressBarXp.highValue = requiredXp;
+                _progressBarXp.value = xp;
                 _progressBarXp.title     = $"{xp} / {requiredXp}"; // Bar üstündeki yazı
             }
         }
@@ -118,16 +139,26 @@ namespace UI.Pages
         // --- Lokalization ---
         protected override async UniTask TranslateUIAsync()
         {
-            if(_btnConnect != null)
-                _btnConnect.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "ConnectToRoom");
+
             if(_btnLoadout != null)
                 _btnLoadout.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Loadout");
+            _btnSettings.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Settings");
+            _btnProfile.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Profile");
+            _btnLogout.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Quit");
+            _btnSuggestion.tooltip = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Suggestion_Title");
+            _btnChangeLanguage.text = LocalizationSettings.SelectedLocale.Identifier.Code.Split('-')[0].ToUpperInvariant();
+            _btnConnect.text = _btnChangeLanguage.text == "TR" ? "OYNA" : "PLAY";
+            if (_picker != null)
+                for (int i = 0; i < _stage.Heroes.Count; i++)
+                    _picker.SetName(i, await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, _stage.Heroes[i].key));
         }
 
         private void ToggleLanguage()
         {
-            _currentLocaleIndex = _currentLocaleIndex == 0 ? 1 : 0;
-            LocalizationService.ChangeLanguageAsync(_currentLocaleIndex).Forget();
+            var locales = LocalizationSettings.AvailableLocales.Locales;
+            if(locales.Count < 2) return;
+            int next = (locales.IndexOf(LocalizationSettings.SelectedLocale) + 1) % locales.Count;
+            LocalizationService.ChangeLanguageAsync(next).Forget();
         }
 
         // --- PLAYFAB & NETWORK ---
@@ -137,13 +168,16 @@ namespace UI.Pages
             {
                 var tcs = new UniTaskCompletionSource<string>();
                 PlayFabClientAPI.GetAccountInfo(new GetAccountInfoRequest(),
-                    result => tcs.TrySetResult(result.AccountInfo.TitleInfo.DisplayName),
+                    result => tcs.TrySetResult(result.AccountInfo?.TitleInfo?.DisplayName),
                     error => tcs.TrySetResult("UnknownPlayer"));
 
-                _playFabDisplayName = await tcs.Task;
+                string name = await tcs.Task;
+                if (!this) return;
+                if (!string.IsNullOrWhiteSpace(name)) _playFabDisplayName = name;
             }
 
             if(_lblUsername != null) _lblUsername.text = _playFabDisplayName;
+            DisplayNameChanged?.Invoke(_playFabDisplayName);
         }
 
         public void ExecuteConnection(string roomID, bool isOffline)
@@ -160,17 +194,5 @@ namespace UI.Pages
         }
 
         private void OnConnectedToRoom(Realtime realtime) => OnLobbyJoinRequested?.Invoke();
-
-        // --- ANİMASYON ---
-        private void AnimateButtons()
-        {
-            if(_btnConnect != null)
-            {
-                _btnConnect.style.scale = new StyleScale(new Scale(Vector3.zero));
-                Tween.Custom(Vector3.zero, Vector3.one, duration: 0.4f,
-                    onValueChange: val => _btnConnect.style.scale = new StyleScale(new Scale(val)),
-                    ease: Ease.OutBack);
-            }
-        }
     }
 }

@@ -1,30 +1,36 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
     <Style src="project://database/Assets/UI%20Toolkit/USS/Page/MainMenu.uss?fileID=7433441132597879392&amp;guid=28220fd1e22978b47a28cd32c43ad342&amp;type=3#MainMenu" />
-    <ui:VisualElement name="Root" style="flex-grow: 1; flex-direction: row; flex-basis: 0;">
-        <ui:Label text="OVERBREACH" name="Title" picking-mode="Ignore" style="-unity-text-align: middle-center; white-space: nowrap; text-overflow: clip; font-size: 100px; -unity-font-style: bold; color: rgb(195, 119, 0); -unity-text-outline-width: 5px; -unity-font-definition: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Font/Kurale-Regular.ttf?fileID=12800000&amp;guid=08d8923b7289ef6409ccc6bdf4c2fae4&amp;type=3#Kurale-Regular&quot;); position: absolute; width: 100%; align-self: flex-end; -unity-text-outline-color: rgb(0, 0, 0); bottom: 80px; text-shadow: 15px 15px 0 rgb(0, 0, 0); height: 150px;" />
-        <ui:Label text="v(0.1.0)" name="Lbl_Version" picking-mode="Ignore" style="font-size: 35px; color: rgb(0, 0, 0); position: absolute; -unity-text-align: middle-center; bottom: 10px; align-self: flex-end; width: 100%; -unity-font-style: bold; text-shadow: 2px 2px 0 rgb(255, 182, 0);" />
-        <ui:VisualElement name="Con_Left" picking-mode="Ignore" style="flex-grow: 1; width: 33%;">
-            <ui:VisualElement name="Con_Profile" picking-mode="Ignore" style="flex-grow: 0; flex-direction: row; width: 100%; height: 200px; top: 5px; left: 5px;">
-                <ui:VisualElement name="Img_UserProfile" style="flex-grow: 0; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/panel_name_header.png?fileID=2800000&amp;guid=356c7eed86c73ed4180bed2fc45379dd&amp;type=3#panel_name_header&quot;); width: 650px; height: 100%; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; position: absolute; -unity-background-image-tint-color: rgb(255, 213, 0); flex-direction: row;">
-                    <ui:Button text="&#10;" name="Btn_Profile" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_user_3.png?fileID=2800000&amp;guid=272f289bcb5007546bbb7bcea986d84e&amp;type=3#btn_user_3&quot;); -unity-background-scale-mode: scale-to-fit; background-color: rgba(188, 188, 188, 0); width: 125px; height: 100px; justify-content: center; align-self: center; left: 20px; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0);" />
-                    <ui:Label text="Username" name="Lbl_Username" style="-unity-text-align: middle-center; color: rgb(255, 228, 0); font-size: 32px; width: 100%; white-space: normal; -unity-font-style: normal; align-self: center; flex-shrink: 1;" />
-                    <ui:Label text="Lv. 1" name="Lbl_Level" style="position: absolute; align-self: center; font-size: 30px; -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 240, 0); top: 155px; left: 50px;" />
-                    <ui:ProgressBar value="22" title="250/3000" name="Bar_XP" class="xp-bar" style="position: absolute; width: 60%; align-self: center; justify-content: flex-end; bottom: 30px; left: 170px;" />
-                </ui:VisualElement>
+    <Style src="../../USS/MenuTheme.uss" />
+    <ui:VisualElement name="Root" class="fortress menu">
+        <ui:VisualElement name="TurnHero"/>
+        <ui:VisualElement name="HeroPicker">
+            <ui:VisualElement class="hero-line">
+                <ui:Button name="PreviousHero" text="&lt;" class="arrow"/>
+                <ui:Label name="HeroName" text="Warrior"/>
+                <ui:Button name="NextHero" text="&gt;" class="arrow"/>
             </ui:VisualElement>
-            <ui:Button text="Connect To Room" name="Btn_ConnectToRoom" class="btn-animated unity-button" style="background-color: rgba(188, 188, 188, 0); font-size: 35px; color: rgb(231, 179, 0); -unity-font-style: bold; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); width: 400px; height: 100px; align-self: flex-start; top: 400px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/vs_progress_yellow.png?fileID=2800000&amp;guid=62c2ae6937615cb49a3d2c85781f6778&amp;type=3#vs_progress_yellow&quot;); -unity-background-image-tint-color: rgb(6, 255, 0); margin-left: 10px;" />
-            <ui:Button text="Loadout" name="Btn_Loadout" class="btn-animated unity-button" style="background-color: rgba(188, 188, 188, 0); font-size: 35px; color: rgb(255, 247, 218); -unity-font-style: bold; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); width: 400px; height: 100px; align-self: flex-start; top: 400px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/vs_progress_yellow.png?fileID=2800000&amp;guid=62c2ae6937615cb49a3d2c85781f6778&amp;type=3#vs_progress_yellow&quot;); -unity-background-image-tint-color: rgb(255, 204, 0); margin-left: 10px; margin-top: 15px;" />
+            <ui:VisualElement name="Portraits"/>
         </ui:VisualElement>
-        <ui:VisualElement name="Con_Center" style="flex-grow: 2; width: 33%;" />
-        <ui:VisualElement name="Con_Right" style="flex-grow: 1; width: 33%;">
-            <ui:VisualElement name="Con_UpperRight" style="flex-grow: 0; flex-direction: column; align-items: center; justify-content: space-around; align-self: flex-end; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/big_flag.png?fileID=2800000&amp;guid=f2219f6988f5bab469325521d880c9cb&amp;type=3#big_flag&quot;); -unity-background-scale-mode: scale-to-fit; width: 225px; height: 225px;">
-                <ui:Button name="Btn_Logout" class="btn-animated unity-button" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_quit.png?fileID=2800000&amp;guid=fc87263875ea62a449f82f6019c45c9e&amp;type=3#btn_quit&quot;); width: 55px; height: 55px; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); background-color: rgba(188, 188, 188, 0); -unity-background-image-tint-color: rgb(255, 114, 0);" />
-                <ui:Button name="Btn_Settings" class="btn-animated unity-button" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_setting_2.png?fileID=2800000&amp;guid=b134b4b21cc1db343a8c19fe18ff6462&amp;type=3#btn_setting_2&quot;); background-color: rgba(188, 188, 188, 0); width: 75px; height: 75px; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); margin-bottom: 30px;" />
+        <ui:VisualElement class="rail">
+            <ui:Label name="Title" text="OVERBREACH"/>
+            <ui:VisualElement class="rule"/>
+            <ui:VisualElement class="identity">
+                <ui:Label name="Lbl_Username" text="Username"/>
+                <ui:Label name="Lbl_Level" text="Lv. 1"/>
+                <ui:Label name="Lbl_Coins"/>
             </ui:VisualElement>
-            <ui:VisualElement name="Con_BottomRight" style="flex-shrink: 0; width: 550px; height: 80px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/message_slot_2.png?fileID=2800000&amp;guid=34fd0c0ebd673b943925cbbf1471535f&amp;type=3#message_slot_2&quot;); -unity-background-scale-mode: stretch-to-fill; align-self: flex-end; top: 70%; flex-direction: row-reverse; justify-content: space-evenly; align-items: center;">
-                <ui:Button name="Btn_ChangeLanguage" class="btn-animated" style="position: relative; width: 70px; height: 70px; background-color: rgba(188, 188, 188, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_World%20Wide%20Web%20.png?fileID=2800000&amp;guid=77009cd1552408946a9b4806df23b5ac&amp;type=3#btn_World Wide Web &quot;); border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0);" />
-                <ui:Button name="Btn_Suggestion" style="background-color: rgba(149, 149, 149, 0); border-left-color: rgba(126, 126, 126, 0); border-right-color: rgba(126, 126, 126, 0); border-top-color: rgba(126, 126, 126, 0); border-bottom-color: rgba(126, 126, 126, 0); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_mail%20closed.png?fileID=2800000&amp;guid=659c7d32bd3b7d9488ff0af4c52cfda4&amp;type=3#btn_mail closed&quot;); -unity-background-scale-mode: scale-to-fit; width: 70px; height: 70px;" />
+            <ui:ProgressBar name="Bar_XP" title="0 / 1000"/>
+            <ui:VisualElement class="choices">
+                <ui:Button name="Btn_ConnectToRoom" text="PLAY"/>
+                <ui:Button name="Btn_Loadout" text="Loadout" class="item"><ui:VisualElement class="icon sword" picking-mode="Ignore"/></ui:Button>
+                <ui:Button name="Btn_Profile" text="Profile" class="item"><ui:VisualElement class="icon profile" picking-mode="Ignore"/></ui:Button>
+                <ui:Button name="Btn_Settings" text="Settings" class="item"><ui:VisualElement class="icon gear" picking-mode="Ignore"/></ui:Button>
+                <ui:Button name="Btn_Logout" text="Quit" class="item"><ui:VisualElement class="icon quit" picking-mode="Ignore"/></ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="footer">
+                <ui:Label name="Lbl_Version" text="v0.2.0"/>
+                <ui:Button name="Btn_Suggestion"/>
+                <ui:Button name="Btn_ChangeLanguage" text="EN"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

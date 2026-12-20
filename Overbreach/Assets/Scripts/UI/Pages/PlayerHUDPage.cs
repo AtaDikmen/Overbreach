@@ -42,10 +42,97 @@ namespace UI.Pages
         private readonly List<Label>   _markLabels = new();
         private          Camera        _view;
 
+        private const float WarLordMarkerRange = 50f;
+        private WarLord.WarLord[] _warLords;
+        private VisualElement _warLordMarker;
+        private Label _warLordDistance;
+        private int _lastDistance = -1;
+
+        private VisualElement _interactionHint;
+        private Label _interactionAction;
+        private readonly Dictionary<string, string> _prompts = new();
+
+        protected override async UniTask TranslateUIAsync()
+        {
+            foreach(string key in new[] { "BuildTower", "SummonSpecialMinion", "Upgrade" })
+                _prompts[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, key);
+        }
+
+        private void UpdateWarLordMarker()
+        {
+            if(_connectedCore != null && _view != null && _warLords != null &&
+               !_connectedCore.HealthController.IsDead && UnityEngine.Cursor.lockState == CursorLockMode.Locked)
+            {
+                foreach(var lord in _warLords)
+                {
+                    if(lord == null || !lord.isActiveAndEnabled || !lord.CanInteract(_connectedCore.PlayerTeam)) continue;
+                    float distance = Vector3.Distance(_connectedCore.transform.position, lord.transform.position);
+                    if(distance > WarLordMarkerRange) continue;
+                    PositionWarLordMarker(lord, Mathf.RoundToInt(distance));
+                    return;
+                }
+            }
+            _warLordMarker.style.display = DisplayStyle.None;
+        }
+
+        private void PositionWarLordMarker(WarLord.WarLord lord, int distance)
+        {
+            var position = lord.transform.position;
+            if(distance != _lastDistance)
+            {
+                _warLordDistance.text = distance + " m";
+                _lastDistance = distance;
+            }
+
+            var area = _pageRoot.worldBound;
+            var interaction = _connectedCore.Interaction;
+            bool selected = interaction != null && interaction.PromptKey == lord.PromptKey;
+            var screen = _view.WorldToScreenPoint(selected ? interaction.PromptPosition : position + Vector3.up * 2.6f);
+            bool offscreen = screen.z <= 0 || screen.x < 0 || screen.x > Screen.width;
+            bool left = Vector3.Dot(position - _view.transform.position, _view.transform.right) < 0;
+            _warLordMarker.EnableInClassList("off-left", offscreen && left);
+            _warLordMarker.EnableInClassList("off-right", offscreen && !left);
+            _warLordMarker.style.display = DisplayStyle.Flex;
+
+            if(offscreen)
+            {
+                _warLordMarker.style.left = left ? 100f : area.width - 100f;
+                _warLordMarker.style.top = area.height * 0.5f;
+                return;
+            }
+
+            var point = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
+            float inset = selected ? 118f : 100f;
+            _warLordMarker.style.left = Mathf.Clamp(point.x - area.x, inset, area.width - inset);
+            _warLordMarker.style.top = Mathf.Clamp(point.y - area.y - (selected ? 46f : 0f), 48f, area.height - 94f);
+        }
+
+        private void UpdateInteractionHint()
+        {
+            var interaction = _connectedCore != null ? _connectedCore.Interaction : null;
+            var key = interaction != null && interaction.isActiveAndEnabled ? interaction.PromptKey : null;
+            if(key == null || !_prompts.TryGetValue(key, out var action) || _view == null)
+            {
+                _interactionHint.style.display = DisplayStyle.None;
+                return;
+            }
+
+            var screen = _view.WorldToScreenPoint(interaction.PromptPosition);
+            var point = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
+            var area = _pageRoot.worldBound;
+            _interactionAction.text = action;
+            _interactionHint.style.display = DisplayStyle.Flex;
+            _interactionHint.style.left = Mathf.Clamp(point.x - area.x, 118f, area.width - 118f);
+            _interactionHint.style.top = Mathf.Clamp(point.y - area.y, key == "SummonSpecialMinion" ? 94f : 60f, area.height - 48f);
+        }
+
         private void LateUpdate()
         {
             if(_pageRoot?.panel == null) return;
             _perkPanel?.Tick();
+            if(_view == null || !_view.isActiveAndEnabled) _view = Camera.main;
+            UpdateWarLordMarker();
+            UpdateInteractionHint();
             var combat = _connectedCore != null && !_connectedCore.HealthController.IsDead
                 ? _connectedCore.CombatSystem : null;
             float charge = combat switch
@@ -60,7 +147,6 @@ namespace UI.Pages
             int used = 0;
             if(combat is MageCombat mage)
             {
-                if(_view == null || !_view.isActiveAndEnabled) _view = Camera.main;
                 if(_view != null)
                 {
                     foreach(var pair in mage.Marks)
@@ -121,6 +207,10 @@ namespace UI.Pages
             var root = uiDocument.rootVisualElement;
 
             _pageRoot = root.Q<VisualElement>("Root");
+            _warLordMarker = root.Q("WarLordMarker");
+            _warLordDistance = root.Q<Label>("WarLordDistance");
+            _interactionHint = root.Q("InteractionHint");
+            _interactionAction = root.Q<Label>("InteractionAction");
             _pageRoot.RegisterCallback<GeometryChangedEvent>(evt =>
                 _pageRoot.EnableInClassList("compact", evt.newRect.width < 1200 || evt.newRect.height < 680));
             _drawMeter                       = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -162,6 +252,7 @@ namespace UI.Pages
         {
             Disconnect();
             _connectedCore = characterCore;
+            _warLords = FindObjectsByType<WarLord.WarLord>();
             _perkPanel     = new PerkPanel(_pageRoot, characterCore, economyManager);
             _drawFill.style.backgroundColor = characterCore.CombatSystem is NecromancerCombat
                 ? new Color(0.74f, 0.44f, 1f) : new Color(0.3f, 0.94f, 1f);

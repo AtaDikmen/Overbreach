@@ -1,33 +1,42 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <ui:VisualElement name="Root" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/bg/bg.png?fileID=2800000&amp;guid=4d0a2ef6845ac5247974c5d367af8ab7&amp;type=3#bg&quot;); display: none;">
-        <ui:VisualElement name="Con_TabButtons" style="flex-grow: 0; flex-direction: row; align-self: stretch; justify-content: center; align-items: center; height: 100px;">
-            <ui:VisualElement name="Img_Border" style="position: absolute; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/splitt_long.png?fileID=2800000&amp;guid=faebf0aeaf5659344a696b8c14edce7e&amp;type=3#splitt_long&quot;); flex-grow: 1; flex-direction: column; width: 100%; height: 6px; align-self: flex-end;" />
-            <ui:VisualElement name="Tab_Classes" style="margin-right: 0; margin-left: 100px;">
-                <ui:Button text="Classes" name="Btn_TabClasses" style="border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); background-color: rgba(188, 188, 188, 0); color: rgb(255, 255, 255); font-size: 35px; -unity-font-style: normal; -unity-text-align: middle-center; width: 100%; height: 100%; flex-grow: 1; flex-shrink: 0; align-self: center;" />
-                <ui:VisualElement name="Img_Selected" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/selected_line.png?fileID=2800000&amp;guid=68a5cb80be942d34eb4e91080c07b606&amp;type=3#selected_line&quot;); position: absolute; width: 200px; align-self: center; bottom: -22px; height: 25px; display: flex;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../USS/MenuTheme.uss" />
+    <ui:VisualElement name="Root" class="fortress collection" style="display: none;">
+        <ui:VisualElement name="Board" class="sheet">
+            <ui:VisualElement class="profile-head">
+                <ui:Button name="Btn_Back" text="Back" class="back"/>
+                <ui:Label name="Lbl_Profile" text="Profile" class="title"/>
             </ui:VisualElement>
-            <ui:VisualElement name="Tab_Units" style="margin-right: 0; margin-left: 100px;">
-                <ui:Button text="Units" name="Btn_TabUnits" style="border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); background-color: rgba(188, 188, 188, 0); color: rgb(255, 255, 255); font-size: 35px; -unity-font-style: normal; -unity-text-align: middle-center; width: 100%; height: 100%; flex-grow: 1; flex-shrink: 0; align-self: center;" />
-                <ui:VisualElement name="Img_Selected" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/selected_line.png?fileID=2800000&amp;guid=68a5cb80be942d34eb4e91080c07b606&amp;type=3#selected_line&quot;); position: absolute; width: 200px; align-self: center; bottom: -22px; height: 25px; display: flex;" />
+            <ui:VisualElement class="account">
+                <ui:VisualElement class="badge">
+                    <ui:VisualElement name="Avatar"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="player-stats">
+                    <ui:VisualElement class="player-line">
+                        <ui:Label name="Nickname" enable-rich-text="false"/>
+                        <ui:VisualElement class="coin"/>
+                        <ui:Label name="Balance"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="xp-track"><ui:VisualElement name="Fill"/></ui:VisualElement>
+                    <ui:VisualElement class="player-line">
+                        <ui:Label name="Level"/>
+                        <ui:Label name="Progress"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Tab_Towers" style="margin-right: 0; margin-left: 100px;">
-                <ui:Button text="Towers" name="Btn_TabTowers" style="border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); background-color: rgba(188, 188, 188, 0); color: rgb(255, 255, 255); font-size: 35px; -unity-font-style: normal; -unity-text-align: middle-center; width: 100%; height: 100%; flex-grow: 1; flex-shrink: 0; align-self: center;" />
-                <ui:VisualElement name="Img_Selected" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/selected_line.png?fileID=2800000&amp;guid=68a5cb80be942d34eb4e91080c07b606&amp;type=3#selected_line&quot;); position: absolute; width: 200px; align-self: center; bottom: -22px; height: 25px; display: flex;" />
+            <ui:VisualElement class="profile-tabs">
+                <ui:VisualElement name="Tab_Classes" class="category">
+                    <ui:Button name="Btn_TabClasses" text="Classes" class="tab-button"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="Tab_Units" class="category">
+                    <ui:Button name="Btn_TabUnits" text="Units" class="tab-button"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="Tab_Towers" class="category">
+                    <ui:Button name="Btn_TabTowers" text="Towers" class="tab-button"/>
+                </ui:VisualElement>
             </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="Con_ProfileIcon" style="flex-grow: 1; position: absolute; top: 0; left: 25px; width: 450px; height: 150px; display: flex;">
-            <ui:VisualElement name="Img_Background" style="flex-grow: 1; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/panel_name_header.png?fileID=2800000&amp;guid=356c7eed86c73ed4180bed2fc45379dd&amp;type=3#panel_name_header&quot;); -unity-background-scale-mode: scale-to-fit; background-position-y: center 0; background-position-x: center 0;">
-                <ui:VisualElement name="Img_Icon" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_user_1.png?fileID=2800000&amp;guid=cc8155adb34440347ae9258b195d4a3e&amp;type=3#btn_user_1&quot;); width: 50px; height: 50px; top: 50px; position: absolute; left: 35px;" />
-                <ui:Label text="Profile" name="Lbl_Profile" style="-unity-text-align: middle-center; -unity-font-style: normal; font-size: 35px; color: rgb(224, 170, 102); width: 250px; height: 45px; flex-grow: 0; flex-shrink: 1; align-self: center; top: 50px; left: 25px; padding-bottom: 10px;" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:ScrollView name="Con_Classes" style="flex-grow: 1; flex-direction: row; flex-wrap: wrap; padding-top: 100px; padding-right: 100px; padding-bottom: 100px; padding-left: 100px;" />
-        <ui:ScrollView name="Con_Units" style="flex-grow: 1; flex-direction: row; flex-wrap: wrap; display: none; padding-top: 100px; padding-right: 100px; padding-bottom: 100px; padding-left: 100px;" />
-        <ui:ScrollView name="Con_Towers" style="flex-grow: 1; flex-direction: row; flex-wrap: wrap; display: none; padding-top: 100px; padding-right: 100px; padding-bottom: 100px; padding-left: 100px;" />
-        <ui:VisualElement name="Con_PageButtons" style="position: absolute; width: 600px; height: 100px; right: 0; bottom: 0; flex-direction: row; align-items: center; justify-content: space-around; align-self: center;">
-            <ui:Button text="Set to Defaults" name="Btn_SetToDefault" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=2800000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;); align-self: center; color: rgb(255, 255, 255); font-size: 30px; width: 250px; height: auto; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); background-color: rgba(188, 188, 188, 0);" />
-            <ui:Button text="Back" name="Btn_Back" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=2800000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;); align-self: center; color: rgb(255, 255, 255); font-size: 30px; width: 200px; height: auto; border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); background-color: rgba(255, 255, 255, 0); -unity-background-image-tint-color: rgb(236, 38, 10);" />
+            <ui:ScrollView name="Con_Classes" horizontal-scroller-visibility="Hidden" class="catalog"/>
+            <ui:ScrollView name="Con_Units" horizontal-scroller-visibility="Hidden" class="catalog"/>
+            <ui:ScrollView name="Con_Towers" horizontal-scroller-visibility="Hidden" class="catalog"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

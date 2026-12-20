@@ -1,37 +1,88 @@
-/* Ana kapsayıcı ve genel yükseklik ayarı */
-.xp-bar {
+.menu {
+    flex-grow: 1;
+    color: #ffedcd;
+    -unity-font-definition: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Font/Kurale-Regular.ttf");
+}
+.rail {
+    width: 390px;
+    height: 100%; flex-shrink: 0; transform-origin: 0 0;
+    background-color: rgba(9, 18, 35, 0.96);
+    border-right-width: 2px;
+    border-right-color: #b99152;
+    padding: 28px 34px 16px 34px;
+}
+#Title {
+    font-size: 44px;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    color: #ffedc4;
+    text-shadow: 1px 3px 2px #080d19;
+}
+.rule {
+    height: 16px;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/splitt_divider.png");
+    -unity-background-image-tint-color: #efb960;
+}
+.identity, .footer { flex-direction: row; align-items: center; }
+.identity { margin-top: 16px; font-size: 18px; }
+#Lbl_Username, #Lbl_Version { flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#Lbl_Level { color: #79ddda; }
+#Lbl_Coins { color: #ffd078; margin-left: 10px; }
+#Bar_XP { margin: 4px 0; height: 18px; font-size: 13px; }
+#Bar_XP .unity-progress-bar__background { background-color: #28374b; border-width: 0; }
+#Bar_XP .unity-progress-bar__progress { background-color: #197775; margin: 0; }
+#Bar_XP .unity-progress-bar__title { color: white; }
+.choices { flex-grow: 1; justify-content: center; }
+.menu .unity-button {
     margin: 0;
     padding: 0;
-    min-height: 24px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: #ffedcd;
+    transition-property: translate, color, background-color, scale;
+    transition-duration: 140ms;
 }
-
-/* Kapsayıcının boyutunu kilitler (Kaymaları önler) */
-.xp-bar .unity-progress-bar__container {
-    min-height: 24px;
-    max-height: 24px;
-}
-
-/* Barın arka planı (boş kısım) - KOYU RPG KONSEPTİ */
-.xp-bar .unity-progress-bar__background {
-    background-color: #1A1A1E; /* Çok koyu, hafif lacivertimsi Obsidyen tonu */
-    border-color: #0A0A0C; /* Neredeyse siyah bir dış çerçeve */
-    border-width: 2px;
-    border-radius: 2px;
-}
-
-/* Dolan kısım (XP Bar Rengi) */
-.xp-bar .unity-progress-bar__progress {
-    /* Tatlı bir RPG XP mavisi (Eğer sarı olsun istersen #F59E0B yapabilirsin) */
-    background-color: #2196F3;
-    margin: 0px; /* Dış çerçeveye tam otursun */
-    border-radius: 0px;
-}
-
-/* İçindeki Yazı (0 / 3000 yazan kısım) */
-.xp-bar .unity-progress-bar__title {
-    color: #F0F0F0; /* Artık zemin koyu olduğu için yazıyı Kirli Beyaz yapıyoruz */
-    font-size: 13px;
+#Btn_ConnectToRoom {
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_01.png");
+    color: #231303;
     -unity-font-style: bold;
-    /* Metin dolan (açık renkli) kısmın altında ezilmesin diye siyah/koyu gölge */
-    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.8);
+    font-size: 26px;
+    height: 72px;
+    margin-bottom: 12px;
 }
+#Btn_ConnectToRoom:hover, #Btn_ConnectToRoom:focus { scale: 1.035 1.035; color: white; }
+.menu .item { height: 52px; font-size: 23px; padding-left: 64px; -unity-text-align: middle-left; }
+.icon { position: absolute; left: 15px; top: 11px; width: 30px; height: 30px; -unity-background-scale-mode: scale-to-fit; }
+.sword { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_sword_1.png"); }
+.profile { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_profile.png"); }
+.gear { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_setting_1.png"); }
+.quit { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_quit.png"); }
+.menu .item:hover, .menu .item:focus { translate: 7px 0; color: #ffcd73; background-color: rgba(100,193,201,.13); }
+.menu .unity-button:active { scale: .97 .97; }
+.footer { border-top-width: 1px; border-top-color: #785e3e; padding-top: 8px; font-size: 17px; color: #c3c6cf; }
+.footer .unity-button { width: 48px; height: 40px; font-size: 19px; }
+.footer .unity-button:hover, .footer .unity-button:focus { background-color: #344255; }
+#Btn_Suggestion { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_chat_1.png"); -unity-background-scale-mode: scale-to-fit; background-size: 26px 26px; background-position: center; }
+
+#TurnHero { position: absolute; left: 54%; right: 10%; top: 6%; bottom: 17%; }
+#HeroPicker {
+    position: absolute;
+    left: 60%;
+    bottom: 2%;
+    width: 406px;
+    height: 108px;
+    transform-origin: 50% 100%;
+    background-color: rgba(10, 19, 34, .94);
+    border-top-width: 2px;
+    border-top-color: #deaf63;
+    border-radius: 5px;
+    align-items: center;
+}
+.hero-line, #Portraits { flex-direction: row; align-items: center; justify-content: center; }
+#HeroName { width: 214px; font-size: 24px; color: #ffe2a9; -unity-text-align: middle-center; }
+.menu .arrow { width: 50px; height: 46px; font-size: 25px; color: #edc989; }
+.menu .arrow:hover, .menu .arrow:focus { color: white; scale: 1.17 1.17; }
+.menu .portrait { width: 48px; height: 48px; margin: 0 3px; border-width: 2px; border-color: #394455; border-radius: 4px; background-color: #25344a; }
+.menu .portrait:hover, .menu .portrait:focus { border-color: #82dbde; translate: 0 -3px; }
+.menu .portrait.chosen { border-color: #ffd078; background-color: #754523; }

@@ -224,10 +224,7 @@ namespace UI.Modals
         {
             DeselectAllCards();
 
-            clickedCard.style.borderTopColor    = new StyleColor(Color.yellow);
-            clickedCard.style.borderBottomColor = new StyleColor(Color.yellow);
-            clickedCard.style.borderLeftColor   = new StyleColor(Color.yellow);
-            clickedCard.style.borderRightColor  = new StyleColor(Color.yellow);
+            clickedCard.AddToClassList("is-selected");
 
             _selectedMinionType = data.Type;
             _selectedMinionCost = data.Cost;
@@ -239,10 +236,7 @@ namespace UI.Modals
         {
             foreach(var card in _minionCards)
             {
-                card.style.borderTopColor    = new StyleColor(Color.gray);
-                card.style.borderBottomColor = new StyleColor(Color.gray);
-                card.style.borderLeftColor   = new StyleColor(Color.gray);
-                card.style.borderRightColor  = new StyleColor(Color.gray);
+                card.RemoveFromClassList("is-selected");
             }
         }
 
@@ -303,6 +297,13 @@ namespace UI.Modals
             }
         }
 
+        public override bool TryCancel()
+        {
+            if(_tcs == null) return false;
+            OnCancelClicked();
+            return true;
+        }
+
         private void OnCancelClicked()
         {
             _tcs?.TrySetResult(null);
@@ -311,6 +312,7 @@ namespace UI.Modals
 
         private void CloseModal()
         {
+            _tcs = null;
             UnsubscribeFromEconomyEvents();
             base.Hide();
             Cursor.lockState = CursorLockMode.Locked;

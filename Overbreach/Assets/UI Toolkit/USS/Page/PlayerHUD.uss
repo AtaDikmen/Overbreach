@@ -3,17 +3,17 @@
     align-items: center;
     justify-content: center;
     -unity-font-definition: url("../../../TextMesh Pro/Fonts/LiberationSans.ttf");
-    color: #f5faff;
-    --surface: rgba(10, 18, 30, 0.92);
-    --edge: rgba(178, 209, 236, 0.32);
+    color: #ffedcd;
+    --surface: rgba(10, 19, 34, 0.94);
+    --edge: rgba(173, 137, 81, 0.84);
     --life: #4ae1af;
-    --xp: #71caff;
-    --gold: #ffd27c;
+    --xp: #80d9d8;
+    --gold: #ffdb96;
 }
 .hud .unity-label { margin: 0; padding: 0; }
 .hud > .unity-label, .skill .unity-label { -unity-text-align: middle-center; }
 .surface, .skill, .perk-card {
-    border-radius: 12px;
+    border-radius: 5px;
     border-width: 1px;
     border-color: var(--edge);
     background-color: var(--surface);
@@ -108,10 +108,73 @@
     font-size: 32px;
     letter-spacing: 1px;
     color: #ffe29a;
-    background-color: rgba(28, 20, 26, 0.94);
+    background-color: var(--surface);
     border-top-width: 2px;
     border-bottom-width: 2px;
     border-color: #e2bb70;
     opacity: 0;
 }
 .compact #Lbl_LevelUp { width: 308px; height: 52px; font-size: 23px; }
+
+#InteractionHint {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: -50% -100%;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 12px 5px 5px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: var(--gold);
+    background-color: var(--surface);
+    font-size: 17px;
+    -unity-font-definition: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Font/Kurale-Regular.ttf");
+}
+#InteractionKey {
+    width: 28px;
+    height: 28px;
+    margin-right: 9px;
+    border-radius: 4px;
+    background-color: var(--gold);
+    color: #251807;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+#WarLordMarker {
+    display: none;
+    position: absolute;
+    translate: -50% -100%;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 9px;
+    background-color: var(--surface);
+    border-color: var(--edge);
+    border-width: 1px;
+    border-radius: 5px;
+    color: var(--gold);
+    font-size: 17px;
+    -unity-font-definition: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Font/Kurale-Regular.ttf");
+}
+#WarLordMarker .crown, #WarLordMarker .direction {
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--gold);
+    margin-right: 6px;
+}
+#WarLordMarker .crown {
+    width: 21px;
+    height: 21px;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/white/btn_crown 1.png");
+}
+#WarLordDistance { margin-left: 8px; font-size: 15px; color: var(--xp); }
+#WarLordMarker .direction {
+    display: none;
+    width: 14px;
+    height: 14px;
+    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/white/btn_arrow_next.png");
+}
+#WarLordMarker .left-arrow { rotate: 180deg; }
+#WarLordMarker .right-arrow { margin: 0 0 0 6px; }
+#WarLordMarker.off-left .left-arrow, #WarLordMarker.off-right .right-arrow { display: flex; }

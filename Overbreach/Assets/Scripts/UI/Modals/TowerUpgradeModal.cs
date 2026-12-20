@@ -19,6 +19,7 @@ namespace UI.Modals
         private Button _btnSell;
         private Button _btnCancel;
 
+        private VisualElement _towerIcon;
         private Label _txtTowerName;
         private Label _txtLevelInfo;
         private Label _txtUpgradeCost;
@@ -53,6 +54,7 @@ namespace UI.Modals
             _btnSell    = root.Q<Button>("Btn_Sell");
             _btnCancel  = root.Q<Button>("Btn_Cancel");
 
+            _towerIcon      = root.Q<VisualElement>("Img_TowerIcon");
             _txtTowerName   = root.Q<Label>("Lbl_TowerName");
             _txtLevelInfo   = root.Q<Label>("Lbl_LevelInfo");
             _txtUpgradeCost = root.Q<Label>("Lbl_UpgradeCost");
@@ -104,6 +106,7 @@ namespace UI.Modals
         public async UniTask<TowerModalAction> ShowAndAwaitSelectionAsync(TowerData towerData, int currentLevel, HealthController health, EconomyManager economyManager, Team playerTeam)
         {
             _currentTowerData = towerData;
+            _towerIcon.style.backgroundImage = new StyleBackground(towerData.Icon);
             _currentLevel     = currentLevel;
             _health           = health;
             _health.OnHealthChanged.AddListener(UpdateRefund);
@@ -219,6 +222,7 @@ namespace UI.Modals
             var txtNext    = row.Q<Label>("Txt_NextVal");
 
             txtCurrent.text = currentVal;
+            row.EnableInClassList("unchanged", currentVal == nextVal);
 
             if(string.IsNullOrEmpty(nextVal))
             {
@@ -230,14 +234,12 @@ namespace UI.Modals
                 iconArrow.style.display = DisplayStyle.Flex;
                 txtNext.style.display   = DisplayStyle.Flex;
                 txtNext.text            = nextVal;
-                txtNext.style.color     = new StyleColor(new Color(0.2f, 0.8f, 0.2f));
             }
         }
 
         private void UpdateRefund(float current, float max)
         {
             _txtDestroyCost.text        = $"+{_currentTowerData.GetRefund(_currentLevel, current, max)} G";
-            _txtDestroyCost.style.color = new StyleColor(new Color32(255, 220, 96, 255));
         }
 
         private void Update()
@@ -256,6 +258,13 @@ namespace UI.Modals
         {
             Unbind();
             base.OnDestroy();
+        }
+
+        public override bool TryCancel()
+        {
+            if(_tcs == null) return false;
+            CloseWithResult(TowerModalAction.None);
+            return true;
         }
 
         private void CloseWithResult(TowerModalAction result)

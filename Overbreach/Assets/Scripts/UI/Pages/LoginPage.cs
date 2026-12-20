@@ -30,6 +30,7 @@ namespace UI.Pages
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
+            MenuLayout.Fit(root, "Board", 1200, 720);
 
             _authContainer        = root.Q<VisualElement>("Con_Auth");
             _displayNameContainer = root.Q<VisualElement>("Con_Username");

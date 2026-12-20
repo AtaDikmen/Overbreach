@@ -1,0 +1,153 @@
+/* Shared with the menu through MenuTheme.uss. */
+.battle .sheet {
+    width: 970px;
+    max-width: 96%;
+    max-height: 96%;
+    padding: 18px 24px;
+    border-top-width: 3px;
+}
+.unity-label, .unity-button { margin: 0; padding: 0; }
+.battle .title { font-size: 34px; -unity-text-align: middle-center; }
+.roster, .orders, .war-row, .upgrade-heading, .stat, #Con_Values, .notice {
+    flex-direction: row;
+    align-items: center;
+}
+.roster { justify-content: center; align-items: stretch; margin: 12px 0; }
+.choice {
+    width: 32%;
+    margin: 0 5px;
+    padding: 14px;
+    align-items: center;
+    background-color: #122339;
+    border-color: #40546b;
+    border-width: 2px;
+    border-radius: 5px;
+    transition-property: background-color, border-color;
+    transition-duration: 130ms;
+}
+.choice:hover { background-color: #1c364b; border-color: var(--sea); }
+.choice.is-selected { background-color: #23364a; border-color: var(--gold); }
+.selection-mark {
+    display: none;
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 24px;
+    height: 24px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.is-selected .selection-mark { display: flex; }
+.portrait {
+    width: 140px;
+    height: 140px;
+    min-height: 48px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.choice-name { color: var(--gold); font-size: 26px; margin-top: 6px; }
+.choice-price, .transaction Label {
+    color: var(--gold);
+    font-size: 21px;
+    -unity-text-align: middle-center;
+}
+.choice-price {
+    margin: 6px 0 10px;
+    padding: 1px 18px;
+    background-color: #0b1728;
+    border-radius: 16px;
+}
+.choice-desc {
+    width: 100%;
+    min-height: 82px;
+    color: #c5d9eb;
+    font-size: 18px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    flex-shrink: 0;
+}
+.orders { justify-content: center; flex-shrink: 0; }
+.orders > Button, .transaction { width: 40%; margin: 0 6px; }
+.orders Button { height: 50px; }
+.battle .primary:disabled { background-color: #445770; color: #e0edff; border-color: #758699; }
+.summon .portrait { width: 90px; height: 90px; }
+.summon .choice { padding: 8px 12px; }
+.summon .choice-name { margin-top: 0; font-size: 23px; }
+.summon .choice-price { margin: 3px 0 5px; font-size: 18px; }
+.war-row { margin: 3px 0; flex-shrink: 0; }
+.war-row Label { width: 162px; font-size: 20px; color: var(--gold); }
+.war-row Button { flex-grow: 1; flex-basis: 0; height: 38px; margin: 0 5px; }
+.war-row Button.war-selected { background-color: #235560; color: #dbfffa; border-color: var(--sea); }
+.war-hint { height: 34px; font-size: 17px; color: var(--sea); -unity-text-align: middle-center; }
+
+.upgrade .sheet { width: 574px; }
+.upgrade-heading { margin-bottom: 15px; }
+.upgrade .portrait { width: 70px; height: 70px; margin-right: 16px; }
+.upgrade .title { flex-grow: 1; -unity-text-align: middle-left; }
+#Lbl_LevelInfo { font-size: 21px; color: var(--sea); }
+.stat {
+    height: 53px;
+    margin-bottom: 4px;
+    background-color: #14253b;
+    padding: 0 14px;
+    border-radius: 3px;
+    font-size: 21px;
+}
+.glyph { flex-shrink: 0; width: 28px; height: 28px; margin-right: 14px; -unity-background-scale-mode: scale-to-fit; }
+#Con_Values { flex-grow: 1; justify-content: flex-end; }
+#Txt_CurrentVal, #Txt_NextVal { width: 94px; -unity-text-align: middle-center; }
+#Txt_CurrentVal { color: #d3e2f2; }
+#Icon_Arrow { width: 22px; height: 22px; -unity-background-scale-mode: scale-to-fit; }
+#Txt_NextVal { color: var(--sea); -unity-font-style: bold; }
+.unchanged #Txt_NextVal { color: #acbfd3; -unity-font-style: normal; }
+.unchanged #Icon_Arrow { opacity: 0.45; }
+.upgrade .orders { margin: 16px 0 6px; }
+.transaction { width: 48%; }
+.transaction Label { margin-top: 5px; }
+#Btn_Sell { background-color: #58272c; border-color: #b96b5b; color: #ffe0cf; }
+#Btn_Sell:hover, #Btn_Sell:focus { background-color: #893a3b; }
+#Con_Cancel Button { height: 40px; background-color: transparent; border-width: 0; color: #c1d6eb; }
+#Con_Cancel Button:hover, #Con_Cancel Button:focus { background-color: #23364a; }
+
+.battle-feed { align-items: center; }
+#Con_Notification { width: 40%; margin-top: 14px; min-height: 104px; align-items: center; }
+#Con_Notification > TemplateContainer { max-width: 100%; margin-bottom: 6px; }
+.notice, #Con_TextBackground {
+    background-color: var(--ink);
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 5px;
+}
+.notice { max-width: 100%; padding: 9px 20px; border-left-width: 5px; }
+.notification-red .notice { background-color: rgba(58, 21, 32, .96); border-color: #f48579; }
+.notification-blue .notice { background-color: rgba(13, 37, 66, .96); border-color: #74c6ff; }
+#Txt_Message { font-size: 21px; white-space: normal; -unity-text-align: middle-center; }
+#Con_Narrator {
+    margin-top: 20px;
+    width: 800px;
+    max-width: 86%;
+    justify-content: center;
+}
+#Con_TextBackground {
+    min-height: 84px;
+    margin-left: 52px;
+    padding: 13px 24px 13px 70px;
+    justify-content: center;
+}
+#Txt_Subtitle { font-size: 21px; white-space: normal; }
+#Con_Avatar {
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    justify-content: center;
+    align-items: center;
+}
+#Img_AvatarIcon { width: 76px; height: 76px; background-image: url("../../Sprites/Icon/Icon_DragonAvatar.jpg"); }
+#Img_AvatarFrame { position: absolute; width: 100%; height: 100%; background-image: url("../../Sprites/avatar_frame.png"); }
+
+.selection-mark { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_diamond.png"); }
+.Health { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_Heart.png"); }
+.Damage { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_sword_1.png"); }
+.AttackSpeed { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_timer.png"); }
+.Armor { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_shield.png"); }
+.Range { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_target_1.png"); }
+.standard { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_flag_1.png"); }
+#Icon_Arrow { background-image: url("../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png"); }

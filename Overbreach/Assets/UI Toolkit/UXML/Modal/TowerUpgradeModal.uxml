@@ -1,62 +1,71 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <Style src="project://database/Assets/UI%20Toolkit/USS/Modal/GenericModal.uss?fileID=7433441132597879392&amp;guid=e7c7d652689dec049a3d6965aa4dadfe&amp;type=3#GenericModal" />
-    <ui:VisualElement name="Root" style="flex-grow: 1; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.4); display: none;">
-        <ui:VisualElement name="ModalPanel" style="width: 600px; height: 900px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/description_box_04.png?fileID=2800000&amp;guid=10d703af511222b4d84d7a96badb6882&amp;type=3#description_box_04&quot;); padding-top: 25px; padding-right: 25px; padding-bottom: 25px; padding-left: 25px;">
-            <ui:Label text="Tower Name" name="Lbl_TowerName" style="-unity-text-align: middle-center; -unity-font-style: bold; font-size: 60px; color: rgb(255, 200, 0);" />
-            <ui:Label text="Lvl 1" name="Lbl_LevelInfo" style="-unity-text-align: middle-center; -unity-font-style: bold; font-size: 50px; color: rgb(3, 243, 222);" />
-            <ui:VisualElement name="Row_Health" style="flex-grow: 1; flex-direction: row; justify-content: flex-end; margin-bottom: 5px; align-self: auto; align-content: flex-start; align-items: center;">
-                <ui:Label text="Max Health" name="Lbl_Health" style="font-size: 33px; color: rgb(1, 204, 24); flex-grow: 0; -unity-text-align: middle-left; width: 200px;" />
-                <ui:VisualElement name="Con_Values" style="justify-content: center; width: 350px; flex-shrink: 0; flex-grow: 0; flex-direction: row;">
-                    <ui:Label text="100" name="Txt_CurrentVal" style="color: rgb(255, 255, 255); flex-grow: 1; font-size: 35px; -unity-text-align: middle-center; align-self: center; width: 50px;" />
-                    <ui:VisualElement name="Icon_Arrow" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png?fileID=2800000&amp;guid=510c5ef2ae8e99f4d96adb2dfb0a77b3&amp;type=3#btn_arrow_next&quot;); width: 60px; height: 50px; flex-grow: 0; align-self: center; flex-shrink: 0;" />
-                    <ui:Label text="150" name="Txt_NextVal" style="color: rgb(0, 255, 42); flex-grow: 1; font-size: 35px; -unity-font-style: normal; align-self: center; -unity-text-align: middle-center; width: 70px;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../USS/MenuTheme.uss" />
+    <Style src="project://database/Assets/UI%20Toolkit/USS/Battle.uss?fileID=7433441132597879392&amp;guid=b8bde77f4d484eaa8e0da068ee583b68&amp;type=3#Battle" />
+    <ui:VisualElement name="Root" class="fortress dialog battle upgrade" style="display: none;">
+        <ui:VisualElement name="ModalPanel" class="sheet">
+
+            <ui:VisualElement class="upgrade-heading">
+                <ui:VisualElement name="Img_TowerIcon" class="portrait" />
+                <ui:Label text="Tesla" name="Lbl_TowerName" class="title" />
+                <ui:Label text="Level 1 / 3" name="Lbl_LevelInfo" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Row_Health" class="stat">
+                <ui:VisualElement class="glyph Health" />
+                <ui:Label text="Max Health" name="Lbl_Health" />
+                <ui:VisualElement name="Con_Values">
+                    <ui:Label text="100" name="Txt_CurrentVal" />
+                    <ui:VisualElement name="Icon_Arrow" />
+                    <ui:Label text="150" name="Txt_NextVal" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Row_Damage" style="flex-grow: 1; flex-direction: row; justify-content: flex-end; margin-bottom: 5px; align-self: auto; align-content: flex-start; align-items: center;">
-                <ui:Label text="Damage" name="Lbl_Damage" style="font-size: 33px; color: rgb(1, 204, 24); flex-grow: 0; -unity-text-align: middle-left; width: 200px;" />
-                <ui:VisualElement name="Con_Values" style="justify-content: center; width: 350px; flex-shrink: 0; flex-grow: 0; flex-direction: row;">
-                    <ui:Label text="100" name="Txt_CurrentVal" style="color: rgb(255, 255, 255); flex-grow: 1; font-size: 35px; -unity-text-align: middle-center; align-self: center; width: 50px;" />
-                    <ui:VisualElement name="Icon_Arrow" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png?fileID=2800000&amp;guid=510c5ef2ae8e99f4d96adb2dfb0a77b3&amp;type=3#btn_arrow_next&quot;); width: 60px; height: 50px; flex-grow: 0; align-self: center; flex-shrink: 0;" />
-                    <ui:Label text="150" name="Txt_NextVal" style="color: rgb(0, 255, 42); flex-grow: 1; font-size: 35px; -unity-font-style: normal; align-self: center; -unity-text-align: middle-center; width: 70px;" />
+            <ui:VisualElement name="Row_Damage" class="stat">
+                <ui:VisualElement class="glyph Damage" />
+                <ui:Label text="Damage" name="Lbl_Damage" />
+                <ui:VisualElement name="Con_Values">
+                    <ui:Label text="100" name="Txt_CurrentVal" />
+                    <ui:VisualElement name="Icon_Arrow" />
+                    <ui:Label text="150" name="Txt_NextVal" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Row_AttackSpeed" style="flex-grow: 1; flex-direction: row; justify-content: flex-end; margin-bottom: 5px; align-self: auto; align-content: flex-start; align-items: center;">
-                <ui:Label text="AttackSpeed" name="Lbl_AttackSpeed" style="font-size: 33px; color: rgb(1, 204, 24); flex-grow: 0; -unity-text-align: middle-left; width: 200px;" />
-                <ui:VisualElement name="Con_Values" style="justify-content: center; width: 350px; flex-shrink: 0; flex-grow: 0; flex-direction: row;">
-                    <ui:Label text="100" name="Txt_CurrentVal" style="color: rgb(255, 255, 255); flex-grow: 1; font-size: 35px; -unity-text-align: middle-center; align-self: center; width: 50px;" />
-                    <ui:VisualElement name="Icon_Arrow" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png?fileID=2800000&amp;guid=510c5ef2ae8e99f4d96adb2dfb0a77b3&amp;type=3#btn_arrow_next&quot;); width: 60px; height: 50px; flex-grow: 0; align-self: center; flex-shrink: 0;" />
-                    <ui:Label text="150" name="Txt_NextVal" style="color: rgb(0, 255, 42); flex-grow: 1; font-size: 35px; -unity-font-style: normal; align-self: center; -unity-text-align: middle-center; width: 70px;" />
+            <ui:VisualElement name="Row_AttackSpeed" class="stat">
+                <ui:VisualElement class="glyph AttackSpeed" />
+                <ui:Label text="Attack Speed" name="Lbl_AttackSpeed" />
+                <ui:VisualElement name="Con_Values">
+                    <ui:Label text="100" name="Txt_CurrentVal" />
+                    <ui:VisualElement name="Icon_Arrow" />
+                    <ui:Label text="150" name="Txt_NextVal" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Row_Armor" style="flex-grow: 1; flex-direction: row; justify-content: flex-end; margin-bottom: 5px; align-self: auto; align-content: flex-start; align-items: center;">
-                <ui:Label text="Armor" name="Lbl_Armor" style="font-size: 33px; color: rgb(1, 204, 24); flex-grow: 0; -unity-text-align: middle-left; width: 200px;" />
-                <ui:VisualElement name="Con_Values" style="justify-content: center; width: 350px; flex-shrink: 0; flex-grow: 0; flex-direction: row;">
-                    <ui:Label text="100" name="Txt_CurrentVal" style="color: rgb(255, 255, 255); flex-grow: 1; font-size: 35px; -unity-text-align: middle-center; align-self: center; width: 50px;" />
-                    <ui:VisualElement name="Icon_Arrow" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png?fileID=2800000&amp;guid=510c5ef2ae8e99f4d96adb2dfb0a77b3&amp;type=3#btn_arrow_next&quot;); width: 60px; height: 50px; flex-grow: 0; align-self: center; flex-shrink: 0;" />
-                    <ui:Label text="150" name="Txt_NextVal" style="color: rgb(0, 255, 42); flex-grow: 1; font-size: 35px; -unity-font-style: normal; align-self: center; -unity-text-align: middle-center; width: 70px;" />
+            <ui:VisualElement name="Row_Armor" class="stat">
+                <ui:VisualElement class="glyph Armor" />
+                <ui:Label text="Armor" name="Lbl_Armor" />
+                <ui:VisualElement name="Con_Values">
+                    <ui:Label text="100" name="Txt_CurrentVal" />
+                    <ui:VisualElement name="Icon_Arrow" />
+                    <ui:Label text="150" name="Txt_NextVal" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Row_Range" style="flex-grow: 1; flex-direction: row; justify-content: flex-end; margin-bottom: 5px; align-self: auto; align-content: flex-start; align-items: center;">
-                <ui:Label text="Range" name="Lbl_Range" style="font-size: 33px; color: rgb(1, 204, 24); flex-grow: 0; -unity-text-align: middle-left; width: 200px;" />
-                <ui:VisualElement name="Con_Values" style="justify-content: center; width: 350px; flex-shrink: 0; flex-grow: 0; flex-direction: row;">
-                    <ui:Label text="100" name="Txt_CurrentVal" style="color: rgb(255, 255, 255); flex-grow: 1; font-size: 35px; -unity-text-align: middle-center; align-self: center; width: 50px;" />
-                    <ui:VisualElement name="Icon_Arrow" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png?fileID=2800000&amp;guid=510c5ef2ae8e99f4d96adb2dfb0a77b3&amp;type=3#btn_arrow_next&quot;); width: 60px; height: 50px; flex-grow: 0; align-self: center; flex-shrink: 0;" />
-                    <ui:Label text="150" name="Txt_NextVal" style="color: rgb(0, 255, 42); flex-grow: 1; font-size: 35px; -unity-font-style: normal; align-self: center; -unity-text-align: middle-center; width: 70px;" />
+            <ui:VisualElement name="Row_Range" class="stat">
+                <ui:VisualElement class="glyph Range" />
+                <ui:Label text="Range" name="Lbl_Range" />
+                <ui:VisualElement name="Con_Values">
+                    <ui:Label text="100" name="Txt_CurrentVal" />
+                    <ui:VisualElement name="Icon_Arrow" />
+                    <ui:Label text="150" name="Txt_NextVal" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Con_Buttons" style="flex-grow: 1; flex-direction: row; justify-content: space-between; margin-top: 20px;">
-                <ui:VisualElement name="Con_Sell" style="flex-grow: 1;">
-                    <ui:Button text="Destroy" name="Btn_Sell" class="btn-animated btn-red btn-classic" style="-unity-background-image-tint-color: rgb(255, 0, 26); background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_3.png?fileID=21300000&amp;guid=f4f6c82619ed6a647b12877278ac3d97&amp;type=3#button_3&quot;);" />
-                    <ui:Label text="100" name="Lbl_Refund" style="color: rgb(255, 0, 0); font-size: 35px; -unity-text-align: middle-center;" />
+            <ui:VisualElement name="Con_Buttons" class="orders">
+                <ui:VisualElement name="Con_Sell" class="transaction">
+                    <ui:Button text="Sell" name="Btn_Sell" class="secondary" />
+                    <ui:Label text="100" name="Lbl_Refund" />
                 </ui:VisualElement>
-                <ui:VisualElement name="Con_Upgrade" style="flex-grow: 1;">
-                    <ui:Button text="Upgrade" name="Btn_Upgrade" class="btn-animated btn-green btn-classic" style="background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_02.png?fileID=21300000&amp;guid=625c769e2f2ba0547b700146dc05a6a0&amp;type=3#button_02&quot;);" />
-                    <ui:Label text="100" name="Lbl_UpgradeCost" style="color: rgb(255, 251, 0); font-size: 35px; -unity-text-align: middle-center;" />
+                <ui:VisualElement name="Con_Upgrade" class="transaction">
+                    <ui:Button text="Upgrade" name="Btn_Upgrade" class="primary" />
+                    <ui:Label text="100" name="Lbl_UpgradeCost" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="Con_Cancel" style="flex-grow: 1; justify-content: center; align-items: stretch; align-self: stretch;">
-                <ui:Button text="CANCEL" name="Btn_Cancel" class="btn-red btn-animated btn-classic" style="font-size: 20px; background-image: url(&quot;project://database/Assets/UnityPackage/Artsystack%20-%20Fantasy%20RPG%20GUI/ResourcesData/Sprites/components/button_01.png?fileID=21300000&amp;guid=d95c657e37980b246999734db3f2cbf3&amp;type=3#button_01&quot;);" />
+            <ui:VisualElement name="Con_Cancel">
+                <ui:Button text="CANCEL" name="Btn_Cancel" class="secondary" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

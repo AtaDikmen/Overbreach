@@ -1,7 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement class="plus" picking-mode="Ignore" />
-    <ui:VisualElement class="halo" picking-mode="Ignore" />
     <ui:VisualElement name="Img_ItemIcon" class="portrait" picking-mode="Ignore" />
     <ui:Label name="Txt_ItemName" class="caption" picking-mode="Ignore" />
-    <ui:VisualElement class="badge" picking-mode="Ignore" />
+    <ui:VisualElement class="selection-mark" picking-mode="Ignore">
+        <ui:VisualElement class="mark-icon" picking-mode="Ignore" />
+    </ui:VisualElement>
 </ui:UXML>

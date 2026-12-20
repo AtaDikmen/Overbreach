@@ -2,16 +2,13 @@
     <ui:VisualElement name="PlayerRow" class="player">
         <ui:VisualElement name="Img_ClassIcon" class="hero" />
         <ui:VisualElement class="identity">
-            <ui:VisualElement class="line">
-                <ui:Label name="Lbl_PlayerName" class="player-name truncate" enable-rich-text="false" />
-                <ui:Label name="You" class="you" />
-            </ui:VisualElement>
-            <ui:Label name="Role" class="role" />
-        </ui:VisualElement>
-        <ui:VisualElement class="details">
-            <ui:VisualElement class="line status">
-                <ui:VisualElement class="status-icon" />
-                <ui:Label name="Lbl_Status" />
+            <ui:Label name="Lbl_PlayerName" class="player-name truncate" enable-rich-text="false" />
+            <ui:VisualElement class="line role-row">
+                <ui:Label name="Role" class="role" />
+                <ui:VisualElement class="line status">
+                    <ui:VisualElement class="status-icon" />
+                    <ui:Label name="Lbl_Status" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="line">
                 <ui:VisualElement class="line group">

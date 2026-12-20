@@ -30,6 +30,9 @@ namespace UI.Pages
         private readonly List<Button> _unitSlots = new();
         private VisualElement _markers;
         private Label _hint;
+        private VisualElement _details;
+        private Button _inspected;
+        private readonly Dictionary<string, string> _strings = new();
         private string _equipHint = "Select a card to equip it or a slot to remove it.";
         private string _fullHint = "All slots are full. Select an equipped card to remove it.";
         private string _emptyHint = "No unlocked cards in this category.";
@@ -61,17 +64,15 @@ namespace UI.Pages
 
             _markers = root.Q("DeckMarkers");
             _hint = root.Q<Label>("Hint");
-            var board = root.Q("Board");
-            root.Q("Root").RegisterCallback<GeometryChangedEvent>(evt =>
-            {
-                var size = evt.newRect.size;
-                if(size.x <= 0 || size.y <= 0) return;
-                float scale = Mathf.Min(size.x / 1280f, size.y / 720f);
-                board.style.scale = new Scale(new Vector3(scale, scale, 1));
-            });
+            _details = root.Q("ItemDetails");
+            _details.style.display = DisplayStyle.None;
+            MenuLayout.Fit(root, "Board", 1280, 720);
+            _scrollInventory.contentContainer.style.paddingTop = 0;
+            _scrollInventory.contentContainer.style.paddingBottom = 0;
 
             root.Q("Con_TowerSlots").Query<Button>().ToList(_towerSlots);
             root.Q("Con_UnitSlots").Query<Button>().ToList(_unitSlots);
+            if (_userDataManager) _userDataManager.OnDataLoaded += DataReady;
             BindSlots(_towerSlots, true);
             BindSlots(_unitSlots, false);
             _btnPrev.clicked += () => SwitchDeck(-1);
@@ -81,17 +82,24 @@ namespace UI.Pages
             _btnTabUnits.clicked += () => SelectTab(false);
             root.Q<Button>("Btn_Back").clicked += () =>
             {
-                _userDataManager.SaveLoadout();
+                if (_userDataManager.IsDataLoaded) _userDataManager.SaveLoadout();
                 _uiManager.GoBack();
             };
             base.Hide();
         }
 
+        private int _translationVersion;
+
         protected override async UniTask TranslateUIAsync()
         {
+            int version = ++_translationVersion;
+            await UniTask.NextFrame();
+            if (!this || version != _translationVersion) return;
             var root = uiDocument.rootVisualElement;
             var menu = LocalizationTable.Menu;
-            root.Q<Label>("Title").text = await LocalizationService.GetLocalizedStringAsync(menu, "Loadout");
+            var title = await LocalizationService.GetLocalizedStringAsync(menu, "Loadout");
+            if (!this || version != _translationVersion) return;
+            root.Q<Label>("Title").text = title;
             root.Q<Button>("Btn_Back").text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
             root.Q<Label>("Lbl_Inventory").text = await LocalizationService.GetLocalizedStringAsync(menu, "Inventory");
             _btnTabTowers.text = root.Q<Label>("Lbl_TowerSlots").text = await LocalizationService.GetLocalizedStringAsync(menu, "Towers");
@@ -99,7 +107,19 @@ namespace UI.Pages
             _equipHint = await LocalizationService.GetLocalizedStringAsync(menu, "Loadout_Hint");
             _fullHint = await LocalizationService.GetLocalizedStringAsync(menu, "Loadout_Full");
             _emptyHint = await LocalizationService.GetLocalizedStringAsync(menu, "Loadout_Empty");
-            if(root.style.display.value == DisplayStyle.Flex) UpdateHint();
+            foreach (var tower in _contentRegistry.AllTowers)
+                await TranslateItem(tower.NameKey, tower.DescriptionKey);
+            foreach (var unit in _contentRegistry.AllUnits)
+                await TranslateItem(unit.NameKey, unit.DescriptionKey);
+            if (root.style.display.value == DisplayStyle.Flex && _userDataManager.LoadoutData?.Decks?.Count > 0)
+                SelectTab(_isTowersTab);
+        }
+
+        private async UniTask TranslateItem(string key, string description)
+        {
+            if (string.IsNullOrEmpty(description)) return;
+            _strings[key] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, key);
+            _strings[description] = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, description);
         }
 
         private void BindSlots(List<Button> slots, bool towers)
@@ -113,7 +133,8 @@ namespace UI.Pages
                 {
                     var items = towers ? CurrentDeck.SelectedTowers : CurrentDeck.SelectedUnits;
                     if(index < items.Count) items.RemoveAt(index);
-                    SelectTab(towers);
+                    if (_isTowersTab == towers) RefreshSelection();
+                    else SelectTab(towers);
                 };
             }
         }
@@ -121,7 +142,14 @@ namespace UI.Pages
         public override void Show()
         {
             base.Show();
-            _currentDeckIndex = _userDataManager.LoadoutData.ActiveDeckIndex;
+            bool available = _userDataManager.LoadoutData?.Decks?.Count > 0;
+            uiDocument.rootVisualElement.Q(className: "panels").SetEnabled(available);
+            if (!available)
+            {
+                _hint.text = _emptyHint;
+                return;
+            }
+            _currentDeckIndex = System.Math.Clamp(_userDataManager.LoadoutData.ActiveDeckIndex, 0, _userDataManager.LoadoutData.Decks.Count - 1);
             _markers.Clear();
             foreach(var deck in _userDataManager.LoadoutData.Decks)
             {
@@ -130,6 +158,17 @@ namespace UI.Pages
                 _markers.Add(marker);
             }
             RefreshDeck();
+        }
+
+        private void DataReady(PlayerProgress progress)
+        {
+            if (uiDocument.rootVisualElement.style.display.value == DisplayStyle.Flex) Show();
+        }
+
+        protected override void OnDestroy()
+        {
+            if (_userDataManager) _userDataManager.OnDataLoaded -= DataReady;
+            base.OnDestroy();
         }
 
         private void SwitchDeck(int direction)
@@ -153,33 +192,57 @@ namespace UI.Pages
             _isTowersTab = towers;
             _btnTabTowers.EnableInClassList("current", towers);
             _btnTabUnits.EnableInClassList("current", !towers);
+            _inspected = null;
+            _details.style.display = DisplayStyle.None;
             _scrollInventory.Clear();
             _scrollInventory.scrollOffset = Vector2.zero;
             if(towers)
             {
                 foreach(var t in _contentRegistry.AllTowers)
-                    AddCard(t.TowerID, t.NameKey, t.Icon);
+                {
+                    var level = t.GetLevelData(1);
+                    AddCard(t.TowerID, t.NameKey, t.Icon, t.DescriptionKey, level?.Cost ?? 0, level?.Stats.MaxHealth ?? 0);
+                }
             }
             else
             {
                 foreach(var u in _contentRegistry.AllUnits)
-                    AddCard(u.MinionID, u.NameKey, u.Icon);
+                    AddCard(u.MinionID, u.NameKey, u.Icon, u.DescriptionKey, u.Cost, u.Stats.MaxHealth);
             }
+            if (_inspected == null) _uiManager.Stage?.PreviewItem(null);
+            _scrollInventory.EnableInClassList("single-row", _scrollInventory.contentContainer.childCount <= 3);
             RefreshSelection();
         }
 
         private List<string> Selected => _isTowersTab ? CurrentDeck.SelectedTowers : CurrentDeck.SelectedUnits;
         private int Capacity => _isTowersTab ? _towerSlots.Count : _unitSlots.Count;
 
-        private void AddCard(string id, string key, Sprite icon)
+        private void AddCard(string id, string key, Sprite icon, string description, int cost, float hp)
         {
             if(!_userDataManager.IsItemUnlocked(id)) return;
-            var card = new Button { userData = id };
+            var card = new Button { name = id, userData = id };
             card.AddToClassList("card");
             itemCardTemplate.CloneTree(card);
             SetPortrait(card, key, icon);
+            void Inspect()
+            {
+                if (_inspected == card) return;
+                _inspected?.RemoveFromClassList("inspected");
+                _inspected = card;
+                _uiManager.Stage?.PreviewItem(id);
+                card.AddToClassList("inspected");
+                _details.style.display = DisplayStyle.Flex;
+                _details.Q<Label>("DetailName").text = card.Q<Label>("Txt_ItemName").text;
+                _details.Q<Label>("DetailHP").text = hp.ToString("0");
+                _details.Q<Label>("DetailCost").text = cost.ToString();
+                _details.Q<Label>("DetailDescription").text = _strings.GetValueOrDefault(description ?? "", "");
+            }
+            card.RegisterCallback<PointerEnterEvent>(_ => Inspect());
+            card.RegisterCallback<FocusInEvent>(_ => Inspect());
+            if (_inspected == null) Inspect();
             card.clicked += () =>
             {
+                Inspect();
                 if(!Selected.Remove(id) && Selected.Count < Capacity)
                     Selected.Add(id);
                 RefreshSelection();
@@ -192,7 +255,11 @@ namespace UI.Pages
             UpdateSlots(_towerSlots, CurrentDeck.SelectedTowers, true);
             UpdateSlots(_unitSlots, CurrentDeck.SelectedUnits, false);
             foreach(var card in _scrollInventory.contentContainer.Children())
-                card.EnableInClassList("equipped", Selected.Contains((string)card.userData));
+            {
+                bool equipped = Selected.Contains((string)card.userData);
+                card.EnableInClassList("equipped", equipped);
+                card.EnableInClassList("unavailable", !equipped && Selected.Count >= Capacity);
+            }
             UpdateHint();
         }
 
@@ -205,6 +272,7 @@ namespace UI.Pages
         private void UpdateSlots(List<Button> slots, List<string> items, bool towers)
         {
             var count = uiDocument.rootVisualElement.Q<Label>(towers ? "TowerCount" : "UnitCount");
+            count.EnableInClassList("complete", items.Count == slots.Count);
             count.text = $"{items.Count} / {slots.Count}";
             for(int i = 0; i < slots.Count; i++)
             {
@@ -225,11 +293,11 @@ namespace UI.Pages
             }
         }
 
-        private static void SetPortrait(Button button, string key, Sprite icon)
+        private void SetPortrait(Button button, string key, Sprite icon)
         {
             var portrait = button.Q("Img_ItemIcon");
             portrait.style.backgroundImage = new StyleBackground(icon);
-            button.Q<Label>("Txt_ItemName").text = key.Replace("Twr_", "").Replace("HealerDrone", "Healer Drone").Replace('_', ' ');
+            button.Q<Label>("Txt_ItemName").text = _strings.GetValueOrDefault(key, key.Replace("Twr_", "").Replace('_', ' '));
         }
     }
 }

@@ -1,6 +1,8 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI%20Toolkit/USS/OverbreachStyle.uss?fileID=7433441132597879392&amp;guid=1daafa9991d818440ad5bf1ea6482ce7&amp;type=3#OverbreachStyle" />
-    <ui:VisualElement name="Item_Bg" style="flex-grow: 1; align-self: stretch; justify-content: center; padding-top: 20px; padding-right: 20px; padding-bottom: 20px; padding-left: 20px;">
-        <ui:Label text="Red Takım Bir Şey Yaptı!" name="Txt_Message" style="font-size: 35px; -unity-font-style: bold; -unity-text-align: middle-center;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../USS/MenuTheme.uss" />
+    <Style src="project://database/Assets/UI%20Toolkit/USS/Battle.uss?fileID=7433441132597879392&amp;guid=b8bde77f4d484eaa8e0da068ee583b68&amp;type=3#Battle" />
+    <ui:VisualElement name="Item_Bg" class="notice" picking-mode="Ignore">
+        <ui:VisualElement class="glyph standard" picking-mode="Ignore" />
+        <ui:Label text="Red Team summoned a Golem!" name="Txt_Message" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>
