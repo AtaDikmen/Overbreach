@@ -2,8 +2,6 @@
 
 ## v0.2.0 — Three Lanes, Five Towers (2026-12-15)
 
-[Review the 27 gameplay and project commits](https://github.com/AtaDikmen/Overbreach/compare/465a5ba...5c20b02)
-
 ### Battlefield
 
 - Rebuilt the map around three lanes, redesigned both bases and added a map introduction.
