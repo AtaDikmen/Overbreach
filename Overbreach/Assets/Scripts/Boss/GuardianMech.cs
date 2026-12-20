@@ -41,6 +41,7 @@ namespace Boss
         public Team Team => Team.Neutral;
         public Phase State => (Phase)(model?.phase ?? 0);
         public int Target => model?.target ?? 0;
+        public float EnrageThreshold => enrageThreshold;
         public bool Enraged => _health && !_health.IsDead && _health.MaxHealth > 0 &&
                                _health.CurrentHealth <= _health.MaxHealth * enrageThreshold;
 

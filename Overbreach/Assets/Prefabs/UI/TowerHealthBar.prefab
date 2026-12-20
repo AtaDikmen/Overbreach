@@ -89,6 +89,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5386692912341790376}
   - component: {fileID: 4885036433925759048}
+  - component: {fileID: 7900519834225812096}
   - component: {fileID: 894793312158647083}
   - component: {fileID: 4019486595551632116}
   - component: {fileID: 855896456680753504}
@@ -120,6 +121,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 5, y: 0.5}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &7900519834225812096
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3750609128543441407}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!223 &4885036433925759048
 Canvas:
   m_ObjectHideFlags: 0
@@ -200,6 +213,11 @@ MonoBehaviour:
   fillImage: {fileID: 1441251674558647225}
   lookAtCamera: 1
   offset: {x: 0, y: 9, z: 0}
+  visibilityGroup: {fileID: 7900519834225812096}
+  fadeStart: 55
+  fadeEnd: 75
+  fullHealthFadeEnd: 0
+  maxDistanceScale: 3
   _badge: {fileID: 8897395752417129309}
   _level: {fileID: 4319129730715251822}
 --- !u!1 &5071827703377812360

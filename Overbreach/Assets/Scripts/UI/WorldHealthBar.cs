@@ -1,8 +1,10 @@
 using AI;
+using Boss;
 using Character;
 using Character.Network;
 using Core.Managers;
 using Enums;
+using Nexus;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,9 +20,22 @@ namespace UI
         [SerializeField] private bool lookAtCamera = true;
         [SerializeField] private Vector3 offset = new Vector3(0, 2f, 0); // Karakterin/Kulenin ne kadar tepesinde duracak?
 
+        [Header("Camera distance (metres)")]
+        [SerializeField] private CanvasGroup visibilityGroup;
+        [SerializeField, Min(0)] private float fadeStart;
+        [SerializeField, Min(0)] private float fadeEnd;
+        [Tooltip("Optional shorter range at full health. Zero uses Fade End.")]
+        [SerializeField, Min(0)] private float fullHealthFadeEnd;
+        [SerializeField, Min(1)] private float maxDistanceScale = 3f;
+
+        private bool _damaged;
+        private float _damageBlend;
         private        Camera      _camera;
         private        MinionSync  _minion;
         private        PlayerSync  _player;
+        private NexusController _nexus;
+        private GuardianMech _guardian;
+        private bool _enraged;
         private static GameManager _gameManager;
         private        Team        _towerTeam;
         private        Team        _lastViewer, _lastOwner;
@@ -56,7 +71,7 @@ namespace UI
 
         private void ShowChange(float difference)
         {
-            if(_camera == null || (_camera.transform.position - transform.position).sqrMagnitude > 1600f) return;
+            if(!_camera || (visibilityGroup && (_camera.transform.position - transform.position).sqrMagnitude >= fadeEnd * fadeEnd)) return;
             bool combine = _delta.enabled && Time.time - _deltaStart < 0.22f && _amount * difference > 0;
             _amount        = combine ? _amount + difference : difference;
             _deltaStart    = Time.time;
@@ -80,9 +95,10 @@ namespace UI
             if(t >= 1f) _delta.enabled = false;
         }
 
-        [Header("Tower display")]
+        [Header("Objective display")]
         [SerializeField] private Image _badge;
         [SerializeField] private Text _level;
+        [SerializeField] private RectTransform enrageMarker;
 
         public void SetTower(Team team, int level)
         {
@@ -94,19 +110,31 @@ namespace UI
 
         private void RefreshColor()
         {
+            if(_guardian)
+            {
+                bool enraged = _guardian.Enraged;
+                if(_hasColor && _enraged == enraged) return;
+                _hasColor = true;
+                _enraged = enraged;
+                fillImage.color = enraged ? new Color32(255, 73, 29, 255) : new Color32(255, 163, 37, 255);
+                if(_badge) _badge.color = fillImage.color;
+                return;
+            }
+
             // Network models and the local team can arrive in either order.
             Team viewer = _gameManager ? _gameManager.LocalPlayerTeam : Team.Neutral;
-            Team owner  = _minion ? _minion.Team : _player ? _player.Team : _towerTeam;
+            Team owner  = _minion ? _minion.Team : _player ? _player.Team : _nexus ? _nexus.Team : _towerTeam;
             if(_hasColor && viewer == _lastViewer && owner == _lastOwner) return;
             _lastViewer = viewer;
             _lastOwner  = owner;
             _hasColor   = true;
 
-            fillImage.color = viewer == Team.Neutral || owner == Team.Neutral
+            Color color = viewer == Team.Neutral || owner == Team.Neutral
                 ? new Color32(180, 185, 196, 255)
                 : viewer == owner
                     ? new Color32(57, 224, 131, 255)
                     : new Color32(255, 79, 76, 255);
+            fillImage.color = _minion ? Color.Lerp(color, Color.gray, 0.16f) : color;
             if(_badge) _badge.color = fillImage.color;
         }
 
@@ -117,16 +145,27 @@ namespace UI
 
             if(healthController == null)
                 healthController = GetComponentInParent<HealthController>();
-            if(fillImage != null && healthController != null && healthController.TryGetComponent(out _minion))
-                CreateMinionOverlay();
-            else if(healthController) healthController.TryGetComponent(out _player);
+            if(!fillImage || !healthController) return;
+            if(healthController.TryGetComponent(out _minion)) CreateMinionOverlay();
+            else if(_badge)
+            {
+                if(_level) return;
+                if(healthController.TryGetComponent(out _nexus)) return;
+                if(healthController.TryGetComponent(out _guardian) && enrageMarker)
+                {
+                    float threshold = _guardian.EnrageThreshold;
+                    enrageMarker.anchorMin = new Vector2(threshold, 0);
+                    enrageMarker.anchorMax = new Vector2(threshold, 1);
+                }
+            }
+            else healthController.TryGetComponent(out _player);
         }
 
         private void OnEnable()
         {
             if(fillImage && (_minion || _player || _badge))
             {
-                if(!_gameManager) _gameManager = FindFirstObjectByType<GameManager>();
+                if(!_guardian && !_gameManager) _gameManager = FindFirstObjectByType<GameManager>();
                 RefreshColor();
             }
             if(healthController != null)
@@ -139,6 +178,8 @@ namespace UI
                 healthController.OnHealthChanged.AddListener(UpdateHealth);
                 UpdateHealth(healthController.CurrentHealth, healthController.MaxHealth);
             }
+            _damageBlend = _damaged ? 1f : 0f;
+            if(visibilityGroup) visibilityGroup.alpha = 0f;
         }
 
         private void OnDisable()
@@ -154,6 +195,7 @@ namespace UI
 
         private void UpdateHealth(float currentHealth, float maxHealth)
         {
+            _damaged = maxHealth > 0f && currentHealth < maxHealth;
             if(fillImage != null && maxHealth > 0)
             {
                 float fillAmount = Mathf.Clamp01(currentHealth / maxHealth);
@@ -176,23 +218,48 @@ namespace UI
             }
         }
 
+        private bool UpdateVisibility(float distance)
+        {
+            float end = fadeEnd;
+            if(fullHealthFadeEnd > 0f)
+            {
+                // Blend the range when a minion takes damage or heals to full.
+                _damageBlend = Mathf.MoveTowards(_damageBlend, _damaged ? 1f : 0f, Time.deltaTime / 0.15f);
+                end = Mathf.Lerp(Mathf.Min(fullHealthFadeEnd, fadeEnd), fadeEnd, _damageBlend);
+            }
+            float alpha = distance >= end ? 0f : distance <= fadeStart ? 1f :
+                Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(fadeStart, end, distance));
+            if(visibilityGroup.alpha != alpha) visibilityGroup.alpha = alpha;
+            return alpha > 0f;
+        }
+
         private void LateUpdate()
         {
             if(fillImage && (_minion || _player || _badge)) RefreshColor();
             if(_minion) AnimateMinionOverlay();
             transform.localPosition = offset;
 
-            if(!lookAtCamera) return;
+            if(!lookAtCamera && !visibilityGroup) return;
             if(_camera == null || !_camera.isActiveAndEnabled) _camera = Camera.main;
-            if(_camera == null) return;
+            if(_camera == null)
+            {
+                if(visibilityGroup) visibilityGroup.alpha = 0f;
+                return;
+            }
+            Vector3 fromCamera = transform.position - _camera.transform.position;
+            if(visibilityGroup && !UpdateVisibility(fromCamera.magnitude)) return;
+            if(!lookAtCamera) return;
             transform.rotation = _camera.transform.rotation;
             if(!_badge && !_minion && !_player) return;
 
-            // Match the tower's distance response without inheriting a giant or tiny unit's scale.
-            float depth = Vector3.Dot(transform.position - _camera.transform.position, _camera.transform.forward);
-            float viewHeight = _camera.orthographic ? 2f * _camera.orthographicSize :
-                2f * depth * Mathf.Tan(_camera.fieldOfView * Mathf.Deg2Rad * 0.5f);
-            float scale = Mathf.Clamp(viewHeight * 0.032f, 1f, 3f);
+            float scale = 1f;
+            if(maxDistanceScale > 1f)
+            {
+                float depth = Vector3.Dot(fromCamera, _camera.transform.forward);
+                float viewHeight = _camera.orthographic ? 2f * _camera.orthographicSize :
+                    2f * depth * Mathf.Tan(_camera.fieldOfView * Mathf.Deg2Rad * 0.5f);
+                scale = Mathf.Clamp(viewHeight * 0.032f, 1f, maxDistanceScale);
+            }
             if(!_badge && transform.parent)
                 scale /= Mathf.Max(0.01f, Mathf.Abs(transform.parent.lossyScale.x));
             transform.localScale = _baseScale * scale;
