@@ -19,5 +19,6 @@ namespace Models
         [RealtimeProperty(12, true)]  private double              _bannerEnd;
         [RealtimeProperty(13, true)]  private double              _breathEnd;
         [RealtimeProperty(14, false)] private UnityEngine.Vector3 _breathVector;
+        [RealtimeProperty(15, true)]  private int                 _rageStage;
     }
 }

@@ -145,6 +145,15 @@ namespace UI.Pages
             _drawMeter.style.display = charge >= 0f ? DisplayStyle.Flex : DisplayStyle.None;
             if(charge >= 0f) _drawFill.style.width = Length.Percent(100f * charge);
 
+            if(combat is DragonKnightCombat && _view != null)
+            {
+                // Project a stable point just above the horns, independent of head bob.
+                var screen = _view.WorldToScreenPoint(_connectedCore.transform.position + Vector3.up * 1.34f);
+                var anchor = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
+                var area   = _pageRoot.worldBound;
+                _drawMeter.style.marginTop = Mathf.Clamp(anchor.y - area.center.y - 16f, 46f, Mathf.Max(46f, area.height * 0.36f));
+            }
+
             int used = 0;
             if(combat is MageCombat mage)
             {
@@ -256,6 +265,7 @@ namespace UI.Pages
             _warLords      = FindObjectsByType<WarLord.WarLord>();
             _perkPanel     = new PerkPanel(_pageRoot, characterCore, economyManager);
             bool dragon = characterCore.CombatSystem is DragonKnightCombat;
+            _drawMeter.style.marginTop  = dragon ? 70 : 36;
             _drawMeter.style.width      = dragon ? 156 : 96;
             _drawMeter.style.marginLeft = dragon ? -78 : -48;
             _drawMeter.style.height     = dragon ? 7 : 5;

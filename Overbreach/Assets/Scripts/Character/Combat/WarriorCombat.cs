@@ -54,11 +54,13 @@ namespace Character.Combat
             }
         }
 
-        [SerializeField] private Transform     swordJoint;
+        [SerializeField] protected Transform   swordJoint;
         private                  TrailRenderer _trail;
         private                  Material      _trailMaterial;
         private static readonly  int           AttackTree = Animator.StringToHash("Attack Tree");
         private static readonly  int           Slash      = Animator.StringToHash("Secondary Attack");
+
+        protected virtual float BladeLength => 1.12f;
 
         protected override void Start()
         {
@@ -66,7 +68,7 @@ namespace Character.Combat
             if(swordJoint == null) return;
             var tip = new GameObject("Blade tip").transform;
             tip.SetParent(swordJoint, false);
-            tip.localPosition = new Vector3(-1.12f, -0.008f, 0f);
+            tip.localPosition = new Vector3(-BladeLength, -0.008f, 0f);
             _trail            = tip.gameObject.AddComponent<TrailRenderer>();
             _trailMaterial    = new Material(Resources.Load<Shader>("CombatFeedback"));
             _trailMaterial.SetFloat("_Shape", 3f);

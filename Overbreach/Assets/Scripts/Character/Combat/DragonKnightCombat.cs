@@ -9,6 +9,9 @@ namespace Character.Combat
     {
         [SerializeField] private GameObject[]          dragons;
         [SerializeField] private GameObject            fireball;
+        [SerializeField] private SkinnedMeshRenderer   drakePlate;
+        private                  DragonRageView        _rageView;
+        protected override       float                 BladeLength => 1.61f;
         private                  float                 _fury,  _until, _actionUntil, _lastGain;
         private                  int                   _shown, _action;
         private                  Animator              _dragon;
@@ -29,6 +32,18 @@ namespace Character.Combat
         private int   Form  => Core.Sync.State?.heroState ?? 0;
         private float Power => Core.StatsController.Damage.Value * Modified(PerkStat.DragonKnightPower, 1);
 
+        protected override void Start()
+        {
+            base.Start();
+            _rageView = new DragonRageView(drakePlate, swordJoint);
+        }
+
+        protected override void OnDestroy()
+        {
+            _rageView?.Dispose();
+            base.OnDestroy();
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();
@@ -37,6 +52,7 @@ namespace Character.Combat
 
         protected override void OnDisable()
         {
+            _rageView?.Show(0);
             StopAllCoroutines();
             _standard.Clear();
             _breath.Clear(Core);
@@ -283,6 +299,13 @@ namespace Character.Combat
             base.Update();
             if(!Core.IsInitialized || Core.Sync.State == null) return;
             _standard.Tick(Core);
+            var state = Core.Sync.State;
+            if(Core.RealtimeView.isOwnedLocallySelf)
+            {
+                int stage                                    = _fury >= 100f ? 2 : _fury >= 50f ? 1 : 0;
+                if(state.rageStage != stage) state.rageStage = stage;
+            }
+            _rageView?.Show(Form == 0 && !Core.HealthController.IsDead ? state.rageStage : 0);
             if(Core.RealtimeView.isOwnedLocallySelf && Form != 0 && ((Time.time >= _until && !_windingUp) || Core.HealthController.IsDead))
                 EndForm();
             if(Form != _shown)
