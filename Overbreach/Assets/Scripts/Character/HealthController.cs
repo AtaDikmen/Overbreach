@@ -12,8 +12,9 @@ namespace Character
     [RequireComponent(typeof(StatsController))]
     public class HealthController : RealtimeComponent<HealthModel>, IDamageable
     {
-        private StatsController _stats;
-        private bool            _isInitialized = false;
+        private StatsController        _stats;
+        private Combat.CharacterCombat _combat;
+        private bool                   _isInitialized = false;
 
         public UnityEvent                 OnDeath;
         public UnityEvent                 OnRevive;
@@ -28,7 +29,8 @@ namespace Character
 
         private void Awake()
         {
-            _stats = GetComponent<StatsController>();
+            _stats  = GetComponent<StatsController>();
+            _combat = GetComponent<Combat.CharacterCombat>();
         }
 
         public void Initialize()
@@ -104,8 +106,9 @@ namespace Character
             float currentArmor = Mathf.Max(_stats.Armor.Value, 0f);
 
             // Percentage Damage Reduction
-            float damageMultiplier = 100f / (100f + currentArmor);
-            float finalDamage      = rawDamage * damageMultiplier;
+            float damageMultiplier  = 100f / (100f + currentArmor);
+            float finalDamage       = rawDamage * damageMultiplier;
+            if(_combat) finalDamage *= _combat.IncomingDamageMultiplier;
 
             if(Time.time < _shieldUntil)
             {

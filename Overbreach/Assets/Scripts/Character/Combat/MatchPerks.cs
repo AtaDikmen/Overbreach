@@ -8,9 +8,9 @@ namespace Character.Combat
     public enum PerkStat
     {
         WarriorSwingRadius       = 100,
-        WarriorComboPower        = 101,
+        WarriorBladePower        = 101,
         WarriorSlashPower        = 102,
-        WarriorComboHeal         = 103,
+        WarriorRushReduction     = 103,
         WarriorSlamRadius        = 104,
         WarriorSlamAngle         = 105,
         ArcherArrowPower         = 200,

@@ -5,10 +5,11 @@ namespace Character.StateMachine.States
 {
     public class DashState : CharacterState
     {
-        private float   _dashDuration;
-        private float   _dashSpeed;
-        private float   _timePassed;
-        private Vector3 _dashDirection;
+        private float                _dashDuration;
+        private float                _dashSpeed;
+        private float                _timePassed;
+        private Vector3              _dashDirection;
+        private Combat.WarriorCombat _rush;
 
         public DashState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
@@ -21,15 +22,23 @@ namespace Character.StateMachine.States
             _dashSpeed    = _ctx.Core.CombatSystem != null ? _ctx.Core.CombatSystem.DashSpeed : 25f;
 
             _timePassed = 0f;
+            _rush       = _ctx.Core.CombatSystem is Combat.WarriorCombat { HasBattleRush: true } warrior ? warrior : null;
+            if(_rush) _rush.BeginRush();
 
-            // HER ZAMAN doğrudan karakterin baktığı yöne (forward) atılsın
             _dashDirection = _ctx.transform.forward;
+            var input = _ctx.EffectiveInput;
+            if((_rush || _ctx.Core.CombatSystem is Combat.DruidCombat) && input.sqrMagnitude > 0.01f)
+                _dashDirection = (_ctx.transform.forward * input.y + _ctx.transform.right * input.x).normalized;
 
             // 2. I-Frame Başlat
             if(_ctx.Core.CombatSystem != null)
                 _ctx.Core.CombatSystem.SetInvulnerability(true);
 
-            _ctx.Core.VfxManager.BroadcastVfx(VfxType.Skill_Dash, _ctx.transform.position, Quaternion.identity);
+            if(_ctx.Core.CombatSystem is Combat.DruidCombat)
+                _ctx.Core.VfxManager.BroadcastVfx(VfxType.LeafStorm, _ctx.transform.position, Quaternion.identity,
+                    _ctx.Core.HealthController.EntityID);
+            else
+                _ctx.Core.VfxManager.BroadcastVfx(VfxType.Skill_Dash, _ctx.transform.position, Quaternion.identity);
             _ctx.Core.NetworkAudio.BroadcastPlaySound(SoundType.Sfx_Dash, _ctx.transform.position, _ctx.Core.HealthController.EntityID);
         }
 
@@ -42,7 +51,9 @@ namespace Character.StateMachine.States
             _ctx.CurrentMovement = new Vector3(moveVector.x, 0f, moveVector.z);
 
             float step = Mathf.Min(Time.deltaTime, _dashDuration - _timePassed);
+            var   from = _ctx.transform.position;
             _ctx.Controller.Move(_ctx.CurrentMovement * step);
+            if(_rush) _rush.RushStep(from, _ctx.transform.position);
 
             _timePassed += step;
 

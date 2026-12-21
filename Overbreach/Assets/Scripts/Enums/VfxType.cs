@@ -54,5 +54,6 @@ namespace Enums
         RiftBlink        = 721,
         GateTransit      = 722,
         DragonWave       = 723,
+        LeafStorm        = 724,
     }
 }

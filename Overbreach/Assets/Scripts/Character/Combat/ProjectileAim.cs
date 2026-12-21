@@ -68,8 +68,10 @@ namespace Character.Combat
             var  socket     = firing ? _queuedSocket : _previewSocket;
             var  ray        = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             var  chest      = transform.position + Vector3.up * (_core.CharacterController.height * 0.7f);
-            var shot = Solve(ray, chest, socket != null ? socket.position : chest, transform,
-                _core.PlayerTeam, projectile.TravelRange, projectile.WorldRadius);
+            var shot = projectile is WarriorSlashProjectile
+                ? SolveSlash(ray.direction, transform, _core.PlayerTeam, projectile.TravelRange, projectile.WorldRadius)
+                : Solve(ray, chest, socket != null ? socket.position : chest, transform,
+                    _core.PlayerTeam, projectile.TravelRange, projectile.WorldRadius);
             if(!firing)
             {
                 Draw(shot, _camera.transform);
@@ -132,6 +134,15 @@ namespace Character.Combat
 
         public static bool WorldHit(Ray ray, float distance, float radius, Transform owner, Team team,
             out RaycastHit              hit) => Trace(ray, distance, radius, owner, team, true, out hit);
+
+        // A blade wave travels level from the player's centre, independent of the swinging hand.
+        internal static Shot SolveSlash(Vector3 aim, Transform owner, Team team, float range, float radius)
+        {
+            var heading                                = Vector3.ProjectOnPlane(aim, Vector3.up);
+            if(heading.sqrMagnitude < 0.0001f) heading = Vector3.ProjectOnPlane(owner.forward, Vector3.up);
+            var origin                                 = owner.position;
+            return Solve(new Ray(origin, heading.normalized), origin, origin, owner, team, range, radius);
+        }
 
         public static Shot Solve(Ray view,  Vector3 chest, Vector3 socket, Transform owner, Team team,
             float                    range, float   radius)

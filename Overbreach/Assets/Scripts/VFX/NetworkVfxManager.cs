@@ -70,6 +70,12 @@ namespace VFX
         {
             var type = (VfxType)entry.typeId;
             if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
+            else if(type == VfxType.LeafStorm)
+            {
+                var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);
+                if(hero && hero.TryGetComponent<Character.Combat.DruidCombat>(out var druid))
+                    druid.PlayLeafStorm(_poolManager);
+            }
             else if(type is VfxType.GateTransit or VfxType.RiftBlink)
                 HeroPulse.Transit(entry.position, entry.arcEnd, type == VfxType.GateTransit);
             else if(type == VfxType.DragonWave)

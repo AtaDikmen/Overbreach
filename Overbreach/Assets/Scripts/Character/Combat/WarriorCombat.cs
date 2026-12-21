@@ -10,8 +10,31 @@ namespace Character.Combat
 {
     public class WarriorCombat : CharacterCombat
     {
-        private float SecondWind => Modified(PerkStat.WarriorComboHeal);
-        private float Finisher   => Modified(PerkStat.WarriorComboPower, 1f);
+        // Paladin, Assassin and Dragon Knight reuse the swing animations only.
+        internal bool HasBattleRush => GetType() == typeof(WarriorCombat);
+
+        internal override float IncomingDamageMultiplier =>
+            HasBattleRush && Core.HealthController.CurrentHealth < Core.HealthController.MaxHealth * 0.4f ? 0.85f : 1f;
+
+        protected override float MobilityCooldown =>
+            base.MobilityCooldown - Modified(PerkStat.WarriorRushReduction);
+
+        private readonly HashSet<int> _rushed = new();
+
+        internal void BeginRush() => _rushed.Clear();
+
+        internal void RushStep(Vector3 from, Vector3 to)
+        {
+            if(!Core.RealtimeView.isOwnedLocallySelf || from == to) return;
+            var segment = to - from;
+            foreach(var enemy in Core.Nearby((from + to) * 0.5f, 1.6f + segment.magnitude * 0.5f, false))
+            {
+                float t = Mathf.Clamp01(Vector3.Dot(enemy.transform.position - from, segment) / segment.sqrMagnitude);
+                if((enemy.transform.position - (from + segment * t)).sqrMagnitude > 1.6f * 1.6f ||
+                   !_rushed.Add(enemy.EntityID)) continue;
+                Core.Apply(enemy, DamageType.Default, Core.StatsController.Damage.Value * 0.5f);
+            }
+        }
         private float SlashPower => Modified(PerkStat.WarriorSlashPower, 1.5f);
 
         [Header("Warrior Stats")]
@@ -54,13 +77,13 @@ namespace Character.Combat
             }
         }
 
-        [SerializeField] protected Transform   swordJoint;
-        private                  TrailRenderer _trail;
-        private                  Material      _trailMaterial;
-        private static readonly  int           AttackTree = Animator.StringToHash("Attack Tree");
-        private static readonly  int           Slash      = Animator.StringToHash("Secondary Attack");
+        [SerializeField] protected Transform     swordJoint;
+        private                    TrailRenderer _trail;
+        private                    Material      _trailMaterial;
+        private static readonly    int           AttackTree = Animator.StringToHash("Attack Tree");
+        private static readonly    int           Slash      = Animator.StringToHash("Secondary Attack");
 
-        protected virtual float BladeLength => 1.12f;
+        protected virtual float BladeLength => HasBattleRush ? 1.61f : 1.12f;
 
         protected override void Start()
         {
@@ -166,7 +189,7 @@ namespace Character.Combat
                    };
         }
 
-        protected virtual bool TimedSwing => false;
+        protected virtual bool TimedSwing => HasBattleRush;
 
         protected override void StartAttackAnimation()
         {
@@ -186,7 +209,10 @@ namespace Character.Combat
             float speed = Mathf.Max(0.1f, CurrentAttackSpeed);
             Core.Animator.SetFloat(AnimIDAttackSpeedMult, speed);
             Core.Animator.CrossFadeInFixedTime("Combat Layer.Attack Tree", 0.045f, 1, 0f);
-            float clipImpact = _comboStep switch { 1 => 0.430f, 2 => 0.389f, _ => 0.271f };
+            // Greatsword clips have no attack events. Time contact at the forward sweep.
+            float clipImpact = HasBattleRush
+                ? _comboStep switch { 1 => 0.56f, 2  => 0.72f, _  => 0.32f }
+                : _comboStep switch { 1 => 0.430f, 2 => 0.389f, _ => 0.271f };
             ScheduleImpact(clipImpact / (1.5f * speed),
                 _comboStep == 3 ? SoundType.Sfx_BladeFinish : SoundType.Sfx_BladeSweep);
         }
@@ -211,7 +237,7 @@ namespace Character.Combat
 
         protected override void SpawnBasicAttack(int side)
         {
-            float damage = Core.StatsController.Damage.Value * (_comboStep == 3 ? Finisher : 1f);
+            float damage = Core.StatsController.Damage.Value * Modified(PerkStat.WarriorBladePower, 1f);
             DetectAndDamage(damage, attackRange, AttackRadius, 360f);
         }
 
@@ -321,8 +347,6 @@ namespace Character.Combat
 
             if(hitList.Count > 0)
             {
-                if(SecondWind > 0f && angle == 360f && _comboStep == 3)
-                    Core.HealthController.Heal(SecondWind);
                 Core.StateMachine.PulseCamera(angle < 360f ? 0.72f : _comboStep == 3 ? 0.42f : 0.18f);
                 Core.CombatBroadcaster.BroadcastHits(hitList);
             }

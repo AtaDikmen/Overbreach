@@ -45,10 +45,10 @@ The development build has ten classes. Each has a basic attack, a secondary skil
 
 | Class | Fighting style and secondary skill | Ultimate |
 | --- | --- | --- |
-| <img src="Overbreach/Assets/Sprites/Icon/Player_Warrior.png" width="52" alt=""><br>**Warrior** | Fight up close with a three-hit combo. Send a slash forward to reach enemies beyond your swing. | Slam the ground to hit enemies in a cone ahead of you. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Warrior.png" width="52" alt=""><br>**Warrior** | Swing a greatsword or send a blade wave forward. Battle Rush hits each enemy you pass once. Below 40% HP, take 15% less damage. | Slam the ground to send spikes through a cone ahead of you. |
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Archer.png" width="52" alt=""><br>**Archer** | Pick off targets at range. Fire a ricocheting arrow to hit several enemies in a group. | Charge a piercing arrow and line up multiple targets. |
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Mage.png" width="52" alt=""><br>**Mage** | Stack marks with magic orbs, then detonate them for burst damage. | Rain meteors on a chosen area to punish enemies holding their ground. |
-| <img src="Overbreach/Assets/Sprites/Icon/Player_Druid.png" width="52" alt=""><br>**Druid** | Cast brambles to damage and slow enemies. Place them in the path of an advancing wave. | Grow a grove that repeatedly heals allies inside it. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Druid.png" width="52" alt=""><br>**Druid** | Cast brambles to damage and slow enemies. Press Shift to dash in your movement direction in a swirl of leaves with Leaf Storm. | Grow a grove that repeatedly heals allies inside it. |
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Paladin.png" width="52" alt=""><br>**Paladin** | Stay close to teammates and use Guard to raise their armor before a fight. | Consecration heals nearby allies and damages nearby enemies at the same time. |
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Necromancer.png" width="52" alt=""><br>**Necromancer** | Collect souls from nearby deaths. Drain enemies in an area to restore your own health. | Spend stored souls to summon extra spirits that strike nearby enemies. |
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Engineer.png" width="52" alt=""><br>**Engineer** | Repair friendly towers with a pulse that also damages enemies in the area. | Deploy a temporary sentry that fires at nearby enemies for nine seconds. |
@@ -75,8 +75,8 @@ Each row shows the two options at one level.
 
 | Class | Level | 1 | 2 |
 | --- | ---: | --- | --- |
-| Warrior | 2 | **Wide Swing** adds 0.6 to attack radius. | **Finisher** boosts third-hit damage by 60%. |
-| Warrior | 3 | **Razor Wave** boosts slash damage by 40%. | **Second Wind** restores 60 HP on the third hit. |
+| Warrior | 2 | **Wide Swing** adds 0.6 to attack radius. | **Heavy Blade** boosts basic attack damage by 20%. |
+| Warrior | 3 | **Razor Wave** boosts slash damage by 40%. | **Relentless** cuts Battle Rush's cooldown by 2 seconds. |
 | Warrior | 4 | **Fault Line** extends slam range by 4. | **Aftershock** widens the slam by 40°. |
 | Archer | 2 | **Hunter’s Arrow** boosts basic arrow damage by 20%. | **Chain Shot** adds two bounces. |
 | Archer | 3 | **Long Bounce** adds 5 range per bounce. | **Momentum** reduces damage loss per bounce by 15 percentage points. |

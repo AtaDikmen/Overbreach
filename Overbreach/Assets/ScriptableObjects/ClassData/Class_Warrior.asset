@@ -38,15 +38,15 @@ MonoBehaviour:
         Operation: 1
         Value: 0.6
     Right:
-      Title: "Son Darbe"
-      Description: "Serinin üçüncü vuruşu %{0+} fazla hasar verir."
-      EnglishTitle: "Finisher"
-      EnglishDescription: "Every third combo hit deals {0+}% more damage."
+      Title: "Ağır Kılıç"
+      Description: "Normal saldırılar %{0+} fazla hasar verir."
+      EnglishTitle: "Heavy Blade"
+      EnglishDescription: "Basic attacks deal {0+}% more damage."
       Skill: 0
       Modifiers:
       - Stat: 101
         Operation: 0
-        Value: 1.6
+        Value: 1.2
   - XpCost: 210
     Left:
       Title: "Keskin Dalga"
@@ -59,15 +59,15 @@ MonoBehaviour:
         Operation: 2
         Value: 1.4
     Right:
-      Title: "İkinci Nefes"
-      Description: "Üçüncü vuruş isabet ederse {0} can yeniler."
-      EnglishTitle: "Second Wind"
-      EnglishDescription: "Landing the third combo hit restores {0} HP."
-      Skill: 0
+      Title: "Durmak Yok"
+      Description: "Hücumun bekleme süresi {0} saniye kısalır."
+      EnglishTitle: "Relentless"
+      EnglishDescription: "Battle Rush recharges {0} seconds faster."
+      Skill: 3
       Modifiers:
       - Stat: 103
         Operation: 0
-        Value: 60
+        Value: 2
   - XpCost: 300
     Left:
       Title: "Fay Hattı"

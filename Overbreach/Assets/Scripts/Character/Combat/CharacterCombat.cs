@@ -65,8 +65,10 @@ namespace Character.Combat
         private float _recoverUntil;
         private float _lastFeedback = float.NegativeInfinity;
 
-        protected virtual bool  Channeling        => false;
-        protected virtual float SecondaryCooldown => _secondaryCooldown;
+        protected virtual bool  Channeling               => false;
+        protected virtual float SecondaryCooldown        => _secondaryCooldown;
+        protected virtual float MobilityCooldown         => _mobilityCooldown;
+        internal virtual  float IncomingDamageMultiplier => 1f;
         private           float _lastSecondaryCooldown;
 
         private bool CanAct => !Channeling && Core.IsInitialized && Core.RealtimeView.isOwnedLocallySelf &&
@@ -366,7 +368,7 @@ namespace Character.Combat
 
         public void OnMobilityInput()
         {
-            if(!CanAct || Time.time < LastMobilityTime + _mobilityCooldown) return;
+            if(!CanAct || Time.time < LastMobilityTime + MobilityCooldown) return;
             // Dash cancels aiming and basic windup, but never spends an unreleased special.
             if(_pending.HasValue && _pending != SkillType.Basic) return;
             bool held = _isMainAttackPressed;
@@ -375,7 +377,7 @@ namespace Character.Combat
             LastMobilityTime     = Time.time;
             StartMobilityAnimation();
             PerformMobilityLogic();
-            OnSkillUsed?.Invoke(SkillType.Mobility, Mathf.Max(0, LastMobilityTime + _mobilityCooldown - Time.time));
+            OnSkillUsed?.Invoke(SkillType.Mobility, Mathf.Max(0, LastMobilityTime + MobilityCooldown - Time.time));
         }
 
         private bool Ready(SkillType type) => type == SkillType.Secondary

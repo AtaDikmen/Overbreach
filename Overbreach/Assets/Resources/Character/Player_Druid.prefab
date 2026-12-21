@@ -13746,6 +13746,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   DashDuration: 0.2
+  leafStorm: {fileID: 4772634663576830964, guid: e1385af346f4e624eb313ec1ea4fcd7e, type: 3}
   DashSpeed: 60
   basicAttackIcon: {fileID: 21300000, guid: 5b0ad133e65ddae43acdbefbf6ade429, type: 3}
   secondarySkillIcon: {fileID: 21300000, guid: e1fde969c51231646ab5480638663984, type: 3}
