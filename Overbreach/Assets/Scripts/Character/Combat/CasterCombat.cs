@@ -6,10 +6,10 @@ namespace Character.Combat
     // Shared hand sockets and animation events from the humanoid caster controller.
     public abstract class CasterCombat : CharacterCombat
     {
-        [SerializeField] private GameObject magicOrbPrefab;
-        [SerializeField] private Transform  leftHandFirePoint, rightHandFirePoint;
-        private                  bool       _right;
-        protected                float      Damage => Core.StatsController.Damage.Value;
+        [SerializeField] protected GameObject magicOrbPrefab;
+        [SerializeField] private   Transform  leftHandFirePoint, rightHandFirePoint;
+        private                    bool       _right;
+        protected virtual          float      Damage => Core.StatsController.Damage.Value;
 
         protected override SkillTargetType GetSkillTargetType(SkillType type) =>
             type is SkillType.Ultimate or SkillType.Secondary ? SkillTargetType.AoE : SkillTargetType.Instant;

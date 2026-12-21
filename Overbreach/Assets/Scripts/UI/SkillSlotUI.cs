@@ -43,7 +43,11 @@ namespace UI
         // BU METOT ARTIK UPDATE İÇİNDE ÇAĞRILMAYACAK! Sadece yetenek KULLANILDIĞINDA 1 kez çağrılacak.
         public void StartCooldown(float totalCooldown)
         {
-            if(totalCooldown <= 0) return;
+            if(totalCooldown <= 0)
+            {
+                ResetCooldown();
+                return;
+            }
 
             // Varsa eski animasyonu durdur
             _cooldownTween.Stop();

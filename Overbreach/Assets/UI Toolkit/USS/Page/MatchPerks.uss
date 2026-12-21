@@ -32,3 +32,32 @@
     border-radius: 6px;
     background-color: var(--surface);
 }
+
+.evolution-role { display: none; }
+.match-perks .evolution-note {
+    background-color: var(--surface);
+    margin-top: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    white-space: normal;
+    color: var(--gold);
+    border-radius: 5px;
+}
+.match-perks.evolving { width: 386px; }
+.evolving .perk-prompt { font-size: 17px; -unity-text-align: middle-center; }
+.evolving .perk-card { min-height: 118px; border-left-width: 4px; }
+.evolving .first-choice { border-color: #50cde6; background-color: rgba(9, 31, 49, 0.97); }
+.evolving .second-choice { border-color: #ef9251; background-color: rgba(47, 22, 21, 0.97); }
+.evolving .perk-icon { width: 92px; height: 92px; flex-shrink: 0; -unity-background-scale-mode: scale-and-crop; }
+.evolving .evolution-role { display: flex; font-size: 12px; -unity-font-style: bold; letter-spacing: 1px; }
+.evolving .first-choice .evolution-role { color: #7feaff; }
+.evolving .second-choice .evolution-role { color: #ffa569; }
+.evolving .first-choice .perk-key { background-color: #7feaff; }
+.evolving .second-choice .perk-key { background-color: #ffa569; }
+.evolving .perk-title { font-size: 21px; }
+
+.match-perks .evolved { font-size: 16px; -unity-font-style: bold; }
+.compact .match-perks.evolving { width: 320px; }
+.compact .evolving .perk-icon { width: 68px; height: 68px; }
+.compact .evolving .perk-card { min-height: 96px; padding: 6px; }
+.compact .evolving .perk-description { font-size: 13px; }

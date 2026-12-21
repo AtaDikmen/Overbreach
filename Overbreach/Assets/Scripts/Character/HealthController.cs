@@ -90,6 +90,13 @@ namespace Character
                 model.currentHealth = newMaxHealth;
         }
 
+        private float _shield, _shieldUntil;
+        public void Shield(float amount)
+        {
+            _shield      = amount;
+            _shieldUntil = Time.time + 4f;
+        }
+
         public void TakeDamage(float rawDamage, bool isCritical = false)
         {
             if(!realtimeView.isOwnedLocallySelf || model.isDead) return;
@@ -100,6 +107,12 @@ namespace Character
             float damageMultiplier = 100f / (100f + currentArmor);
             float finalDamage      = rawDamage * damageMultiplier;
 
+            if(Time.time < _shieldUntil)
+            {
+                float absorbed = Mathf.Min(_shield, finalDamage);
+                _shield     -= absorbed;
+                finalDamage -= absorbed;
+            }
             float oldHealth = model.currentHealth;
             model.currentHealth = Mathf.Max(model.currentHealth - finalDamage, 0f);
 

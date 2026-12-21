@@ -12971,6 +12971,18 @@ MonoBehaviour:
     model: {fileID: 3039590342989778564, guid: 6b755bacb42b362428c4435ba48fc372, type: 3}
     portrait: {fileID: 21300000, guid: bb898cae9a9918840adbf9b9a88ec1db, type: 3}
     gesture: {fileID: 3094330708855449807, guid: e3e6bf58062e7b142a3ac6cda8eda124, type: 3}
+  - key: Assassin
+    model: {fileID: 835857715470610222, guid: 8544270618a9287418540fc448fb5bd8, type: 3}
+    portrait: {fileID: 21300000, guid: 50e2eb6ede5a9b04986d2a442b2922c7, type: 3}
+    gesture: {fileID: 3094330708855449807, guid: ce335e3672a166b4294bc9de4004a190, type: 3}
+  - key: Riftwalker
+    model: {fileID: 6097045559600478726, guid: 17d19b8dc8e7d8c49b55de555f0ab3b1, type: 3}
+    portrait: {fileID: 21300000, guid: d68f7c879416e0940bd7971c6f0bc593, type: 3}
+    gesture: {fileID: 3094330708855449807, guid: e3e6bf58062e7b142a3ac6cda8eda124, type: 3}
+  - key: DragonKnight
+    model: {fileID: 98389104986496077, guid: 84529366295c9f74a96a8003dcf20f50, type: 3}
+    portrait: {fileID: 21300000, guid: 12f8516e7c9cf814eb2f8aa0452532b6, type: 3}
+    gesture: {fileID: 3094330708855449807, guid: ce335e3672a166b4294bc9de4004a190, type: 3}
   displayStage: {fileID: 1494457172}
 --- !u!1 &1708456696
 GameObject:

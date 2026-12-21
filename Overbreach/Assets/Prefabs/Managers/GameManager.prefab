@@ -178,6 +178,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 18b524ebdd6c66b4ea62795c58488f9b, type: 2}
   - {fileID: 11400000, guid: bf0db6a767a9ebe4eade0423932b093d, type: 2}
   - {fileID: 11400000, guid: 8a7831e26fd8d4d46b74241e0fce3b27, type: 2}
+  - {fileID: 11400000, guid: 824e872df8e0278418c0126bc3af53d6, type: 2}
+  - {fileID: 11400000, guid: 8000377f25307ad449512d966a00fff6, type: 2}
+  - {fileID: 11400000, guid: 11d7375d028bc4145ade355717ebf8c4, type: 2}
   blueTeamSpawnPoints:
   - {fileID: 7166033745952622407}
   - {fileID: 3117768966665115379}

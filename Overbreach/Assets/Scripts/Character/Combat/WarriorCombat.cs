@@ -81,7 +81,7 @@ namespace Character.Combat
             _trail.emitting          = false;
         }
 
-        private void LateUpdate()
+        protected virtual void LateUpdate()
         {
             if(_trail == null || !Core.IsInitialized) return;
             var  state = Core.Animator.GetCurrentAnimatorStateInfo(1);
@@ -164,6 +164,8 @@ namespace Character.Combat
                    };
         }
 
+        protected virtual bool TimedSwing => false;
+
         protected override void StartAttackAnimation()
         {
             if(Time.time - _lastComboTime > 1.5f) _comboStep = 0;
@@ -172,7 +174,19 @@ namespace Character.Combat
             _lastComboTime = Time.time;
 
             Core.Animator.SetFloat(ComboStep, _comboStep);
-            Core.Animator.SetTrigger(Attack);
+            if(!TimedSwing)
+            {
+                Core.Animator.SetTrigger(Attack);
+                return;
+            }
+
+            // Start even when the previous swing is transitioning back to None.
+            float speed = Mathf.Max(0.1f, CurrentAttackSpeed);
+            Core.Animator.SetFloat(AnimIDAttackSpeedMult, speed);
+            Core.Animator.CrossFadeInFixedTime("Combat Layer.Attack Tree", 0.045f, 1, 0f);
+            float clipImpact = _comboStep switch { 1 => 0.430f, 2 => 0.389f, _ => 0.271f };
+            ScheduleImpact(clipImpact / (1.5f * speed),
+                _comboStep == 3 ? SoundType.Sfx_BladeFinish : SoundType.Sfx_BladeSweep);
         }
 
         protected override void StartSecondaryAnimation()
@@ -258,6 +272,8 @@ namespace Character.Combat
             }
         }
 
+        protected virtual float MeleeDamage(HealthController target, float damage) => damage;
+
         private void DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
         {
             if(Core.CombatBroadcaster == null) return;
@@ -294,7 +310,7 @@ namespace Character.Combat
                     hitList.Add(new CombatHitData
                                 {
                                     TargetEntityID = targetHealth.EntityID,
-                                    Damage         = damageAmount,
+                                    Damage         = MeleeDamage(targetHealth, damageAmount),
                                     DamageType     = DamageType.Default,
                                     IsCritical     = false
                                 });

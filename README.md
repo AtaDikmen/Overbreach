@@ -39,9 +39,9 @@ The **Guardian Mech** is a neutral boss in the arena between Top and Mid. Watch 
 
 ## Classes
 
-Each of the seven classes has a basic attack, a secondary skill, an ultimate and a mobility skill. Your class also determines which perks you can choose as you level up.
+The development build has ten classes. Each has a basic attack, a secondary skill, an ultimate and a mobility skill. Your class also determines which perks you can choose as you level up.
 
-![Player profile showing all seven playable classes](docs/images/from%20v0.2.0/classes.png)
+![Player profile with the original seven classes in v0.2.0](docs/images/from%20v0.2.0/classes.png)
 
 | Class | Fighting style and secondary skill | Ultimate |
 | --- | --- | --- |
@@ -52,6 +52,9 @@ Each of the seven classes has a basic attack, a secondary skill, an ultimate and
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Paladin.png" width="52" alt=""><br>**Paladin** | Stay close to teammates and use Guard to raise their armor before a fight. | Consecration heals nearby allies and damages nearby enemies at the same time. |
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Necromancer.png" width="52" alt=""><br>**Necromancer** | Collect souls from nearby deaths. Drain enemies in an area to restore your own health. | Spend stored souls to summon extra spirits that strike nearby enemies. |
 | <img src="Overbreach/Assets/Sprites/Icon/Player_Engineer.png" width="52" alt=""><br>**Engineer** | Repair friendly towers with a pulse that also damages enemies in the area. | Deploy a temporary sentry that fires at nearby enemies for nine seconds. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Assassin.png" width="52" alt=""><br>**Assassin** | Hit heroes from behind for 40% bonus damage. Shadow Step strikes from behind. Shift hides you for two seconds, though towers can still target you. | Mark a hero for five seconds. If they die, Shadow Step and Vanish refresh. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_Riftwalker.png" width="52" alt=""><br>**Riftwalker** | Fire void bolts, blink in your movement direction and swap positions with an enemy hero. | Pick an intact friendly socket on the map. Allied heroes can press F at either end for 15 seconds. |
+| <img src="Overbreach/Assets/Sprites/Icon/Player_DragonKnight.png" width="52" alt=""><br>**Dragon Knight** | Build fury with sword strikes and shoulder charges. Hold right click to aim and release to plant a banner. It burns enemies in a 5-unit radius for five seconds. Burn lasts one more second after leaving. | At 100 fury, become Terror Bringer for 12 seconds. Press R again to return early. Choose a new form at level 4. |
 
 ## Perks
 
@@ -66,7 +69,7 @@ At each level-up, press **1** or **2** to pick one of two class-specific perks. 
 | 4 | 630 | **Rapid Coil** fires 18 sentry shots instead of 12. **Forked Arc** hits a second enemy for 75% damage. |
 
 <details>
-<summary>Perk choices for the other six classes</summary>
+<summary>Perk choices for the other nine classes</summary>
 
 Each row shows the two options at one level.
 
@@ -87,6 +90,15 @@ Each row shows the two options at one level.
 | Paladin | 2 | **Bulwark** increases Guard radius to 11. | **Iron Oath** raises Guard armor from 65 to 100. |
 | Paladin | 3 | **Blessing** makes Guard heal each ally for 80 HP. | **Judgment** makes Guard deal 110 damage to nearby enemies. |
 | Paladin | 4 | **Mercy** boosts Consecration healing by 60%. | **Divine Wrath** doubles Consecration damage. |
+| Assassin | 2 | **Deep Cuts** raises the backstab bonus to 75%. | **Rapid Blades** adds 30% attack speed. |
+| Assassin | 3 | **Shadow Recall** lets you return within three seconds. | **Silent Hunter** extends Vanish to 3.5 seconds. |
+| Assassin | 4 | **Executioner** adds 50% damage against marked targets below 35% HP. | **Chain Kill** grants one extra mark when the target dies. |
+| Riftwalker | 2 | **Void Power** adds 25% bolt damage. | **Void Surge** adds 30% attack speed. |
+| Riftwalker | 3 | **Dimensional Reach** extends swap range to 23 units. | **Double Blink** gives two blinks per cooldown. |
+| Riftwalker | 4 | **Eternal Gates** extends the portals to 20 seconds. | **Dimensional Protection** grants each hero a 150 HP shield for four seconds on their first crossing. |
+| Dragon Knight | 2 | **Fury** grants 20 fury per strike. | **Dragon Blood** adds 15% damage in both forms. |
+| Dragon Knight | 3 | **Blazing Standard** increases the burning radius to 7 units. | **Ancient Power** extends transformation to 16 seconds. |
+| Dragon Knight | 4 | **Soul Eater** fires ranged fireballs, sweeps enemies away and steals life. | **Nightmare** gains 250 HP and 40 armor, fights with claws, charges and leaps. |
 | Necromancer | 2 | **Soul Hunter** extends soul collection range to 35. | **Lasting Grief** extends soul lifetime from 30 to 60 seconds. |
 | Necromancer | 3 | **Blood Pact** doubles Drain healing. | **Hex** boosts Drain area damage by 60%. |
 | Necromancer | 4 | **Twin Ghosts** summons two spirits plus one per soul. | **Wrathful Souls** boosts spirit damage by 40%. |
@@ -140,6 +152,7 @@ The match ends when a Nexus falls. The results screen shows your combat stats, t
 | Right mouse button | Secondary skill |
 | R | Ultimate |
 | Shift | Mobility skill |
+| F | Travel through a friendly Riftwalker gate |
 | Hold E | Interact with a socket, tower or the WarLord |
 | 1 / 2 | Choose a perk |
 

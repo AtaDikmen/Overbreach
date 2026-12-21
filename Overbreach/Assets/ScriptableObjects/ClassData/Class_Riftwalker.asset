@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac4a81a05f441aabca650474e5143f2, type: 3}
+  m_Name: Class_Riftwalker
+  m_EditorClassIdentifier: 
+  NameKey: Riftwalker
+  ClassID: class_riftwalker
+  Prefab: {fileID: 8695808584034238916, guid: 37e70ba330ff4774a9c4a3118ec8cc5f, type: 3}
+  Icon: {fileID: 21300000, guid: d68f7c879416e0940bd7971c6f0bc593, type: 3}
+  Description: "Rakibiyle yer de\u011Fi\u015Ftirir ve dost kule soketlerine ge\xE7it a\xE7ar."
+  Stats:
+    MaxHealth: 650
+    BaseDamage: 66
+    BaseAttackSpeed: 1.25
+    BaseMoveSpeed: 12
+    BaseArmor: 12
+  PerkTiers:
+  - XpCost: 120
+    Left:
+      Title: "Hi\xE7lik G\xFCc\xFC"
+      Description: "Mermi hasar\u0131 %25 artar."
+      EnglishTitle: Void Power
+      EnglishDescription: Bolts deal 25% more damage.
+      Skill: 0
+      Modifiers:
+      - Stat: 900
+        Operation: 0
+        Value: 1.25
+    Right:
+      Title: "Hi\xE7lik Ak\u0131m\u0131"
+      Description: "Sald\u0131r\u0131 h\u0131z\u0131 %30 artar."
+      EnglishTitle: Void Surge
+      EnglishDescription: Gain 30% attack speed.
+      Skill: 0
+      Modifiers:
+      - Stat: 901
+        Operation: 0
+        Value: 0.3
+  - XpCost: 210
+    Left:
+      Title: "Boyutsal Eri\u015Fim"
+      Description: Takas menzili 23 birim olur.
+      EnglishTitle: Dimensional Reach
+      EnglishDescription: Swap range increases to 23.
+      Skill: 1
+      Modifiers:
+      - Stat: 902
+        Operation: 0
+        Value: 23
+    Right:
+      Title: "\xC7ift S\u0131\xE7rama"
+      Description: "\u0130ki kez \u0131\u015F\u0131nlan."
+      EnglishTitle: Double Blink
+      EnglishDescription: Blink twice per cooldown.
+      Skill: 3
+      Modifiers:
+      - Stat: 903
+        Operation: 0
+        Value: 1
+  - XpCost: 300
+    Left:
+      Title: "Sonsuz Ge\xE7it"
+      Description: "Ge\xE7itler 20 sn a\xE7\u0131k kal\u0131r."
+      EnglishTitle: Eternal Gates
+      EnglishDescription: Gates last 20 seconds.
+      Skill: 2
+      Modifiers:
+      - Stat: 904
+        Operation: 0
+        Value: 20
+    Right:
+      Title: "Boyut Kalkan\u0131"
+      Description: "\u0130lk ge\xE7i\u015Fte 4 sn boyunca 150 kalkan."
+      EnglishTitle: Dimensional Protection
+      EnglishDescription: First transit grants a 150 HP shield for 4s.
+      Skill: 2
+      Modifiers:
+      - Stat: 905
+        Operation: 0
+        Value: 150
+  HitSound: 113
+  FootstepSound: 114

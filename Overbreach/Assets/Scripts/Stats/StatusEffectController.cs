@@ -18,6 +18,19 @@ namespace Stats
 
         private readonly Dictionary<StatusEffectType, CancellationTokenSource> _activeEffects = new();
 
+        private float _burnUntil;
+        public bool HasEffect(StatusEffectType type) => type == StatusEffectType.Burn
+            ? Time.time < _burnUntil : _activeEffects.ContainsKey(type);
+
+        // Damage ticks come from the caster so attribution and assists use the usual hit stream.
+        public void RefreshBurn()
+        {
+            if(!HasEffect(StatusEffectType.Burn)) VFX.HeroPulse.Ignite(transform);
+            _burnUntil = Time.time + 0.6f;
+        }
+
+        private void OnDisable() => _burnUntil = 0;
+
         private void Awake()
         {
             _stats        = GetComponent<StatsController>();
@@ -105,6 +118,7 @@ namespace Stats
 
         public void ResetForPool()
         {
+            _burnUntil = 0;
             CancelTimers();
             _stats.ClearModifiers();
         }

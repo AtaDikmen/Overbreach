@@ -37,8 +37,13 @@ namespace UI.Controllers
                 return;
             }
 
+            foreach(var hero in Core.Managers.PlayerRegistry.Players)
+                if(hero && hero.CombatSystem is Character.Combat.RiftwalkerCombat rift && rift.CancelMap())
+                    return;
+
             foreach(var modal in _uiManager.RegisteredModals)
-                if(modal != null && modal.TryCancel()) return;
+                if(modal != null && modal.TryCancel())
+                    return;
 
             _previousLock    = Cursor.lockState;
             _previousVisible = Cursor.visible;

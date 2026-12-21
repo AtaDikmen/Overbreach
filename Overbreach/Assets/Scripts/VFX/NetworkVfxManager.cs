@@ -27,6 +27,9 @@ namespace VFX
             Send(type, Vector3.zero, Quaternion.identity, attachedEntityId, true);
         }
 
+        public void BroadcastTransit(Vector3 from, Vector3 to, bool gate) =>
+            Send(gate ? VfxType.GateTransit : VfxType.RiftBlink, from, Quaternion.identity, 0, false, to);
+
         public void BroadcastTeslaArc(Vector3 start, Vector3 end, int bounce)
         {
             Send(VfxType.Chain_Tesla, start, Quaternion.identity, 0, false, end, bounce);
@@ -67,6 +70,10 @@ namespace VFX
         {
             var type = (VfxType)entry.typeId;
             if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
+            else if(type is VfxType.GateTransit or VfxType.RiftBlink)
+                HeroPulse.Transit(entry.position, entry.arcEnd, type == VfxType.GateTransit);
+            else if(type == VfxType.DragonWave)
+                HeroPulse.Wave(entry.position, entry.rotation, entry.scale.x, entry.scale.y, entry.scale.z > 0);
             else if(type == VfxType.Chain_Tesla)
                 _poolManager.PlayTeslaArc(entry.position, entry.arcEnd, entry.bounce);
             else _poolManager.PlayVfx(type, entry.position, entry.rotation, entry.entityId, entry.scale);

@@ -36,7 +36,7 @@ namespace Character.Combat
             foreach(var hit in hits) BroadcastHit(hit);
         }
 
-        public void BroadcastHit(CombatHitData hit)
+        public void BroadcastHit(CombatHitData hit, Vector3 destination = default)
         {
             if(model == null || !realtimeView.isOwnedLocallySelf) return;
 
@@ -47,6 +47,7 @@ namespace Character.Combat
                             targetEntityID   = hit.TargetEntityID,
                             damageAmount     = hit.Damage,
                             isCritical       = hit.IsCritical,
+                            destination      = destination,
                             damageType       = (int)hit.DamageType
                         };
             while(stream.TryGetValue(++_nextHitID, out _))
@@ -55,7 +56,7 @@ namespace Character.Combat
             uint id = _nextHitID;
             stream.Add(id, entry);
             RetireHitAsync(stream, id).Forget();
-            if(hit.DamageType is not (DamageType.Heal or DamageType.Guard))
+            if(hit.DamageType is not (DamageType.Heal or DamageType.Guard or DamageType.Swap or DamageType.Knockback))
                 OnLocalHitCaused?.Invoke(hit);
         }
 
@@ -81,6 +82,25 @@ namespace Character.Combat
         {
             // Support shares the reliable hit stream, but must never trigger damage or tower aggro.
             var kind = (DamageType)hit.damageType;
+            if(kind is DamageType.Swap or DamageType.Knockback)
+            {
+                var victim = EntityRegistry.GetTransform(hit.targetEntityID);
+                if(!victim || !victim.TryGetComponent(out CharacterCore hero) || !hero.IsInitialized ||
+                   !hero.RealtimeView.isOwnedLocallySelf || hero.HealthController.IsDead ||
+                   !TryGetComponent(out CharacterCore source) || source.PlayerTeam == Team.Neutral ||
+                   source.PlayerTeam == hero.PlayerTeam || hero.PlayerTeam == Team.Neutral) return;
+                if(kind == DamageType.Swap && source.CombatSystem is RiftwalkerCombat &&
+                   (hero.transform.position - hit.destination).sqrMagnitude <= 30f * 30f)
+                    hero.Warp(hit.destination);
+                if(kind == DamageType.Knockback && source.CombatSystem is DragonKnightCombat)
+                    hero.Blink(Vector3.ProjectOnPlane(hero.transform.position - hit.destination, Vector3.up), 4f);
+                return;
+            }
+            if(kind == DamageType.Burn)
+            {
+                var target = EntityRegistry.GetTransform(hit.targetEntityID);
+                if(target && target.TryGetComponent(out StatusEffectController effects)) effects.RefreshBurn();
+            }
             if(kind is DamageType.Heal or DamageType.Guard)
             {
                 var target = EntityRegistry.GetTransform(hit.targetEntityID);

@@ -14,5 +14,8 @@ namespace Enums
         Heal          = 9,
         Guard         = 10,
         Brambles      = 11,
+        Swap          = 12,
+        Burn          = 15,
+        Knockback     = 14,
     }
 }

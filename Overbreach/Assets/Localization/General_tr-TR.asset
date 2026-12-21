@@ -18,6 +18,18 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
+  - m_Id: 306409110720004
+    m_Localized: Suikastçı
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720005
+    m_Localized: Boyut Gezgini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720006
+    m_Localized: Ejder Şövalyesi
+    m_Metadata:
+      m_Items: []
   - m_Id: 306409110720000
     m_Localized: Mühendis
     m_Metadata:

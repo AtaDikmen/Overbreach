@@ -51,5 +51,8 @@ namespace Enums
         SparkHit         = 718,
         LeafHit          = 719,
         SpiritHit        = 720,
+        RiftBlink        = 721,
+        GateTransit      = 722,
+        DragonWave       = 723,
     }
 }

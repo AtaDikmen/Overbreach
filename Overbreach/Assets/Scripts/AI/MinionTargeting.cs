@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AI.Navigation;
 using Character;
+using Character.Combat;
 using Core.Managers;
 using Enums;
 using Interfaces;
@@ -44,7 +45,10 @@ namespace AI
 
         public bool Valid => _id != 0 && _target.Shape != null && _target.Shape.enabled &&
                              _target.Health != null && _target.Health.isActiveAndEnabled &&
-                             !_target.Health.IsDead && _target.Health.EntityID == _id;
+                             !_target.Health.IsDead && _target.Health.EntityID == _id && !Concealed(_target.Health);
+
+        private static bool Concealed(HealthController health) =>
+            health.TryGetComponent<AssassinCombat>(out var assassin) && assassin.Hidden;
 
         public float Distance       => SurfaceDistance(_target.Shape);
         public bool  WaitingForSlot => Role == MinionType.Fighter && _id != 0 && _slot < 0;
@@ -60,12 +64,12 @@ namespace AI
         {
             _slots.Release(_id, _slot);
             _nextPriorityScan = 0;
-            _slot      = -1;
-            _target    = default;
-            _frontLine = null;
-            _id        = 0;
-            _aim       = Vector3.zero;
-            _nextAim   = _retreatUntil = 0;
+            _slot             = -1;
+            _target           = default;
+            _frontLine        = null;
+            _id               = 0;
+            _aim              = Vector3.zero;
+            _nextAim          = _retreatUntil = 0;
         }
 
         public void Reset()
@@ -138,7 +142,7 @@ namespace AI
                 if(ally && Role is not (MinionType.Healer or MinionType.Mage)) continue;
                 var health = shape.GetComponentInParent<HealthController>();
                 if(health == null || !health.isActiveAndEnabled || health.IsDead || health.EntityID == 0 ||
-                   (health.EntityID == _ignored && Time.time < _ignoreUntil) || !_seen.Add(health.EntityID)) continue;
+                   Concealed(health) || (health.EntityID == _ignored && Time.time < _ignoreUntil) || !_seen.Add(health.EntityID)) continue;
                 var unit = health.GetComponent<MinionAICore>();
                 if(unit != null && (!unit.MinionSync.IsActive ||
                                     (unit.IsFlying && _core.MinionCombat.AttackType == MinionAttackType.Melee))) continue;
@@ -191,7 +195,7 @@ namespace AI
             for(int i = 0; i < players.Count; i++)
             {
                 var player = players[i];
-                if(!player || player.PlayerTeam == Team.Neutral || player.PlayerTeam == _core.MinionSync.Team) continue;
+                if(!player || player.CombatSystem is AssassinCombat { Hidden: true } || player.PlayerTeam == Team.Neutral || player.PlayerTeam == _core.MinionSync.Team) continue;
                 var shape = player.CharacterController;
                 if(!shape || !shape.enabled || (_core.TargetLayer.value & (1 << shape.gameObject.layer)) == 0 ||
                    shape.bounds.SqrDistance(position) > nearest * nearest) continue;

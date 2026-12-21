@@ -30,6 +30,8 @@ namespace TowerSystem
         private GameplayActionManager _actions;
 
         public int SocketID => socketID;
+        public bool AllowsGate(Team team) => team != Team.Neutral && model != null &&
+                                             model.teamID == (int)team && model.stateID != (int)SocketState.Destroyed;
 
         [Inject]
         public void Construct(UIManager uiManager, GameplayActionManager actions)
@@ -87,8 +89,8 @@ namespace TowerSystem
 
         // --- IInteractable Implementation ---
 
-        public string PromptKey => "BuildTower";
-        public Transform GetTransform()         => transform;
+        public string    PromptKey      => "BuildTower";
+        public Transform GetTransform() => transform;
 
         public bool CanInteract(Team playerTeam)
         {

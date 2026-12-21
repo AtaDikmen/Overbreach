@@ -42,14 +42,14 @@ namespace UI.Pages
         private readonly List<Label>   _markLabels = new();
         private          Camera        _view;
 
-        private const float WarLordMarkerRange = 50f;
-        private WarLord.WarLord[] _warLords;
-        private VisualElement _warLordMarker;
-        private Label _warLordDistance;
-        private int _lastDistance = -1;
+        private const float             WarLordMarkerRange = 50f;
+        private       WarLord.WarLord[] _warLords;
+        private       VisualElement     _warLordMarker;
+        private       Label             _warLordDistance;
+        private       int               _lastDistance = -1;
 
-        private VisualElement _interactionHint;
-        private Label _interactionAction;
+        private          VisualElement              _interactionHint;
+        private          Label                      _interactionAction;
         private readonly Dictionary<string, string> _prompts = new();
 
         protected override async UniTask TranslateUIAsync()
@@ -81,15 +81,15 @@ namespace UI.Pages
             if(distance != _lastDistance)
             {
                 _warLordDistance.text = distance + " m";
-                _lastDistance = distance;
+                _lastDistance         = distance;
             }
 
-            var area = _pageRoot.worldBound;
-            var interaction = _connectedCore.Interaction;
-            bool selected = interaction != null && interaction.PromptKey == lord.PromptKey;
-            var screen = _view.WorldToScreenPoint(selected ? interaction.PromptPosition : position + Vector3.up * 2.6f);
-            bool offscreen = screen.z <= 0 || screen.x < 0 || screen.x > Screen.width;
-            bool left = Vector3.Dot(position - _view.transform.position, _view.transform.right) < 0;
+            var  area        = _pageRoot.worldBound;
+            var  interaction = _connectedCore.Interaction;
+            bool selected    = interaction != null && interaction.PromptKey == lord.PromptKey;
+            var  screen      = _view.WorldToScreenPoint(selected ? interaction.PromptPosition : position + Vector3.up * 2.6f);
+            bool offscreen   = screen.z <= 0 || screen.x < 0 || screen.x > Screen.width;
+            bool left        = Vector3.Dot(position - _view.transform.position, _view.transform.right) < 0;
             _warLordMarker.EnableInClassList("off-left", offscreen && left);
             _warLordMarker.EnableInClassList("off-right", offscreen && !left);
             _warLordMarker.style.display = DisplayStyle.Flex;
@@ -97,20 +97,20 @@ namespace UI.Pages
             if(offscreen)
             {
                 _warLordMarker.style.left = left ? 100f : area.width - 100f;
-                _warLordMarker.style.top = area.height * 0.5f;
+                _warLordMarker.style.top  = area.height * 0.5f;
                 return;
             }
 
-            var point = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
+            var   point = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
             float inset = selected ? 118f : 100f;
             _warLordMarker.style.left = Mathf.Clamp(point.x - area.x, inset, area.width - inset);
-            _warLordMarker.style.top = Mathf.Clamp(point.y - area.y - (selected ? 46f : 0f), 48f, area.height - 94f);
+            _warLordMarker.style.top  = Mathf.Clamp(point.y - area.y - (selected ? 46f : 0f), 48f, area.height - 94f);
         }
 
         private void UpdateInteractionHint()
         {
             var interaction = _connectedCore != null ? _connectedCore.Interaction : null;
-            var key = interaction != null && interaction.isActiveAndEnabled ? interaction.PromptKey : null;
+            var key         = interaction != null && interaction.isActiveAndEnabled ? interaction.PromptKey : null;
             if(key == null || !_prompts.TryGetValue(key, out var action) || _view == null)
             {
                 _interactionHint.style.display = DisplayStyle.None;
@@ -118,12 +118,12 @@ namespace UI.Pages
             }
 
             var screen = _view.WorldToScreenPoint(interaction.PromptPosition);
-            var point = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
-            var area = _pageRoot.worldBound;
-            _interactionAction.text = action;
+            var point  = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
+            var area   = _pageRoot.worldBound;
+            _interactionAction.text        = action;
             _interactionHint.style.display = DisplayStyle.Flex;
-            _interactionHint.style.left = Mathf.Clamp(point.x - area.x, 118f, area.width - 118f);
-            _interactionHint.style.top = Mathf.Clamp(point.y - area.y, key == "SummonSpecialMinion" ? 94f : 60f, area.height - 48f);
+            _interactionHint.style.left    = Mathf.Clamp(point.x - area.x, 118f, area.width - 118f);
+            _interactionHint.style.top     = Mathf.Clamp(point.y - area.y, key == "SummonSpecialMinion" ? 94f : 60f, area.height - 48f);
         }
 
         private void LateUpdate()
@@ -137,6 +137,7 @@ namespace UI.Pages
                 ? _connectedCore.CombatSystem : null;
             float charge = combat switch
                            {
+                               DragonKnightCombat knight     => knight.RageProgress,
                                ArcherCombat archer           => archer.ChargeProgress,
                                NecromancerCombat necromancer => necromancer.SoulCount / 3f,
                                _                             => -1f
@@ -206,10 +207,10 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            _pageRoot = root.Q<VisualElement>("Root");
-            _warLordMarker = root.Q("WarLordMarker");
-            _warLordDistance = root.Q<Label>("WarLordDistance");
-            _interactionHint = root.Q("InteractionHint");
+            _pageRoot          = root.Q<VisualElement>("Root");
+            _warLordMarker     = root.Q("WarLordMarker");
+            _warLordDistance   = root.Q<Label>("WarLordDistance");
+            _interactionHint   = root.Q("InteractionHint");
             _interactionAction = root.Q<Label>("InteractionAction");
             _pageRoot.RegisterCallback<GeometryChangedEvent>(evt =>
                 _pageRoot.EnableInClassList("compact", evt.newRect.width < 1200 || evt.newRect.height < 680));
@@ -252,10 +253,18 @@ namespace UI.Pages
         {
             Disconnect();
             _connectedCore = characterCore;
-            _warLords = FindObjectsByType<WarLord.WarLord>();
+            _warLords      = FindObjectsByType<WarLord.WarLord>();
             _perkPanel     = new PerkPanel(_pageRoot, characterCore, economyManager);
-            _drawFill.style.backgroundColor = characterCore.CombatSystem is NecromancerCombat
-                ? new Color(0.74f, 0.44f, 1f) : new Color(0.3f, 0.94f, 1f);
+            bool dragon = characterCore.CombatSystem is DragonKnightCombat;
+            _drawMeter.style.width      = dragon ? 156 : 96;
+            _drawMeter.style.marginLeft = dragon ? -78 : -48;
+            _drawMeter.style.height     = dragon ? 7 : 5;
+            _drawFill.style.backgroundColor = characterCore.CombatSystem switch
+                                              {
+                                                  DragonKnightCombat => new Color(1f, 0.44f, 0.1f),
+                                                  NecromancerCombat  => new Color(0.74f, 0.44f, 1f),
+                                                  _                  => new Color(0.3f, 0.94f, 1f)
+                                              };
             _economyManager = economyManager;
 
             _connectedCore.HealthController.OnHealthChanged.AddListener(UpdateHealthUI);

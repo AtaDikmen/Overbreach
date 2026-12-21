@@ -26,8 +26,12 @@ namespace Core.Data
         public void IncludeStarterContent()
         {
             UnlockedItems ??= new List<string>();
-            foreach(string id in new[] { "twr_prism", "class_engineer", "class_necromancer", "class_druid", "class_paladin",
-                         "unit_commander", "unit_sharpshooter", "unit_assassin", "unit_berserker" })
+            foreach(string id in new[]
+                                 {
+                                     "twr_prism", "class_engineer", "class_necromancer", "class_druid", "class_paladin",
+                                     "class_assassin", "class_riftwalker", "class_dragonknight",
+                                     "unit_commander", "unit_sharpshooter", "unit_assassin", "unit_berserker"
+                                 })
                 if(!UnlockedItems.Contains(id))
                     UnlockedItems.Add(id);
         }

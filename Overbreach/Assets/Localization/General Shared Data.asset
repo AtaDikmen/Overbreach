@@ -15,6 +15,18 @@ MonoBehaviour:
   m_TableCollectionName: General
   m_TableCollectionNameGuidString: a99e9d6dac6ceeb4f811ead29b99a114
   m_Entries:
+  - m_Id: 306409110720004
+    m_Key: Assassin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720005
+    m_Key: Riftwalker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306409110720006
+    m_Key: DragonKnight
+    m_Metadata:
+      m_Items: []
   - m_Id: 306409110720000
     m_Key: Engineer
     m_Metadata:

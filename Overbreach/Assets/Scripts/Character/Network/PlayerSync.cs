@@ -11,6 +11,7 @@ namespace Character.Network
     public class PlayerSync : RealtimeComponent<PlayerModel>, ITeamable
     {
         private TeamVisuals _teamVisuals;
+        internal PlayerModel State => model;
 
         public Team Team
         {

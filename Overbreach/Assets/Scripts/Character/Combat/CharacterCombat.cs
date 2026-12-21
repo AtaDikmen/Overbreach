@@ -44,17 +44,32 @@ namespace Character.Combat
         protected float LastUltimateTime   = float.NegativeInfinity;
         protected float LastMobilityTime   = float.NegativeInfinity;
 
-        protected int        AnimIDAttackSpeedMult;
-        private   bool       _isMainAttackPressed;
-        private   SkillType? _pending;
-        private   SkillType? _buffered;
-        private   float      _bufferUntil;
-        private   float      _committedAt;
-        private   float      _releaseDeadline;
-        private   float      _recoverUntil;
-        private   float      _lastFeedback = float.NegativeInfinity;
+        protected         int        AnimIDAttackSpeedMult;
+        private           bool       _isMainAttackPressed;
+        private           SkillType? _pending;
+        private           SkillType? _buffered;
+        private           float      _bufferUntil;
+        private           float      _committedAt;
+        private           float      _releaseDeadline;
+        private           float      _tapUntil = float.NegativeInfinity;
+        private           float      _impactAt = float.PositiveInfinity;
+        private           SoundType  _impactSound;
+        protected virtual bool       BufferBasicTap => false;
 
-        private bool CanAct => Core.IsInitialized && Core.RealtimeView.isOwnedLocallySelf &&
+        // A scheduled swing owns its impact. Late or blended clip events must not hit twice.
+        protected void ScheduleImpact(float delay, SoundType sound)
+        {
+            _impactAt    = Time.time + delay;
+            _impactSound = sound;
+        }
+        private float _recoverUntil;
+        private float _lastFeedback = float.NegativeInfinity;
+
+        protected virtual bool  Channeling        => false;
+        protected virtual float SecondaryCooldown => _secondaryCooldown;
+        private           float _lastSecondaryCooldown;
+
+        private bool CanAct => !Channeling && Core.IsInitialized && Core.RealtimeView.isOwnedLocallySelf &&
                                !Core.HealthController.IsDead && !IsCasting && !IsInvulnerable;
 
         protected bool PreparingUltimate => _pending == SkillType.Ultimate ||
@@ -118,6 +133,7 @@ namespace Character.Combat
 
         protected virtual void OnDisable()
         {
+            _tapUntil      = float.NegativeInfinity;
             _isAimingSkill = false;
             HideIndicator();
             _pending             = _buffered = null;
@@ -164,9 +180,19 @@ namespace Character.Combat
 
             if(!Core.RealtimeView.isOwnedLocallySelf) return;
 
+            if(_pending.HasValue && Time.time >= _impactAt)
+            {
+                _impactAt = float.PositiveInfinity;
+                Release(_pending.Value, _impactSound);
+            }
+
             // A missing clip event must never leave a movement lock or aim modifier behind.
             if(_pending.HasValue && Time.time >= _releaseDeadline)
+            {
+                bool held = _isMainAttackPressed;
                 CancelAllActions();
+                _isMainAttackPressed = held;
+            }
 
             if(_buffered.HasValue)
             {
@@ -260,6 +286,8 @@ namespace Character.Combat
 
         protected virtual bool PreviewFlight(SkillType type) => false;
 
+        protected virtual Color AreaTint => new Color(0.51f, 0.66f, 1f);
+
         private void ShowIndicator(SkillTargetType targetType)
         {
             HideIndicator();
@@ -277,7 +305,7 @@ namespace Character.Combat
 
                 if(targetType == SkillTargetType.AoE)
                 {
-                    StyleIndicator(_activeIndicator, 1, new Color(0.51f, 0.66f, 1f));
+                    StyleIndicator(_activeIndicator, 1, AreaTint);
                     float diameter = data.Radius * 2f;
                     _activeIndicator.transform.localScale = new Vector3(diameter, 0.01f, diameter);
                 }
@@ -310,17 +338,31 @@ namespace Character.Combat
         public virtual void SetMainAttackInput(bool isPressed)
         {
             _isMainAttackPressed = isPressed;
+            if(isPressed && BufferBasicTap && CanAct && !_isAimingSkill)
+            {
+                _tapUntil = Time.time + 0.15f;
+                // Consume a ready press now, even if press and release precede the next Update.
+                HandleMainAttackLogic();
+            }
         }
 
         private void HandleMainAttackLogic()
         {
             if(!CanAct || _isAimingSkill || _pending.HasValue || _buffered.HasValue || Time.time < _recoverUntil) return;
-            if(_isMainAttackPressed && CurrentAttackSpeed > 0f && Time.time >= LastMainAttackTime + CalculatedMainCooldown)
+            if((_isMainAttackPressed || Time.time <= _tapUntil) && CurrentAttackSpeed > 0f && Time.time >= LastMainAttackTime + CalculatedMainCooldown)
                 Commit(SkillType.Basic);
         }
 
-        public void OnSecondaryAttackInput(bool pressed) => ProcessSkillInput(SkillType.Secondary, pressed);
-        public void OnUltimateInput(bool        pressed) => ProcessSkillInput(SkillType.Ultimate, pressed);
+        public virtual void OnSecondaryAttackInput(bool pressed) => ProcessSkillInput(SkillType.Secondary, pressed);
+        public virtual void OnUltimateInput(bool        pressed) => ProcessSkillInput(SkillType.Ultimate, pressed);
+
+        protected void ResetCooldown(SkillType type)
+        {
+            if(type == SkillType.Secondary) LastSecondaryTime = float.NegativeInfinity;
+            if(type == SkillType.Mobility) LastMobilityTime   = float.NegativeInfinity;
+            if(type == SkillType.Ultimate) LastUltimateTime   = float.NegativeInfinity;
+            OnSkillUsed?.Invoke(type, 0f);
+        }
 
         public void OnMobilityInput()
         {
@@ -333,11 +375,11 @@ namespace Character.Combat
             LastMobilityTime     = Time.time;
             StartMobilityAnimation();
             PerformMobilityLogic();
-            OnSkillUsed?.Invoke(SkillType.Mobility, _mobilityCooldown);
+            OnSkillUsed?.Invoke(SkillType.Mobility, Mathf.Max(0, LastMobilityTime + _mobilityCooldown - Time.time));
         }
 
         private bool Ready(SkillType type) => type == SkillType.Secondary
-            ? Time.time >= LastSecondaryTime + _secondaryCooldown
+            ? Time.time >= LastSecondaryTime + _lastSecondaryCooldown
             : Time.time >= LastUltimateTime + _ultimateCooldown;
 
         private void ProcessSkillInput(SkillType type, bool pressed)
@@ -379,7 +421,9 @@ namespace Character.Combat
         {
             _buffered = null;
             if(!CanCommit(type)) return;
-            _pending = type;
+            _pending  = type;
+            _tapUntil = float.NegativeInfinity;
+            _impactAt = float.PositiveInfinity;
             PreviewFlight(type);
             _committedAt     = Time.time;
             _releaseDeadline = Time.time + (type == SkillType.Basic ? Mathf.Max(2f, CalculatedMainCooldown * 2f) : 4f);
@@ -410,7 +454,7 @@ namespace Character.Combat
             if(!isActiveAndEnabled || !Core.IsInitialized || Core.HealthController.IsDead) return;
             if(Core.RealtimeView.isOwnedLocallySelf)
             {
-                if(_pending != type) return;
+                if(_pending != type || !float.IsPositiveInfinity(_impactAt)) return;
                 _pending = null;
                 if(type != SkillType.Basic) Aim.ClearPreview();
                 if(!CanCommit(type)) return;
@@ -421,9 +465,10 @@ namespace Character.Combat
                     _recoverUntil = Time.time + 0.16f;
                     if(type == SkillType.Secondary)
                     {
-                        LastSecondaryTime = _committedAt;
+                        LastSecondaryTime      = _committedAt;
+                        _lastSecondaryCooldown = SecondaryCooldown;
                         SpawnSecondaryAttack();
-                        OnSkillUsed?.Invoke(type, Mathf.Max(0f, LastSecondaryTime + _secondaryCooldown - Time.time));
+                        OnSkillUsed?.Invoke(type, Mathf.Max(0f, LastSecondaryTime + _lastSecondaryCooldown - Time.time));
                     }
                     else
                     {
@@ -484,6 +529,7 @@ namespace Character.Combat
 
         public virtual void CancelAllActions()
         {
+            _tapUntil     = float.NegativeInfinity;
             _pending      = null;
             _buffered     = null;
             _recoverUntil = 0f;
