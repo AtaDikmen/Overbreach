@@ -70,6 +70,12 @@ namespace VFX
         {
             var type = (VfxType)entry.typeId;
             if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
+            else if(type == VfxType.GhostStep)
+            {
+                var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);
+                if(hero && hero.TryGetComponent<Character.Combat.NecromancerCombat>(out var necromancer))
+                    necromancer.EnterGhostForm();
+            }
             else if(type == VfxType.LeafStorm)
             {
                 var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);

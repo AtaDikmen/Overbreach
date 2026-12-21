@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_necromancer
   Prefab: {fileID: 6849859387108930758, guid: f5b0997b687a08b459e84e57012b6806, type: 3}
   Icon: {fileID: 21300000, guid: bb898cae9a9918840adbf9b9a88ec1db, type: 3}
-  Description: "Can \xE7eker ve d\xFC\u015Fen minyonlar\u0131n ruhlar\u0131n\u0131 \xE7a\u011F\u0131r\u0131r."
+  Description: "Yakında ölen minyonlardan en fazla 3 ruh toplarsın. Sağ tıkla alandaki düşmanlardan can çeker, Shift ile hayalet biçiminde ileri atılırsın. R, topladığın her ruh için bir ek hayalet çağırır."
+  EnglishDescription: "Collect up to 3 souls from nearby fallen minions. Right-click to drain life from enemies in an area. Shift dashes forward in ghost form. R summons one extra spirit for each soul collected."
   Stats:
     MaxHealth: 570
     BaseDamage: 78

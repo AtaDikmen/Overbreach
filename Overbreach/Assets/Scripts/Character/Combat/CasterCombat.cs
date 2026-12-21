@@ -21,11 +21,12 @@ namespace Character.Combat
             Core.Animator.SetTrigger("Attack");
         }
 
-        protected override void StartSecondaryAnimation() => Core.Animator.SetTrigger("SecondaryAttack");
-        protected override void StartUltimateAnimation()  => Core.Animator.SetTrigger("Ultimate");
-        protected override void StartMobilityAnimation()  => Core.Animator.SetTrigger("Mobility");
+        protected override void       StartSecondaryAnimation() => Core.Animator.SetTrigger("SecondaryAttack");
+        protected override void       StartUltimateAnimation()  => Core.Animator.SetTrigger("Ultimate");
+        protected override void       StartMobilityAnimation()  => Core.Animator.SetTrigger("Mobility");
+        protected virtual  GameObject BasicOrb                  => magicOrbPrefab;
         protected override void SpawnBasicAttack(int side) =>
-            Aim.Queue(magicOrbPrefab, side == 1 ? rightHandFirePoint : leftHandFirePoint, Damage);
+            Aim.Queue(BasicOrb, side == 1 ? rightHandFirePoint : leftHandFirePoint, Damage);
 
         public override void CancelAllActions()
         {

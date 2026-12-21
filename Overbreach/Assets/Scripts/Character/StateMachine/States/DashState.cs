@@ -37,6 +37,9 @@ namespace Character.StateMachine.States
             if(_ctx.Core.CombatSystem is Combat.DruidCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.LeafStorm, _ctx.transform.position, Quaternion.identity,
                     _ctx.Core.HealthController.EntityID);
+            else if(_ctx.Core.CombatSystem is Combat.NecromancerCombat)
+                _ctx.Core.VfxManager.BroadcastVfx(VfxType.GhostStep, _ctx.transform.position, Quaternion.identity,
+                    _ctx.Core.HealthController.EntityID);
             else if(_ctx.Core.CombatSystem is not Combat.PaladinCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.Skill_Dash, _ctx.transform.position, Quaternion.identity);
             _ctx.Core.NetworkAudio.BroadcastPlaySound(SoundType.Sfx_Dash, _ctx.transform.position, _ctx.Core.HealthController.EntityID);

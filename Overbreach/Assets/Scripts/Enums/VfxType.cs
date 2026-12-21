@@ -57,5 +57,8 @@ namespace Enums
         LeafStorm        = 724,
         DivineGuard      = 725,
         Intervene        = 726,
+        GhostStep        = 727,
+        SoulFlare        = 728,
+        SoulSiphon       = 729,
     }
 }

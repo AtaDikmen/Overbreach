@@ -106,3 +106,9 @@ MonoBehaviour:
   - Type: 726
     Prefab: {fileID: 6452953757553708147, guid: 63cf0feab04e8154a97be59a524bf9ef, type: 3}
     Duration: 4
+  - Type: 728
+    Prefab: {fileID: 8634077318896163810, guid: b575b1f399d664148bb703a2388e2a0b, type: 3}
+    Duration: 1
+  - Type: 729
+    Prefab: {fileID: 2949498684484774979, guid: 240aebd5ba9083944bd1e03796012582, type: 3}
+    Duration: 1.6

@@ -52,6 +52,14 @@ PrefabInstance:
       propertyPath: InitialModule.startLifetime.scalar
       value: 1.05
       objectReference: {fileID: 0}
+    - target: {fileID: 5985634496115995770, guid: 463cf9f7af4680240898f6aeba3fe3e6, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.b
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985634496115995770, guid: 463cf9f7af4680240898f6aeba3fe3e6, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.r
+      value: 0.24
+      objectReference: {fileID: 0}
     - target: {fileID: 5985634496115995772, guid: 463cf9f7af4680240898f6aeba3fe3e6, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.85

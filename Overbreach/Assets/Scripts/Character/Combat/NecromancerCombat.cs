@@ -9,12 +9,83 @@ namespace Character.Combat
 {
     public sealed class NecromancerCombat : CasterCombat
     {
+        [SerializeField] private Transform[]  spirits;
+        [SerializeField] private GameObject[] empoweredOrbs;
+        [SerializeField] private Material     ghostMaterial;
+        [SerializeField] private Renderer[]   outfit;
+        private                  Material[][] _solid;
+        private                  float        _ghostUntil;
+        private                  int          _visibleCount = -1;
+
+        // Each tier has a distinct network prefab name. Only the visual children differ.
+        protected override GameObject BasicOrb
+        {
+            get
+            {
+                int count = SoulCount;
+                return count == 0 ? magicOrbPrefab : empoweredOrbs[count - 1];
+            }
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if(!Core.IsInitialized || Core.Sync.State == null) return;
+            var state = Core.Sync.State;
+            if(Core.RealtimeView.isOwnedLocallySelf && state.heroState != SoulCount)
+                state.heroState = SoulCount;
+
+            bool dead = Core.HealthController.IsDead;
+            UpdateSpirits(dead ? 0 : Mathf.Clamp(state.heroState, 0, spirits.Length), Time.time, Core.MainCameraTransform);
+            if(_solid != null && (dead || Time.time >= _ghostUntil)) RestoreOutfit();
+        }
+
+        private void UpdateSpirits(int count, float time, Transform view)
+        {
+            if(_visibleCount != count)
+            {
+                for(int i = 0; i < spirits.Length; i++) spirits[i].gameObject.SetActive(i < count);
+                _visibleCount = count;
+            }
+            for(int i = 0; i < count; i++)
+            {
+                float angle  = time * 1.85f + i * (2 * Mathf.PI / count);
+                var   radial = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                spirits[i].position = transform.position + radial * .86f +
+                                      Vector3.up * (.28f + .19f * Mathf.Sin(2 * angle + time));
+                var facing = view ? -view.forward : radial;
+                spirits[i].rotation = Quaternion.LookRotation(facing) * Quaternion.Euler(0, Mathf.Sin(angle) * 12, 0);
+            }
+        }
+
+        internal void EnterGhostForm()
+        {
+            if(!isActiveAndEnabled || !Core.IsInitialized || Core.HealthController.IsDead) return;
+            _ghostUntil = Time.time + DashDuration;
+            if(_solid != null) return;
+            _solid = new Material[outfit.Length][];
+            for(int i = 0; i < outfit.Length; i++)
+            {
+                _solid[i]                 = outfit[i].sharedMaterials;
+                outfit[i].sharedMaterials = System.Array.ConvertAll(_solid[i], _ => ghostMaterial);
+            }
+        }
+
+        private void RestoreOutfit()
+        {
+            if(_solid == null) return;
+            for(int i = 0; i < outfit.Length; i++)
+                if(outfit[i])
+                    outfit[i].sharedMaterials = _solid[i];
+            _solid = null;
+        }
+
         private float CollectionRange => Modified(PerkStat.NecromancerSoulRange, 22f);
-        private float Lifetime => Modified(PerkStat.NecromancerSoulLifetime, 30f);
-        private float Drain => Modified(PerkStat.NecromancerDrainPower, 0.5f);
-        private float Curse => Modified(PerkStat.NecromancerCursePower, 1.25f);
-        private float SpiritPower => Modified(PerkStat.NecromancerSpiritPower, 0.48f);
-        private int BaseSpirits => Mathf.RoundToInt(Modified(PerkStat.NecromancerSpiritCount, 1));
+        private float Lifetime        => Modified(PerkStat.NecromancerSoulLifetime, 30f);
+        private float Drain           => Modified(PerkStat.NecromancerDrainPower, 0.5f);
+        private float Curse           => Modified(PerkStat.NecromancerCursePower, 1.25f);
+        private float SpiritPower     => Modified(PerkStat.NecromancerSpiritPower, 0.48f);
+        private int   BaseSpirits     => Mathf.RoundToInt(Modified(PerkStat.NecromancerSpiritCount, 1));
 
         private readonly Queue<float> _souls = new();
         protected override void OnEnable()
@@ -27,6 +98,8 @@ namespace Character.Combat
         {
             EntityRegistry.OnEntityDied -= CollectSoul;
             _souls.Clear();
+            RestoreOutfit();
+            UpdateSpirits(0, 0, null);
             base.OnDisable();
         }
 
@@ -38,7 +111,7 @@ namespace Character.Combat
                (fallen.position - transform.position).sqrMagnitude > CollectionRange * CollectionRange) return;
             if(_souls.Count == 3) _souls.Dequeue();
             _souls.Enqueue(Time.time + Lifetime);
-            Core.Effect(VfxType.SoulDrain, fallen.position);
+            Core.Effect(VfxType.SoulFlare, fallen.position + Vector3.up);
         }
 
         public int SoulCount
@@ -55,7 +128,7 @@ namespace Character.Combat
 
         protected override void SpawnSecondaryAttack()
         {
-            Core.Effect(VfxType.SoulDrain, LastAimedPosition);
+            Core.Effect(VfxType.SoulSiphon, LastAimedPosition);
             int count = 0;
             foreach(var enemy in Core.Nearby(LastAimedPosition, 5f, false))
             {
@@ -85,7 +158,7 @@ namespace Character.Combat
                 var enemy = Core.NearestEnemy(point + Vector3.up, 8f);
                 if(enemy)
                 {
-                    Core.Effect(VfxType.SpiritHit, enemy.transform.position + Vector3.up);
+                    Core.Effect(VfxType.SoulFlare, enemy.transform.position + Vector3.up);
                     Core.Apply(enemy, DamageType.SkillTargeted, Damage * SpiritPower);
                 }
                 yield return new WaitForSeconds(1f);

@@ -144,10 +144,9 @@ namespace UI.Pages
             }
             float charge = combat switch
                            {
-                               DragonKnightCombat knight     => knight.RageProgress,
-                               ArcherCombat archer           => archer.ChargeProgress,
-                               NecromancerCombat necromancer => necromancer.SoulCount / 3f,
-                               _                             => -1f
+                               DragonKnightCombat knight => knight.RageProgress,
+                               ArcherCombat archer       => archer.ChargeProgress,
+                               _                         => -1f
                            };
             _drawMeter.style.display = charge >= 0f ? DisplayStyle.Flex : DisplayStyle.None;
             if(charge >= 0f) _drawFill.style.width = Length.Percent(100f * charge);
@@ -281,7 +280,6 @@ namespace UI.Pages
             _drawFill.style.backgroundColor = characterCore.CombatSystem switch
                                               {
                                                   DragonKnightCombat => new Color(1f, 0.44f, 0.1f),
-                                                  NecromancerCombat  => new Color(0.74f, 0.44f, 1f),
                                                   _                  => new Color(0.3f, 0.94f, 1f)
                                               };
             _economyManager = economyManager;
