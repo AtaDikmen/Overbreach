@@ -16,6 +16,7 @@ namespace UI.Pages
         public override UIPageType PageType => UIPageType.PlayerHUD;
 
         private VisualElement _pageRoot;
+        private BattleMap     _battleMap;
         private VisualElement _healthFillBar;
         private Label         _healthText;
         private Label         _teamGoldText;
@@ -131,6 +132,7 @@ namespace UI.Pages
         {
             if(_pageRoot?.panel == null) return;
             _perkPanel?.Tick();
+            _battleMap?.Tick();
             if(_view == null || !_view.isActiveAndEnabled) _view = Camera.main;
             UpdateWarLordMarker();
             UpdateInteractionHint();
@@ -270,6 +272,7 @@ namespace UI.Pages
         {
             Disconnect();
             _connectedCore = characterCore;
+            _battleMap     = new BattleMap(_pageRoot, characterCore);
             _warLords      = FindObjectsByType<WarLord.WarLord>();
             _perkPanel     = new PerkPanel(_pageRoot, characterCore, economyManager);
             bool dragon = characterCore.CombatSystem is DragonKnightCombat;
@@ -444,6 +447,8 @@ namespace UI.Pages
 
         private void Disconnect()
         {
+            _battleMap?.Dispose();
+            _battleMap = null;
             _perkPanel?.Dispose();
             ClearDamage();
             if(_economyManager != null)

@@ -190,3 +190,76 @@
 #WarLordMarker .left-arrow { rotate: 180deg; }
 #WarLordMarker .right-arrow { margin: 0 0 0 6px; }
 #WarLordMarker.off-left .left-arrow, #WarLordMarker.off-right .right-arrow { display: flex; }
+
+#MapLayer {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    --gate: #62e7de;
+}
+#MapFrame {
+    position: absolute;
+    top: 82px;
+    right: 24px;
+    width: 176px;
+    height: 246px;
+    padding: 5px;
+}
+.compact #MapFrame { top: 68px; right: 14px; width: 136px; height: 188px; }
+#Battlefield {
+    flex-grow: 1;
+    background-color: #101f30;
+    border-radius: 3px;
+}
+#MapLayer.gate-open { background-color: rgba(4, 9, 18, 0.72); }
+#MapLayer.gate-open #MapFrame {
+    position: relative;
+    top: 0;
+    right: 0;
+    width: 76%;
+    max-width: 590px;
+    height: 92%;
+    max-height: 850px;
+    padding: 12px;
+    border-color: var(--gold);
+}
+.compact #MapLayer.gate-open #MapFrame { max-width: 396px; padding: 8px; }
+.gate-control, .gate-target { display: none; }
+.gate-open .gate-control, .gate-open .gate-target.available { display: flex; }
+.gate-control { -unity-text-align: middle-center; }
+#GateTitle { font-size: 24px; -unity-font-style: bold; color: var(--gold); }
+.hud #GateHint { font-size: 16px; color: var(--gate); margin-bottom: 10px; }
+#GateCancel, .gate-target {
+    background-color: #163b49;
+    border-color: var(--gate);
+    border-width: 2px;
+    color: #e4fffa;
+    -unity-font-style: bold;
+    font-size: 16px;
+    padding: 0;
+    margin: 0;
+}
+#GateCancel {
+    align-self: center;
+    width: 150px;
+    height: 34px;
+    margin-top: 10px;
+    border-radius: 4px;
+    color: var(--gold);
+    border-color: var(--edge);
+    background-color: var(--surface);
+}
+.gate-target {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    translate: -50% -50%;
+    border-radius: 18px;
+}
+.compact .gate-target { width: 24px; height: 24px; font-size: 13px; }
+.gate-target:hover, #GateCancel:hover {
+    scale: 1.08 1.08;
+    background-color: var(--gold);
+    border-color: #fff3cf;
+    color: #101f30;
+}

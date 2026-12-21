@@ -72,15 +72,15 @@ namespace Character.Combat
             traveler.NetworkAudio.BroadcastPlaySound(gate ? SoundType.Sfx_RuneBurst : SoundType.Sfx_Dash, to);
             traveler.StateMachine.PulseCamera(gate ? 0.85f : 0.52f);
         }
-        private        TowerSocket[] _sockets;
-        private        TowerSocket   _choice,    _active;
-        private        Vector3       _entry,     _exit;
-        private        GameObject    _a,         _b;
-        private        bool          _selecting, _near, _speed, _second;
-        private        float         _refill;
-        private        double        _expiry, _shieldUsed;
-        private static int           _travelFrame;
-        private        bool          Turkish => SkillReadout.Turkish;
+        internal       bool        SelectingGate => _selecting;
+        private        TowerSocket _choice,    _active;
+        private        Vector3     _entry,     _exit;
+        private        GameObject  _a,         _b;
+        private        bool        _selecting, _near, _speed, _second;
+        private        float       _refill;
+        private        double      _expiry, _shieldUsed;
+        private static int         _travelFrame;
+        private        bool        Turkish => SkillReadout.Turkish;
 
         protected override float           Damage                             => base.Damage * Modified(PerkStat.RiftwalkerVoidPower, 1);
         protected override SkillTargetType GetSkillTargetType(SkillType type) => SkillTargetType.Instant;
@@ -102,7 +102,6 @@ namespace Character.Combat
                Cursor.lockState != CursorLockMode.Locked) return;
             CancelAllActions();
             _choice    = null;
-            _sockets   = FindObjectsByType<TowerSocket>(FindObjectsSortMode.None);
             _selecting = true;
             LockMovement();
             Cursor.lockState = CursorLockMode.None;
@@ -274,12 +273,12 @@ namespace Character.Combat
             base.OnDisable();
         }
 
-        private static void Panel(Rect rect, Color tint)
+        internal void ChooseGate(TowerSocket socket)
         {
-            var old = GUI.color;
-            GUI.color = tint;
-            GUI.DrawTexture(rect, Texture2D.whiteTexture);
-            GUI.color = old;
+            if(!_selecting || !socket || !socket.AllowsGate(Core.PlayerTeam)) return;
+            _choice = socket;
+            CloseMap();
+            base.OnUltimateInput(true);
         }
 
         private void OnGUI()
@@ -287,55 +286,6 @@ namespace Character.Combat
             if(_near)
                 GUI.Box(new Rect(Screen.width / 2 - 105, Screen.height * 0.62f, 210, 32),
                     Turkish ? "[F] Geçidi kullan" : "[F] Use gate");
-            if(!_selecting) return;
-            float size = Mathf.Min(Screen.width, Screen.height) * 0.8f;
-            GUI.BeginGroup(new Rect((Screen.width - size) / 2, (Screen.height - size) / 2, size, size));
-            Panel(new Rect(0, 0, size, size), new Color(0.035f, 0.065f, 0.13f, 0.97f));
-            Panel(new Rect(0, 0, size, 3), new Color(0.3f, 0.88f, 1f));
-            var title = new GUIStyle(GUI.skin.label)
-                        {
-                            alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold,
-                            fontSize  = Mathf.Clamp((int)(size * 0.032f), 13, 23)
-                        };
-            GUI.Label(new Rect(0, 5, size, size * 0.08f),
-                Turkish ? "İKİZ GEÇİTLER   /   Dost soket seç" : "TWIN GATES   /   Choose an allied socket", title);
-            for(int i = 1; i < 10; ++i)
-            {
-                float x    = size * i / 10;
-                var   grid = new Color(0.4f, 0.6f, 0.85f, 0.12f);
-                Panel(new Rect(x, size * 0.1f, 1, size * 0.78f), grid);
-                Panel(new Rect(size * 0.07f, x, size * 0.86f, 1), grid);
-            }
-            var bounds = new Bounds(transform.position, Vector3.zero);
-            foreach(var socket in _sockets)
-                if(socket)
-                    bounds.Encapsulate(socket.transform.position);
-
-            Vector2 Map(Vector3 pos) => new(size * Mathf.Lerp(0.09f, 0.91f, Mathf.InverseLerp(bounds.min.x, bounds.max.x, pos.x)),
-                size * Mathf.Lerp(0.85f, 0.11f, Mathf.InverseLerp(bounds.min.z, bounds.max.z, pos.z)));
-
-            var origin = Map(transform.position);
-            Panel(new Rect(origin.x - 5, origin.y - 5, 10, 10), new Color(1, 0.75f, 0.2f));
-            var oldEnabled    = GUI.enabled;
-            var oldBackground = GUI.backgroundColor;
-            foreach(var socket in _sockets)
-            {
-                if(!socket) continue;
-                var pos = Map(socket.transform.position);
-                GUI.enabled         = socket.AllowsGate(Core.PlayerTeam);
-                GUI.backgroundColor = GUI.enabled ? Color.cyan : Color.gray;
-                if(GUI.enabled) Panel(new Rect(pos.x - 19, pos.y - 15, 38, 30), new Color(0.04f, 0.49f, 0.68f));
-                if(GUI.Button(new Rect(pos.x - 18, pos.y - 14, 36, 28), socket.SocketID.ToString()))
-                {
-                    _choice = socket;
-                    CloseMap();
-                    base.OnUltimateInput(true);
-                }
-            }
-            GUI.enabled         = oldEnabled;
-            GUI.backgroundColor = oldBackground;
-            if(GUI.Button(new Rect(size / 2 - 70, size - 42, 140, 30), Turkish ? "İptal  [R]" : "Cancel  [R]")) CloseMap();
-            GUI.EndGroup();
         }
     }
 }
