@@ -41,6 +41,9 @@ namespace Character.Combat
         [SerializeField] private float attackRadius = 2.0f;
         private                  float AttackRadius => Modified(PerkStat.WarriorSwingRadius, attackRadius);
         [SerializeField] private float attackRange = 1.5f;
+        protected                float BasicReach => attackRange + AttackRadius;
+        protected bool InSwingArea(Vector3 position) =>
+            (position - transform.position - transform.forward * attackRange).sqrMagnitude <= AttackRadius * AttackRadius;
 
         [Header("Secondary Skill (Slash)")]
         [SerializeField] private GameObject slashProjectilePrefab;

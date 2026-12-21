@@ -107,6 +107,19 @@
 .lobby .item { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
 .lobby .footer { margin-top: 18px; width: 1176px; height: 145px; padding: 0 24px; justify-content: space-between; }
 .lobby .portrait { width: 92px; height: 110px; -unity-background-scale-mode: scale-to-fit; }
+.lobby .hero-description {
+    position: absolute;
+    bottom: 112px;
+    left: 0;
+    width: 380px;
+    padding: 12px 16px;
+    background-color: rgba(16, 20, 34, 0.97);
+    color: white;
+    font-size: 17px;
+    white-space: normal;
+    display: none;
+}
+.lobby .portrait:hover .hero-description.has-description { display: flex; }
 .lobby .picker { width: 300px; align-items: center; }
 .lobby .caption { color: #e1ba83; margin-bottom: 6px; }
 .lobby .choices { width: 100%; height: 54px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/placeholder.png"); justify-content: center; }

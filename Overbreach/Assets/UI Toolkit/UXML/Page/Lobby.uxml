@@ -44,7 +44,9 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="frame footer">
-                <ui:VisualElement name="Portrait" class="portrait" />
+                <ui:VisualElement name="Portrait" class="portrait">
+                    <ui:Label name="HeroDescription" picking-mode="Ignore" class="hero-description" />
+                </ui:VisualElement>
                 <ui:VisualElement class="picker">
                     <ui:Label name="Class" text="Class" class="caption" />
                     <ui:VisualElement class="choices">

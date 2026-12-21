@@ -182,6 +182,12 @@ namespace UI.Pages
         {
             var hero = ClassID >= 0 ? _contentRegistry.AllClasses[ClassID] : null;
             _root.Q("Portrait").style.backgroundImage = new StyleBackground(hero?.Icon);
+            var  description = _root.Q<Label>("HeroDescription");
+            bool bilingual   = hero && !string.IsNullOrWhiteSpace(hero.EnglishDescription);
+            description.EnableInClassList("has-description", bilingual);
+            description.text = bilingual
+                ? (Character.Combat.SkillReadout.Turkish ? hero.Description : hero.EnglishDescription)
+                : string.Empty;
             SetChoice("Class", hero != null ? Text(hero.NameKey) : "—", _classes.Count);
             int    count                             = Decks?.Count ?? 0;
             string name                              = count > 0 ? Decks[_deckIndex].DeckName : Text("NoDeck");
@@ -235,17 +241,17 @@ namespace UI.Pages
             _blueTeamList.scrollOffset = blueOffset;
             _redTeamList.scrollOffset  = redOffset;
             Team myTeam = local != null ? (Team)local.teamID : Team.Neutral;
-            if (_uiManager.Stage && players != null)
+            if(_uiManager.Stage && players != null)
             {
                 var party = new List<string>();
-                foreach (var pair in players)
+                foreach(var pair in players)
                 {
                     int id = pair.Value.classID;
-                    if (pair.Key != localID && (myTeam == Team.Neutral || (Team)pair.Value.teamID != myTeam)) continue;
-                    if (id >= 0 && id < _contentRegistry.AllClasses.Length)
+                    if(pair.Key != localID && (myTeam == Team.Neutral || (Team)pair.Value.teamID != myTeam)) continue;
+                    if(id >= 0 && id < _contentRegistry.AllClasses.Length)
                         party.Add(_contentRegistry.AllClasses[id].NameKey);
                 }
-                if (party.Count == 0 && ClassID >= 0) party.Add(_contentRegistry.AllClasses[ClassID].NameKey);
+                if(party.Count == 0 && ClassID >= 0) party.Add(_contentRegistry.AllClasses[ClassID].NameKey);
                 _uiManager.Stage.SetParty(party);
             }
             DrawTeam("Blue", _blueTeamList, myTeam == Team.Blue, local != null);
@@ -283,9 +289,9 @@ namespace UI.Pages
             var row = playerEntryTemplate.Instantiate().Q("PlayerRow");
             row.EnableInClassList("local", mine);
             var nickname = row.Q<Label>("Lbl_PlayerName");
-            nickname.text = player.playerName;
-            nickname.tooltip = player.playerName;
-            row.Q<Label>("Lbl_Status").text     = Text(leader ? "Leader" : player.isReady ? "Ready" : "Waiting");
+            nickname.text                   = player.playerName;
+            nickname.tooltip                = player.playerName;
+            row.Q<Label>("Lbl_Status").text = Text(leader ? "Leader" : player.isReady ? "Ready" : "Waiting");
             var status = row.Q(className: "status");
             status.EnableInClassList("leader", leader);
             status.EnableInClassList("ready", !leader && player.isReady);

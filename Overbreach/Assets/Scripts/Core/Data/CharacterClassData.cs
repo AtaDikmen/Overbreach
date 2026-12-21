@@ -16,6 +16,8 @@ namespace Core.Data
         public Sprite Icon;
         [TextArea]
         public string Description;
+        [TextArea]
+        public string EnglishDescription;
 
         [Header("Core Stats")]
         public BaseStats Stats;

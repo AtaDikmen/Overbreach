@@ -6,6 +6,10 @@ namespace Character.Combat
 {
     public sealed class AssassinCombat : WarriorCombat
     {
+        private const            float             MarkDuration = 5f;
+        private                  float             _refreshUntil;
+        private                  bool              _backstabReady, _ultimateRefreshed;
+        private                  GUIStyle          _cue;
         [SerializeField] private GameObject        smoke;
         private                  CharacterCore     _target;
         private                  HealthController  _marked;
@@ -39,10 +43,15 @@ namespace Character.Combat
                 _target.transform.position - _target.transform.forward * 1.4f, out _landing);
         }
 
+        private bool Behind(Transform victim)
+        {
+            var delta = (transform.position - victim.position).normalized;
+            return Vector3.Dot(victim.forward, delta) < -0.4f;
+        }
+
         protected override float MeleeDamage(HealthController target, float damage)
         {
-            var delta = (transform.position - target.transform.position).normalized;
-            if(target.TryGetComponent<CharacterCore>(out _) && Vector3.Dot(target.transform.forward, delta) < -0.4f)
+            if(target.TryGetComponent<CharacterCore>(out _) && Behind(target.transform))
                 damage *= Modified(PerkStat.AssassinBackstab, 1.4f);
             if(target == _marked && target.CurrentHealth < target.MaxHealth * 0.35f)
                 damage *= Modified(PerkStat.AssassinExecution, 1);
@@ -81,7 +90,7 @@ namespace Character.Combat
             Reveal();
             _marked                     = _target.HealthController;
             Core.Sync.State.markedEnemy = _marked.EntityID;
-            _markUntil                  = Time.time + 5;
+            _markUntil                  = Time.time + MarkDuration;
             Core.Effect(VfxType.SoulDrain, _marked.transform.position);
         }
 
@@ -107,7 +116,9 @@ namespace Character.Combat
             if(!Core.IsInitialized || Core.Sync.State == null) return;
             if(Core.RealtimeView.isOwnedLocallySelf)
             {
-                bool dead = Core.HealthController.IsDead;
+                bool dead  = Core.HealthController.IsDead;
+                var  aimed = dead ? null : Core.Target(BasicReach);
+                _backstabReady = aimed && Behind(aimed.transform) && InSwingArea(aimed.transform.position);
                 if(dead || Time.time >= _hiddenUntil) Reveal();
                 if(dead) _returnUntil = 0;
                 if(!_flurry && Modified(PerkStat.AssassinFlurry) > 0)
@@ -122,10 +133,13 @@ namespace Character.Combat
                     {
                         ResetCooldown(SkillType.Secondary);
                         ResetCooldown(SkillType.Mobility);
+                        _refreshUntil      = Time.time + 1.35f;
+                        _ultimateRefreshed = false;
                         if(!_chain && Modified(PerkStat.AssassinChainKill) > 0)
                         {
                             _chain = true;
                             ResetCooldown(SkillType.Ultimate);
+                            _ultimateRefreshed = true;
                         }
                         else _chain = false;
                     }
@@ -178,22 +192,60 @@ namespace Character.Combat
             base.OnDestroy();
         }
 
+        private void DrawCue(Rect box, string label, Color accent, float progress)
+        {
+            _cue ??= new GUIStyle(GUI.skin.label)
+                     {
+                         alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 15
+                     };
+            var original = GUI.color;
+            GUI.color = new Color(.06f, .025f, .09f, .92f);
+            GUI.DrawTexture(box, Texture2D.whiteTexture);
+            GUI.color = accent;
+            GUI.DrawTexture(new Rect(box.x, box.yMax - 3, box.width * Mathf.Clamp01(progress), 3), Texture2D.whiteTexture);
+            GUI.Label(box, label, _cue);
+            GUI.color = original;
+        }
+
         private void OnGUI()
         {
             if(!Core.IsInitialized || !Core.RealtimeView.isOwnedLocallySelf) return;
+            if(Core.HealthController.IsDead || Event.current.type != EventType.Repaint) return;
+            float x  = Screen.width * .5f, y = Screen.height * .5f;
+            bool  tr = SkillReadout.Turkish;
+            if(_backstabReady)
+            {
+                var gold = new Color(1f, .77f, .32f);
+                DrawCue(new Rect(x - 64, y + 22, 128, 27), tr ? "ARKADAN VUR" : "BACKSTAB", gold, 1);
+                var original = GUI.color;
+                GUI.color = gold;
+                for(int i = -1; i <= 1; i += 2)
+                    GUI.DrawTexture(new Rect(x + i * 14 - 2, y - 7, 4, 14), Texture2D.whiteTexture);
+                GUI.color = original;
+            }
+            float flash = (_refreshUntil - Time.time) / 1.35f;
+            if(flash > 0)
+            {
+                string keys = (tr ? "SAĞ TIK + SHIFT" : "RMB + SHIFT") + (_ultimateRefreshed ? " + R" : "");
+                DrawCue(new Rect(x - 135, y - 85 - 15 * (1 - flash), 270, 32),
+                    keys + (tr ? "  YENİLENDİ" : "  REFRESHED"), new Color(.42f, 1, .8f), flash);
+            }
             if(Time.time < _returnUntil)
                 GUI.Box(new Rect(Screen.width / 2 - 65, Screen.height * 0.66f, 130, 26), $"RMB   ↩   {_returnUntil - Time.time:0.0}");
             if(Hidden)
             {
                 float left = Mathf.Max(0, _hiddenUntil - Time.time);
-                bool  tr   = SkillReadout.Turkish;
                 SkillReadout.Draw((tr ? "GÖRÜNMEZSİN" : "INVISIBLE") + $"   {left:0.0} s",
                     tr ? "Saldırınca görünürsün. Kuleler seni görebilir." : "Attacking reveals you. Towers can still see you.",
                     new Color(0.4f, 0.92f, 1), left / _hiddenDuration);
             }
             if(!_marked || !Camera.main) return;
             var p = Camera.main.WorldToScreenPoint(_marked.transform.position + Vector3.up * 3);
-            if(p.z > 0) GUI.Box(new Rect(p.x - 48, Screen.height - p.y, 96, 25), $"✕  {_markUntil - Time.time:0.0}");
+            if(p.z <= 0) return;
+            float remaining = Mathf.Max(0, _markUntil - Time.time);
+            var   tint      = remaining > 1.5f ? new Color(1, .54f, .65f) : new Color(1, .32f, .2f);
+            DrawCue(new Rect(p.x - 66, Screen.height - p.y, 132, 32),
+                (tr ? "İŞARET" : "MARK") + $"   {remaining:0.0} s", tint, remaining / MarkDuration);
         }
     }
 }

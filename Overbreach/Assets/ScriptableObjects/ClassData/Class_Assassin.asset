@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_assassin
   Prefab: {fileID: 4695408106261364377, guid: 023f1e647b858974197e72391a5556e4, type: 3}
   Icon: {fileID: 21300000, guid: 50e2eb6ede5a9b04986d2a442b2922c7, type: 3}
-  Description: "Arkadan vurur, i\u015Faretli rakibini avlar ve duman\u0131n i\xE7inde kaybolur."
+  Description: "Kara dumanda kaybolur ve çift hançeriyle arkadan %40 ek hasar verir. İşaretlediği rakip 5 saniye içinde ölürse sağ tık ve Shift yenilenir."
+  EnglishDescription: "She vanishes in black smoke and deals 40% extra damage from behind with twin daggers. If her marked enemy dies within 5 seconds, her secondary attack and Shift refresh."
   Stats:
     MaxHealth: 610
     BaseDamage: 62
