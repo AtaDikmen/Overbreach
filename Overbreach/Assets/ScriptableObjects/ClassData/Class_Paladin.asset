@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_paladin
   Prefab: {fileID: 2658364417331605428, guid: cc788355282a51d48953d3e846582c27, type: 3}
   Icon: {fileID: 21300000, guid: 229606b2d387f814780d00ab151ca2ba, type: 3}
-  Description: "Yak\u0131ndaki m\xFCttefiklerine z\u0131rh verir ve kutsal alan\u0131yla onlar\u0131 iyile\u015Ftirir."
+  Description: "Yakındaki dost kahramanlar can kaybettikçe İnanç biriktirirsin. Sağ tık dost kahramanlara ve minyonlara 5 sn zırh verir. Shift ile ileri atılır, vardığın yerde kendine ve 7 birim içindeki dost kahraman ve minyonlara 4 sn boyunca 180 hasar emen kalkan verirsin. R, İnanç tüketerek alan hasarını ve şifayı %50’ye kadar artırır."
+  EnglishDescription: "Build Faith as nearby allied heroes lose health. Divine Guard grants allied heroes and minions armor for 5s. Shift dashes forward, then grants you and allied heroes and minions within 7 units a 180 HP shield for 4s. Consecration consumes Faith for up to 50% more area damage and healing."
   Stats:
     MaxHealth: 980
     BaseDamage: 72

@@ -37,7 +37,7 @@ namespace Character.StateMachine.States
             if(_ctx.Core.CombatSystem is Combat.DruidCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.LeafStorm, _ctx.transform.position, Quaternion.identity,
                     _ctx.Core.HealthController.EntityID);
-            else
+            else if(_ctx.Core.CombatSystem is not Combat.PaladinCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.Skill_Dash, _ctx.transform.position, Quaternion.identity);
             _ctx.Core.NetworkAudio.BroadcastPlaySound(SoundType.Sfx_Dash, _ctx.transform.position, _ctx.Core.HealthController.EntityID);
         }
@@ -75,6 +75,8 @@ namespace Character.StateMachine.States
             // Süre dolduğunda karaktere havada mı yerde mi olduğuna göre state değiştir
             if(_timePassed >= _dashDuration)
             {
+                if(_ctx.Core.CombatSystem is Combat.PaladinCombat paladin)
+                    paladin.FinishIntervene();
                 if(_ctx.Controller.isGrounded)
                     SwitchState(_factory.Grounded());
                 else

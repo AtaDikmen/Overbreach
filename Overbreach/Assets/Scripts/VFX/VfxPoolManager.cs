@@ -89,7 +89,7 @@ namespace VFX
 
             bool tracked = attachedEntityId != 0 && (entry.Duration <= 0 ||
                                                      type == VfxType.Status_Cold || type == VfxType.Status_Lightning ||
-                                                     type == VfxType.Guard);
+                                                     type is VfxType.Guard or VfxType.DivineGuard or VfxType.Intervene);
             if(tracked)
             {
                 if(!EntityRegistry.IsAlive(attachedEntityId)) return;
@@ -102,7 +102,10 @@ namespace VFX
             if(targetTransform != null)
             {
                 vfxInstance.transform.SetParent(targetTransform);
-                vfxInstance.transform.localPosition = Vector3.up * 1.0f;
+                // Minion roots are at ground level, hero roots at capsule centre.
+                bool minionWard = (type is VfxType.DivineGuard or VfxType.Intervene) &&
+                                  targetTransform.TryGetComponent<AI.MinionSync>(out _);
+                vfxInstance.transform.localPosition = Vector3.up * (minionWard ? 2f : 1f);
                 vfxInstance.transform.localRotation = Quaternion.identity;
             }
             else
@@ -166,6 +169,8 @@ namespace VFX
             }
 
             var created = Instantiate(entry.Prefab, _rootContainer);
+            if(entry.Type == VfxType.Intervene)
+                created.GetComponentInChildren<SolarWard>(true).Shield = true;
             // The source Snow Hit prefab loops every second. Keep this pooled impact one-shot.
             if(entry.Type == VfxType.Hit_Cryo)
             {

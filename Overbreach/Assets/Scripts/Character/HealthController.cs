@@ -16,11 +16,13 @@ namespace Character
         private Combat.CharacterCombat _combat;
         private bool                   _isInitialized = false;
 
-        public UnityEvent                 OnDeath;
-        public UnityEvent                 OnRevive;
-        public UnityEvent<float, float>   OnHealthChanged;
-        public UnityEvent                 OnDamageTaken;
-        public event System.Action<float> DamageReceived;
+        public UnityEvent                                            OnDeath;
+        public UnityEvent                                            OnRevive;
+        public UnityEvent<float, float>                              OnHealthChanged;
+        public UnityEvent                                            OnDamageTaken;
+        public event          System.Action<float>                   DamageReceived;
+        internal static event System.Action<HealthController, float> HealthLost;
+        private float                                                _lastObservedHealth;
 
         public float CurrentHealth => model?.currentHealth ?? 0f;
         public float MaxHealth     => model?.maxHealth ?? 0f;
@@ -45,6 +47,8 @@ namespace Character
 
             if(realtimeView.isOwnedLocallySelf)
             {
+                // A pooled minion can respawn before its previous shield would expire.
+                _shield             = _shieldUntil = 0f;
                 model.maxHealth     = _stats.Health.Value;
                 model.currentHealth = _stats.Health.Value;
                 model.isDead        = false;
@@ -159,6 +163,7 @@ namespace Character
 
             if(currentModel != null)
             {
+                _lastObservedHealth                 =  currentModel.currentHealth;
                 currentModel.currentHealthDidChange += OnCurrentHealthChanged;
                 currentModel.maxHealthDidChange     += OnMaxHealthChanged;
                 currentModel.isDeadDidChange        += OnIsDeadChanged;
@@ -177,6 +182,10 @@ namespace Character
 
         private void OnCurrentHealthChanged(HealthModel model, float value)
         {
+            // DamageReceived only runs on the victim's owner. Observe replicated HP for nearby allies.
+            float lost = Mathf.Min(_lastObservedHealth, model.maxHealth) - value;
+            _lastObservedHealth = value;
+            if(lost > 0) HealthLost?.Invoke(this, lost);
             OnHealthChanged?.Invoke(value, model.maxHealth);
         }
 

@@ -49,6 +49,9 @@
                 <ui:Label name="Txt_KeyBind" class="key" />
             </ui:VisualElement>
             <ui:VisualElement name="Slot_UltimateSkill" class="skill">
+                <ui:VisualElement name="FaithMeter" picking-mode="Ignore">
+                    <ui:VisualElement name="FaithFill" picking-mode="Ignore" />
+                </ui:VisualElement>
                 <ui:VisualElement name="Img_SkillIcon" class="skill-icon">
                     <ui:VisualElement name="Img_CooldownOverlay" class="cooldown-mask" />
                     <ui:Label name="Txt_Cooldown" class="cooldown cover" />

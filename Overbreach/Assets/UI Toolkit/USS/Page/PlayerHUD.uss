@@ -72,6 +72,18 @@
 .skill-icon { width: 68px; height: 68px; border-radius: 8px; overflow: hidden; background-color: #233347; }
 #Slot_UltimateSkill { border-color: var(--gold); }
 #Slot_UltimateSkill .key { color: var(--gold); }
+#FaithMeter {
+    display: none;
+    position: absolute;
+    top: -9px;
+    left: 1px;
+    right: 1px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--surface);
+}
+#FaithFill { width: 0; height: 100%; border-radius: 2px; background-color: #f2b443; }
+#FaithFill.full { background-color: #fff3be; }
 .cooldown-mask { position: absolute; bottom: 0; width: 100%; background-color: rgba(5, 11, 22, 0.78); }
 .cooldown, #Lbl_Damage {
     color: white;

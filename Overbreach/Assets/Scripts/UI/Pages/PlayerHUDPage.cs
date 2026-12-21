@@ -39,6 +39,7 @@ namespace UI.Pages
         private          Tween         _damageTween;
         private          VisualElement _drawMeter;
         private          VisualElement _drawFill;
+        private          VisualElement _faithMeter, _faithFill;
         private readonly List<Label>   _markLabels = new();
         private          Camera        _view;
 
@@ -135,6 +136,12 @@ namespace UI.Pages
             UpdateInteractionHint();
             var combat = _connectedCore != null && !_connectedCore.HealthController.IsDead
                 ? _connectedCore.CombatSystem : null;
+            _faithMeter.style.display = combat is PaladinCombat ? DisplayStyle.Flex : DisplayStyle.None;
+            if(combat is PaladinCombat paladin)
+            {
+                _faithFill.style.width = Length.Percent(100f * paladin.FaithProgress);
+                _faithFill.EnableInClassList("full", paladin.FaithProgress >= 1f);
+            }
             float charge = combat switch
                            {
                                DragonKnightCombat knight     => knight.RageProgress,
@@ -251,6 +258,8 @@ namespace UI.Pages
             _basicAttackSlot    = new SkillSlotUI(root, "Slot_BasicAttack");
             _secondarySkillSlot = new SkillSlotUI(root, "Slot_SecondarySkill");
             _ultimateSkillSlot  = new SkillSlotUI(root, "Slot_UltimateSkill");
+            _faithMeter         = root.Q("FaithMeter");
+            _faithFill          = _faithMeter.Q("FaithFill");
             _mobilitySkillSlot  = new SkillSlotUI(root, "Slot_MobilitySkill");
 
             if(_countdownText != null) _countdownText.style.display = DisplayStyle.None;

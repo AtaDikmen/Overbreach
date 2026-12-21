@@ -56,7 +56,7 @@ namespace Character.Combat
             uint id = _nextHitID;
             stream.Add(id, entry);
             RetireHitAsync(stream, id).Forget();
-            if(hit.DamageType is not (DamageType.Heal or DamageType.Guard or DamageType.Swap or DamageType.Knockback))
+            if(hit.DamageType is not (DamageType.Heal or DamageType.Guard or DamageType.Intervene or DamageType.Swap or DamageType.Knockback))
                 OnLocalHitCaused?.Invoke(hit);
         }
 
@@ -101,14 +101,20 @@ namespace Character.Combat
                 var target = EntityRegistry.GetTransform(hit.targetEntityID);
                 if(target && target.TryGetComponent(out StatusEffectController effects)) effects.RefreshBurn();
             }
-            if(kind is DamageType.Heal or DamageType.Guard)
+            if(kind is DamageType.Heal or DamageType.Guard or DamageType.Intervene)
             {
                 var target = EntityRegistry.GetTransform(hit.targetEntityID);
                 if(!target || !target.TryGetComponent(out HealthController health) || health.IsDead ||
                    !health.realtimeView.isOwnedLocallySelf || hit.damageAmount <= 0f) return;
                 var team = GetComponent<ITeamable>()?.Team ?? Team.Neutral;
                 if(team == Team.Neutral || target.GetComponent<ITeamable>()?.Team != team) return;
-                if(kind == DamageType.Heal) health.Heal(hit.damageAmount);
+                if(kind == DamageType.Intervene)
+                {
+                    if(GetComponent<PaladinCombat>() && (target.GetComponent<CharacterCore>() ||
+                                                         target.TryGetComponent<AI.MinionSync>(out var minion) && minion.IsActive))
+                        health.Shield(PaladinCombat.ShieldAmount);
+                }
+                else if(kind == DamageType.Heal) health.Heal(hit.damageAmount);
                 else if(target.TryGetComponent(out StatusEffectController effects))
                     effects.ApplyEffect(StatusEffectType.Guard, new List<(StatType, StatModifier)>
                                                                 {

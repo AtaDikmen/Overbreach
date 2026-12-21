@@ -55,5 +55,7 @@ namespace Enums
         GateTransit      = 722,
         DragonWave       = 723,
         LeafStorm        = 724,
+        DivineGuard      = 725,
+        Intervene        = 726,
     }
 }

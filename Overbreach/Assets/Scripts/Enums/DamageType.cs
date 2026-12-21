@@ -17,5 +17,6 @@ namespace Enums
         Swap          = 12,
         Burn          = 15,
         Knockback     = 14,
+        Intervene     = 16,
     }
 }
