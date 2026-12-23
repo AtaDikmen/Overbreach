@@ -191,6 +191,44 @@
 #WarLordMarker .right-arrow { margin: 0 0 0 6px; }
 #WarLordMarker.off-left .left-arrow, #WarLordMarker.off-right .right-arrow { display: flex; }
 
+#SwapTarget {
+    display: none;
+    position: absolute;
+    width: 132px;
+    height: 23px;
+    translate: -50% -100%;
+    color: #90eaff;
+    background-color: rgba(7, 22, 45, 0.9);
+    border-bottom-width: 2px;
+    border-bottom-color: #ffdb96;
+    border-radius: 5px;
+    -unity-font-style: bold;
+    font-size: 13px;
+}
+#GateList {
+    position: absolute;
+    top: 100%;
+    margin-top: 5px;
+    left: 0;
+    right: 0;
+}
+.gate-open #GateList { position: relative; top: auto; }
+.hud #GateList .unity-label {
+    margin-top: 3px;
+    padding: 5px 2px;
+    background-color: var(--surface);
+    border-left-width: 3px;
+    border-left-color: var(--gate);
+    border-radius: 4px;
+    -unity-text-align: middle-center;
+    font-size: 13px;
+    color: var(--gate);
+}
+.hud #GateList .opening {
+    color: var(--gold);
+    border-left-color: var(--gold);
+    -unity-font-style: bold;
+}
 #MapLayer {
     display: none;
     align-items: center;

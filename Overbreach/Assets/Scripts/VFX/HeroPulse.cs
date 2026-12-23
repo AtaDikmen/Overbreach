@@ -9,6 +9,7 @@ namespace VFX
         private float    _start, _duration, _radius;
         private Color    _color;
         private bool     _collapse;
+        private bool     _vertical;
 
         public static void Wave(Vector3 center, Quaternion facing, float radius, float halfAngle, bool spectral)
         {
@@ -22,6 +23,21 @@ namespace VFX
             {
                 var edge = Quaternion.Euler(0, sign * halfAngle, 0) * Vector3.forward;
                 pulse.Line(new[] { edge * 0.06f, edge }, 0.1f);
+            }
+        }
+
+        public static void RiftImpact(Vector3 point, Quaternion rotation)
+        {
+            var view          = Camera.main;
+            if(view) rotation = view.transform.rotation;
+            var pulse         = Create(point, rotation, new Color(.16f, .73f, 1f), .72f, .31f);
+            pulse._vertical = true;
+            for(int layer = 0; layer < 2; layer++)
+            {
+                var hex = new Vector3[7];
+                for(int i = 0; i <= 6; i++)
+                    hex[i] = Quaternion.Euler(0, 0, i * 60 + layer * 30) * Vector3.up * (1 - .28f * layer);
+                pulse.Line(hex, layer == 0 ? .065f : .035f);
             }
         }
 
@@ -109,7 +125,7 @@ namespace VFX
                 return;
             }
             float r = _radius == 1 ? 1 : _radius * (_collapse ? 1 - t * t : 1 - 0.94f * (1 - t) * (1 - t));
-            transform.localScale = new Vector3(r, 1, r);
+            transform.localScale = _vertical ? Vector3.one * r : new Vector3(r, 1, r);
             _color.a             = 1 - t * t;
             _material.SetColor("_Tint", _color);
         }

@@ -17,6 +17,9 @@ namespace UI.Pages
 
         private VisualElement _pageRoot;
         private BattleMap     _battleMap;
+        private Label         _swapMarker;
+        private CharacterCore _swapTarget;
+        private float         _nextSwapCheck;
         private VisualElement _healthFillBar;
         private Label         _healthText;
         private Label         _teamGoldText;
@@ -128,6 +131,38 @@ namespace UI.Pages
             _interactionHint.style.top     = Mathf.Clamp(point.y - area.y, key == "SummonSpecialMinion" ? 94f : 60f, area.height - 48f);
         }
 
+        private void UpdateSwapMarker(RiftwalkerCombat rift)
+        {
+            if(!rift || !_view)
+            {
+                _swapTarget               = null;
+                _swapMarker.style.display = DisplayStyle.None;
+                return;
+            }
+            if(Time.unscaledTime >= _nextSwapCheck)
+            {
+                _nextSwapCheck = Time.unscaledTime + .08f;
+                _swapTarget    = rift.SwapPreview();
+            }
+            if(!_swapTarget || _swapTarget.HealthController.IsDead || rift.SelectingGate ||
+               _swapTarget.CombatSystem is AssassinCombat { Hidden: true })
+            {
+                _swapMarker.style.display = DisplayStyle.None;
+                return;
+            }
+            var screen = _view.WorldToScreenPoint(_swapTarget.transform.position + Vector3.up * 1.95f);
+            if(screen.z <= 0 || screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height)
+            {
+                _swapMarker.style.display = DisplayStyle.None;
+                return;
+            }
+            var point = RuntimePanelUtils.ScreenToPanel(_pageRoot.panel, new Vector2(screen.x, Screen.height - screen.y));
+            _swapMarker.text          = SkillReadout.Turkish ? "SAĞ TIK   TAKAS" : "RMB   SWAP";
+            _swapMarker.style.left    = point.x;
+            _swapMarker.style.top     = point.y;
+            _swapMarker.style.display = DisplayStyle.Flex;
+        }
+
         private void LateUpdate()
         {
             if(_pageRoot?.panel == null) return;
@@ -138,6 +173,7 @@ namespace UI.Pages
             UpdateInteractionHint();
             var combat = _connectedCore != null && !_connectedCore.HealthController.IsDead
                 ? _connectedCore.CombatSystem : null;
+            UpdateSwapMarker(combat as RiftwalkerCombat);
             _faithMeter.style.display = combat is PaladinCombat ? DisplayStyle.Flex : DisplayStyle.None;
             if(combat is PaladinCombat paladin)
             {
@@ -225,6 +261,7 @@ namespace UI.Pages
             var root = uiDocument.rootVisualElement;
 
             _pageRoot          = root.Q<VisualElement>("Root");
+            _swapMarker        = _pageRoot.Q<Label>("SwapTarget");
             _warLordMarker     = root.Q("WarLordMarker");
             _warLordDistance   = root.Q<Label>("WarLordDistance");
             _interactionHint   = root.Q("InteractionHint");

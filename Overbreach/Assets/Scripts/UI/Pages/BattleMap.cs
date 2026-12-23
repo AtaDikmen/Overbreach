@@ -22,13 +22,29 @@ namespace UI.Pages
         private readonly RiftwalkerCombat _rift;
         private readonly VisualElement    _layer, _field;
         private readonly Button           _cancel;
-        private readonly List<Vector3[]>  _lanes = new();
-        private readonly TowerSocket[]    _sockets;
-        private readonly List<Button>     _targets = new();
-        private          Bounds           _bounds;
-        private          bool             _expanded;
-        private          float            _nextUpdate;
-        private          TowerSocket      _hover;
+        private readonly List<Vector3[]>  _lanes     = new();
+        private readonly List<LaneType>   _laneNames = new();
+        private readonly List<Gate>       _gates     = new();
+        private readonly VisualElement    _gateList;
+        private readonly Label            _hint;
+
+        private sealed class Gate
+        {
+            public          RiftwalkerCombat Caster;
+            public          Vector3          Start, End;
+            public          int              Seconds;
+            public          string           Lane;
+            public          float            AnnounceUntil;
+            public          bool             Seen;
+            public readonly Label            Notice = new() { pickingMode = PickingMode.Ignore };
+        }
+
+        private readonly TowerSocket[] _sockets;
+        private readonly List<Button>  _targets = new();
+        private          Bounds        _bounds;
+        private          bool          _expanded;
+        private          float         _nextUpdate;
+        private          TowerSocket   _hover;
 
         internal BattleMap(VisualElement root, CharacterCore hero)
         {
@@ -36,6 +52,8 @@ namespace UI.Pages
             _rift           =  hero.CombatSystem as RiftwalkerCombat;
             _layer          =  root.Q("MapLayer");
             _field          =  _layer.Q("Battlefield");
+            _hint           =  _layer.Q<Label>("GateHint");
+            _gateList       =  _layer.Q("GateList");
             _cancel         =  _layer.Q<Button>("GateCancel");
             _cancel.clicked += Cancel;
 
@@ -54,7 +72,9 @@ namespace UI.Pages
                         nodes.Add(point);
                         _bounds.Encapsulate(point);
                     }
-                    if(nodes.Count > 1) _lanes.Add(nodes.ToArray());
+                    if(nodes.Count < 2) continue;
+                    _lanes.Add(nodes.ToArray());
+                    _laneNames.Add(lane);
                 }
             }
             foreach(var socket in _sockets) _bounds.Encapsulate(socket.transform.position);
@@ -89,6 +109,8 @@ namespace UI.Pages
             _cancel.clicked              -= Cancel;
             _field.generateVisualContent -= Draw;
             _field.Clear();
+            _gateList.Clear();
+            _gates.Clear();
             _layer.RemoveFromClassList("gate-open");
             _layer.pickingMode   = PickingMode.Ignore;
             _layer.style.display = DisplayStyle.None;
@@ -109,15 +131,20 @@ namespace UI.Pages
                     _layer.BringToFront();
                     bool tr = SkillReadout.Turkish;
                     _layer.Q<Label>("GateTitle").text = tr ? "İKİZ GEÇİTLER" : "TWIN GATES";
-                    _layer.Q<Label>("GateHint").text  = tr ? "Bir dost soketi seç" : "Choose an allied socket";
                     _cancel.text                      = tr ? "İptal   [R]" : "Cancel   [R]";
                 }
             }
             else if(Time.unscaledTime < _nextUpdate) return;
 
             _nextUpdate = Time.unscaledTime + 0.05f;
+            RefreshGates();
             if(open)
             {
+                _hint.text = _hover && _hover.AllowsGate(_hero.PlayerTeam)
+                    ? LaneName(_hover.transform.position)
+                    : SkillReadout.Turkish
+                        ? "Bir dost soketi seç"
+                        : "Choose an allied socket";
                 for(int i = 0; i < _targets.Count; i++)
                 {
                     var socket = _sockets[i];
@@ -125,6 +152,87 @@ namespace UI.Pages
                 }
             }
             _field.MarkDirtyRepaint();
+        }
+
+        // A socket can sit between widely spaced waypoints. Compare distances to road segments in XZ.
+        private string LaneName(Vector3 point)
+        {
+            float     best    = float.PositiveInfinity;
+            LaneType? nearest = null;
+            point.y = 0;
+            for(int i = 0; i < _lanes.Count; i++)
+            {
+                var lane = _lanes[i];
+                for(int j = 1; j < lane.Length; j++)
+                {
+                    var a          = lane[j - 1];
+                    var edge       = lane[j] - a;
+                    a.y = edge.y   = 0;
+                    float t        = Mathf.Clamp01(Vector3.Dot(point - a, edge) / Mathf.Max(.0001f, edge.sqrMagnitude));
+                    float distance = (point - a - edge * t).sqrMagnitude;
+                    if(distance >= best) continue;
+                    best    = distance;
+                    nearest = _laneNames[i];
+                }
+            }
+            bool tr = SkillReadout.Turkish;
+            return nearest switch
+                   {
+                       LaneType.Top    => tr ? "Üst koridor" : "Top lane",
+                       LaneType.Mid    => tr ? "Orta koridor" : "Mid lane",
+                       LaneType.Bottom => tr ? "Alt koridor" : "Bottom lane",
+                       _               => tr ? "Dost kule" : "Allied tower"
+                   };
+        }
+
+        private void RefreshGates()
+        {
+            foreach(var gate in _gates) gate.Seen = false;
+            foreach(var player in PlayerRegistry.Players)
+            {
+                if(!player || !player.IsInitialized || _hero.PlayerTeam == Team.Neutral ||
+                   player.PlayerTeam != _hero.PlayerTeam || player.CombatSystem is not RiftwalkerCombat caster ||
+                   !caster.TryGetGate(out var start, out var end, out int seconds)) continue;
+                ShowGate(caster, start, end, seconds);
+            }
+            for(int i = _gates.Count - 1; i >= 0; i--)
+            {
+                if(_gates[i].Seen) continue;
+                _gates[i].Notice.RemoveFromHierarchy();
+                _gates.RemoveAt(i);
+            }
+        }
+
+        private void ShowGate(RiftwalkerCombat caster, Vector3 start, Vector3 end, int seconds)
+        {
+            Gate current = null;
+            foreach(var item in _gates)
+                if(item.Caster == caster)
+                {
+                    current = item;
+                    break;
+                }
+            if(current == null)
+            {
+                current = new Gate { Caster = caster };
+                _gates.Add(current);
+                _gateList.Add(current.Notice);
+            }
+            current.Seen = true;
+            bool opened = current.End != end || current.Start != start || seconds > current.Seconds;
+            if(opened)
+            {
+                current.Start         = start;
+                current.End           = end;
+                current.Lane          = LaneName(end);
+                current.AnnounceUntil = Time.unscaledTime + 2.5f;
+            }
+            bool announce = Time.unscaledTime < current.AnnounceUntil;
+            if(!opened && current.Seconds == seconds && current.Notice.ClassListContains("opening") == announce) return;
+            current.Seconds = seconds;
+            current.Notice.EnableInClassList("opening", announce);
+            string title = announce ? (SkillReadout.Turkish ? "GEÇİT AÇILDI\n" : "GATE OPEN\n") : "";
+            current.Notice.text = $"{title}{current.Lane}   {seconds} {(SkillReadout.Turkish ? "sn" : "s")}";
         }
 
         // Same inset and north-up XZ projection for the buttons and the canvas.
@@ -190,6 +298,20 @@ namespace UI.Pages
                 Fill(p, Ally);
             }
 
+            foreach(var gate in _gates)
+            {
+                var from = Map(gate.Start);
+                var to   = Map(gate.End);
+                p.strokeColor = new Color32(121, 187, 255, 185);
+                p.lineWidth   = 1.5f * scale;
+                p.BeginPath();
+                p.MoveTo(from);
+                p.LineTo(to);
+                p.Stroke();
+                Portal(p, from, scale, Ally);
+                Portal(p, to, scale, Gold);
+            }
+
             var forward = _hero.transform.forward;
             var dir     = new Vector2(forward.x, -forward.z).normalized * scale;
             var side    = Vector2.Perpendicular(dir);
@@ -199,6 +321,18 @@ namespace UI.Pages
             p.LineTo(origin - dir * 4);
             p.LineTo(origin - dir * 7 - side * 7);
             Fill(p, Gold);
+        }
+
+        private static void Portal(Painter2D p, Vector2 center, float scale, Color color)
+        {
+            p.BeginPath();
+            p.Arc(center, (8.5f + Mathf.Sin(Time.unscaledTime * 5)) * scale, 0, 360);
+            p.lineWidth   = 4 * scale;
+            p.strokeColor = Ink;
+            p.Stroke();
+            p.lineWidth   = 2 * scale;
+            p.strokeColor = color;
+            p.Stroke();
         }
 
         private static void Diamond(Painter2D p, Vector2 center, float radius, Color color)

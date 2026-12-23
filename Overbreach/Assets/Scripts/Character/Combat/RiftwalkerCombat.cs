@@ -82,6 +82,35 @@ namespace Character.Combat
         private static int         _travelFrame;
         private        bool        Turkish => SkillReadout.Turkish;
 
+        internal bool TryGetGate(out Vector3 entrance, out Vector3 destination, out int seconds)
+        {
+            entrance = destination = default;
+            seconds  = 0;
+            if(!_a || !_b || !_active || !_active.AllowsGate(Core.PlayerTeam)) return false;
+            seconds = (int)System.Math.Ceiling(_expiry - Core.RealtimeView.realtime.room.time);
+            if(seconds <= 0) return false;
+            entrance    = _a.transform.position;
+            destination = _b.transform.position;
+            return true;
+        }
+
+        private CharacterCore FindSwapTarget(out Vector3 from, out Vector3 to)
+        {
+            from = to  = default;
+            var victim = Core.Target(Modified(PerkStat.RiftwalkerSwapRange, 16));
+            return victim && HeroMovement.Ground(transform.position, out from) &&
+                   HeroMovement.Ground(victim.transform.position, out to) ? victim : null;
+        }
+
+        internal CharacterCore SwapPreview()
+        {
+            if(_selecting || !Core.IsInitialized || !Core.RealtimeView.isOwnedLocallySelf ||
+               Core.HealthController.IsDead || !Core.StateMachine.InputEnabled || IsCasting || IsInvulnerable ||
+               Cursor.lockState != CursorLockMode.Locked || Time.time < LastSecondaryTime + SecondaryCooldown)
+                return null;
+            return FindSwapTarget(out _, out _);
+        }
+
         protected override float           Damage                             => base.Damage * Modified(PerkStat.RiftwalkerVoidPower, 1);
         protected override SkillTargetType GetSkillTargetType(SkillType type) => SkillTargetType.Instant;
         protected override IndicatorData   GetIndicatorData(SkillType   type) => default;
@@ -137,9 +166,8 @@ namespace Character.Combat
             if(type == SkillType.Basic) return true;
             if(type == SkillType.Secondary)
             {
-                _victim = Core.Target(Modified(PerkStat.RiftwalkerSwapRange, 16));
-                return _victim && HeroMovement.Ground(transform.position, out _entry) &&
-                       HeroMovement.Ground(_victim.transform.position, out _exit);
+                _victim = FindSwapTarget(out _entry, out _exit);
+                return _victim;
             }
             if(!_choice || !_choice.AllowsGate(Core.PlayerTeam) || !HeroMovement.Ground(transform.position, out _entry))
                 return false;
@@ -162,8 +190,7 @@ namespace Character.Combat
                                                 {
                                                     TargetEntityID = _victim.HealthController.EntityID, DamageType = DamageType.Swap
                                                 }, _entry);
-            Core.Effect(VfxType.Skill_Dash, _entry);
-            Core.Effect(VfxType.Skill_Dash, _exit);
+            Core.VfxManager.BroadcastTransit(_entry, _exit, false);
         }
 
         protected override void SpawnUltimate(SoundType sound)

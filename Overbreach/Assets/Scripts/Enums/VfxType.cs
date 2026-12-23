@@ -60,5 +60,6 @@ namespace Enums
         GhostStep        = 727,
         SoulFlare        = 728,
         SoulSiphon       = 729,
+        RiftImpact       = 730,
     }
 }

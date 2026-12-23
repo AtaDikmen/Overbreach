@@ -84,6 +84,8 @@ namespace VFX
             }
             else if(type is VfxType.GateTransit or VfxType.RiftBlink)
                 HeroPulse.Transit(entry.position, entry.arcEnd, type == VfxType.GateTransit);
+            else if(type == VfxType.RiftImpact)
+                HeroPulse.RiftImpact(entry.position, entry.rotation);
             else if(type == VfxType.DragonWave)
                 HeroPulse.Wave(entry.position, entry.rotation, entry.scale.x, entry.scale.y, entry.scale.z > 0);
             else if(type == VfxType.Chain_Tesla)

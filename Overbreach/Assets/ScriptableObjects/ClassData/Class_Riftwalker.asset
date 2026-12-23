@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_riftwalker
   Prefab: {fileID: 8695808584034238916, guid: 37e70ba330ff4774a9c4a3118ec8cc5f, type: 3}
   Icon: {fileID: 21300000, guid: d68f7c879416e0940bd7971c6f0bc593, type: 3}
-  Description: "Rakibiyle yer de\u011Fi\u015Ftirir ve dost kule soketlerine ge\xE7it a\xE7ar."
+  Description: "Asanla boyut kristalleri fırlatırsın. Sağ tıkla hedefteki düşman kahramanla yer değiştirir, Shift ile kısa mesafeye ışınlanırsın. R ile haritadan bir dost kule noktası seç. Takımın iki yönlü geçidi F ile kullanabilir."
+  EnglishDescription: "Fire dimensional crystals from your staff. Right-click to swap places with a targeted enemy hero or press Shift to blink. Press R and select an allied tower socket on the map. Your team can use the two-way gate with F."
   Stats:
     MaxHealth: 650
     BaseDamage: 66
