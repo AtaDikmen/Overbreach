@@ -61,5 +61,8 @@ namespace Enums
         SoulFlare        = 728,
         SoulSiphon       = 729,
         RiftImpact       = 730,
+        SentryShot       = 731,
+        RocketBoots      = 732,
+        JetPulse         = 733,
     }
 }

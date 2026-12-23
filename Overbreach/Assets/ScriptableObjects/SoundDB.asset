@@ -25,6 +25,44 @@ MonoBehaviour:
     Is3D: 1
     MinDistance: 3
     MaxDistance: 28
+  - Type: 131
+    Clips:
+    - {fileID: 8300000, guid: 4c61a41f62fd8f843bb302fe364daa75, type: 3}
+    - {fileID: 8300000, guid: c87231c6d05043a4c81901581022890e, type: 3}
+    - {fileID: 8300000, guid: b88d0e2397f20a34ba952b0733af068e, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.96, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.19, y: 0.23}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 28
+  - Type: 132
+    Clips:
+    - {fileID: 8300000, guid: 2742a0ad485f64045bd67caebc49179e, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.96, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.32, y: 0.36}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 28
+  - Type: 133
+    Clips:
+    - {fileID: 8300000, guid: a0efdfba0ea4c4d4bb9fe55355c2cf2a, type: 3}
+    MixerGroup: {fileID: 1478528965186078143, guid: cd907e6be50ad6c4fa22f3441749fad5, type: 2}
+    IsLoop: 0
+    RandomizePitch: 1
+    PitchRange: {x: 0.96, y: 1.04}
+    RandomizeVolume: 1
+    VolumeRange: {x: 0.26, y: 0.30}
+    Is3D: 1
+    MinDistance: 3
+    MaxDistance: 28
   - Type: 127
     Clips:
     - {fileID: 8300000, guid: 7c8d2d47369a75f6ab38d9d254276f78, type: 3}

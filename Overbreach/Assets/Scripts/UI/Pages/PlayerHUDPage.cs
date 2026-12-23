@@ -43,6 +43,8 @@ namespace UI.Pages
         private          Tween         _damageTween;
         private          VisualElement _drawMeter;
         private          VisualElement _drawFill;
+        private          Label         _sentryTimer;
+        private          int           _shownSeconds = -1;
         private          VisualElement _faithMeter, _faithFill;
         private readonly List<Label>   _markLabels = new();
         private          Camera        _view;
@@ -174,6 +176,13 @@ namespace UI.Pages
             var combat = _connectedCore != null && !_connectedCore.HealthController.IsDead
                 ? _connectedCore.CombatSystem : null;
             UpdateSwapMarker(combat as RiftwalkerCombat);
+            int seconds = combat is EngineerCombat engineer ? engineer.SentrySeconds : 0;
+            if(seconds != _shownSeconds)
+            {
+                _shownSeconds              = seconds;
+                _sentryTimer.style.display = seconds > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                if(seconds > 0) _sentryTimer.text = (SkillReadout.Turkish ? "Taret " : "Sentry ") + seconds + "s";
+            }
             _faithMeter.style.display = combat is PaladinCombat ? DisplayStyle.Flex : DisplayStyle.None;
             if(combat is PaladinCombat paladin)
             {
@@ -296,6 +305,8 @@ namespace UI.Pages
             _basicAttackSlot    = new SkillSlotUI(root, "Slot_BasicAttack");
             _secondarySkillSlot = new SkillSlotUI(root, "Slot_SecondarySkill");
             _ultimateSkillSlot  = new SkillSlotUI(root, "Slot_UltimateSkill");
+            _sentryTimer        = root.Q<Label>("SentryTimer");
+            _shownSeconds       = -1;
             _faithMeter         = root.Q("FaithMeter");
             _faithFill          = _faithMeter.Q("FaithFill");
             _mobilitySkillSlot  = new SkillSlotUI(root, "Slot_MobilitySkill");

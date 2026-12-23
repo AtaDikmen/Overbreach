@@ -84,6 +84,13 @@ namespace VFX
             var entry = vfxDatabase.GetEntry(type);
             if(entry.Prefab == null) return;
 
+            // Sentries stay on the ground. The owner ID pairs shots with their pooled model.
+            int sentryOwner = 0;
+            if(type == VfxType.Sentry)
+            {
+                sentryOwner      = attachedEntityId;
+                attachedEntityId = 0;
+            }
             var targetTransform = attachedEntityId == 0 ? null : EntityRegistry.GetTransform(attachedEntityId);
             if(attachedEntityId != 0 && targetTransform == null) return;
 
@@ -98,7 +105,8 @@ namespace VFX
                    active.TryGetValue(type, out var existing) && existing != null) return;
             }
 
-            var vfxInstance = GetFromPool(entry);
+            var vfxInstance                                                             = GetFromPool(entry);
+            if(type == VfxType.Sentry) vfxInstance.GetComponent<EngineerSentry>().Owner = sentryOwner;
             if(targetTransform != null)
             {
                 vfxInstance.transform.SetParent(targetTransform);
@@ -128,6 +136,19 @@ namespace VFX
             }
             else
                 _timed.Add((vfxInstance, entry.Type, Time.time + entry.Duration));
+        }
+
+        internal void PlaySentryShot(int owner, Vector3 origin, Vector3 end, int bounce)
+        {
+            foreach(var item in _timed)
+            {
+                if(item.type != VfxType.Sentry || !item.instance) continue;
+                var view = item.instance.GetComponent<EngineerSentry>();
+                if(view.Owner != owner) continue;
+                origin = view.Fire(end, bounce != 0);
+                break;
+            }
+            PlayTeslaArc(origin, end, bounce);
         }
 
         public void PlayTeslaArc(Vector3 start, Vector3 end, int bounce)

@@ -38,6 +38,9 @@ namespace Enums
         Sfx_CaraxesBreath  = 128,
         Sfx_MageDissolve   = 129,
         Sfx_InfantryStrike = 130,
+        Sfx_ArcGauntlet    = 131,
+        Sfx_RocketBoots    = 132,
+        Sfx_RepairPulse    = 133,
 
         // --- UI (200 - 299) ---
         UI_Click       = 200,

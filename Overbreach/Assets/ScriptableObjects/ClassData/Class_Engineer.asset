@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_engineer
   Prefab: {fileID: 6849859387108930758, guid: 49b76c5c6e0bdfa42beb340022ee4784, type: 3}
   Icon: {fileID: 21300000, guid: 2305caa7af0193542869acacf945aeae, type: 3}
-  Description: "Kuleleri onar\u0131r ve ge\xE7ici bir Tesla tareti kurar."
+  Description: "Elektrikli eldivenlerle ateş et. Sağ tıkla dost kuleleri onar ve düşmanlara hasar ver. Shift ile hareket yönünde sıçra ve havada yönünü düzelt. R ile 14 saniyelik çift namlulu taret kur. Overclock, 10 birim içindeki en yakın dost kulenin saldırı hızını %20 artırır. Etki birikmez."
+  EnglishDescription: "Fire electric gauntlets. Right-click to repair allied towers and damage enemies. Press Shift to rocket in your movement direction and steer in midair. R deploys a twin-barrel sentry for 14 seconds. Overclock boosts the nearest allied tower within 10 units by 20% attack speed. Does not stack."
   Stats:
     MaxHealth: 680
     BaseDamage: 68
@@ -71,14 +72,14 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Hızlı Bobin"
-      Description: "Taret 9 saniyede 12 yerine {0} atış yapar."
+      Description: "Taret 14 saniyede 19 yerine {0} atış yapar."
       EnglishTitle: "Rapid Coil"
-      EnglishDescription: "Sentry fires {0} times in 9 seconds instead of 12."
+      EnglishDescription: "Sentry fires {0} times in 14 seconds instead of 19."
       Skill: 2
       Modifiers:
       - Stat: 404
         Operation: 0
-        Value: 18
+        Value: 28
     Right:
       Title: "Çatal Ark"
       Description: "Taret atışları ikinci bir hedefe %{0%} hasar verir."

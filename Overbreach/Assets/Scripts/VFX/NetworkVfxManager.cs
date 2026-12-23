@@ -35,6 +35,9 @@ namespace VFX
             Send(VfxType.Chain_Tesla, start, Quaternion.identity, 0, false, end, bounce);
         }
 
+        public void BroadcastSentryShot(int owner, Vector3 origin, Vector3 end, int bounce) =>
+            Send(VfxType.SentryShot, origin, Quaternion.identity, owner, false, end, bounce);
+
         private void Send(VfxType type,             Vector3 position,   Quaternion rotation, int entity, bool stop,
             Vector3               arcEnd = default, int     bounce = 0, Vector3    scale = default)
         {
@@ -70,6 +73,12 @@ namespace VFX
         {
             var type = (VfxType)entry.typeId;
             if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
+            else if(type == VfxType.RocketBoots)
+            {
+                var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);
+                if(hero && hero.TryGetComponent<Character.Combat.EngineerCombat>(out var engineer))
+                    engineer.IgniteBoots();
+            }
             else if(type == VfxType.GhostStep)
             {
                 var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);
@@ -88,6 +97,8 @@ namespace VFX
                 HeroPulse.RiftImpact(entry.position, entry.rotation);
             else if(type == VfxType.DragonWave)
                 HeroPulse.Wave(entry.position, entry.rotation, entry.scale.x, entry.scale.y, entry.scale.z > 0);
+            else if(type == VfxType.SentryShot)
+                _poolManager.PlaySentryShot(entry.entityId, entry.position, entry.arcEnd, entry.bounce);
             else if(type == VfxType.Chain_Tesla)
                 _poolManager.PlayTeslaArc(entry.position, entry.arcEnd, entry.bounce);
             else _poolManager.PlayVfx(type, entry.position, entry.rotation, entry.entityId, entry.scale);

@@ -10,6 +10,7 @@ namespace Character.StateMachine.States
         private float                _timePassed;
         private Vector3              _dashDirection;
         private Combat.WarriorCombat _rush;
+        private bool                 _rocket;
 
         public DashState(CharacterStateMachine ctx, CharacterStateFactory factory) : base(ctx, factory)
         {
@@ -22,12 +23,13 @@ namespace Character.StateMachine.States
             _dashSpeed    = _ctx.Core.CombatSystem != null ? _ctx.Core.CombatSystem.DashSpeed : 25f;
 
             _timePassed = 0f;
+            _rocket     = _ctx.Core.CombatSystem is Combat.EngineerCombat;
             _rush       = _ctx.Core.CombatSystem is Combat.WarriorCombat { HasBattleRush: true } warrior ? warrior : null;
             if(_rush) _rush.BeginRush();
 
             _dashDirection = _ctx.transform.forward;
             var input = _ctx.EffectiveInput;
-            if((_rush || _ctx.Core.CombatSystem is Combat.DruidCombat) && input.sqrMagnitude > 0.01f)
+            if((_rush || _ctx.Core.CombatSystem is Combat.DruidCombat or Combat.EngineerCombat) && input.sqrMagnitude > 0.01f)
                 _dashDirection = (_ctx.transform.forward * input.y + _ctx.transform.right * input.x).normalized;
 
             // 2. I-Frame Başlat
@@ -40,22 +42,58 @@ namespace Character.StateMachine.States
             else if(_ctx.Core.CombatSystem is Combat.NecromancerCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.GhostStep, _ctx.transform.position, Quaternion.identity,
                     _ctx.Core.HealthController.EntityID);
+            else if(_rocket)
+            {
+                _ctx.Animator.SetBool(_ctx.AnimIDIsGrounded, false);
+                _ctx.PulseCamera(.8f);
+                _ctx.Core.VfxManager.BroadcastVfx(VfxType.RocketBoots, _ctx.transform.position, Quaternion.identity,
+                    _ctx.Core.HealthController.EntityID);
+                if(_ctx.Controller.isGrounded) RocketPulse();
+            }
             else if(_ctx.Core.CombatSystem is not Combat.PaladinCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.Skill_Dash, _ctx.transform.position, Quaternion.identity);
-            _ctx.Core.NetworkAudio.BroadcastPlaySound(SoundType.Sfx_Dash, _ctx.transform.position, _ctx.Core.HealthController.EntityID);
+            _ctx.Core.NetworkAudio.BroadcastPlaySound(_rocket ? SoundType.Sfx_RocketBoots : SoundType.Sfx_Dash, _ctx.transform.position, _ctx.Core.HealthController.EntityID);
+        }
+
+        private void RocketPulse()
+        {
+            var feet = _ctx.Controller.bounds.center - Vector3.up * _ctx.Controller.bounds.extents.y;
+            _ctx.Core.VfxManager.BroadcastVfx(VfxType.JetPulse, feet, Quaternion.identity);
+        }
+
+        private static Vector3 RocketStep(Vector3 direction, float distance, float a, float b)
+        {
+            // Integrate over the actual frame, including the last partial step.
+            static float Travel(float t) => t * (1.46f - .46f * t);
+            static float Height(float t) => 11f * t * (1f - t);
+            return direction * (distance * (Travel(b) - Travel(a))) + Vector3.up * (Height(b) - Height(a));
         }
 
         public override void UpdateState()
         {
             if(_ctx.Controller == null || !_ctx.Controller.enabled) return;
 
-            // Atılma hareketini uygula (Sadece X ve Z ekseninde, Y eksenini sabit tutarak yere paralel atılma)
             Vector3 moveVector = _dashDirection * _dashSpeed;
             _ctx.CurrentMovement = new Vector3(moveVector.x, 0f, moveVector.z);
 
-            float step = Mathf.Min(Time.deltaTime, _dashDuration - _timePassed);
-            var   from = _ctx.transform.position;
-            _ctx.Controller.Move(_ctx.CurrentMovement * step);
+            float step         = Mathf.Min(Time.deltaTime, _dashDuration - _timePassed);
+            var   from         = _ctx.transform.position;
+            var   displacement = _ctx.CurrentMovement * step;
+            if(_rocket && _dashDuration > 0)
+            {
+                float a     = _timePassed / _dashDuration;
+                float b     = (_timePassed + step) / _dashDuration;
+                var   input = _ctx.EffectiveInput;
+                if(input.sqrMagnitude > .01f)
+                {
+                    var aim = (_ctx.transform.forward * input.y + _ctx.transform.right * input.x).normalized;
+                    _dashDirection = Vector3.RotateTowards(_dashDirection, aim, 3.6f * step, 0f);
+                }
+                displacement = RocketStep(_dashDirection, _dashSpeed * _dashDuration, a, b);
+                if(b >= 1f) displacement.y -= _ctx.Controller.skinWidth;
+                _ctx.Animator.SetFloat(_ctx.AnimIDVerticalVelocity, 11f * (1f - 2f * b) / _dashDuration);
+            }
+            _ctx.Controller.Move(displacement);
             if(_rush) _rush.RushStep(from, _ctx.transform.position);
 
             _timePassed += step;
@@ -81,9 +119,23 @@ namespace Character.StateMachine.States
                 if(_ctx.Core.CombatSystem is Combat.PaladinCombat paladin)
                     paladin.FinishIntervene();
                 if(_ctx.Controller.isGrounded)
+                {
+                    if(_rocket)
+                    {
+                        RocketPulse();
+                        _ctx.PulseCamera(.5f);
+                    }
                     SwitchState(_factory.Grounded());
+                }
                 else
+                {
                     SwitchState(_factory.Air());
+                    if(_ctx.Core.CombatSystem is Combat.EngineerCombat engineer)
+                    {
+                        _ctx.CurrentMovement = _dashDirection * _ctx.MoveSpeed + Vector3.down * 8f;
+                        engineer.WaitForLanding();
+                    }
+                }
             }
         }
     }

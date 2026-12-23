@@ -49,6 +49,7 @@
                 <ui:Label name="Txt_KeyBind" class="key" />
             </ui:VisualElement>
             <ui:VisualElement name="Slot_UltimateSkill" class="skill">
+                <ui:Label name="SentryTimer" picking-mode="Ignore" />
                 <ui:VisualElement name="FaithMeter" picking-mode="Ignore">
                     <ui:VisualElement name="FaithFill" picking-mode="Ignore" />
                 </ui:VisualElement>

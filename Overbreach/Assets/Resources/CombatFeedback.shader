@@ -3,7 +3,7 @@ Shader "Overbreach/CombatFeedback"
     Properties
     {
         _Tint ("Tint", Color) = (1,1,1,1)
-        _Shape ("0 strip, 1 disk, 2 sector, 3 trail", Float) = 0
+        _Shape ("0 strip, 1 disk, 2 sector, 3 trail, 4 sentry", Float) = 0
         _Radius ("Radius", Float) = 1
         _HalfAngle ("Half angle", Float) = 0.44
     }
@@ -39,8 +39,34 @@ Shader "Overbreach/CombatFeedback"
                 o.color = color;
                 return o;
             }
+            half4 SentryField(float2 p)
+            {
+                float r = length(p);
+                float aa = max(.001, fwidth(r) * .65);
+                float rim = 1 - smoothstep(.004, .005 + aa, abs(r - .991));
+                float glow = 1 - smoothstep(0, .055, abs(r - .991));
+
+                // Four amber brackets and four small diagonal ticks, fixed to the ground.
+                float2 q = abs(p);
+                float axis = min(q.x, q.y);
+                float diagonal = abs(q.x - q.y) * .7071;
+                float bracket = max(abs(r - .964) - .006, axis - .075);
+                float notch = max(abs(r - .951) - .018, axis - .007);
+                float amber = 1 - smoothstep(-aa, aa, min(bracket, notch));
+                float tick = 1 - smoothstep(-aa, aa, max(abs(r - .966) - .012, diagonal - .005));
+
+                // The brighter placement preview has a small centre mark under the future base.
+                float preview = smoothstep(.7, .9, _Tint.a);
+                float centre = 1 - smoothstep(-aa, aa, max(axis - .004, abs(r - .038) - .019));
+                float alpha = max(max(rim, tick), max(amber, centre * preview));
+                alpha = max(alpha, .14 * glow + .045 * preview) * (1 - smoothstep(.998, 1, r));
+                return half4(lerp(_Tint.rgb, half3(1.5, .48, .055), amber), alpha * _Tint.a);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
+                if (_Shape > 3.5)
+                    return SentryField(i.local * 2);
                 if (_Shape > 2.5)
                     return i.color * _Tint * half4(1, 1, 1, saturate(1 - abs(2 * i.uv.y - 1)));
 

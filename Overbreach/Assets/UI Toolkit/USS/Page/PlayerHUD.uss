@@ -72,6 +72,19 @@
 .skill-icon { width: 68px; height: 68px; border-radius: 8px; overflow: hidden; background-color: #233347; }
 #Slot_UltimateSkill { border-color: var(--gold); }
 #Slot_UltimateSkill .key { color: var(--gold); }
+#SentryTimer {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    margin-bottom: 5px;
+    color: #7decff;
+    background-color: rgba(13, 24, 38, 0.9);
+    padding: 2px 4px;
+    font-size: 12px;
+    -unity-font-style: bold;
+    border-radius: 4px;
+}
+
 #FaithMeter {
     display: none;
     position: absolute;

@@ -162,6 +162,7 @@ namespace TowerSystem
             _targetScanTimer -= Time.deltaTime;
             if(_targetScanTimer <= 0f)
             {
+                _overclocked = EngineerCombat.IsOverclocked(this);
                 FindTarget();
                 _targetScanTimer = TargetScanInterval;
             }
@@ -169,6 +170,8 @@ namespace TowerSystem
             if(_currentTarget != null)
                 TryAttack();
         }
+
+        private bool _overclocked;
 
         private void FindTarget()
         {
@@ -225,7 +228,7 @@ namespace TowerSystem
 
         private void TryAttack()
         {
-            float attackSpeed = _stats.AttackSpeed.Value;
+            float attackSpeed = _stats.AttackSpeed.Value * (_overclocked ? 1.2f : 1f);
             float cooldown    = attackSpeed > 0 ? 1f / attackSpeed : 1f;
 
             if(!(Time.time >= _lastAttackTime + cooldown))
@@ -360,8 +363,8 @@ namespace TowerSystem
         }
 
         // --- IInteractable Implementation ---
-        public string PromptKey => "Upgrade";
-        public Transform GetTransform()         => transform;
+        public string    PromptKey      => "Upgrade";
+        public Transform GetTransform() => transform;
 
         public bool CanInteract(Team playerTeam)
         {

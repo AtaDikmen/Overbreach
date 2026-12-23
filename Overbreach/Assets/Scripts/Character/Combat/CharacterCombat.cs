@@ -307,7 +307,7 @@ namespace Character.Combat
 
                 if(targetType == SkillTargetType.AoE)
                 {
-                    StyleIndicator(_activeIndicator, 1, AreaTint);
+                    ConfigureArea(_activeIndicator, _currentlyAimingSkill);
                     float diameter = data.Radius * 2f;
                     _activeIndicator.transform.localScale = new Vector3(diameter, 0.01f, diameter);
                 }
@@ -320,6 +320,9 @@ namespace Character.Combat
                 }
             }
         }
+
+        protected virtual void ConfigureArea(GameObject indicator, SkillType skill) =>
+            StyleIndicator(indicator, 1, AreaTint);
 
         protected virtual void ConfigureDirection(GameObject indicator, SkillType skill)
         {
