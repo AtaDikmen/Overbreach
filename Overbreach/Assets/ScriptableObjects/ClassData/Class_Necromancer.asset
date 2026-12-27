@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Class_Necromancer
   m_EditorClassIdentifier: 
   NameKey: Necromancer
+  Passive: "Yakında ölen minyonlardan en fazla 3 ruh toplarsın. Her ruh ultine bir hayalet ekler."
+  EnglishPassive: "Collect up to 3 souls from fallen minions nearby. Each adds a spirit to your ultimate."
   ClassID: class_necromancer
   Prefab: {fileID: 6849859387108930758, guid: f5b0997b687a08b459e84e57012b6806, type: 3}
   Icon: {fileID: 21300000, guid: bb898cae9a9918840adbf9b9a88ec1db, type: 3}
-  Description: "Yakında ölen minyonlardan en fazla 3 ruh toplarsın. Sağ tıkla alandaki düşmanlardan can çeker, Shift ile hayalet biçiminde ileri atılırsın. R, topladığın her ruh için bir ek hayalet çağırır."
-  EnglishDescription: "Collect up to 3 souls from nearby fallen minions. Right-click to drain life from enemies in an area. Shift dashes forward in ghost form. R summons one extra spirit for each soul collected."
+  Description: "Yakında ölen minyonlardan en fazla 3 ruh toplarsın. Sağ tıkla alandaki düşmanlardan can çeker, Shift ile hayalet biçiminde ileri atılıp en eski ruhunun süresini yenilersin. R, topladığın her ruh için bir ek hayalet çağırır."
+  EnglishDescription: "Collect up to 3 souls from nearby fallen minions. Right-click to drain life from enemies in an area. Shift dashes forward in ghost form and refreshes your oldest soul. R summons one extra spirit for each soul collected."
   Stats:
     MaxHealth: 570
     BaseDamage: 78
@@ -72,9 +74,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "İkiz Hayalet"
-      Description: "Ulti, toplanan ruhlara ek olarak {0} ruh çağırır."
+      Description: "{0} hayalet ve ruh başına bir ek hayalet çağır. Varsa bir ruhu sakla."
       EnglishTitle: "Twin Ghosts"
-      EnglishDescription: "Summon {0} spirits plus the souls collected."
+      EnglishDescription: "Summon {0} spirits plus one per soul. Keep one collected soul."
       Skill: 2
       Modifiers:
       - Stat: 504
@@ -82,9 +84,9 @@ MonoBehaviour:
         Value: 2
     Right:
       Title: "Öfkeli Ruhlar"
-      Description: "Çağrılan ruhlar %{0+} fazla hasar verir."
+      Description: "Hayaletler %{0+} ek hasar verir. Her biri ilk isabetinde sana can verir."
       EnglishTitle: "Wrathful Souls"
-      EnglishDescription: "Summoned spirits deal {0+}% more damage."
+      EnglishDescription: "Spirits deal {0+}% more damage. Each heals you on its first hit."
       Skill: 2
       Modifiers:
       - Stat: 505

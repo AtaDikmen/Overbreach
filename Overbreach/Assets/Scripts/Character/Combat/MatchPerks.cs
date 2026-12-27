@@ -164,6 +164,15 @@ namespace Character.Combat
             return true;
         }
 
+        public bool Has(PerkStat stat)
+        {
+            for(int i = 0; i < SelectedCount; i++)
+                foreach(var mod in _selected[i].Modifiers)
+                    if(mod.Stat == stat)
+                        return true;
+            return false;
+        }
+
         public float Modify(PerkStat stat, float value)
         {
             for(int i = 0; i < SelectedCount; i++)

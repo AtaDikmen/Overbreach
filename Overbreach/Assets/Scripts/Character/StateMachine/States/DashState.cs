@@ -138,6 +138,10 @@ namespace Character.StateMachine.States
             {
                 if(_ctx.Core.CombatSystem is Combat.PaladinCombat paladin)
                     paladin.FinishIntervene();
+                else if(_ctx.Core.CombatSystem is Combat.DruidCombat druid)
+                    druid.FinishLeafStorm();
+                else if(_ctx.Core.CombatSystem is Combat.NecromancerCombat necromancer)
+                    necromancer.FinishGhostStep();
                 if(_ctx.Controller.isGrounded)
                 {
                     if(_rocket)

@@ -18,6 +18,8 @@ namespace Core.Data
         public string Description;
         [TextArea]
         public string EnglishDescription;
+        public string Passive;
+        public string EnglishPassive;
 
         [Header("Core Stats")]
         public BaseStats Stats;

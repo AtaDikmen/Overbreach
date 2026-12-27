@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Class_Mage
   m_EditorClassIdentifier: 
   NameKey: Mage
+  Passive: "Kürelerin 6 saniyelik rün bırakır. Sağ tıkla hedef başına 15 rüne kadar patlatabilirsin."
+  EnglishPassive: "Orbs leave runes for 6 seconds. Right-click to detonate up to 15 per target."
   ClassID: class_mage
   Prefab: {fileID: 6849859387108930758, guid: 7e2a1ba466d4bd64b9c1ba82c77a6cf9, type: 3}
   Icon: {fileID: 21300000, guid: d9d6e33f30c591b46bfb972182a1c020, type: 3}
@@ -75,9 +77,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Kuyruklu Yıldız"
-      Description: "Meteor yağmuru saniyede {0} ek meteor düşürür."
+      Description: "Saniyede +{0} meteor. Her saniye biri merkeze düşer."
       EnglishTitle: "Comet Storm"
-      EnglishDescription: "Meteor shower drops {0} extra meteors per second."
+      EnglishDescription: "Add {0} meteors per second. One per second lands at the center."
       Skill: 2
       Modifiers:
       - Stat: 304
@@ -85,9 +87,9 @@ MonoBehaviour:
         Value: 2
     Right:
       Title: "Uzak Yörünge"
-      Description: "Meteor yağmurunun hedef menzili {0} artar."
+      Description: "Menzil +{0}. Meteorlar ilk rünü de bırakır."
       EnglishTitle: "Far Orbit"
-      EnglishDescription: "Meteor shower gains {0} cast range."
+      EnglishDescription: "Gain {0} range. Meteors can apply the first rune."
       Skill: 2
       Modifiers:
       - Stat: 305

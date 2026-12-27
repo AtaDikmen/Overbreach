@@ -80,9 +80,13 @@ namespace Character.Combat
         {
             Core.Effect(VfxType.Consecration, transform.position);
             float power = Core.StatsController.Damage.Value * (1f + .5f * FaithProgress);
-            _faith = 0;
+            _faith = Core.Perks?.Has(PerkStat.PaladinSacredDamage) == true ? _faith * .5f : 0f;
             foreach(var ally in Core.Nearby(transform.position, 9f, true))
+            {
+                if(Core.Perks?.Has(PerkStat.PaladinSacredHeal) == true && ally.CurrentHealth < ally.MaxHealth * .35f)
+                    GrantShield(ally);
                 Core.Apply(ally, DamageType.Heal, power * Healing);
+            }
             foreach(var enemy in Core.Nearby(transform.position, 9f, false))
                 Core.Apply(enemy, DamageType.SkillArea, power * Smite);
             Core.StateMachine.PulseCamera(0.6f);

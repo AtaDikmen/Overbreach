@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
 using Services.PlayFab;
-using Core.Managers; // YENİ: UserDataManager için gerekli
+using Core.Managers;
 
 namespace UI
 {
@@ -59,16 +59,14 @@ namespace UI
                 _mainMenuPage.OnSettingsButtonClicked   -= GoToSettings;
                 _mainMenuPage.OnLogoutButtonClicked     -= HandleLogoutSequence;
                 _mainMenuPage.OnSuggestionButtonClicked -= HandleSuggestionSequence;
-                _mainMenuPage.OnProfileButtonClicked    -= OpenProfilePage; // YENİ
+                _mainMenuPage.OnProfileButtonClicked    -= OpenProfilePage;
             }
         }
 
-        // --- YENİ: Kullanıcı Verilerini Çekme ve UI Güncelleme ---
         private async UniTaskVoid LoadUserDataAsync()
         {
             if(_userDataManager == null) return;
 
-            // Arka planda paralel olarak UserData JSON'ı ve NX (Virtual Currency) çekilir
             await _userDataManager.InitializeAsync();
 
             if(_userDataManager.IsDataLoaded)
@@ -81,7 +79,6 @@ namespace UI
             }
         }
 
-        // --- YENİ: UserProfilePage Açılış Eventi ---
         private void OpenProfilePage()
         {
             _uiManager.OpenPage(UIPageType.UserProfile);
@@ -152,7 +149,6 @@ namespace UI
             {
                 var result = await suggestionModal.ShowAsync();
 
-                // Kullanıcı gönder butonuna bastıysa ve metin boş değilse PlayFab'e gönder
                 if(result.isSubmitted && !string.IsNullOrWhiteSpace(result.suggestionText))
                 {
                     var response = await _feedbackService.SendFeedbackAsync(result.suggestionText);
@@ -160,7 +156,6 @@ namespace UI
                     if(response.isSuccess)
                     {
                         Debug.Log("<color=green>[PlayFab]</color> Öneri başarıyla gönderildi!");
-                        // Burada ileride istersen "Gönderildi" yazan bir PopUp çağırabilirsin.
                     }
                     else
                     {

@@ -39,13 +39,13 @@ namespace Character.Combat
         private CancellationTokenSource _ultCts;
         private CancellationTokenSource _aimCts;
 
-        private readonly static int Attack          = Animator.StringToHash("Attack");
-        private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
-        private readonly static int UltimateLoad    = Animator.StringToHash("UltimateLoad");
-        private readonly static int UltimateRelease = Animator.StringToHash("UltimateRelease");
-        private ArcherEffects _effects;
-        private bool _empowered;
-        private int _lastHero, _streak;
+        private readonly static int           Attack          = Animator.StringToHash("Attack");
+        private readonly static int           SecondaryAttack = Animator.StringToHash("SecondaryAttack");
+        private readonly static int           UltimateLoad    = Animator.StringToHash("UltimateLoad");
+        private readonly static int           UltimateRelease = Animator.StringToHash("UltimateRelease");
+        private                 ArcherEffects _effects;
+        private                 bool          _empowered;
+        private                 int           _lastHero, _streak;
 
         protected override void Awake()
         {
@@ -75,7 +75,7 @@ namespace Character.Combat
                 _streak = _lastHero = 0;
                 return;
             }
-            _streak = _lastHero == hit.TargetEntityID ? _streak + 1 : 1;
+            _streak   = _lastHero == hit.TargetEntityID ? _streak + 1 : 1;
             _lastHero = hit.TargetEntityID;
             if(_streak < 3) return;
             _streak = 0;
@@ -84,7 +84,7 @@ namespace Character.Combat
 
         private void ResetArcher()
         {
-            _streak = _lastHero = 0;
+            _streak    = _lastHero = 0;
             _empowered = false;
             CleanUpStates();
             if(_effects) _effects.Clear();
@@ -157,7 +157,8 @@ namespace Character.Combat
             if(Core.StatsController != null)
             {
                 Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
-                Core.StatsController.MoveSpeed.AddModifier(_ultimateSlowModifier);
+                if(Core.Perks?.Has(PerkStat.ArcherChargeTime) != true)
+                    Core.StatsController.MoveSpeed.AddModifier(_ultimateSlowModifier);
             }
 
             _ultCts = new CancellationTokenSource();
@@ -207,7 +208,9 @@ namespace Character.Combat
         protected override void SpawnUltimate(SoundType sound)
         {
             _chargeStart = -1f;
+            bool refundRoll = _empowered && Core.Perks?.Has(PerkStat.ArcherPiercePower) == true;
             SpawnProjectile(piercingArrowPrefab, PiercePower);
+            if(refundRoll) ResetCooldown(SkillType.Mobility);
             TriggerAimResetDelay();
 
             if(Core.StatsController != null)

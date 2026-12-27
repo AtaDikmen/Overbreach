@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Class_Riftwalker
   m_EditorClassIdentifier: 
   NameKey: Riftwalker
+  Passive: "Bir düşmanla yer değiştirdiğinde Shift yenilenir."
+  EnglishPassive: "Swapping places with an enemy refreshes Blink."
   ClassID: class_riftwalker
   Prefab: {fileID: 8695808584034238916, guid: 37e70ba330ff4774a9c4a3118ec8cc5f, type: 3}
   Icon: {fileID: 21300000, guid: d68f7c879416e0940bd7971c6f0bc593, type: 3}
@@ -70,9 +72,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Sonsuz Ge\xE7it"
-      Description: "Ge\xE7itler 20 sn a\xE7\u0131k kal\u0131r."
+      Description: "Geçitler 20 sn sürer. İlk geçişin sağ tık yeteneğini yeniler."
       EnglishTitle: Eternal Gates
-      EnglishDescription: Gates last 20 seconds.
+      EnglishDescription: "Gates last 20 seconds. Your first crossing resets Swap."
       Skill: 2
       Modifiers:
       - Stat: 904

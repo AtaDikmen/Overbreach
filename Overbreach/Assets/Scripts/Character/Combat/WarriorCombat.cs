@@ -279,7 +279,13 @@ namespace Character.Combat
 
                 Core.NetworkAudio.BroadcastPlaySound(sound, transform.position);
                 float damage = Core.StatsController.Damage.Value * ultimateDamageMult;
-                DetectAndDamage(damage, 0f, UltimateConeRadius, UltimateConeAngle);
+                int   hits   = DetectAndDamage(damage, 0f, UltimateConeRadius, UltimateConeAngle);
+                if(HasBattleRush && hits > 0)
+                {
+                    if(Core.Perks?.Has(PerkStat.WarriorSlamRadius) == true) ResetCooldown(SkillType.Secondary);
+                    if(hits >= 2 && Core.Perks?.Has(PerkStat.WarriorSlamAngle) == true)
+                        ResetCooldown(SkillType.Mobility);
+                }
 
                 if(ultimateSpikeVfx != VfxType.None && Core.VfxManager != null)
                 {
@@ -305,9 +311,9 @@ namespace Character.Combat
 
         protected virtual float MeleeDamage(HealthController target, float damage) => damage;
 
-        private void DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
+        private int DetectAndDamage(float damageAmount, float forwardOffset, float radius, float angle)
         {
-            if(Core.CombatBroadcaster == null) return;
+            if(Core.CombatBroadcaster == null) return 0;
 
             _hitEntities.Clear();
             var hitList = new List<CombatHitData>();
@@ -337,7 +343,7 @@ namespace Character.Combat
                     if(myTeam != Team.Neutral && targetTeam != Team.Neutral && myTeam == targetTeam)
                         continue;
 
-                    if(!_hitEntities.Add(targetHealth.EntityID)) continue;
+                    if((HasBattleRush && targetHealth.IsDead) || !_hitEntities.Add(targetHealth.EntityID)) continue;
                     hitList.Add(new CombatHitData
                                 {
                                     TargetEntityID = targetHealth.EntityID,
@@ -353,6 +359,7 @@ namespace Character.Combat
                 Core.StateMachine.PulseCamera(angle < 360f ? 0.72f : _comboStep == 3 ? 0.42f : 0.18f);
                 Core.CombatBroadcaster.BroadcastHits(hitList);
             }
+            return hitList.Count;
         }
 
         public override void CancelAllActions()

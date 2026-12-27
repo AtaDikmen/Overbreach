@@ -111,7 +111,8 @@ namespace Character.Combat
 
         internal void Resonance(int targetId)
         {
-            if(isActiveAndEnabled && _passiveMarks.HasMark(targetId)) AddRune(targetId);
+            if(isActiveAndEnabled && (_passiveMarks.HasMark(targetId) || Core.Perks?.Has(PerkStat.MageMeteorRange) == true))
+                AddRune(targetId);
         }
 
         private void AddRune(int targetId)
@@ -253,8 +254,9 @@ namespace Character.Combat
             {
                 if(token.IsCancellationRequested) return;
 
-                var randomCircle = Random.insideUnitCircle * spawnRadius;
-                var spawnPos     = targetCenter + new Vector3(randomCircle.x, meteorHeight, randomCircle.y);
+                var randomCircle = i % rate == 0 && Core.Perks?.Has(PerkStat.MageMeteorRate) == true
+                    ? Vector2.zero : Random.insideUnitCircle * spawnRadius;
+                var spawnPos = targetCenter + new Vector3(randomCircle.x, meteorHeight, randomCircle.y);
 
                 var options = new Realtime.InstantiateOptions
                               {

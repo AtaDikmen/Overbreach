@@ -114,6 +114,14 @@ namespace Character.Combat
             Core.Effect(VfxType.SoulFlare, fallen.position + Vector3.up);
         }
 
+        internal void FinishGhostStep()
+        {
+            if(!Core.RealtimeView.isOwnedLocallySelf || Core.HealthController.IsDead || SoulCount == 0) return;
+            _souls.Dequeue();
+            _souls.Enqueue(Time.time + Lifetime);
+            Core.Effect(VfxType.SoulFlare, transform.position + Vector3.up);
+        }
+
         public int SoulCount
         {
             get
@@ -140,16 +148,19 @@ namespace Character.Combat
 
         protected override void SpawnUltimate(SoundType sound)
         {
-            int count = BaseSpirits + SoulCount;
+            int souls = SoulCount;
+            int count = BaseSpirits + souls;
             _souls.Clear();
+            if(souls > 0 && BaseSpirits > 1) _souls.Enqueue(Time.time + Lifetime);
+            bool drain = Core.Perks?.Has(PerkStat.NecromancerSpiritPower) == true;
             for(int i = 0; i < count; i++)
             {
                 var offset = Quaternion.Euler(0, 360f * i / count, 0) * Vector3.forward * 2f;
-                StartCoroutine(Revenant(LastAimedPosition + offset, i));
+                StartCoroutine(Revenant(LastAimedPosition + offset, i, drain));
             }
         }
 
-        private IEnumerator Revenant(Vector3 point, int index)
+        private IEnumerator Revenant(Vector3 point, int index, bool drain)
         {
             Core.Effect(VfxType.Revenant, point);
             yield return new WaitForSeconds(0.25f + index * 0.16f);
@@ -160,6 +171,11 @@ namespace Character.Combat
                 {
                     Core.Effect(VfxType.SoulFlare, enemy.transform.position + Vector3.up);
                     Core.Apply(enemy, DamageType.SkillTargeted, Damage * SpiritPower);
+                    if(drain && !Core.HealthController.IsDead)
+                    {
+                        Core.HealthController.Heal(Damage * Drain);
+                        drain = false;
+                    }
                 }
                 yield return new WaitForSeconds(1f);
             }

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Class_Assassin
   m_EditorClassIdentifier: 
   NameKey: Assassin
+  Passive: "Düşman kahramanlara arkadan %40 fazla hasar verirsin."
+  EnglishPassive: "Deal 40% more damage when striking enemy heroes from behind."
   ClassID: class_assassin
   Prefab: {fileID: 4695408106261364377, guid: 023f1e647b858974197e72391a5556e4, type: 3}
   Icon: {fileID: 21300000, guid: 50e2eb6ede5a9b04986d2a442b2922c7, type: 3}
@@ -70,9 +72,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "\u0130nfazc\u0131"
-      Description: "Can\u0131 %35 alt\u0131ndaki i\u015Faretli hedefe %50 ek hasar."
+      Description: "%35 can altında işaretli hedefe %50 ek hasar. Bu eşikte işaretlemek sağ tık yeteneğini yeniler."
       EnglishTitle: Executioner
-      EnglishDescription: Deal 50% more damage to marked targets below 35% HP.
+      EnglishDescription: "Deal 50% more to marked foes below 35% HP. Mark one below 35% to reset secondary."
       Skill: 2
       Modifiers:
       - Stat: 804

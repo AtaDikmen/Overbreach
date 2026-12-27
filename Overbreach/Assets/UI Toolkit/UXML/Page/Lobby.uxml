@@ -68,6 +68,7 @@
                     <ui:Button name="Btn_ReadyOrStart" text="Ready" class="primary" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:Label name="HeroPassive" picking-mode="Ignore" class="hero-passive" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

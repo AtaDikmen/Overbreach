@@ -12674,6 +12674,8 @@ MonoBehaviour:
   teamRenderers:
   - {fileID: 7615241065358352442}
   - {fileID: 9000235062318731}
+  - {fileID: 8598454648651766244}
+  - {fileID: 7199238994187738356}
   blueTeamMaterial: {fileID: 2100000, guid: ab3b7963ee9cecc468825c5f86b2b199, type: 2}
   redTeamMaterial: {fileID: 2100000, guid: 7fb8dbbeb7d74774baa6994ec2b059dd, type: 2}
 --- !u!1 &6896658348402208850

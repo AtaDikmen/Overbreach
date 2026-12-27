@@ -191,6 +191,8 @@ namespace Character.Combat
                                                     TargetEntityID = _victim.HealthController.EntityID, DamageType = DamageType.Swap
                                                 }, _entry);
             Core.VfxManager.BroadcastTransit(_entry, _exit, false);
+            _second = false;
+            ResetCooldown(SkillType.Mobility);
         }
 
         protected override void SpawnUltimate(SoundType sound)
@@ -277,6 +279,11 @@ namespace Character.Combat
                    !player.Warp(forward ? state.gateEnd : state.gateStart)) break;
                 _travelFrame = Time.frameCount;
                 Transit(player, from, true);
+                if(player == Core && _shieldUsed != _expiry && Core.Perks?.Has(PerkStat.RiftwalkerGateDuration) == true)
+                {
+                    ResetCooldown(SkillType.Secondary);
+                    _shieldUsed = _expiry;
+                }
                 if(state.gateShield > 0 && _shieldUsed != _expiry)
                 {
                     player.HealthController.Shield(state.gateShield);

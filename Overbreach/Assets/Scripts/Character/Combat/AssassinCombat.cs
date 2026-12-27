@@ -88,7 +88,9 @@ namespace Character.Combat
         protected override void SpawnUltimate(SoundType sound)
         {
             Reveal();
-            _marked                     = _target.HealthController;
+            _marked = _target.HealthController;
+            if(Core.Perks?.Has(PerkStat.AssassinExecution) == true && _marked.CurrentHealth < _marked.MaxHealth * .35f)
+                ResetCooldown(SkillType.Secondary);
             Core.Sync.State.markedEnemy = _marked.EntityID;
             _markUntil                  = Time.time + MarkDuration;
             Core.Effect(VfxType.SoulDrain, _marked.transform.position);

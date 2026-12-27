@@ -182,6 +182,11 @@ namespace UI.Pages
         {
             var hero = ClassID >= 0 ? _contentRegistry.AllClasses[ClassID] : null;
             _root.Q("Portrait").style.backgroundImage = new StyleBackground(hero?.Icon);
+            bool   tr           = Character.Combat.SkillReadout.Turkish;
+            string passive      = hero ? (tr ? hero.Passive : hero.EnglishPassive) : null;
+            var    passiveLabel = _root.Q<Label>("HeroPassive");
+            passiveLabel.visible = !string.IsNullOrWhiteSpace(passive);
+            passiveLabel.text    = (tr ? "<b>PASİF</b>   " : "<b>PASSIVE</b>   ") + passive;
             var  description = _root.Q<Label>("HeroDescription");
             bool bilingual   = hero && !string.IsNullOrWhiteSpace(hero.EnglishDescription);
             description.EnableInClassList("has-description", bilingual);

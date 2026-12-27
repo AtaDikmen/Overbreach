@@ -13,10 +13,13 @@ MonoBehaviour:
   m_Name: Class_Warrior
   m_EditorClassIdentifier: 
   NameKey: Warrior
+  Passive: "Canın %40’ın altındayken %15 daha az hasar alırsın."
+  EnglishPassive: "Take 15% less damage below 40% health."
   ClassID: class_warrior
   Prefab: {fileID: 2658364417331605428, guid: 68056cee22a132b4eb38c983b0becd09, type: 3}
   Icon: {fileID: 21300000, guid: 5fcf1481b1e3dd74fb1f2896d98c038c, type: 3}
-  Description: "\xD6n hatlarda sava\u015F\u0131r"
+  EnglishDescription: "Send a blade wave with right-click. Rush through enemies with Shift. R slams the ground in a cone ahead of you."
+  Description: "Sağ tıkla kılıç dalgası gönder. Shift ile düşmanların arasından hücum et. R ile önündeki koni biçimli alana darbe indir."
   Stats:
     MaxHealth: 900
     BaseDamage: 80
@@ -71,9 +74,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Fay Hattı"
-      Description: "Yer darbesi {0} birim daha uzağa ulaşır."
+      Description: "Menzil +{0}. İsabet sağ tık yeteneğini yeniler."
       EnglishTitle: "Fault Line"
-      EnglishDescription: "Ground slam reaches {0} units farther."
+      EnglishDescription: "Gain {0} range. A hit resets your blade wave."
       Skill: 2
       Modifiers:
       - Stat: 104
@@ -81,9 +84,9 @@ MonoBehaviour:
         Value: 4
     Right:
       Title: "Sarsıntı"
-      Description: "Yer darbesinin açısı {0}° genişler."
+      Description: "Açı +{0}°. İki hedefe vurursan Shift yenilenir."
       EnglishTitle: "Aftershock"
-      EnglishDescription: "Ground slam widens by {0}°."
+      EnglishDescription: "Gain {0}°. Hit 2 targets to reset Battle Rush."
       Skill: 2
       Modifiers:
       - Stat: 105

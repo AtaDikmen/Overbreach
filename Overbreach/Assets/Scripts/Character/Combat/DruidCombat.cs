@@ -11,7 +11,7 @@ namespace Character.Combat
         private                  ParticleSystem                            _leaves;
         private readonly         System.Collections.Generic.List<Renderer> _hidden = new();
         private                  Coroutine                                 _storm;
-        private int _blessingHits;
+        private                  int                                       _blessingHits;
 
         protected override void OnEnable()
         {
@@ -27,11 +27,21 @@ namespace Character.Combat
             if(hit.DamageType != DamageType.BasicAttack || hit.Damage <= 0 || Core.HealthController.IsDead) return;
             // Keep the charge ready if no ally is injured on the third hit.
             _blessingHits = Mathf.Min(3, _blessingHits + 1);
-            if(_blessingHits < 3) return;
+            if(_blessingHits == 3 && HealWounded(10f, 48f)) ResetBlessing();
+        }
+
+        internal void FinishLeafStorm()
+        {
+            if(Core.RealtimeView.isOwnedLocallySelf && !Core.HealthController.IsDead)
+                HealWounded(5f, 36f);
+        }
+
+        private bool HealWounded(float radius, float amount)
+        {
 
             HealthController target = null;
-            float lowest = 1f;
-            foreach(var ally in Core.Nearby(transform.position, 10f, true))
+            float            lowest = 1f;
+            foreach(var ally in Core.Nearby(transform.position, radius, true))
             {
                 if(ally == Core.HealthController || ally.MaxHealth <= 0 || ally.CurrentHealth <= 0 ||
                    ally.TryGetComponent<AI.MinionSync>(out var minion) && !minion.IsActive) continue;
@@ -40,10 +50,10 @@ namespace Character.Combat
                 lowest = fraction;
                 target = ally;
             }
-            if(!target) return;
-            ResetBlessing();
-            Core.Apply(target, DamageType.Heal, 48f);
+            if(!target) return false;
+            Core.Apply(target, DamageType.Heal, amount);
             Core.VfxManager.BroadcastVfx(VfxType.Status_Healing, Vector3.zero, Quaternion.identity, target.EntityID);
+            return true;
         }
 
         // Replay on every client. The dash state still owns movement and invulnerability.
@@ -144,7 +154,8 @@ namespace Character.Combat
         private IEnumerator Grove(Vector3 point)
         {
             Core.Effect(VfxType.Grove, point);
-            var delay = new WaitForSeconds(1f);
+            bool refresh = Core.Perks?.Has(PerkStat.DruidGroveHeal) == true;
+            var  delay   = new WaitForSeconds(1f);
             for(int i = 0; i < 6; i++)
             {
                 foreach(var ally in Core.Nearby(point, 8f, true))
@@ -153,6 +164,11 @@ namespace Character.Combat
                     bool isMinion = ally.TryGetComponent<AI.MinionSync>(out var minion);
                     if(isMinion && !minion.IsActive) continue;
                     Core.Apply(ally, DamageType.Heal, Damage * Healing * (isMinion ? 1.25f : 1f));
+                    if(refresh && !isMinion && ally != Core.HealthController)
+                    {
+                        ResetCooldown(SkillType.Mobility);
+                        refresh = false;
+                    }
                 }
                 if(WildGrove > 0f)
                     foreach(var enemy in Core.Nearby(point, 8f, false))

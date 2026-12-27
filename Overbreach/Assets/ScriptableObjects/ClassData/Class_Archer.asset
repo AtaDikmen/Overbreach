@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Class_Archer
   m_EditorClassIdentifier: 
   NameKey: Archer
+  Passive: "Aynı düşman kahramana art arda 3 isabet onu 4 saniye işaretler."
+  EnglishPassive: "Hit the same enemy hero 3 times in a row to mark them for 4 seconds."
   ClassID: class_archer
   Prefab: {fileID: 4242575372229342102, guid: 215dade3b0c39414eba00f5da488d85d, type: 3}
   Icon: {fileID: 21300000, guid: 06fa34464d4c907468d7220837cc8443, type: 3}
@@ -72,9 +74,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Hızlı Germe"
-      Description: "Delici okun hazırlanma süresi normal sürenin %{0%}’sine iner."
+      Description: "Delici ok %{0%} sürede hazırlanır. Gererken yavaşlamazsın."
       EnglishTitle: "Quick Draw"
-      EnglishDescription: "Piercing arrow takes {0%}% of its normal charge time."
+      EnglishDescription: "Charge in {0%}% of the time at full move speed."
       Skill: 2
       Modifiers:
       - Stat: 204
@@ -82,9 +84,9 @@ MonoBehaviour:
         Value: 0.5
     Right:
       Title: "Tam Germe"
-      Description: "Delici ok %{0+} fazla hasar verir."
+      Description: "Delici ok %{0+} ek hasar verir. Güçlendirilmişse Shift yenilenir."
       EnglishTitle: "Full Draw"
-      EnglishDescription: "Piercing arrow deals {0+}% more damage."
+      EnglishDescription: "Deal {0+}% more damage. An empowered piercing shot resets Roll."
       Skill: 2
       Modifiers:
       - Stat: 205

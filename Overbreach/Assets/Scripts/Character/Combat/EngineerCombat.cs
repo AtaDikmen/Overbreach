@@ -159,7 +159,7 @@ namespace Character.Combat
             float interval = shots == BaseShots ? .75f : SentryDuration / shots;
             for(int i = 0; i < shots && Time.time < _sentryUntil; i++)
             {
-                var enemy = Core.NearestEnemy(origin, 12f);
+                var enemy = Core.NearestEnemy(origin, 12f, prioritizeHeroes: shots > BaseShots);
                 if(enemy)
                 {
                     Core.VfxManager.BroadcastSentryShot(owner, origin, enemy.transform.position + Vector3.up, 0);

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Class_Paladin
   m_EditorClassIdentifier: 
   NameKey: Paladin
+  Passive: "Yakındaki dost kahramanlar hasar aldıkça İnanç birikir. Ulti hasarı ve şifası %50’ye kadar artar."
+  EnglishPassive: "Nearby allied heroes taking damage build Faith, increasing ultimate damage and healing by up to 50%."
   ClassID: class_paladin
   Prefab: {fileID: 2658364417331605428, guid: cc788355282a51d48953d3e846582c27, type: 3}
   Icon: {fileID: 21300000, guid: 229606b2d387f814780d00ab151ca2ba, type: 3}
@@ -72,9 +74,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Merhamet"
-      Description: "Kutsal alanın iyileştirmesi %{0+} artar."
+      Description: "Şifa +%{0+}. Canı %35’in altındaki dostlara kalkan ver."
       EnglishTitle: "Mercy"
-      EnglishDescription: "Consecration heals {0+}% more."
+      EnglishDescription: "Heal {0+}% more and shield allies below 35% HP."
       Skill: 2
       Modifiers:
       - Stat: 704
@@ -82,9 +84,9 @@ MonoBehaviour:
         Value: 1.6
     Right:
       Title: "İlahi Gazap"
-      Description: "Kutsal alanın hasarı {0} katına çıkar."
+      Description: "{0} kat hasar ver. İnancının yarısını koru."
       EnglishTitle: "Divine Wrath"
-      EnglishDescription: "Consecration deals {0}× damage."
+      EnglishDescription: "Deal {0}× damage and keep half your Faith."
       Skill: 2
       Modifiers:
       - Stat: 705

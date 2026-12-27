@@ -43,18 +43,22 @@ namespace Character.Combat
         public static void Effect(this CharacterCore caster, VfxType type, Vector3 point) =>
             caster.VfxManager.BroadcastVfx(type, point, Quaternion.identity);
 
-        public static HealthController NearestEnemy(this CharacterCore caster, Vector3 origin, float range,
-            HealthController                                           exclude = null)
+        public static HealthController NearestEnemy(this CharacterCore caster,         Vector3 origin, float range,
+            HealthController                                           exclude = null, bool    prioritizeHeroes = false)
         {
             HealthController nearest = null;
             float            best    = float.PositiveInfinity;
+            bool             hasHero = false;
             foreach(var enemy in caster.Nearby(origin, range, false))
             {
                 if(enemy == exclude) continue;
+                bool hero = prioritizeHeroes && enemy.TryGetComponent<CharacterCore>(out _);
+                if(hasHero && !hero) continue;
                 var delta = enemy.transform.position + Vector3.up - origin;
-                if(delta.sqrMagnitude >= best || ProjectileAim.WorldHit(new Ray(origin, delta),
+                if((hero == hasHero && delta.sqrMagnitude >= best) || ProjectileAim.WorldHit(new Ray(origin, delta),
                        delta.magnitude, 0.05f, caster.transform, caster.PlayerTeam, out _)) continue;
                 nearest = enemy;
+                hasHero = hero;
                 best    = delta.sqrMagnitude;
             }
             return nearest;

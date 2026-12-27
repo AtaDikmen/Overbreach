@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Class_Engineer
   m_EditorClassIdentifier: 
   NameKey: Engineer
+  Passive: "10 birim içindeki en yakın dost kule %20 hızlı saldırır. Bu bonus birikmez."
+  EnglishPassive: "The nearest allied tower within 10 units attacks 20% faster. This bonus does not stack."
   ClassID: class_engineer
   Prefab: {fileID: 6849859387108930758, guid: 49b76c5c6e0bdfa42beb340022ee4784, type: 3}
   Icon: {fileID: 21300000, guid: 2305caa7af0193542869acacf945aeae, type: 3}
@@ -72,9 +74,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Hızlı Bobin"
-      Description: "Taret 14 saniyede 19 yerine {0} atış yapar."
+      Description: "Taret 14 saniyede {0} atış yapar. Önceliği kahramanlardır."
       EnglishTitle: "Rapid Coil"
-      EnglishDescription: "Sentry fires {0} times in 14 seconds instead of 19."
+      EnglishDescription: "Fire {0} shots in 14 seconds, prioritizing enemy heroes."
       Skill: 2
       Modifiers:
       - Stat: 404

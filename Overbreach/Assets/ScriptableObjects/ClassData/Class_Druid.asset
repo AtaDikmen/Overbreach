@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Class_Druid
   m_EditorClassIdentifier: 
   NameKey: Druid
+  Passive: "Her 3 temel isabet, yakındaki en yaralı dost kahramana veya minyona 48 can verir."
+  EnglishPassive: "Every 3 basic hits heal the most wounded nearby allied hero or minion for 48 HP."
   ClassID: class_druid
   Prefab: {fileID: 6849859387108930758, guid: eca72d2a2f8cf8140b3ac689b46363fe, type: 3}
   Icon: {fileID: 21300000, guid: 981906d297c16004bb8a03e5562fe496, type: 3}
-  Description: "Her 3 temel saldırı isabetinde 10 birim içindeki can yüzdesi en düşük yaralı dost kahraman veya minyon 48 can yeniler. Sağ tıkla düşmanları dikenlerle yavaşlat. Shift ile yaprak fırtınasına dönüş. R ile 6 saniyelik şifa korusu oluştur. Dost minyonlar koruda %25 fazla şifa alır."
-  EnglishDescription: "Every 3 basic hits, Nature's Blessing heals the most wounded allied hero or minion within 10 units for 48 HP. Right-click to slow enemies with brambles. Shift turns you into a Leaf Storm. R grows a healing grove for 6 seconds. Allied minions receive 25% more healing from the grove."
+  Description: "Her 3 temel saldırı isabetinde 10 birim içindeki can yüzdesi en düşük yaralı dost kahraman veya minyon 48 can yeniler. Sağ tıkla düşmanları dikenlerle yavaşlat. Shift ile yaprak fırtınasına dönüş. İnişte 5 birim içindeki en yaralı dostuna 36 can ver. R ile 6 saniyelik şifa korusu oluştur. Dost minyonlar koruda %25 fazla şifa alır."
+  EnglishDescription: "Every 3 basic hits, Nature's Blessing heals the most wounded allied hero or minion within 10 units for 48 HP. Right-click to slow enemies with brambles. Leaf Storm heals the most wounded ally within 5 units for 36 HP on landing. R grows a healing grove for 6 seconds. Allied minions receive 25% more healing from the grove."
   Stats:
     MaxHealth: 620
     BaseDamage: 64
@@ -75,9 +77,9 @@ MonoBehaviour:
   - XpCost: 300
     Left:
       Title: "Bahar Yağmuru"
-      Description: "Korunun iyileştirmesi %{0+} artar."
+      Description: "Koru %{0+} fazla iyileştirir. İlk dost kahramanı iyileştirince Shift yenilenir."
       EnglishTitle: "Spring Rain"
-      EnglishDescription: "Grove heals {0+}% more per pulse."
+      EnglishDescription: "Heal {0+}% more. Healing another hero resets Shift once per grove."
       Skill: 2
       Modifiers:
       - Stat: 604
