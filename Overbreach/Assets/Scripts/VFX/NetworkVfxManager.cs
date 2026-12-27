@@ -73,6 +73,14 @@ namespace VFX
         {
             var type = (VfxType)entry.typeId;
             if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
+            else if(type is VfxType.EvasiveRoll or VfxType.BowCharge or VfxType.BowRelease or VfxType.BowCancel)
+            {
+                // The owner starts the pose immediately, before sending the event.
+                if(!remote) return;
+                var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);
+                if(hero && hero.TryGetComponent<Character.Animation.ArcherEffects>(out var effects))
+                    effects.Play(type, entry.rotation, entry.scale.x);
+            }
             else if(type == VfxType.RocketBoots)
             {
                 var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);

@@ -8416,8 +8416,8 @@ MonoBehaviour:
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 512
-  DashDuration: 0.2
-  DashSpeed: 60
+  DashDuration: 0.48
+  DashSpeed: 25
   basicAttackIcon: {fileID: 21300000, guid: 3269a62954b62dc4795d919a807d2739, type: 3}
   secondarySkillIcon: {fileID: 21300000, guid: 1bdeaaaebe7a6534d96f6c677bec3383, type: 3}
   ultimateSkillIcon: {fileID: 21300000, guid: 2f9726b514a61df44b350396e761a1b3, type: 3}

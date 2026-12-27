@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_archer
   Prefab: {fileID: 4242575372229342102, guid: 215dade3b0c39414eba00f5da488d85d, type: 3}
   Icon: {fileID: 21300000, guid: 06fa34464d4c907468d7220837cc8443, type: 3}
-  Description: Uzak menzil
+  Description: "Kartal Gözü, aynı düşman kahramana art arda 3 isabette hedefi 4 saniyeliğine işaretler. Sağ tıkla seken ok at. Shift ile hareket yönünde takla at ve sonraki okun %30 fazla hasar versin. R ile delici oku hazırla. Yay tam dolduğunda altın renkte parlar."
+  EnglishDescription: "Eagle Eye marks an enemy hero for 4 seconds after 3 consecutive hits. Right-click to fire a ricocheting arrow. Shift rolls in your movement direction and empowers your next arrow for 30% more damage. R charges a piercing shot. The bow flashes gold at full draw."
   Stats:
     MaxHealth: 650
     BaseDamage: 85

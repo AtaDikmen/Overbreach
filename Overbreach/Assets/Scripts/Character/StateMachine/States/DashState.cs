@@ -29,14 +29,16 @@ namespace Character.StateMachine.States
 
             _dashDirection = _ctx.transform.forward;
             var input = _ctx.EffectiveInput;
-            if((_rush || _ctx.Core.CombatSystem is Combat.DruidCombat or Combat.EngineerCombat) && input.sqrMagnitude > 0.01f)
+            if((_rush || _ctx.Core.CombatSystem is Combat.DruidCombat or Combat.EngineerCombat or Combat.ArcherCombat) && input.sqrMagnitude > 0.01f)
                 _dashDirection = (_ctx.transform.forward * input.y + _ctx.transform.right * input.x).normalized;
 
             // 2. I-Frame Başlat
             if(_ctx.Core.CombatSystem != null)
                 _ctx.Core.CombatSystem.SetInvulnerability(true);
 
-            if(_ctx.Core.CombatSystem is Combat.DruidCombat)
+            if(_ctx.Core.CombatSystem is Combat.ArcherCombat archer)
+                archer.BeginRoll(_dashDirection);
+            else if(_ctx.Core.CombatSystem is Combat.DruidCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.LeafStorm, _ctx.transform.position, Quaternion.identity,
                     _ctx.Core.HealthController.EntityID);
             else if(_ctx.Core.CombatSystem is Combat.NecromancerCombat)
@@ -79,6 +81,13 @@ namespace Character.StateMachine.States
             float step         = Mathf.Min(Time.deltaTime, _dashDuration - _timePassed);
             var   from         = _ctx.transform.position;
             var   displacement = _ctx.CurrentMovement * step;
+            if(_ctx.Core.CombatSystem is Combat.ArcherCombat && _dashDuration > 0)
+            {
+                float a = _timePassed / _dashDuration;
+                float b = (_timePassed + step) / _dashDuration;
+                // Ease through the tuck while keeping the original travel distance.
+                displacement *= .55f + .45f * (3f * (a + b) - 2f * (a * a + a * b + b * b));
+            }
             if(_rocket && _dashDuration > 0)
             {
                 float a     = _timePassed / _dashDuration;

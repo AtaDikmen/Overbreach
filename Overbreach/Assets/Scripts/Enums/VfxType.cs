@@ -65,5 +65,9 @@ namespace Enums
         RocketBoots      = 732,
         JetPulse         = 733,
         BriarSnare       = 734,
+        EvasiveRoll      = 735,
+        BowCharge        = 736,
+        BowRelease       = 737,
+        BowCancel        = 738,
     }
 }
