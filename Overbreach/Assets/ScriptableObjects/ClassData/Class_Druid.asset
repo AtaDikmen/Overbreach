@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_druid
   Prefab: {fileID: 6849859387108930758, guid: eca72d2a2f8cf8140b3ac689b46363fe, type: 3}
   Icon: {fileID: 21300000, guid: 981906d297c16004bb8a03e5562fe496, type: 3}
-  Description: "Dikenlerle yava\u015Flat\u0131r ve \u015Fifal\u0131 bir koru olu\u015Fturur."
+  Description: "Her 3 temel saldırı isabetinde 10 birim içindeki can yüzdesi en düşük yaralı dost kahraman veya minyon 48 can yeniler. Sağ tıkla düşmanları dikenlerle yavaşlat. Shift ile yaprak fırtınasına dönüş. R ile 6 saniyelik şifa korusu oluştur. Dost minyonlar koruda %25 fazla şifa alır."
+  EnglishDescription: "Every 3 basic hits, Nature's Blessing heals the most wounded allied hero or minion within 10 units for 48 HP. Right-click to slow enemies with brambles. Shift turns you into a Leaf Storm. R grows a healing grove for 6 seconds. Allied minions receive 25% more healing from the grove."
   Stats:
     MaxHealth: 620
     BaseDamage: 64

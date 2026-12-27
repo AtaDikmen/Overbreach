@@ -27,8 +27,8 @@ Material:
     m_Floats:
     - _HalfAngle: 0.44
     - _Radius: 1
-    - _Shape: 1
+    - _Shape: 6
     m_Colors:
-    - _Tint: {r: 0.28, g: 0.96, b: 0.44, a: 0.38}
+    - _Tint: {r: 0.42, g: 0.94, b: 0.12, a: 0.8}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

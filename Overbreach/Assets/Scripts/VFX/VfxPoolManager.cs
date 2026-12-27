@@ -96,7 +96,7 @@ namespace VFX
 
             bool tracked = attachedEntityId != 0 && (entry.Duration <= 0 ||
                                                      type == VfxType.Status_Cold || type == VfxType.Status_Lightning ||
-                                                     type is VfxType.Guard or VfxType.DivineGuard or VfxType.Intervene);
+                                                     type is VfxType.Guard or VfxType.DivineGuard or VfxType.Intervene or VfxType.BriarSnare);
             if(tracked)
             {
                 if(!EntityRegistry.IsAlive(attachedEntityId)) return;
@@ -113,7 +113,16 @@ namespace VFX
                 // Minion roots are at ground level, hero roots at capsule centre.
                 bool minionWard = (type is VfxType.DivineGuard or VfxType.Intervene) &&
                                   targetTransform.TryGetComponent<AI.MinionSync>(out _);
-                vfxInstance.transform.localPosition = Vector3.up * (minionWard ? 2f : 1f);
+                if(type == VfxType.BriarSnare)
+                {
+                    var feet = targetTransform.position;
+                    if(targetTransform.TryGetComponent<CharacterController>(out var controller) && controller.enabled)
+                        feet.y = controller.bounds.min.y;
+                    else if(targetTransform.TryGetComponent<Character.CharacterCore>(out _))
+                        feet.y -= 1f;
+                    vfxInstance.transform.position = feet;
+                }
+                else vfxInstance.transform.localPosition = Vector3.up * (minionWard ? 2f : 1f);
                 vfxInstance.transform.localRotation = Quaternion.identity;
             }
             else

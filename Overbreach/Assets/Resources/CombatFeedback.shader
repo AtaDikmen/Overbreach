@@ -3,7 +3,7 @@ Shader "Overbreach/CombatFeedback"
     Properties
     {
         _Tint ("Tint", Color) = (1,1,1,1)
-        _Shape ("0 strip, 1 disk, 2 sector, 3 trail, 4 sentry", Float) = 0
+        _Shape ("0 strip, 1 disk, 2 sector, 3 trail, 4 sentry, 5 grove, 6 brambles", Float) = 0
         _Radius ("Radius", Float) = 1
         _HalfAngle ("Half angle", Float) = 0.44
     }
@@ -65,6 +65,27 @@ Shader "Overbreach/CombatFeedback"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                if (_Shape > 5.5)
+                {
+                    float2 p = i.local * 2;
+                    float r = length(p);
+                    float aa = max(.002, fwidth(r));
+                    float tooth = abs(frac(atan2(p.y, p.x + .00001) * 1.90986 + .5) - .5);
+                    float thorn = 1 - smoothstep(0, aa, abs(r - .962) + tooth * .28 - .025);
+                    float rim = 1 - smoothstep(.006, .007 + aa, abs(r - .989));
+                    float wave = (1 - smoothstep(.005, .085, abs(r - _Radius))) * (1 - smoothstep(.84, 1, _Radius));
+                    float mask = max(max(thorn, rim), .032 + .24 * wave) * (1 - smoothstep(.995, 1, r));
+                    return half4(lerp(_Tint.rgb, half3(1.5, .29, .08), thorn), mask * _Tint.a);
+                }
+                if (_Shape > 4.5)
+                {
+                    float distanceToEdge = 1 - length(i.local) * 2;
+                    clip(distanceToEdge);
+                    float rim = 1 - smoothstep(.006, .012 + fwidth(distanceToEdge), distanceToEdge);
+                    float glow = 1 - smoothstep(0, .105, distanceToEdge);
+                    float breath = .5 + .5 * sin(_Time.y * 3.14159);
+                    return half4(_Tint.rgb * (1 + rim), _Tint.a * (.06 + .76 * rim + (.18 + .12 * breath) * glow));
+                }
                 if (_Shape > 3.5)
                     return SentryField(i.local * 2);
                 if (_Shape > 2.5)

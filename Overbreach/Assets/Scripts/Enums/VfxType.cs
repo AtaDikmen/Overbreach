@@ -64,5 +64,6 @@ namespace Enums
         SentryShot       = 731,
         RocketBoots      = 732,
         JetPulse         = 733,
+        BriarSnare       = 734,
     }
 }
