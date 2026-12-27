@@ -35,6 +35,11 @@ namespace VFX
             Send(VfxType.Chain_Tesla, start, Quaternion.identity, 0, false, end, bounce);
         }
 
+        // Keep the caster and target distinct, even when two mages mark the same enemy.
+        public void BroadcastRune(VfxType type, int caster, int target, int stacks, float duration) =>
+            Send(type, Vector3.zero, Quaternion.identity, caster, false, bounce: target,
+                scale: new Vector3(stacks, duration, 0));
+
         public void BroadcastSentryShot(int owner, Vector3 origin, Vector3 end, int bounce) =>
             Send(VfxType.SentryShot, origin, Quaternion.identity, owner, false, end, bounce);
 
@@ -73,6 +78,12 @@ namespace VFX
         {
             var type = (VfxType)entry.typeId;
             if(entry.stop) _poolManager.StopVfx(type, entry.entityId);
+            else if(type is VfxType.MageLeap or VfxType.MeteorShower or VfxType.Status_MageSecondary or VfxType.Skill_Detonation)
+            {
+                var hero = Core.Managers.EntityRegistry.GetTransform(entry.entityId);
+                if(hero && hero.TryGetComponent<MageEffects>(out var mage))
+                    mage.Play(type, entry.position, entry.bounce, entry.scale);
+            }
             else if(type is VfxType.EvasiveRoll or VfxType.BowCharge or VfxType.BowRelease or VfxType.BowCancel)
             {
                 // The owner starts the pose immediately, before sending the event.

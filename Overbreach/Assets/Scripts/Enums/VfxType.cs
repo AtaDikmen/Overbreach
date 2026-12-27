@@ -69,5 +69,7 @@ namespace Enums
         BowCharge        = 736,
         BowRelease       = 737,
         BowCancel        = 738,
+        MageLeap         = 739,
+        MeteorShower     = 740,
     }
 }

@@ -3,7 +3,7 @@ Shader "Overbreach/CombatFeedback"
     Properties
     {
         _Tint ("Tint", Color) = (1,1,1,1)
-        _Shape ("0 strip, 1 disk, 2 sector, 3 trail, 4 sentry, 5 grove, 6 brambles", Float) = 0
+        _Shape ("0 strip, 1 disk, 2 sector, 3 trail, 4 sentry, 5 grove, 6 brambles, 7 meteor", Float) = 0
         _Radius ("Radius", Float) = 1
         _HalfAngle ("Half angle", Float) = 0.44
     }
@@ -65,6 +65,21 @@ Shader "Overbreach/CombatFeedback"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                if (_Shape > 6.5)
+                {
+                    float2 offset = i.local * 2;
+                    float dist = length(offset);
+                    clip(1 - dist);
+                    float aa = max(.004, fwidth(dist));
+                    float outer = 1 - smoothstep(.009, .011 + aa, abs(dist - .98));
+                    float inner = 1 - smoothstep(.012, .016 + aa, abs(dist - .92 * _Radius));
+                    float crosshair = (1 - smoothstep(.01, .02, min(abs(offset.x), abs(offset.y)))) *
+                        (1 - smoothstep(.09, .16, dist));
+                    float danger = 1 - smoothstep(0, .42, _Radius);
+                    half3 amber = lerp(half3(1.6, .36, .025), half3(2, .05, .01), danger);
+                    return half4(amber + inner * half3(.35,.42,.12),
+                        max(max(outer*.56, inner*.74), crosshair + .018 + danger*.055));
+                }
                 if (_Shape > 5.5)
                 {
                     float2 p = i.local * 2;

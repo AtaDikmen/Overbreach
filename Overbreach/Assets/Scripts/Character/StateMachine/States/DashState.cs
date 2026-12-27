@@ -29,7 +29,7 @@ namespace Character.StateMachine.States
 
             _dashDirection = _ctx.transform.forward;
             var input = _ctx.EffectiveInput;
-            if((_rush || _ctx.Core.CombatSystem is Combat.DruidCombat or Combat.EngineerCombat or Combat.ArcherCombat) && input.sqrMagnitude > 0.01f)
+            if((_rush || _ctx.Core.CombatSystem is Combat.DruidCombat or Combat.EngineerCombat or Combat.ArcherCombat or Combat.MageCombat) && input.sqrMagnitude > 0.01f)
                 _dashDirection = (_ctx.transform.forward * input.y + _ctx.transform.right * input.x).normalized;
 
             // 2. I-Frame Başlat
@@ -38,6 +38,9 @@ namespace Character.StateMachine.States
 
             if(_ctx.Core.CombatSystem is Combat.ArcherCombat archer)
                 archer.BeginRoll(_dashDirection);
+            else if(_ctx.Core.CombatSystem is Combat.MageCombat)
+                _ctx.Core.VfxManager.BroadcastVfx(VfxType.MageLeap, _ctx.transform.position, Quaternion.identity,
+                    _ctx.Core.HealthController.EntityID, Vector3.one * _dashDuration);
             else if(_ctx.Core.CombatSystem is Combat.DruidCombat)
                 _ctx.Core.VfxManager.BroadcastVfx(VfxType.LeafStorm, _ctx.transform.position, Quaternion.identity,
                     _ctx.Core.HealthController.EntityID);
@@ -87,6 +90,14 @@ namespace Character.StateMachine.States
                 float b = (_timePassed + step) / _dashDuration;
                 // Ease through the tuck while keeping the original travel distance.
                 displacement *= .55f + .45f * (3f * (a + b) - 2f * (a * a + a * b + b * b));
+            }
+            if(_ctx.Core.CombatSystem is Combat.MageCombat && _dashDuration > 0)
+            {
+                float a = _timePassed / _dashDuration;
+                float b = (_timePassed + step) / _dashDuration;
+                displacement.y = 6.6f * (b - a) * (1f - a - b);
+                if(b >= 1f) displacement.y -= _ctx.Controller.skinWidth;
+                _ctx.Animator.SetFloat(_ctx.AnimIDVerticalVelocity, 6.6f * (1f - 2f * b) / _dashDuration);
             }
             if(_rocket && _dashDuration > 0)
             {

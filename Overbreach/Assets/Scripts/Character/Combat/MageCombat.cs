@@ -50,11 +50,11 @@ namespace Character.Combat
         public  CombatMarkTracker Marks        => _passiveMarks;
         public  float             MarkDuration => markDuration;
 
-        private readonly static int IsRightHand     = Animator.StringToHash("IsRightHand");
-        private readonly static int Attack          = Animator.StringToHash("Attack");
-        private readonly static int SecondaryAttack = Animator.StringToHash("SecondaryAttack");
-        private readonly static int Ultimate        = Animator.StringToHash("Ultimate");
-        private readonly static int Mobility        = Animator.StringToHash("Mobility");
+        private readonly static int   IsRightHand     = Animator.StringToHash("IsRightHand");
+        private readonly static int   Attack          = Animator.StringToHash("Attack");
+        private readonly static int   SecondaryAttack = Animator.StringToHash("SecondaryAttack");
+        private readonly static int   Ultimate        = Animator.StringToHash("Ultimate");
+        protected override      Color AreaTint => new Color(1f, .36f, .08f, .72f);
 
         protected override void Awake()
         {
@@ -98,7 +98,7 @@ namespace Character.Combat
             foreach(int targetId in expiredMarks)
             {
                 if(statusVfxType != VfxType.None && Core.VfxManager != null)
-                    Core.VfxManager.BroadcastStopVfx(statusVfxType, targetId);
+                    SendRune(statusVfxType, targetId, 0);
             }
         }
 
@@ -106,13 +106,24 @@ namespace Character.Combat
         {
             if(!EntityRegistry.IsAlive(hit.TargetEntityID)) return;
 
-            if(hit.DamageType == DamageType.BasicAttack)
-            {
-                int currentStacks = _passiveMarks.AddMark(hit.TargetEntityID);
+            if(hit.DamageType == DamageType.BasicAttack) AddRune(hit.TargetEntityID);
+        }
 
-                if(currentStacks == 1 && statusVfxType != VfxType.None && Core.VfxManager != null)
-                    Core.VfxManager.BroadcastVfx(statusVfxType, Vector3.zero, Quaternion.identity, hit.TargetEntityID);
-            }
+        internal void Resonance(int targetId)
+        {
+            if(isActiveAndEnabled && _passiveMarks.HasMark(targetId)) AddRune(targetId);
+        }
+
+        private void AddRune(int targetId)
+        {
+            int stacks = _passiveMarks.AddMark(targetId);
+            SendRune(statusVfxType, targetId, stacks);
+        }
+
+        private void SendRune(VfxType type, int targetId, int stacks)
+        {
+            if(type != VfxType.None && Core.VfxManager)
+                Core.VfxManager.BroadcastRune(type, Core.HealthController.EntityID, targetId, stacks, markDuration);
         }
 
         protected override SkillTargetType GetSkillTargetType(SkillType type)
@@ -172,7 +183,8 @@ namespace Character.Combat
 
         protected override void StartMobilityAnimation()
         {
-            Core.Animator.SetTrigger(Mobility);
+            Core.Animator.SetBool(Core.StateMachine.AnimIDIsGrounded, false);
+            Core.Animator.SetTrigger(Core.StateMachine.AnimIDJump);
         }
 
         protected override void SpawnBasicAttack(int side)
@@ -209,11 +221,7 @@ namespace Character.Combat
                                        IsCritical     = false
                                    });
 
-                if(statusVfxType != VfxType.None)
-                    Core.VfxManager.BroadcastStopVfx(statusVfxType, targetId);
-
-                if(detonateVfxType != VfxType.None)
-                    Core.VfxManager.BroadcastVfx(detonateVfxType, Vector3.zero, Quaternion.identity, targetId);
+                SendRune(detonateVfxType, targetId, stacks);
             }
 
             Core.CombatBroadcaster.BroadcastHits(detonationHits);
@@ -222,14 +230,8 @@ namespace Character.Combat
 
         protected override void SpawnUltimate(SoundType sound)
         {
-            if(aoeIndicatorPrefab != null)
-            {
-                var zone                                                                           = Instantiate(aoeIndicatorPrefab, LastAimedPosition + Vector3.up * 0.08f, Quaternion.identity);
-                foreach(var collider in zone.GetComponentsInChildren<Collider>()) collider.enabled = false;
-                zone.transform.localScale = new Vector3(2f * spawnRadius, 0.01f, 2f * spawnRadius);
-                StyleIndicator(zone, 1, new Color(0.64f, 0.48f, 1f, 0.65f));
-                Destroy(zone, meteorDuration);
-            }
+            Core.VfxManager.BroadcastVfx(VfxType.MeteorShower, LastAimedPosition, Quaternion.identity,
+                Core.HealthController.EntityID, new Vector3(spawnRadius, meteorDuration, 0));
             var token = this.GetCancellationTokenOnDestroy();
             MeteorShowerAsync(LastAimedPosition, token).Forget();
         }
@@ -241,12 +243,13 @@ namespace Character.Combat
 
         private async UniTaskVoid MeteorShowerAsync(Vector3 targetCenter, CancellationToken token)
         {
-            float timer   = 0;
-            int   delayMs = (int)(1000f / MeteorsPerSecond);
+            int   rate  = MeteorsPerSecond;
+            int   count = Mathf.CeilToInt(meteorDuration * rate);
+            float start = Time.time;
 
             float meteorDamage = Core.StatsController.Damage.Value * 1.5f;
 
-            while(timer < meteorDuration)
+            for(int i = 0; i < count; i++)
             {
                 if(token.IsCancellationRequested) return;
 
@@ -268,8 +271,14 @@ namespace Character.Combat
                         meteor.Initialize(Core.CombatBroadcaster, Core.VfxManager, Vector3.down, meteorDamage);
                 }
 
-                await UniTask.Delay(delayMs, cancellationToken: token);
-                timer += (delayMs / 1000f);
+                if(i + 1 == count) break;
+                // Keep the last meteor inside the forecast, including the faster perk.
+                float next = start + (i + 1f) / rate;
+                while(Time.time < next)
+                {
+                    if(token.IsCancellationRequested) return;
+                    await UniTask.Yield();
+                }
             }
         }
     }

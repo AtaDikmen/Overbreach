@@ -16,7 +16,8 @@ MonoBehaviour:
   ClassID: class_mage
   Prefab: {fileID: 6849859387108930758, guid: 7e2a1ba466d4bd64b9c1ba82c77a6cf9, type: 3}
   Icon: {fileID: 21300000, guid: d9d6e33f30c591b46bfb972182a1c020, type: 3}
-  Description: "Kitle kontrol alan hasar\u0131"
+  Description: "Büyü küreleri 6 saniye süren, en fazla 15 yük biriktiren işaretler bırakır. Sağ tıkla tüm işaretleri patlat. Shift ile hareket yönünde sıçra. R ile 5 saniye boyunca meteor yağdır. İşaretli bir hedefe isabet eden her meteor bir yük ekler ve süreyi yeniler."
+  EnglishDescription: "Magic orbs mark enemies for 6 seconds, up to 15 stacks. Right-click to detonate all marks. Shift leaps in your movement direction. R calls down meteors for 5 seconds. Each meteor hit adds a stack to an already marked enemy and refreshes the mark."
   Stats:
     MaxHealth: 550
     BaseDamage: 95

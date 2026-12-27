@@ -25,15 +25,19 @@ namespace Classes
         public bool HasActiveMarks()
         {
             foreach(var mark in _marks.Values)
-                if(mark.ExpireTime > Time.time) return true;
+                if(mark.ExpireTime > Time.time)
+                    return true;
             return false;
         }
+
+        public bool HasMark(int targetId) =>
+            _marks.TryGetValue(targetId, out var mark) && mark.ExpireTime > Time.time;
 
         public int AddMark(int targetId)
         {
             if(_marks.TryGetValue(targetId, out var mark))
             {
-                mark.Stacks     = Mathf.Min(mark.Stacks + 1, _maxStacks);
+                mark.Stacks     = mark.ExpireTime > Time.time ? Mathf.Min(mark.Stacks + 1, _maxStacks) : 1;
                 mark.ExpireTime = Time.time + _duration;
                 return mark.Stacks;
             }
