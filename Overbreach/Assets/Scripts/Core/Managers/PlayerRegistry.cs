@@ -13,15 +13,26 @@ namespace Core.Managers
 
         public static IReadOnlyList<CharacterCore> Players => _players;
 
+        internal static CharacterCore LocalPlayer
+        {
+            get
+            {
+                foreach(var player in _players)
+                    if(player && player.IsInitialized && player.RealtimeView.isOwnedLocallySelf)
+                        return player;
+                return null;
+            }
+        }
+
         public static void Register(CharacterCore player)
         {
-            if (player == null || _players.Contains(player)) return;
+            if(player == null || _players.Contains(player)) return;
             _players.Add(player);
         }
 
         public static void Unregister(CharacterCore player)
         {
-            if (player == null) return;
+            if(player == null) return;
             _players.Remove(player);
         }
     }

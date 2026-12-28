@@ -52,6 +52,26 @@ namespace VFX
             }
         }
 
+        public static void TowerShield(Bounds bounds)
+        {
+            var camera = Camera.main;
+            if(!camera) return;
+            var   rotation = camera.transform.rotation;
+            float depth    = bounds.extents.magnitude;
+            var   center   = bounds.center - camera.transform.forward * depth;
+            var   pulse    = Create(center, rotation, new Color(.36f, .86f, 1f), 1.5f, .42f);
+            pulse._vertical = true;
+            Vector3[] crest =
+            {
+                new(0, .94f), new(.78f, .63f), new(.7f, -.22f), new(.44f, -.66f),
+                new(0, -1), new(-.44f, -.66f), new(-.7f, -.22f), new(-.78f, .63f), new(0, .94f)
+            };
+            pulse.Line(crest, .18f);
+            for(int i = 0; i < crest.Length; i++) crest[i] *= .76f;
+            pulse.Line(crest, .065f);
+            pulse.Line(new[] { Vector3.up * .48f, Vector3.down * .5f }, .13f);
+        }
+
         public static void Transit(Vector3 from, Vector3 to, bool gate)
         {
             var tint  = gate ? new Color(0.72f, 0.36f, 1) : new Color(0.16f, 0.92f, 1);

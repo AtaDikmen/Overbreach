@@ -18,5 +18,6 @@ namespace Enums
         Burn          = 15,
         Knockback     = 14,
         Intervene     = 16,
+        TowerBlocked  = 17,
     }
 }

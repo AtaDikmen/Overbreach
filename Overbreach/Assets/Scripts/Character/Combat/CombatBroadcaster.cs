@@ -9,6 +9,7 @@ using Enums;
 using Models;
 using Normal.Realtime;
 using Stats;
+using TowerSystem;
 using UnityEngine;
 
 namespace Character.Combat
@@ -23,11 +24,21 @@ namespace Character.Combat
         public event        Action<CombatHitData> OnLocalHitCaused;
 
         private HealthController _myHealthController;
+        private CharacterCore    _player;
         private uint             _nextHitID;
 
         private void Awake()
         {
             _myHealthController = GetComponent<HealthController>();
+            _player             = GetComponent<CharacterCore>();
+        }
+
+        internal bool BlockedByTower(int targetID)
+        {
+            if(!_player) return false;
+            var target = EntityRegistry.GetTransform(targetID);
+            return target && target.TryGetComponent(out TowerController tower) &&
+                   !tower.InAttackRange(transform.position);
         }
 
         public void BroadcastHits(List<CombatHitData> hits)
@@ -39,6 +50,17 @@ namespace Character.Combat
         public void BroadcastHit(CombatHitData hit, Vector3 destination = default)
         {
             if(model == null || !realtimeView.isOwnedLocallySelf) return;
+
+            bool damaging = hit.DamageType is not (DamageType.Heal or DamageType.Guard or DamageType.Intervene
+                                                   or DamageType.Swap or DamageType.Knockback or DamageType.TowerBlocked);
+            // Send only feedback for rejected hits. They cannot grant stacks, healing or other on-hit bonuses.
+            if(damaging && BlockedByTower(hit.TargetEntityID))
+            {
+                hit.DamageType = DamageType.TowerBlocked;
+                hit.Damage     = 0;
+                hit.IsCritical = false;
+                damaging       = false;
+            }
 
             var stream = model.hits;
             var entry = new CombatHitModel
@@ -56,8 +78,7 @@ namespace Character.Combat
             uint id = _nextHitID;
             stream.Add(id, entry);
             RetireHitAsync(stream, id).Forget();
-            if(hit.DamageType is not (DamageType.Heal or DamageType.Guard or DamageType.Intervene or DamageType.Swap or DamageType.Knockback))
-                OnLocalHitCaused?.Invoke(hit);
+            if(damaging) OnLocalHitCaused?.Invoke(hit);
         }
 
         // Keep only recent events in the room. Removal never applies damage.
@@ -96,11 +117,6 @@ namespace Character.Combat
                     hero.Blink(Vector3.ProjectOnPlane(hero.transform.position - hit.destination, Vector3.up), 4f);
                 return;
             }
-            if(kind == DamageType.Burn)
-            {
-                var target = EntityRegistry.GetTransform(hit.targetEntityID);
-                if(target && target.TryGetComponent(out StatusEffectController effects)) effects.RefreshBurn();
-            }
             if(kind is DamageType.Heal or DamageType.Guard or DamageType.Intervene)
             {
                 var target = EntityRegistry.GetTransform(hit.targetEntityID);
@@ -121,6 +137,18 @@ namespace Character.Combat
                                                                     (StatType.Armor, new StatModifier(hit.damageAmount, StatModType.Flat, 100, effects))
                                                                 }, 5f);
                 return;
+            }
+            // Recheck remote attacks on the receiving side before burn, damage or aggro.
+            if(kind == DamageType.TowerBlocked || (remote && BlockedByTower(hit.targetEntityID)))
+            {
+                var target = EntityRegistry.GetTransform(hit.targetEntityID);
+                if(target && target.TryGetComponent(out TowerController tower)) tower.ShowBlockedHit();
+                return;
+            }
+            if(kind == DamageType.Burn)
+            {
+                var target = EntityRegistry.GetTransform(hit.targetEntityID);
+                if(target && target.TryGetComponent(out StatusEffectController effects)) effects.RefreshBurn();
             }
             OnGlobalDamageEvent?.Invoke(hit.attackerEntityID, hit.targetEntityID, hit.damageAmount,
                 hit.isCritical, (DamageType)hit.damageType);

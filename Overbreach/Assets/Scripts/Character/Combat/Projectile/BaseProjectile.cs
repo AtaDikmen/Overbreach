@@ -24,10 +24,11 @@ namespace Character.Combat.Projectile
         [SerializeField] protected DamageType damageType = DamageType.Default;
 
         public float TravelRange => speed * lifeTime;
+
         // The broad slash volume hits enemies. Only its central path collides with scenery.
-        public virtual float WorldRadius => 0.09f;
-        private bool _aimed;
-        private Vector3 _previousPosition;
+        public virtual float   WorldRadius => 0.09f;
+        private        bool    _aimed;
+        private        Vector3 _previousPosition;
 
         protected CombatBroadcaster OwnerBroadcaster;
         protected NetworkVfxManager VfxManager;
@@ -65,7 +66,7 @@ namespace Character.Combat.Projectile
 
             if(RealtimeView.isOwnedLocallySelf)
             {
-                _aimed = aimed;
+                _aimed            = aimed;
                 _previousPosition = Rb.position;
                 PlayCastVfx();
                 Rb.linearVelocity = direction * speed;
@@ -87,7 +88,7 @@ namespace Character.Combat.Projectile
             if(step.sqrMagnitude < 0.000001f) return false;
             var owner = OwnerBroadcaster.transform;
             if(!ProjectileAim.WorldHit(new Ray(_previousPosition, step), step.magnitude, WorldRadius,
-                owner, GetEntityTeam(owner), out var hit)) return false;
+                   owner, GetEntityTeam(owner), out var hit)) return false;
             PlayImpactVfx(hit.point);
             NetworkDestroy();
             return true;
@@ -164,6 +165,7 @@ namespace Character.Combat.Projectile
         protected void PlayAttachedStatusVfx(int entityId)
         {
             if(VfxManager == null || attachedStatusVfxType == VfxType.None || entityId == 0) return;
+            if(OwnerBroadcaster && OwnerBroadcaster.BlockedByTower(entityId)) return;
 
             VfxManager.BroadcastVfx(attachedStatusVfxType, Vector3.zero, Quaternion.identity, entityId);
         }

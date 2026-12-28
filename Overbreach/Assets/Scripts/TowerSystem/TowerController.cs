@@ -63,8 +63,20 @@ namespace TowerSystem
         private const float      TargetScanInterval = 0.25f;
         private       Collider[] _hitResults;
 
-        private bool _isAggroLockedOnPlayer;
-        private bool _removed;
+        private bool           _isAggroLockedOnPlayer;
+        private bool           _removed;
+        private TowerRangeRing _rangeRing;
+        private float          _nextShieldFlash;
+
+        internal bool InAttackRange(Vector3 point) =>
+            _attackRange > 0 && (point - transform.position).sqrMagnitude <= _attackRange * _attackRange;
+
+        internal void ShowBlockedHit()
+        {
+            if(_removed || _health.IsDead || Time.time < _nextShieldFlash) return;
+            _nextShieldFlash = Time.time + 0.16f;
+            HeroPulse.TowerShield(GetComponent<Collider>().bounds);
+        }
 
         public TowerData Data      => towerData;
         public Transform FirePoint => firePoint;
@@ -114,10 +126,35 @@ namespace TowerSystem
 
         private void OnDisable()
         {
+            _rangeRing?.Hide();
             if(_health != null)
                 _health.OnDeath.RemoveListener(HandleTowerDeath);
 
             CombatBroadcaster.OnGlobalDamageEvent -= HandleGlobalDamage;
+        }
+
+        private void OnDestroy() => _rangeRing?.Dispose();
+
+        private void LateUpdate()
+        {
+            var player = PlayerRegistry.LocalPlayer;
+            if(!player || player.HealthController.IsDead || _removed || _health.IsDead || _attackRange <= 0 ||
+               _myTeam == Team.Neutral || player.PlayerTeam == Team.Neutral || player.PlayerTeam == _myTeam)
+            {
+                _rangeRing?.Hide();
+                return;
+            }
+
+            Vector3 position = player.transform.position;
+            bool    outside  = !InAttackRange(position);
+            float   distance = Vector3.Distance(position, transform.position);
+            if(distance >= _attackRange + 10f)
+            {
+                _rangeRing?.Hide();
+                return;
+            }
+            _rangeRing ??= new TowerRangeRing(transform);
+            _rangeRing.Show(_attackRange, distance, outside);
         }
 
         public void InitializeTower(Team team, int currentLevel = 1)
@@ -222,7 +259,7 @@ namespace TowerSystem
         {
             return target != null && target.isActiveAndEnabled && target.EntityID != 0 &&
                    !target.IsDead && target.CurrentHealth > 0 &&
-                   (target.transform.position - transform.position).sqrMagnitude <= _attackRange * _attackRange &&
+                   InAttackRange(target.transform.position) &&
                    IsEnemy(target.transform);
         }
 
