@@ -60,7 +60,8 @@ namespace Character
 
         public Team PlayerTeam => Sync != null ? Sync.Team : Team.Neutral;
 
-        private bool _isRespawning = false;
+        private bool       _isRespawning = false;
+        private BaseRecall _recall;
 
         [Inject]
         public void Construct(IInputService inputService, GameManager gameManager, NetworkVfxManager vfxManager, NetworkAudioManager networkAudio, AudioPoolManager audioPool, NarratorManager narrator)
@@ -110,17 +111,20 @@ namespace Character
             {
                 HealthController.OnDeath.AddListener(OnPlayerDiedGlobal);
                 HealthController.OnRevive.AddListener(OnPlayerRevivedGlobal);
+                HealthController.DamageReceived += OnDamageReceived;
             }
         }
 
         private void OnDisable()
         {
             PlayerRegistry.Unregister(this);
+            _recall?.Stop();
 
             if(HealthController != null)
             {
                 HealthController.OnDeath.RemoveListener(OnPlayerDiedGlobal);
                 HealthController.OnRevive.RemoveListener(OnPlayerRevivedGlobal);
+                HealthController.DamageReceived -= OnDamageReceived;
             }
         }
 
@@ -141,8 +145,13 @@ namespace Character
             else
                 HandleRemotePlayerSetup(data);
 
+            _recall       = new BaseRecall(this, _gameManager);
             IsInitialized = true;
         }
+
+        private void LateUpdate() => _recall?.Tick();
+
+        private void OnDamageReceived(float amount) => _recall?.Stop();
 
         private void HandleLocalPlayerSetup(CharacterClassData data)
         {
@@ -174,6 +183,7 @@ namespace Character
 
         private void OnPlayerDiedGlobal()
         {
+            _recall?.Stop();
             Debug.Log($"<color=red>[Global]</color> {gameObject.name} öldü.");
 
             if(StateMachine != null) StateMachine.TriggerDeath();

@@ -16,6 +16,7 @@ namespace Interfaces
         event Action<int>     OnPerkChoice;
 
         Vector2 GetLookDelta();
+        bool    RecallPressed { get; }
         Vector2 MousePosition { get; }
 
         void EnableInput();

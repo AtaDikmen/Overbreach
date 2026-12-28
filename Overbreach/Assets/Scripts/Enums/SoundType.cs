@@ -41,6 +41,8 @@ namespace Enums
         Sfx_ArcGauntlet    = 131,
         Sfx_RocketBoots    = 132,
         Sfx_RepairPulse    = 133,
+        Sfx_RecallCharge   = 134,
+        Sfx_RecallArrival  = 135,
 
         // --- UI (200 - 299) ---
         UI_Click       = 200,

@@ -77,6 +77,10 @@ namespace Character.StateMachine
 
         public bool InputEnabled { get; private set; }
 
+        internal bool CanRecall => InputEnabled && _currentState == _states.Grounded() &&
+                                   Controller.enabled && Controller.isGrounded &&
+                                   _jumpBufferCounter <= 0 && CurrentMovementInput.sqrMagnitude <= 0.01f;
+
         public void EnableInput()
         {
             DisableInput();

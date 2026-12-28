@@ -57,7 +57,7 @@ namespace Core.Managers
         private bool     _countdownStarted;
 
         private CharacterCore _localCharacter;
-        public Team LocalPlayerTeam { get; private set; }
+        public  Team          LocalPlayerTeam { get; private set; }
 
         [Inject]
         public void Construct(
@@ -398,24 +398,17 @@ namespace Core.Managers
             return 0;
         }
 
-        public Vector3 GetSpawnPointPosition(Team team, uint clientId)
+        internal Transform GetTeamSpawn(Team team, uint clientId)
         {
-            var targetSpawns = team == Team.Blue ? blueTeamSpawnPoints : redTeamSpawnPoints;
-            if(targetSpawns == null || targetSpawns.Count == 0) return Vector3.zero;
-
-            int teamIndex  = GetPlayerTeamIndex(team, clientId);
-            int spawnIndex = teamIndex % targetSpawns.Count;
-            return targetSpawns[spawnIndex].position;
+            var spawns = team == Team.Blue ? blueTeamSpawnPoints : redTeamSpawnPoints;
+            if(spawns == null || spawns.Count == 0) return null;
+            return spawns[GetPlayerTeamIndex(team, clientId) % spawns.Count];
         }
 
-        public Quaternion GetSpawnRotation(Team team, uint clientId)
-        {
-            var targetSpawns = team == Team.Blue ? blueTeamSpawnPoints : redTeamSpawnPoints;
-            if(targetSpawns == null || targetSpawns.Count == 0) return Quaternion.identity;
+        public Vector3 GetSpawnPointPosition(Team team, uint clientId) =>
+            GetTeamSpawn(team, clientId)?.position ?? Vector3.zero;
 
-            int teamIndex  = GetPlayerTeamIndex(team, clientId);
-            int spawnIndex = teamIndex % targetSpawns.Count;
-            return targetSpawns[spawnIndex].rotation;
-        }
+        public Quaternion GetSpawnRotation(Team team, uint clientId) =>
+            GetTeamSpawn(team, clientId)?.rotation ?? Quaternion.identity;
     }
 }

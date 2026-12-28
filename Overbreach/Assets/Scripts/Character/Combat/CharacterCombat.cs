@@ -74,6 +74,10 @@ namespace Character.Combat
         private bool CanAct => !Channeling && Core.IsInitialized && Core.RealtimeView.isOwnedLocallySelf &&
                                !Core.HealthController.IsDead && !IsCasting && !IsInvulnerable;
 
+        internal bool CanRecall => CanAct && !_isMainAttackPressed && !_isAimingSkill &&
+                                   !_pending.HasValue && !_buffered.HasValue &&
+                                   Time.time > _tapUntil && Time.time >= _recoverUntil;
+
         protected bool PreparingUltimate => _pending == SkillType.Ultimate ||
                                             (_isAimingSkill && _currentlyAimingSkill == SkillType.Ultimate);
 

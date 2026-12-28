@@ -20,5 +20,9 @@ namespace Models
         [RealtimeProperty(13, true)]  private double              _breathEnd;
         [RealtimeProperty(14, false)] private UnityEngine.Vector3 _breathVector;
         [RealtimeProperty(15, true)]  private int                 _rageStage;
+        [RealtimeProperty(16, true)]  private double              _recallEnd;
+        [RealtimeProperty(17, true)]  private double              _recallArrival;
+        [RealtimeProperty(18, true)]  private UnityEngine.Vector3 _recallFrom;
+        [RealtimeProperty(19, true)]  private UnityEngine.Vector3 _recallTo;
     }
 }

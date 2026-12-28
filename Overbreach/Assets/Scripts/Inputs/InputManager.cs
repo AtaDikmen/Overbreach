@@ -58,6 +58,7 @@ namespace Inputs
         }
 
         public Vector2 GetLookDelta() => _inputActions.Player.Look.ReadValue<Vector2>();
+        public bool    RecallPressed  => _inputActions.Player.Recall.enabled && _inputActions.Player.Recall.WasPressedThisFrame();
 
         public Vector2 MousePosition => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
 

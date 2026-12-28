@@ -153,6 +153,16 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""Recall"",
+                    ""type"": ""Button"",
+                    ""id"": ""b96c06c7-f3cd-40cb-97d0-e6b571573b0e"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""Ultimate"",
                     ""type"": ""Button"",
                     ""id"": ""35973600-00ee-498b-b09b-700eca1db60e"",
@@ -289,6 +299,17 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
                     ""action"": ""MobilitySkill"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""fe922b47-e36e-45e3-abe1-bf118513ac80"",
+                    ""path"": ""<Keyboard>/b"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""Recall"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1057,6 +1078,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_Player_Attack = m_Player.FindAction("Attack", throwIfNotFound: true);
         m_Player_SecondaryAttack = m_Player.FindAction("SecondaryAttack", throwIfNotFound: true);
         m_Player_MobilitySkill = m_Player.FindAction("MobilitySkill", throwIfNotFound: true);
+        m_Player_Recall = m_Player.FindAction("Recall", throwIfNotFound: true);
         m_Player_Ultimate = m_Player.FindAction("Ultimate", throwIfNotFound: true);
         m_Player_Interact = m_Player.FindAction("Interact", throwIfNotFound: true);
         m_Player_AlphaNumbers = m_Player.FindAction("AlphaNumbers", throwIfNotFound: true);
@@ -1161,6 +1183,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Attack;
     private readonly InputAction m_Player_SecondaryAttack;
     private readonly InputAction m_Player_MobilitySkill;
+    private readonly InputAction m_Player_Recall;
     private readonly InputAction m_Player_Ultimate;
     private readonly InputAction m_Player_Interact;
     private readonly InputAction m_Player_AlphaNumbers;
@@ -1201,6 +1224,10 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/MobilitySkill".
         /// </summary>
         public InputAction @MobilitySkill => m_Wrapper.m_Player_MobilitySkill;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Recall".
+        /// </summary>
+        public InputAction @Recall => m_Wrapper.m_Player_Recall;
         /// <summary>
         /// Provides access to the underlying input action "Player/Ultimate".
         /// </summary>
@@ -1265,6 +1292,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @MobilitySkill.started += instance.OnMobilitySkill;
             @MobilitySkill.performed += instance.OnMobilitySkill;
             @MobilitySkill.canceled += instance.OnMobilitySkill;
+            @Recall.started += instance.OnRecall;
+            @Recall.performed += instance.OnRecall;
+            @Recall.canceled += instance.OnRecall;
             @Ultimate.started += instance.OnUltimate;
             @Ultimate.performed += instance.OnUltimate;
             @Ultimate.canceled += instance.OnUltimate;
@@ -1309,6 +1339,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @MobilitySkill.started -= instance.OnMobilitySkill;
             @MobilitySkill.performed -= instance.OnMobilitySkill;
             @MobilitySkill.canceled -= instance.OnMobilitySkill;
+            @Recall.started -= instance.OnRecall;
+            @Recall.performed -= instance.OnRecall;
+            @Recall.canceled -= instance.OnRecall;
             @Ultimate.started -= instance.OnUltimate;
             @Ultimate.performed -= instance.OnUltimate;
             @Ultimate.canceled -= instance.OnUltimate;
@@ -1666,6 +1699,13 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnMobilitySkill(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Recall" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnRecall(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Ultimate" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
