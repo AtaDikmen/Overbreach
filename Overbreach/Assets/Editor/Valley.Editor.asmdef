@@ -1,0 +1,5 @@
+{
+  "name": "Valley.Editor",
+  "references": ["Unity.AI.Navigation"],
+  "includePlatforms": ["Editor"]
+}
