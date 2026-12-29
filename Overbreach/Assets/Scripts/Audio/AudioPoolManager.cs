@@ -161,6 +161,9 @@ namespace Audio
                 _poolDictionary[type].Enqueue(source);
         }
 
+        internal IReadOnlyList<AudioClip> GetClips(SoundType type)
+            => soundDatabase.GetEntry(type)?.Clips ?? Array.Empty<AudioClip>();
+
         public AudioClip GetClipFromType(SoundType type)
         {
             var entry = soundDatabase.GetEntry(type);

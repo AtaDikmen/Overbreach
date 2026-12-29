@@ -30,6 +30,10 @@ namespace TowerSystem
         private GameplayActionManager _actions;
 
         public int SocketID => socketID;
+
+        internal Team Occupant => model != null && (SocketState)model.stateID == SocketState.Occupied
+            ? (Team)model.teamID : Team.Neutral;
+
         public bool AllowsGate(Team team) => team != Team.Neutral && model != null &&
                                              model.teamID == (int)team && model.stateID != (int)SocketState.Destroyed;
 

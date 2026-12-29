@@ -21,10 +21,11 @@ namespace AI
 
         public event Action<MinionStateEnum> OnStateChanged;
 
-        public bool            IsActive         => model is { isActive: true };
-        public MinionStateEnum CurrentStateEnum => model != null ? (MinionStateEnum)model.state : MinionStateEnum.Idle;
-        public LaneType        CurrentLane      => model != null ? (LaneType)model.lane : LaneType.Mid;
-        public Team            Team             => model != null ? (Team)model.team : Team.Neutral;
+        public   bool            IsActive         => model is { isActive: true };
+        internal float           ActivatedAt      { get; private set; }
+        public   MinionStateEnum CurrentStateEnum => model != null ? (MinionStateEnum)model.state : MinionStateEnum.Idle;
+        public   LaneType        CurrentLane      => model != null ? (LaneType)model.lane : LaneType.Mid;
+        public   Team            Team             => model != null ? (Team)model.team : Team.Neutral;
         public int TargetEntityID
         {
             get { return model?.targetEntityID ?? 0; }
@@ -94,6 +95,7 @@ namespace AI
 
         private void UpdateVisibility(bool isVisible)
         {
+            if(isVisible) ActivatedAt = Time.time;
             if(visualRoot != null) visualRoot.SetActive(isVisible);
             if(minionCollider != null) minionCollider.enabled = isVisible && CurrentStateEnum != MinionStateEnum.Dead;
         }

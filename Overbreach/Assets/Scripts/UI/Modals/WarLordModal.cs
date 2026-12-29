@@ -208,14 +208,18 @@ namespace UI.Modals
                 priceLbl.text = $"{data.Cost} {_gold}";
         }
 
+        public event System.Action<MinionType> SelectionChanged;
+
         private void OnCardClicked(VisualElement clickedCard, MinionData data)
         {
+            if(_selectedMinionType == data.Type) return;
             DeselectAllCards();
 
             clickedCard.AddToClassList("is-selected");
 
             _selectedMinionType = data.Type;
             _selectedMinionCost = data.Cost;
+            SelectionChanged?.Invoke(data.Type);
 
             UpdateSpawnButtonState();
         }
