@@ -1,21 +1,39 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+<ui:UXML xmlns:game="UI" xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="../../USS/MenuTheme.uss" />
-    <ui:VisualElement name="Root" class="fortress login">
-        <ui:VisualElement name="Board" class="sheet form">
-            <ui:Label text="OVERBREACH" class="title"/>
-            <ui:VisualElement class="jewel"/>
-            <ui:VisualElement name="Con_Auth">
-                <ui:TextField label="E Mail" name="Input_Email"/>
-                <ui:TextField label="Password" name="Input_Password" password="true"/>
-                <ui:Button text="Login" name="Btn_Login" class="primary"/>
-                <ui:Button text="Sign Up" name="Btn_SignUp" style="display: none;" class="primary"/>
-                <ui:Button name="Btn_ToggleMode" class="secondary"/>
+    <Style src="../../USS/Page/Login.uss" />
+    <game:SunsetScreen name="Root" class="fortress gate-login">
+        <ui:VisualElement name="Shade" picking-mode="Ignore"/>
+        <ui:VisualElement name="Board" picking-mode="Ignore">
+            <ui:VisualElement class="gate-form">
+                <ui:Label text="OVERBREACH" class="title"/>
+                <ui:VisualElement class="ornament" picking-mode="Ignore">
+                    <ui:VisualElement class="rule"/>
+                    <ui:VisualElement class="gem"/>
+                    <ui:VisualElement class="rule"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="Con_Auth">
+                    <ui:TextField label="Email" name="Input_Email"/>
+                    <ui:TextField label="Password" name="Input_Password" password="true"/>
+                    <ui:Button name="Btn_Login" class="enter">
+                        <ui:Label text="Login" picking-mode="Ignore"/>
+                    </ui:Button>
+                    <ui:Button name="Btn_SignUp" style="display: none;" class="enter">
+                        <ui:Label text="Sign Up" picking-mode="Ignore"/>
+                    </ui:Button>
+                    <ui:Button name="Btn_ToggleMode" text="Don't have an account? Sign Up"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="Con_Username" style="display: none;">
+                    <ui:TextField label="Username" name="Input_Username"/>
+                    <ui:Button name="Btn_SubmitName" class="enter">
+                        <ui:Label text="Submit" picking-mode="Ignore"/>
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Label name="Txt_Error" enable-rich-text="false"/>
             </ui:VisualElement>
-            <ui:VisualElement name="Con_Username">
-                <ui:TextField label="Username" name="Input_Username"/>
-                <ui:Button text="Submit" name="Btn_SubmitName" class="primary"/>
+            <ui:VisualElement class="gate-footer">
+                <ui:Button name="Language" text="EN"/>
+                <ui:Label name="Version"/>
             </ui:VisualElement>
-            <ui:Label name="Txt_Error"/>
         </ui:VisualElement>
-    </ui:VisualElement>
+    </game:SunsetScreen>
 </ui:UXML>

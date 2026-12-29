@@ -1,5 +1,8 @@
 using Cysharp.Threading.Tasks;
 using Enums;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UIElements;
 
 namespace UI.Pages
@@ -30,7 +33,8 @@ namespace UI.Pages
         private void Awake()
         {
             var root = uiDocument.rootVisualElement;
-            MenuLayout.Fit(root, "Board", 1200, 720);
+            _language         =  root.Q<Button>("Language");
+            _language.clicked += ToggleLanguage;
 
             _authContainer        = root.Q<VisualElement>("Con_Auth");
             _displayNameContainer = root.Q<VisualElement>("Con_Username");
@@ -52,42 +56,72 @@ namespace UI.Pages
             base.Hide();
         }
 
-        // --- Lokalization ---
+        private          Button                     _language;
+        private readonly Dictionary<string, string> _strings = new();
+        private          string                     _status;
+        private          int                        _translationVersion;
+
+        private void ToggleLanguage()
+        {
+            var locales = LocalizationSettings.AvailableLocales.Locales;
+            if(locales.Count < 2) return;
+            int next = (locales.IndexOf(LocalizationSettings.SelectedLocale) + 1) % locales.Count;
+            LocalizationService.ChangeLanguageAsync(next).Forget();
+        }
+
         protected override async UniTask TranslateUIAsync()
         {
-            EmailInput.label    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Email");
-            PasswordInput.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Password");
-            UserNameInput.label = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Username");
-            BtnSubmitName.text  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Submit");
-            BtnLogin.text       = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "Login");
-            BtnSignUp.text      = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, "SignUp");
-            UpdateToggleModeTextAsync().Forget();
+            int version = ++_translationVersion;
+            foreach(string key in new[]
+                                  {
+                                      "Email", "Password", "Username", "Submit", "Login", "SignUp",
+                                      "Have_Account", "No_Account", "Authenticating", "Creating_Account", "Logging",
+                                      "Saving_Name", "Error_Empty", "Error_FillAll", "Error_InvalidName"
+                                  })
+            {
+                string value = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, key);
+                if(!this || version != _translationVersion) return;
+                _strings[key] = value;
+            }
+            _language.text = LocalizationSettings.SelectedLocale.Identifier.Code.Split('-')[0].ToUpperInvariant();
+            ApplyLabels();
+        }
+
+        private void ApplyLabels()
+        {
+            EmailInput.label              = _strings["Email"];
+            PasswordInput.label           = _strings["Password"];
+            UserNameInput.label           = _strings["Username"];
+            BtnSubmitName.Q<Label>().text = _strings["Submit"];
+            BtnLogin.Q<Label>().text      = _strings["Login"];
+            BtnSignUp.Q<Label>().text     = _strings["SignUp"];
+            BtnToggleMode.text            = _strings[_isRegisteringMode ? "Have_Account" : "No_Account"];
+            if(_status != null) _txtError.text = _strings[_status];
         }
 
         public void SetError(string message)
         {
-            if(_txtError == null) return;
-            _txtError.text          = message;
-            _txtError.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
+            _status               = null;
+            _txtError.text        = message;
+            _txtError.style.color = (Color)new Color32(255, 170, 147, 255);
+        }
+
+        public void SetStatus(string key)
+        {
+            _strings.TryGetValue(key, out string text);
+            SetError(text);
+            _status = key;
+            if(!key.StartsWith("Error_")) _txtError.style.color = (Color)new Color32(128, 217, 216, 255);
         }
 
         public void ToggleRegisterMode(bool isRegistering)
         {
             _isRegisteringMode = isRegistering;
-
             SetError("");
             BtnLogin.style.display  = isRegistering ? DisplayStyle.None : DisplayStyle.Flex;
             BtnSignUp.style.display = isRegistering ? DisplayStyle.Flex : DisplayStyle.None;
-
-            UpdateToggleModeTextAsync().Forget();
-        }
-
-        private async UniTaskVoid UpdateToggleModeTextAsync()
-        {
-            if(BtnToggleMode == null) return;
-
-            string key = _isRegisteringMode ? "Have_Account" : "No_Account";
-            BtnToggleMode.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Login, key);
+            if(_strings.TryGetValue(isRegistering ? "Have_Account" : "No_Account", out string label))
+                BtnToggleMode.text = label;
         }
 
         public void ShowAuthPanel()

@@ -15,8 +15,9 @@ namespace UI
 
         public HeroPicker(VisualElement root, MenuStage stage)
         {
-            _stage                                 =  stage;
-            _portraits                             =  root.Q("Portraits");
+            _stage     = stage;
+            _portraits = root.Q("Portraits");
+            _portraits.Clear();
             _name                                  =  root.Q<Label>("HeroName");
             _names                                 =  new string[stage.Heroes.Count];
             root.Q<Button>("PreviousHero").clicked += () => stage.Select(stage.Index - 1);
@@ -56,14 +57,6 @@ namespace UI
                 _pointer = -1;
             });
             drag.RegisterCallback<PointerCaptureOutEvent>(_ => _pointer = -1);
-            var picker = root.Q("HeroPicker");
-            root.RegisterCallback<GeometryChangedEvent>(e =>
-            {
-                var   size  = e.newRect.size;
-                float scale = Mathf.Min(size.x / 1280, size.y / 720);
-                picker.style.scale = new Scale(new Vector3(scale, scale, 1));
-                picker.style.left  = size.x * .70f - picker.resolvedStyle.width * .5f;
-            });
             stage.Changed += Refresh;
         }
 

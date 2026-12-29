@@ -1,0 +1,56 @@
+.gate-login { align-items: center; justify-content: center; }
+.gate-login #Shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.gate-login #Board { width: 1280px; height: 720px; flex-shrink: 0; }
+.gate-form { position: absolute; top: 101px; left: 72px; width: 392px; }
+.gate-form .title {
+    font-size: 54px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+    margin: 0 -34px;
+    padding: 0;
+}
+.gate-form .ornament { flex-direction: row; align-items: center; margin: 8px 0 28px; }
+.gate-form .rule { flex-grow: 1; height: 1px; background-color: var(--line); }
+.gate-form .gem {
+    width: 13px; height: 13px;
+    rotate: 45deg;
+    margin: 0 12px;
+    border-width: 2px;
+    border-color: var(--gold);
+    background-color: #398c91;
+}
+.gate-form .unity-text-field { flex-direction: column; align-items: stretch; margin: 0 0 16px; }
+.gate-form .unity-base-field__label { margin: 0 0 6px; padding: 0; font-size: 19px; color: var(--ivory); }
+.gate-form .unity-text-field__input {
+    height: 49px;
+    background-color: rgba(21, 38, 57, .94);
+    border-width: 1px;
+    border-color: #547583;
+    border-radius: 3px;
+    padding: 0 13px;
+    font-size: 20px;
+    color: white;
+    --unity-cursor-color: #ffdb96;
+}
+.gate-form .unity-text-field__input:hover { border-color: var(--sea); }
+.gate-form .unity-text-field__input:focus { border-color: var(--gold); background-color: #223c51; }
+.gate-login .unity-button {
+    margin: 0; padding: 0;
+    background-color: transparent;
+    background-image: none;
+    border-width: 0;
+    color: var(--sea);
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+.gate-login .unity-button:hover, .gate-login .unity-button:focus { color: var(--gold); }
+.gate-login .enter { height: 54px; margin: 13px 0 7px; transition-property: scale; transition-duration: 120ms; }
+.gate-login .enter:hover, .gate-login .enter:focus { scale: 1.035 1.035; }
+.gate-login .enter:active { scale: .98 .98; }
+.gate-login .enter .unity-label { color: #301d12; font-size: 23px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.gate-login #Btn_ToggleMode { height: 42px; }
+.gate-login #Txt_Error { font-size: 17px; white-space: normal; -unity-text-align: middle-center; margin-top: 6px; }
+.gate-footer { position: absolute; left: 72px; bottom: 27px; flex-direction: row; align-items: center; }
+.gate-footer #Language { width: 56px; height: 34px; border-width: 1px; border-color: var(--line); color: var(--gold); }
+.gate-footer #Language:hover, .gate-footer #Language:focus { background-color: #244457; }
+.gate-footer #Version { margin-left: 14px; color: #acbdc5; font-size: 16px; }

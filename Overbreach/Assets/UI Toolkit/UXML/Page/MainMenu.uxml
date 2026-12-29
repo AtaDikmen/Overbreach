@@ -1,7 +1,7 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+<ui:UXML xmlns:game="UI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/USS/Page/MainMenu.uss?fileID=7433441132597879392&amp;guid=28220fd1e22978b47a28cd32c43ad342&amp;type=3#MainMenu" />
     <Style src="../../USS/MenuTheme.uss" />
-    <ui:VisualElement name="Root" class="fortress menu">
+    <game:SunsetScreen name="Root" class="fortress menu">
         <ui:VisualElement name="SunsetShade" picking-mode="Ignore"/>
         <ui:VisualElement name="TurnHero"/>
         <ui:VisualElement name="HeroPicker">
@@ -36,5 +36,5 @@
                 <ui:Label name="Lbl_Version"/>
             </ui:VisualElement>
         </ui:VisualElement>
-    </ui:VisualElement>
+    </game:SunsetScreen>
 </ui:UXML>

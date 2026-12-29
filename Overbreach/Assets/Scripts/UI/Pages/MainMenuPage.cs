@@ -19,8 +19,6 @@ namespace UI.Pages
         private MenuStage  _stage;
         private HeroPicker _picker;
         private Label      _lblUsername;
-        private Label      _lblVersion;
-
 
         private Button _btnConnect;
         private Button _btnLoadout;
@@ -57,20 +55,7 @@ namespace UI.Pages
         {
             var root = uiDocument.rootVisualElement;
 
-            var rail = root.Q(className: "sunset-nav");
-            root.Q("SunsetShade").generateVisualContent += DrawShade;
-            root.Q("GoldPlate").generateVisualContent   += MenuLayout.DrawPlate;
-            root.Q("Root").RegisterCallback<GeometryChangedEvent>(evt =>
-            {
-                var size = evt.newRect.size;
-                if(size.x <= 0 || size.y <= 0) return;
-                float scale = Mathf.Min(size.x / 1280f, size.y / 720f);
-                rail.style.scale  = new Scale(new Vector3(scale, scale, 1));
-                rail.style.height = size.y / scale;
-            });
-
             _lblUsername = root.Q<Label>("Lbl_Username");
-            _lblVersion  = root.Q<Label>("Lbl_Version");
 
             // YENİ: Referans Atamaları
 
@@ -106,22 +91,7 @@ namespace UI.Pages
                 _realtime.didDisconnectFromRoom += OnDisconnected;
             }
 
-            if(_lblVersion != null) _lblVersion.text = $"v{Application.version}";
-
             base.Hide();
-        }
-
-        // Vertex tints keep the live camera visible without a full-screen texture.
-        private static void DrawShade(MeshGenerationContext context)
-        {
-            var   rect = context.visualElement.contentRect;
-            float w    = rect.width, h = rect.height;
-            Color32 Ink(byte alpha) => new Color32(7, 14, 26, alpha);
-            MenuLayout.Strip(context, 0, 0, w * .20f, h, Ink(254), Ink(232), false);
-            MenuLayout.Strip(context, w * .20f, 0, w * .51f, h, Ink(232), Ink(0), false);
-            MenuLayout.Strip(context, w * .86f, 0, w, h, Ink(0), Ink(132), false);
-            MenuLayout.Strip(context, 0, h * .57f, w, h * .86f, Ink(0), Ink(179), true);
-            MenuLayout.Strip(context, 0, h * .86f, w, h, Ink(179), Ink(252), true);
         }
 
         protected override void Start()

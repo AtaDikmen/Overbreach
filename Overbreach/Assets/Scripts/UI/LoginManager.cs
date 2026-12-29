@@ -5,6 +5,7 @@ using UI.Pages;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
+using UnityEngine.UIElements;
 
 namespace UI
 {
@@ -42,6 +43,8 @@ namespace UI
             _loginPage.BtnSignUp.clicked     += OnSignUpClicked;
             _loginPage.BtnToggleMode.clicked += OnToggleModeClicked;
             _loginPage.BtnSubmitName.clicked += OnSubmitNameClicked;
+            foreach(var field in new[] { _loginPage.EmailInput, _loginPage.PasswordInput, _loginPage.UserNameInput })
+                field.RegisterCallback<KeyDownEvent>(OnFieldKey, TrickleDown.TrickleDown);
         }
 
         private void UnbindEvents()
@@ -50,12 +53,25 @@ namespace UI
             _loginPage.BtnSignUp.clicked     -= OnSignUpClicked;
             _loginPage.BtnToggleMode.clicked -= OnToggleModeClicked;
             _loginPage.BtnSubmitName.clicked -= OnSubmitNameClicked;
+            foreach(var field in new[] { _loginPage.EmailInput, _loginPage.PasswordInput, _loginPage.UserNameInput })
+                field.UnregisterCallback<KeyDownEvent>(OnFieldKey, TrickleDown.TrickleDown);
+        }
+
+        private void OnFieldKey(KeyDownEvent evt)
+        {
+            if(evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter) return;
+            if(evt.currentTarget is not TextField field || !field.enabledInHierarchy) return;
+            evt.StopPropagation();
+            if(field == _loginPage.EmailInput) _loginPage.PasswordInput.Focus();
+            else if(field == _loginPage.UserNameInput) OnSubmitNameClicked();
+            else if(_isRegisterMode) OnSignUpClicked();
+            else OnLoginClicked();
         }
 
         private async UniTaskVoid TryAutoLoginAsync()
         {
             SetInteractable(false);
-            _loginPage.SetError("Oturum açılıyor...");
+            _loginPage.SetStatus("Authenticating");
 
             var result = await _authService.TryAutoLoginAsync();
 
@@ -77,12 +93,12 @@ namespace UI
 
             if(string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
-                _loginPage.SetError("E-posta ve şifre boş bırakılamaz.");
+                _loginPage.SetStatus("Error_Empty");
                 return;
             }
 
             SetInteractable(false);
-            _loginPage.SetError("Giriş yapılıyor...");
+            _loginPage.SetStatus("Logging");
 
             var result = await _authService.LoginWithEmailAsync(email, password);
 
@@ -104,12 +120,12 @@ namespace UI
 
             if(string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
-                _loginPage.SetError("Tüm alanları doldurmanız gerekmektedir.");
+                _loginPage.SetStatus("Error_FillAll");
                 return;
             }
 
             SetInteractable(false);
-            _loginPage.SetError("Hesap oluşturuluyor...");
+            _loginPage.SetStatus("Creating_Account");
 
             var result = await _authService.RegisterAsync(email, password);
 
@@ -131,12 +147,12 @@ namespace UI
 
             if(string.IsNullOrEmpty(displayName) || displayName.Length < 3)
             {
-                _loginPage.SetError("Geçerli bir kullanıcı adı giriniz (Min 3 karakter).");
+                _loginPage.SetStatus("Error_InvalidName");
                 return;
             }
 
             SetInteractable(false);
-            _loginPage.SetError("İsim kaydediliyor...");
+            _loginPage.SetStatus("Saving_Name");
 
             var result = await _authService.UpdateDisplayNameAsync(displayName);
 
