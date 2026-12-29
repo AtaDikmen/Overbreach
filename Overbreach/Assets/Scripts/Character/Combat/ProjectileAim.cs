@@ -60,14 +60,19 @@ namespace Character.Combat
                 ClearPreview();
                 return;
             }
-            if(_camera == null || !_camera.isActiveAndEnabled) _camera = Camera.main;
-            if(_camera == null) return;
+            if(!_core.IsBot)
+            {
+                if(_camera == null || !_camera.isActiveAndEnabled) _camera = Camera.main;
+                if(_camera == null) return;
+            }
+            else if(_queued == null) return;
 
             bool firing     = _queued != null;
             var  projectile = firing ? _queued : _preview;
             var  socket     = firing ? _queuedSocket : _previewSocket;
-            var  ray        = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             var  chest      = transform.position + Vector3.up * (_core.CharacterController.height * 0.7f);
+            var ray = _core.IsBot ? new Ray(chest, _core.BotAimPoint - chest)
+                : _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             var shot = projectile is WarriorSlashProjectile
                 ? SolveSlash(ray.direction, transform, _core.PlayerTeam, projectile.TravelRange, projectile.WorldRadius)
                 : Solve(ray, chest, socket != null ? socket.position : chest, transform,

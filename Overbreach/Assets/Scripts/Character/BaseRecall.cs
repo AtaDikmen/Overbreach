@@ -16,6 +16,7 @@ namespace Character
         private          RecallVortex   _effect;
         private          double         _lastArrival;
         private          bool           _healing;
+        internal         bool           Healing => _healing;
         private          int            _interruptedFrame = -1;
 
         internal BaseRecall(CharacterCore hero, GameManager game)
@@ -41,14 +42,14 @@ namespace Character
                 if(_healing) Heal();
                 if(state.recallEnd > 0)
                 {
-                    if(!CanChannel()) state.recallEnd = 0;
+                    if((_hero.IsBot && !_hero.BotRecall) || !CanChannel()) state.recallEnd = 0;
                     else if(now >= state.recallEnd)
                     {
                         state.recallEnd = 0;
                         ReturnToBase(now);
                     }
                 }
-                else if(_hero.InputService?.RecallPressed == true && CanChannel())
+                else if((_hero.IsBot ? !_healing && _hero.BotRecall : _hero.InputService?.RecallPressed == true) && CanChannel())
                     state.recallEnd = now + _settings.duration;
             }
             else _healing = false;
@@ -70,11 +71,11 @@ namespace Character
         private bool CanChannel() =>
             _game != null && _hero.PlayerTeam != Team.Neutral &&
             _interruptedFrame != Time.frameCount && _hero.StateMachine.CanRecall &&
-            _hero.CombatSystem.CanRecall && Cursor.lockState == CursorLockMode.Locked && Time.timeScale > 0;
+            _hero.CombatSystem.CanRecall && (_hero.IsBot || Cursor.lockState == CursorLockMode.Locked) && Time.timeScale > 0;
 
         private void ReturnToBase(double now)
         {
-            var spawn = _game.GetTeamSpawn(_hero.PlayerTeam, (uint)_hero.RealtimeView.ownerIDSelf);
+            var spawn = _game.GetTeamSpawn(_hero.PlayerTeam, (uint)_hero.ParticipantId);
             if(!spawn) return;
 
             var controller = _hero.CharacterController;
@@ -92,6 +93,11 @@ namespace Character
         private void Heal()
         {
             var health = _hero.HealthController;
+            if(_hero.IsBot && (health.CurrentHealth >= health.MaxHealth || !_hero.BotRecall))
+            {
+                _healing = false;
+                return;
+            }
             if(health.CurrentHealth < health.MaxHealth)
                 health.Heal(health.MaxHealth * _settings.healthFractionPerSecond * Time.deltaTime);
         }

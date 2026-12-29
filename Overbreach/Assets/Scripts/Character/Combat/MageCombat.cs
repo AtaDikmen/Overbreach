@@ -154,7 +154,7 @@ namespace Character.Combat
             if(type != SkillType.Secondary) return true;
             RemoveExpiredMarks();
             if(_passiveMarks.HasActiveMarks()) return true;
-            Core.AudioPool.PlayLocalSound(SoundType.Sfx_EmptyRune, transform.position);
+            if(!Core.IsBot) Core.AudioPool.PlayLocalSound(SoundType.Sfx_EmptyRune, transform.position);
             return false;
         }
 

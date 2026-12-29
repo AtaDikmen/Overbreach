@@ -15,15 +15,13 @@ namespace Core.Managers
         public event Action<NotificationType, Team> OnNotificationReceived;
 
         private NarratorManager _narrator;
-        private GameManager     _gameManager;
         private UIManager       _uiManager;
 
         [Inject]
-        public void Construct(NarratorManager narrator, GameManager gameManager, UIManager uiManager)
+        public void Construct(NarratorManager narrator, UIManager uiManager)
         {
-            _narrator    = narrator;
-            _gameManager = gameManager;
-            _uiManager   = uiManager;
+            _narrator  = narrator;
+            _uiManager = uiManager;
         }
 
         // --- SENDER (Sadece Olayı Yapan / Host Çağırır) ---
@@ -63,8 +61,8 @@ namespace Core.Managers
         {
             if(_narrator == null) return;
 
-            if(actionTeam == _gameManager.LocalPlayerTeam)
-                return;
+            var local = PlayerRegistry.LocalPlayer;
+            if(!local || actionTeam == local.PlayerTeam) return;
 
             var soundToPlay = type switch
                               {

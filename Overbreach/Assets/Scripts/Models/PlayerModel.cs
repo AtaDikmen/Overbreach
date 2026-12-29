@@ -24,5 +24,6 @@ namespace Models
         [RealtimeProperty(17, true)]  private double              _recallArrival;
         [RealtimeProperty(18, true)]  private UnityEngine.Vector3 _recallFrom;
         [RealtimeProperty(19, true)]  private UnityEngine.Vector3 _recallTo;
+        [RealtimeProperty(20, true)]  private int                 _botId;
     }
 }

@@ -9,19 +9,21 @@ namespace Character.Combat
         public static CharacterCore Target(this CharacterCore caster, float range)
         {
             var camera = caster.MainCameraTransform;
-            if(!camera || caster.PlayerTeam == Team.Neutral) return null;
-            CharacterCore result = null;
-            float         best   = 0.97f;
+            if((!caster.IsBot && !camera) || caster.PlayerTeam == Team.Neutral) return null;
+            var           origin  = caster.IsBot ? caster.transform.position : camera.position;
+            var           forward = caster.IsBot ? (caster.BotAimPoint - origin).normalized : camera.forward;
+            CharacterCore result  = null;
+            float         best    = 0.97f;
             foreach(var hero in PlayerRegistry.Players)
             {
                 if(!hero || !hero.IsInitialized || hero.PlayerTeam == Team.Neutral || hero.PlayerTeam == caster.PlayerTeam ||
                    hero.HealthController.IsDead || hero.CombatSystem.IsInvulnerable ||
                    hero.CombatSystem is AssassinCombat { Hidden: true }) continue;
                 var   delta = hero.transform.position - caster.transform.position;
-                var   sight = hero.transform.position + Vector3.up * 0.3f - camera.position;
-                float score = Vector3.Dot(camera.forward, sight.normalized);
+                var   sight = hero.transform.position + Vector3.up * 0.3f - origin;
+                float score = Vector3.Dot(forward, sight.normalized);
                 if(score <= best || delta.magnitude > range ||
-                   Vector3.Cross(camera.forward, sight).magnitude > 1.6f ||
+                   Vector3.Cross(forward, sight).magnitude > 1.6f ||
                    ProjectileAim.WorldHit(new Ray(caster.transform.position + Vector3.up * 0.3f, delta),
                        delta.magnitude, 0.1f, caster.transform, caster.PlayerTeam, out _)) continue;
                 result = hero;

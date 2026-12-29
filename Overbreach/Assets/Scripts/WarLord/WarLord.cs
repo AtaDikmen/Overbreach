@@ -73,7 +73,7 @@ namespace WarLord
                 if(!player || !player.IsInitialized || player.HealthController.IsDead) continue;
                 var   offset   = player.transform.position - transform.position;
                 float distance = offset.sqrMagnitude;
-                if(player.RealtimeView.isOwnedLocallySelf)
+                if(player.IsLocalHuman)
                 {
                     if(table && distance < 225f) table.Refresh();
                     localNearby = distance < 100f;

@@ -18,7 +18,7 @@ namespace Core.Managers
             get
             {
                 foreach(var player in _players)
-                    if(player && player.IsInitialized && player.RealtimeView.isOwnedLocallySelf)
+                    if(player && player.IsInitialized && player.IsLocalHuman)
                         return player;
                 return null;
             }

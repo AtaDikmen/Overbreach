@@ -32,7 +32,8 @@ namespace Core.Managers
 
         private bool IsHost => realtime.clientID == 0;
 
-        public bool IsPlaying => _matchManager != null && _matchManager.CurrentState == MatchState.InGame;
+        internal float MatchSeconds => IsPlaying ? _matchManager.StateElapsed : 0f;
+        public   bool  IsPlaying    => _matchManager != null && _matchManager.CurrentState == MatchState.InGame;
 
         // One XP per match second comes from the room clock. Only the host writes bonus XP.
         public int GetMatchXp(CharacterCore player)

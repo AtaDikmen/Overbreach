@@ -78,7 +78,7 @@ namespace Character.Combat
         {
             Reveal();
             _origin = transform.position;
-            if(!Core.Warp(_landing)) return;
+            if(!AI.BotTactics.SafeAbility(Core, _landing) || !Core.Warp(_landing)) return;
             _returnUntil = Time.time + Modified(PerkStat.AssassinRecall);
             var victim = _target.HealthController;
             Core.Effect(VfxType.Skill_Dash, _origin);
@@ -154,7 +154,7 @@ namespace Character.Combat
             _invisible = Hidden;
             if(smoke) Destroy(Instantiate(smoke, transform.position, Quaternion.identity), 2);
             _body ??= GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            if(Core.RealtimeView.isOwnedLocallySelf)
+            if(Core.IsLocalHuman)
             {
                 ShowVeil(_invisible);
                 Core.AudioPool.PlayLocalSound(_invisible ? SoundType.Sfx_MageDissolve : SoundType.Sfx_WindSlash, transform.position);
@@ -211,7 +211,7 @@ namespace Character.Combat
 
         private void OnGUI()
         {
-            if(!Core.IsInitialized || !Core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.IsInitialized || !Core.IsLocalHuman) return;
             if(Core.HealthController.IsDead || Event.current.type != EventType.Repaint) return;
             float x  = Screen.width * .5f, y = Screen.height * .5f;
             bool  tr = SkillReadout.Turkish;

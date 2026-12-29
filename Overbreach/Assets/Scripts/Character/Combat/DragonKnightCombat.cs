@@ -83,10 +83,10 @@ namespace Character.Combat
         protected override bool  UltimateSoundOnImpact         => false;
         protected override bool CanCommit(SkillType type)
         {
-            if(type == SkillType.Secondary && Form == 1) return _breathHeld;
+            if(type == SkillType.Secondary && Form == 1) return Core.IsBot || _breathHeld;
             if(type == SkillType.Ultimate) return _fury >= 100 && Form == 0;
             if(type != SkillType.Secondary || Form != 0) return true;
-            if(!Core.MainCameraTransform || !Physics.Raycast(LastAimedPosition + Vector3.up, Vector3.down,
+            if((!Core.IsBot && !Core.MainCameraTransform) || !Physics.Raycast(LastAimedPosition + Vector3.up, Vector3.down,
                    out var ground, 3f, groundLayerMask, QueryTriggerInteraction.Ignore)) return false;
             var offset = ground.point - transform.position;
             if(new Vector2(offset.x, offset.z).magnitude > BannerRange + 1 || ground.normal.y < 0.65f) return false;
@@ -217,8 +217,9 @@ namespace Character.Combat
 
         private IEnumerator Rush(float range, float multiplier, bool leap, bool horn = false)
         {
-            var   start      = transform.position;
-            var   direction  = transform.forward;
+            var start     = transform.position;
+            var direction = transform.forward;
+            if(!AI.BotTactics.SafeAbility(Core, start + direction * range)) yield break;
             var   controller = Core.CharacterController;
             float duration   = leap ? 0.48f : 0.24f;
             float progress   = 0;

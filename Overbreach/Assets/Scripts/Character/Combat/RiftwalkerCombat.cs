@@ -181,7 +181,7 @@ namespace Character.Combat
 
         protected override void SpawnSecondaryAttack()
         {
-            if(!Core.Warp(_exit))
+            if(!AI.BotTactics.SafeAbility(Core, _exit) || !Core.Warp(_exit))
             {
                 ResetCooldown(SkillType.Secondary);
                 return;
@@ -305,6 +305,28 @@ namespace Character.Combat
             CloseMap();
             ClearGates();
             base.OnDisable();
+        }
+
+        private float _nextBotGate;
+
+        internal void TryDefenseGate(Vector3 threat)
+        {
+            if(!Core.IsBot || Time.time < _nextBotGate || Time.time < LastUltimateTime + _ultimateCooldown ||
+               IsCasting || IsInvulnerable || Core.Sync.State.recallEnd > 0) return;
+            _nextBotGate = Time.time + 3f;
+            TowerSocket closest = null;
+            float       best    = 40f * 40f;
+            foreach(var socket in FindObjectsByType<TowerSocket>())
+            {
+                if(!socket.AllowsGate(Core.PlayerTeam)) continue;
+                float distance = (socket.transform.position - threat).sqrMagnitude;
+                if(distance >= best) continue;
+                best    = distance;
+                closest = socket;
+            }
+            if(!closest) return;
+            _choice = closest;
+            TryBotSkill(SkillType.Ultimate);
         }
 
         internal void ChooseGate(TowerSocket socket)

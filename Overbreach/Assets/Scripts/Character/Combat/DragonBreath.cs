@@ -47,7 +47,7 @@ namespace Character.Combat
             if(end <= 0 && !_fire) return false;
             double remaining = end - hero.RealtimeView.realtime.room.time;
             if(remaining <= 0 || hero.HealthController.IsDead ||
-               (Active && !hero.StateMachine.InputEnabled))
+               (Active && !hero.IsBot && !hero.StateMachine.InputEnabled))
             {
                 Stop(hero);
                 Hide();
@@ -81,8 +81,9 @@ namespace Character.Combat
             if(Active && _fire)
             {
                 var camera = hero.MainCameraTransform;
-                var ray    = camera ? new Ray(camera.position, camera.forward) : new Ray(mouth, hero.transform.forward);
-                var shot   = ProjectileAim.Solve(ray, hero.transform.position, mouth, hero.transform, hero.PlayerTeam, Range, 0.04f);
+                var ray = hero.IsBot ? new Ray(mouth, hero.BotAimPoint - mouth) :
+                    camera           ? new Ray(camera.position, camera.forward) : new Ray(mouth, hero.transform.forward);
+                var shot = ProjectileAim.Solve(ray, hero.transform.position, mouth, hero.transform, hero.PlayerTeam, Range, 0.04f);
                 // A jaw poking through cover must not start the beam behind the wall.
                 vector = shot.Origin == mouth ? shot.End - mouth : Vector3.zero;
                 if((vector - state.breathVector).sqrMagnitude > 0.001f) state.breathVector = vector;

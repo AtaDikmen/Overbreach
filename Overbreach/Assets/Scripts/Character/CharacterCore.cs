@@ -52,6 +52,14 @@ namespace Character
         public CharacterCombat       CombatSystem      { get; private set; }
         public CombatBroadcaster     CombatBroadcaster { get; private set; }
 
+        // Normcore ownership controls simulation. Each bot has a separate match identity.
+        public   bool    IsBot            => Sync != null && Sync.State != null && Sync.State.botId != 0;
+        public   int     ParticipantId    => IsBot ? Sync.State.botId : RealtimeView.ownerIDSelf;
+        public   bool    IsLocalHuman     => !IsBot && RealtimeView.isOwnedLocallySelf;
+        internal Vector3 BotAimPoint      { get; set; }
+        internal bool    BotRecall        { get; set; }
+        internal bool    RecoveringAtBase => _recall?.Healing == true;
+
         // --- STATE ---
         public bool               IsInitialized       { get; private set; } = false;
         public CharacterClassData ClassData           { get; private set; }
@@ -140,7 +148,13 @@ namespace Character
             if(HealthController != null)
                 HealthController.Initialize();
 
-            if(RealtimeView.isOwnedLocallySelf)
+            if(IsBot && RealtimeView.isOwnedLocallySelf)
+            {
+                Perks = new MatchPerks(data.PerkTiers);
+                RealtimeView.RequestOwnershipOfSelfAndChildren();
+                StateMachine.TriggerRespawn();
+            }
+            else if(IsLocalHuman)
                 HandleLocalPlayerSetup(data);
             else
                 HandleRemotePlayerSetup(data);
@@ -205,7 +219,7 @@ namespace Character
 
             if(StateMachine != null) StateMachine.TriggerRespawn();
 
-            if(RealtimeView.isOwnedLocallySelf)
+            if(IsLocalHuman)
                 StateMachine.EnableInput();
         }
 
@@ -217,7 +231,7 @@ namespace Character
             bool isCanceled = await UniTask.Delay(3000, cancellationToken: token).SuppressCancellationThrow();
             if(isCanceled) return;
 
-            uint myClientId = (uint)RealtimeView.ownerIDSelf;
+            uint myClientId = (uint)ParticipantId;
 
             var spawnPos = _gameManager != null ? _gameManager.GetSpawnPointPosition(Sync.Team, myClientId) : Vector3.zero;
             var spawnRot = _gameManager != null ? _gameManager.GetSpawnRotation(Sync.Team, myClientId) : Quaternion.identity;

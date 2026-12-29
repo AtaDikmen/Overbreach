@@ -14,7 +14,7 @@ namespace Character.StateMachine.States
 
         public override void EnterState()
         {
-            if(_ctx.Core.RealtimeView.isOwnedLocallySelf)
+            if(_ctx.Core.IsLocalHuman)
                 _ctx.Core.Narrator.QueueAnnouncement(SoundType.Narrator_OnDeath);
             _ctx.Animator.SetTrigger(Die);
             _ctx.CurrentMovement = Vector3.zero;

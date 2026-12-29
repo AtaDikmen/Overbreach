@@ -299,32 +299,53 @@ namespace UI.Pages
             _marker.style.display = DisplayStyle.None;
             _blueTeamList.Clear();
             _redTeamList.Clear();
-            var              blue  = new List<string>();
-            var              red   = new List<string>();
-            LobbyPlayerModel local = null;
-            var sorted = players == null ? new List<KeyValuePair<uint, LobbyPlayerModel>>() :
-                new List<KeyValuePair<uint, LobbyPlayerModel>>(players);
-            sorted.Sort((a, b) => a.Key.CompareTo(b.Key));
-            foreach(var pair in sorted)
+            var              blue   = new List<string>();
+            var              red    = new List<string>();
+            LobbyPlayerModel local  = null;
+            var              roster = new Dictionary<uint, LobbyPlayerModel>();
+            if(players != null)
+                foreach(var pair in players)
+                    roster[pair.Key] = pair.Value;
+            var seats = LobbyManager.Seats(roster);
+            for(int i = 0; i < seats.Length; i++)
             {
-                var  player    = pair.Value;
-                bool mine      = pair.Key == localID;
+                int  seat  = i;
+                bool left  = seat < LobbyManager.TeamCapacity;
+                var  list  = left ? _blueTeamList : _redTeamList;
+                var  group = left ? blue : red;
+                if(!seats[i].HasValue)
+                {
+                    if(localID == 0)
+                    {
+                        var add = new Button(() => _lobbyManager.SetBot(seat, true))
+                                  { text = Tr ? "+ Bot ekle" : "+ Add bot" };
+                        add.AddToClassList("vacant");
+                        list.Add(add);
+                    }
+                    else
+                    {
+                        var empty = new Label(Text("Empty"));
+                        empty.AddToClassList("vacant");
+                        list.Add(empty);
+                    }
+                    continue;
+                }
+                uint key       = seats[i].Value;
+                var  player    = roster[key];
+                bool mine      = key == localID;
                 if(mine) local = player;
-                var team       = (Team)player.teamID;
-                if(team == Team.Neutral) continue;
-                var group = team == Team.Blue ? blue : red;
-                if(group.Count >= LobbyManager.TeamCapacity) continue;
-                var list = team == Team.Blue ? _blueTeamList : _redTeamList;
-                var row  = CreateRow(player, mine, pair.Key == 0);
-                int seat = group.Count + (team == Team.Blue ? 0 : LobbyManager.TeamCapacity);
+                var row = LobbyManager.IsBot(key)
+                    ? CreateBotRow(player, key, seat, localID == 0)
+                    : CreateRow(player, mine, key == 0);
+                int previewSeat = group.Count + (left ? 0 : LobbyManager.TeamCapacity);
                 row.RegisterCallback<PointerEnterEvent>(_ =>
                 {
-                    _hoveredSeat                      = seat;
+                    _hoveredSeat                      = previewSeat;
                     _marker.Q<Label>("SeatName").text = player.playerName;
                 });
                 row.RegisterCallback<PointerLeaveEvent>(_ =>
                 {
-                    if(_hoveredSeat != seat) return;
+                    if(_hoveredSeat != previewSeat) return;
                     _hoveredSeat          = -1;
                     _marker.style.display = DisplayStyle.None;
                 });
@@ -334,8 +355,8 @@ namespace UI.Pages
             }
             Team myTeam = local != null ? (Team)local.teamID : Team.Neutral;
             _uiManager.Stage?.SetParty(blue, red);
-            DrawTeam("Blue", _blueTeamList, myTeam == Team.Blue, local != null);
-            DrawTeam("Red", _redTeamList, myTeam == Team.Red, local != null);
+            DrawTeam("Blue", blue.Count, myTeam == Team.Blue, local != null);
+            DrawTeam("Red", red.Count, myTeam == Team.Red, local != null);
 
             bool host     = localID == 0;
             bool ready    = !host && local != null && local.isReady;
@@ -368,22 +389,54 @@ namespace UI.Pages
             _marker.style.display = DisplayStyle.Flex;
         }
 
-        private void DrawTeam(string key, VisualElement list, bool current, bool connected)
+        private void DrawTeam(string key, int count, bool current, bool connected)
         {
-            int  count = list.childCount;
-            bool full  = count >= LobbyManager.TeamCapacity;
+            bool full = count >= LobbyManager.TeamCapacity;
             _root.Q<Label>(key + "Count").text    = $"{count} / {LobbyManager.TeamCapacity}";
             _root.Q<Label>(key + "Strength").text = count.ToString();
-            for(int i = count; i < LobbyManager.TeamCapacity; i++)
-            {
-                var empty = new Label(i == count ? Text("Empty") : "—");
-                empty.AddToClassList("vacant");
-                list.Add(empty);
-            }
             var join = _root.Q<Button>("Btn_Join" + key);
             join.text = current ? Text("YourTeam") : full ? (Tr ? "Takım dolu" : "Team full") : Text("Join");
             join.EnableInClassList("current", current);
             join.SetEnabled(!current && connected && !full);
+        }
+
+        private VisualElement CreateBotRow(LobbyPlayerModel player, uint key, int seat, bool host)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("seat");
+            var hero = _contentRegistry.AllClasses[player.classID];
+            var icon = new VisualElement();
+            icon.AddToClassList("face");
+            icon.style.backgroundImage = new StyleBackground(hero.Icon);
+            row.Add(icon);
+            var info = new VisualElement();
+            info.AddToClassList("identity");
+            row.Add(info);
+            string difficulty = player.botDifficulty switch
+                                {
+                                    0 => Tr ? "Kolay" : "Easy",
+                                    2 => Tr ? "Zor" : "Hard",
+                                    _ => "Normal"
+                                };
+            if(!host)
+            {
+                info.Add(new Label(player.playerName + " · " + Text(hero.NameKey)));
+                info.Add(new Label(difficulty));
+                return row;
+            }
+            var role = new Button(() => _lobbyManager.CycleBot(key, true))
+                       { text = Text(hero.NameKey), tooltip = Tr ? "Sınıf değiştir" : "Change class" };
+            var level = new Button(() => _lobbyManager.CycleBot(key, false))
+                        { text = difficulty, tooltip = Tr ? "Zorluk değiştir" : "Change difficulty" };
+            role.AddToClassList("bot-choice");
+            level.AddToClassList("bot-choice");
+            info.Add(role);
+            info.Add(level);
+            var remove = new Button(() => _lobbyManager.SetBot(seat, false))
+                         { text = Tr ? "Botu kaldır" : "Remove bot" };
+            remove.AddToClassList("remove-bot");
+            row.Add(remove);
+            return row;
         }
 
         private VisualElement CreateRow(LobbyPlayerModel player, bool mine, bool leader)

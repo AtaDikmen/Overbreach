@@ -100,8 +100,10 @@ namespace Character.StateMachine.States
 
             // 3. Blend Tree Pozisyonu (SADECE INPUT İLE SÜRÜLÜR)
             // Oyuncu W'ye tam basıyorsa (y=1), karakterin hızı ne olursa olsun Blend Tree (0, 1) Run noktasına gider.
-            float targetAnimX = inputDir.x;
-            float targetAnimZ = inputDir.y;
+            // Bot input also carries pace. The playback multiplier below already scales the stride.
+            var   animationDirection = _ctx.Core.IsBot && isMoving ? inputDir.normalized : inputDir;
+            float targetAnimX        = animationDirection.x;
+            float targetAnimZ        = animationDirection.y;
 
             _currentAnimX = Mathf.SmoothDamp(_currentAnimX, targetAnimX, ref _animSmoothingX, 0.065f);
             _currentAnimZ = Mathf.SmoothDamp(_currentAnimZ, targetAnimZ, ref _animSmoothingZ, 0.065f);
@@ -112,9 +114,9 @@ namespace Character.StateMachine.States
 
             // 4. Foot-Sliding (Ayak Kayması) Önleme Matematiği
             // Anlık Hız / Referans Tasarım Hızı
-            Vector3 velocity = _ctx.Controller.velocity;
-            float speedMultiplier = new Vector2(velocity.x, velocity.z).magnitude / Mathf.Max(0.01f, _ctx.ReferenceRunSpeed);
-            float finalMultiplier = isMoving ? Mathf.Max(0.35f, speedMultiplier) : 1f;
+            Vector3 velocity        = _ctx.Controller.velocity;
+            float   speedMultiplier = new Vector2(velocity.x, velocity.z).magnitude / Mathf.Max(0.01f, _ctx.ReferenceRunSpeed);
+            float   finalMultiplier = isMoving ? Mathf.Max(0.35f, speedMultiplier) : 1f;
 
             _ctx.Animator.SetFloat(_ctx.AnimIDSpeedMultiplier, finalMultiplier);
 

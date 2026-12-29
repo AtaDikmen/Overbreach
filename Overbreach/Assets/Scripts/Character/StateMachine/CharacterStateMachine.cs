@@ -29,7 +29,7 @@ namespace Character.StateMachine
 
         public void PulseCamera(float degrees)
         {
-            _roll = Mathf.Max(_roll, degrees * impactStrength);
+            if(!_core.IsBot) _roll = Mathf.Max(_roll, degrees * impactStrength);
         }
 
         [Header("Physics Settings")]
@@ -77,12 +77,18 @@ namespace Character.StateMachine
 
         public bool InputEnabled { get; private set; }
 
-        internal bool CanRecall => InputEnabled && _currentState == _states.Grounded() &&
+        internal bool CanRecall => (InputEnabled || _core.IsBot) && _currentState == _states.Grounded() &&
                                    Controller.enabled && Controller.isGrounded &&
                                    _jumpBufferCounter <= 0 && CurrentMovementInput.sqrMagnitude <= 0.01f;
 
+        internal void SetBotMovement(Vector2 movement)
+        {
+            if(_core.IsBot) CurrentMovementInput = movement;
+        }
+
         public void EnableInput()
         {
+            if(_core.IsBot) return;
             DisableInput();
             InputEnabled = true;
 

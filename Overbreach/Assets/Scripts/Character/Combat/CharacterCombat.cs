@@ -167,7 +167,7 @@ namespace Character.Combat
 
         private void HandleHitFeedback(CombatHitData hitData)
         {
-            if(!Core.RealtimeView.isOwnedLocallySelf) return;
+            if(!Core.IsLocalHuman) return;
 
             if(Time.time - _lastFeedback < 0.06f) return;
             _lastFeedback = Time.time;
@@ -390,6 +390,26 @@ namespace Character.Combat
         private bool Ready(SkillType type) => type == SkillType.Secondary
             ? Time.time >= LastSecondaryTime + _lastSecondaryCooldown
             : Time.time >= LastUltimateTime + _ultimateCooldown;
+
+        // A bot has already solved its aim. Skip the local player's targeting indicator.
+        internal bool TryBotSkill(SkillType type, Vector3? area = null)
+        {
+            if(!Core.IsBot || !CanAct || _pending.HasValue || _buffered.HasValue ||
+               Time.time < _recoverUntil || type is not (SkillType.Secondary or SkillType.Ultimate) ||
+               !Ready(type)) return false;
+            if(GetSkillTargetType(type) == SkillTargetType.AoE)
+            {
+                var   aim   = area ?? Core.BotAimPoint;
+                float range = GetIndicatorData(type).Range;
+                if(Vector3.ProjectOnPlane(aim - transform.position, Vector3.up).sqrMagnitude > range * range ||
+                   !Physics.Raycast(aim + Vector3.up * 3f, Vector3.down, out var hit, 12f,
+                       groundLayerMask, QueryTriggerInteraction.Ignore)) return false;
+                LastAimedPosition = hit.point;
+            }
+            if(!CanCommit(type)) return false;
+            Commit(type);
+            return true;
+        }
 
         private void ProcessSkillInput(SkillType type, bool pressed)
         {

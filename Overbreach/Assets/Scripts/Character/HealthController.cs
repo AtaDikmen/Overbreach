@@ -96,13 +96,13 @@ namespace Character
                 model.currentHealth = newMaxHealth;
         }
 
-        private MatchStatisticManager.DamageHistory _history;
+        private MatchStatisticManager.DamageHistory      _history;
         internal static event System.Action<int, string> PlayerEliminated;
 
         private void OnElimination(HealthModel source, string report)
         {
-            if(TryGetComponent<CharacterCore>(out _) && realtimeView.ownerIDSelf >= 0)
-                PlayerEliminated?.Invoke(realtimeView.ownerIDSelf, report);
+            if(TryGetComponent<CharacterCore>(out var hero) && hero.ParticipantId >= 0)
+                PlayerEliminated?.Invoke(hero.ParticipantId, report);
         }
 
         private float _shield, _shieldUntil;
@@ -143,7 +143,7 @@ namespace Character
                     int killer = -1;
                     if(source && victim.PlayerTeam != Enums.Team.Neutral && source.TryGetComponent(out CharacterCore attacker) &&
                        attacker.PlayerTeam != Enums.Team.Neutral && attacker.PlayerTeam != victim.PlayerTeam)
-                        killer = attacker.RealtimeView.ownerIDSelf;
+                        killer = attacker.ParticipantId;
                     _history.Hit(killer, Time.time);
                     if(model.currentHealth <= 0)
                         model.elimination = _history.Finish(killer, Time.time);
@@ -177,7 +177,7 @@ namespace Character
         {
             if(previousModel != null)
             {
-                previousModel.eliminationDidChange -= OnElimination;
+                previousModel.eliminationDidChange   -= OnElimination;
                 previousModel.currentHealthDidChange -= OnCurrentHealthChanged;
                 previousModel.maxHealthDidChange     -= OnMaxHealthChanged;
                 previousModel.isDeadDidChange        -= OnIsDeadChanged;
@@ -187,8 +187,8 @@ namespace Character
 
             if(currentModel != null)
             {
-                _history = null;
-                currentModel.eliminationDidChange += OnElimination;
+                _history                            =  null;
+                currentModel.eliminationDidChange   += OnElimination;
                 _lastObservedHealth                 =  currentModel.currentHealth;
                 currentModel.currentHealthDidChange += OnCurrentHealthChanged;
                 currentModel.maxHealthDidChange     += OnMaxHealthChanged;

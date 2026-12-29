@@ -5,16 +5,17 @@ namespace Character
 {
     public class PlayerInteraction : MonoBehaviour
     {
-        [SerializeField] private float interactRange = 3f;
+        [SerializeField] private float     interactRange = 3f;
         [SerializeField] private LayerMask interactLayer;
+        internal                 float     Range => interactRange;
 
-        private readonly Collider[] _nearby = new Collider[32];
-        private int _obstacles;
-        private CharacterCore _core;
-        private Camera _camera;
-        private IInteractable _target;
+        private readonly Collider[]    _nearby = new Collider[32];
+        private          int           _obstacles;
+        private          CharacterCore _core;
+        private          Camera        _camera;
+        private          IInteractable _target;
 
-        public string PromptKey => _target?.PromptKey;
+        public string  PromptKey      => _target?.PromptKey;
         public Vector3 PromptPosition { get; private set; }
 
         private void Awake()
@@ -26,7 +27,7 @@ namespace Character
 
         private void Start()
         {
-            if(_core.InputService != null && _core.RealtimeView.isOwnedLocallySelf)
+            if(_core.InputService != null && _core.IsLocalHuman)
                 _core.InputService.OnInteract += HandleInteraction;
         }
 
@@ -42,7 +43,7 @@ namespace Character
         {
             var previous = _target;
             _target = null;
-            if(!_core.IsInitialized || !_core.RealtimeView.isOwnedLocallySelf ||
+            if(!_core.IsInitialized || !_core.IsLocalHuman ||
                !_core.StateMachine.InputEnabled || _core.HealthController.IsDead ||
                Cursor.lockState != CursorLockMode.Locked || Time.timeScale == 0f) return;
 
@@ -50,17 +51,17 @@ namespace Character
             if(_camera == null) return;
 
             // Reach starts at the player, independent of the third-person camera offset.
-            Vector3 origin = _core.CharacterController.bounds.center;
-            int count = Physics.OverlapSphereNonAlloc(origin, interactRange, _nearby, interactLayer, QueryTriggerInteraction.Collide);
-            float bestScore = float.MaxValue;
+            Vector3 origin    = _core.CharacterController.bounds.center;
+            int     count     = Physics.OverlapSphereNonAlloc(origin, interactRange, _nearby, interactLayer, QueryTriggerInteraction.Collide);
+            float   bestScore = float.MaxValue;
             for(int i = 0; i < count; i++)
             {
-                var collider = _nearby[i];
+                var collider  = _nearby[i];
                 var candidate = collider.GetComponentInParent<IInteractable>();
                 if(candidate is not Behaviour { isActiveAndEnabled: true } || !candidate.CanInteract(_core.PlayerTeam)) continue;
 
                 var bounds = collider.bounds;
-                var point = bounds.center;
+                var point  = bounds.center;
                 point.y = Mathf.Clamp(origin.y, bounds.min.y, bounds.max.y);
                 var viewport = _camera.WorldToViewportPoint(point);
                 if(viewport.z <= 0 || viewport.x < 0 || viewport.x > 1 || viewport.y < -0.15f || viewport.y > 1.15f) continue;
@@ -69,15 +70,15 @@ namespace Character
                 // bias for the visible prompt so adjacent candidates don't flicker.
                 float distance = Vector3.Distance(origin, collider.ClosestPoint(origin));
                 float score = Mathf.Abs(viewport.x - 0.5f) * 2f + Mathf.Abs(viewport.y - 0.5f) * 0.4f
-                              + distance / interactRange * 0.5f;
+                                                                + distance / interactRange * 0.5f;
                 if(candidate == previous) score -= 0.08f;
                 if(score >= bestScore) continue;
 
                 if(Physics.Linecast(origin, point, out var hit, _obstacles, QueryTriggerInteraction.Ignore)
                    && !hit.collider.transform.IsChildOf(candidate.GetTransform()) && !hit.collider.transform.IsChildOf(transform)) continue;
 
-                bestScore = score;
-                _target = candidate;
+                bestScore      = score;
+                _target        = candidate;
                 PromptPosition = new Vector3(point.x, bounds.max.y + 0.25f, point.z);
             }
         }

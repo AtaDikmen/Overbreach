@@ -1,4 +1,5 @@
 using Audio;
+using System.Collections.Generic;
 using Character;
 using Classes;
 using Character.Combat;
@@ -68,6 +69,54 @@ namespace TowerSystem
         private TowerRangeRing _rangeRing;
         private float          _nextShieldFlash;
 
+        private static readonly List<TowerController>          Towers = new();
+        internal static         IReadOnlyList<TowerController> Active    => Towers;
+        internal                Team                           OwnerTeam => _myTeam;
+        internal                float                          Radius    => _attackRange;
+
+        internal bool Operational => !_removed && _attackRange > 0f && _myTeam != Team.Neutral &&
+                                     _health && !_health.IsDead && _health.CurrentHealth > 0f;
+
+        internal bool Targets(HealthController hero) => _currentTarget == hero;
+
+        private readonly HashSet<int> _coverIds = new();
+        private          float        _nextCoverScan, _backupHealth;
+        private          int          _lastShotTarget;
+
+        // Query on the host, where tower targeting runs. A nearby wave alone does not guarantee cover.
+        internal float MinionCoverSeconds(Team team)
+        {
+            if(!IsValidTarget(_currentTarget) || _lastShotTarget != _currentTarget.EntityID ||
+               !_currentTarget.TryGetComponent<AI.MinionSync>(out var minion) ||
+               !minion.IsActive || minion.Team != team) return 0f;
+
+            if(Time.time >= _nextCoverScan)
+            {
+                _nextCoverScan = Time.time + 0.15f;
+                _backupHealth  = 0f;
+                _coverIds.Clear();
+                int count = TowerOverlap.Query(transform.position, _attackRange, enemyLayer, ref _hitResults);
+                for(int i = 0; i < count; i++)
+                {
+                    var hp = _hitResults[i].GetComponentInParent<HealthController>();
+                    if(!hp || hp == _currentTarget || !_coverIds.Add(hp.EntityID) ||
+                       !hp.TryGetComponent<AI.MinionSync>(out var other) || !other.IsActive || other.Team != team ||
+                       !IsValidTarget(hp)) continue;
+                    _backupHealth += hp.CurrentHealth;
+                }
+            }
+            // Reserve one incoming shot. Discount the rest of the wave for splash and enemy fire.
+            float shot = _stats.Damage.Value * (_beam ? _beam.DamageMultiplier : 1f);
+            float rate = _stats.AttackSpeed.Value * (_overclocked ? 1.2f : 1f);
+            return EstimateCover(_currentTarget.CurrentHealth, _backupHealth, shot, rate);
+        }
+
+        internal static float EstimateCover(float health, float backup, float shot, float rate)
+        {
+            return Mathf.Max(0f, health + 0.55f * backup - shot) /
+                   Mathf.Max(1f, shot * rate);
+        }
+
         internal bool InAttackRange(Vector3 point) =>
             _attackRange > 0 && (point - transform.position).sqrMagnitude <= _attackRange * _attackRange;
 
@@ -118,6 +167,7 @@ namespace TowerSystem
 
         private void OnEnable()
         {
+            Towers.Add(this);
             if(_health != null)
                 _health.OnDeath.AddListener(HandleTowerDeath);
 
@@ -126,6 +176,7 @@ namespace TowerSystem
 
         private void OnDisable()
         {
+            Towers.Remove(this);
             _rangeRing?.Hide();
             if(_health != null)
                 _health.OnDeath.RemoveListener(HandleTowerDeath);
@@ -242,6 +293,11 @@ namespace TowerSystem
 
         private void UpdateTarget(HealthController target, bool aggroLocked)
         {
+            if(_currentTarget != target)
+            {
+                _nextCoverScan  = 0f;
+                _lastShotTarget = 0;
+            }
             _currentTarget         = target;
             _isAggroLockedOnPlayer = aggroLocked;
             int id                                              = target != null ? target.EntityID : 0;
@@ -277,7 +333,12 @@ namespace TowerSystem
                 _targetScanTimer = 0f;
                 return;
             }
-            if(Fire()) _lastAttackTime = Time.time;
+            int firedAt = _currentTarget.EntityID;
+            if(Fire())
+            {
+                _lastAttackTime = Time.time;
+                _lastShotTarget = firedAt;
+            }
         }
 
         public void PlayUpgradeEffect()

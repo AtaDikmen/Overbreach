@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Audio;
+using AI;
+using Interfaces;
 using Character;
 using Character.Network;
 using Core.Data;
@@ -40,16 +42,18 @@ namespace Core.Managers
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
 
-        private Realtime              _realtime;
-        private LobbyManager          _lobbyManager;
-        private MatchManager          _matchManager;
-        private UIManager             _uiManager;
-        private EconomyManager        _economyManager;
-        private NarratorManager       _narrator;
-        private UserDataManager       _userDataManager;
-        private bool                  _resultHandled;
-        private MatchStatisticManager _statisticManager;
-        private GameContentRegistry   _contentRegistry;
+        private IWaypointService                   _routes;
+        private Core.Systems.GameplayActionManager _actions;
+        private Realtime                           _realtime;
+        private LobbyManager                       _lobbyManager;
+        private MatchManager                       _matchManager;
+        private UIManager                          _uiManager;
+        private EconomyManager                     _economyManager;
+        private NarratorManager                    _narrator;
+        private UserDataManager                    _userDataManager;
+        private bool                               _resultHandled;
+        private MatchStatisticManager              _statisticManager;
+        private GameContentRegistry                _contentRegistry;
 
         private bool     _isCharacterSpawned = false;
         private bool     _isSpawning         = false;
@@ -61,11 +65,14 @@ namespace Core.Managers
 
         [Inject]
         public void Construct(
-            LobbyManager          lobbyManager, MatchManager   matchManager,   Realtime        realtimeInstance,
-            UIManager             uiManager,    EconomyManager economyManager, NarratorManager narrator,
-            UserDataManager       userDataManager,
-            MatchStatisticManager statisticManager, GameContentRegistry contentRegistry)
+            LobbyManager                       lobbyManager, MatchManager   matchManager,   Realtime        realtimeInstance,
+            UIManager                          uiManager,    EconomyManager economyManager, NarratorManager narrator,
+            UserDataManager                    userDataManager,
+            MatchStatisticManager              statisticManager, GameContentRegistry contentRegistry, IWaypointService routes,
+            Core.Systems.GameplayActionManager actions)
         {
+            _routes           = routes;
+            _actions          = actions;
             _lobbyManager     = lobbyManager;
             _matchManager     = matchManager;
             _realtime         = realtimeInstance;
@@ -254,9 +261,13 @@ namespace Core.Managers
             }
         }
 
-        private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId)
+        private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId, LaneType? botLane = null, int difficulty = 1)
         {
-            if(classIndex < 0 || classIndex >= availableClasses.Count) return;
+            if(classIndex < 0 || classIndex >= availableClasses.Count)
+            {
+                if(botLane.HasValue) throw new ArgumentOutOfRangeException(nameof(classIndex), classIndex, "Unknown bot class.");
+                return;
+            }
 
             var selectedClass = availableClasses[classIndex];
 
@@ -271,39 +282,57 @@ namespace Core.Managers
 
             var playerObj = Realtime.Instantiate("Character/" + selectedClass.Prefab.name, spawnPos, spawnRot, options);
 
-            var cc = playerObj.GetComponent<CharacterController>();
-            if(cc != null)
+            if(!playerObj) throw new InvalidOperationException($"Could not spawn {selectedClass.Prefab.name}.");
+
+            CharacterCore core;
+            try
             {
-                cc.enabled                   = false;
-                playerObj.transform.position = spawnPos;
-                playerObj.transform.rotation = spawnRot;
-                cc.enabled                   = true;
-            }
-
-            var netData = playerObj.GetComponent<PlayerSync>();
-            if(netData != null) netData.SetInitialTeam(teamToAssign);
-
-            var core = playerObj.GetComponent<CharacterCore>();
-            if(core != null)
-            {
-                _localCharacter = core;
-                core.Initialize(selectedClass);
-
-                if(_matchManager.CurrentState != MatchState.InGame)
-                    core.StateMachine?.DisableInput();
-
-                LocalPlayerTeam = teamToAssign;
-
-                var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
-                if(hud != null)
+                var cc = playerObj.GetComponent<CharacterController>();
+                if(cc != null)
                 {
-                    hud.Initialize(core, _economyManager);
-                    if(_matchManager.CurrentState == MatchState.InGame)
-                        _uiManager.OpenPage(UIPageType.PlayerHUD);
+                    cc.enabled = false;
+                    playerObj.transform.SetPositionAndRotation(spawnPos, spawnRot);
+                    cc.enabled = true;
                 }
 
-                OnLocalPlayerSpawned?.Invoke(core);
+                var netData = playerObj.GetComponent<PlayerSync>();
+                core = playerObj.GetComponent<CharacterCore>();
+                if(!core || (botLane.HasValue && (!netData || netData.State == null)))
+                    throw new InvalidOperationException($"Missing character or network state on {playerObj.name}.");
+                if(netData) netData.SetInitialTeam(teamToAssign);
+
+                if(botLane.HasValue)
+                {
+                    netData.State.botId = (int)clientId;
+                    core.Initialize(selectedClass);
+                    playerObj.AddComponent<HeroBot>().Initialize(core, _routes, botLane.Value, _matchManager, _economyManager,
+                        teamToAssign == Team.Blue ? blueNexusSpawnPoint : redNexusSpawnPoint, difficulty, _actions);
+                    return;
+                }
             }
+            catch when(botLane.HasValue)
+            {
+                Realtime.Destroy(playerObj);
+                throw;
+            }
+
+            _localCharacter = core;
+            core.Initialize(selectedClass);
+
+            if(_matchManager.CurrentState != MatchState.InGame)
+                core.StateMachine?.DisableInput();
+
+            LocalPlayerTeam = teamToAssign;
+
+            var hud = _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD);
+            if(hud != null)
+            {
+                hud.Initialize(core, _economyManager);
+                if(_matchManager.CurrentState == MatchState.InGame)
+                    _uiManager.OpenPage(UIPageType.PlayerHUD);
+            }
+
+            OnLocalPlayerSpawned?.Invoke(core);
 
             Cursor.lockState = CursorLockMode.Locked;
 
@@ -312,7 +341,37 @@ namespace Core.Managers
             Debug.Log($"<color=green>[Spawn Success]</color> {selectedClass.NameKey} ({playerObj.name}) takımı için ({teamToAssign}) oluşturuldu.");
 
             if(_realtime.clientID == 0 && _matchManager.CurrentState == MatchState.Syncing)
-                _matchManager.ChangeState(MatchState.Warmup);
+            {
+                try
+                {
+                    SpawnBots();
+                }
+                finally
+                {
+                    _matchManager.ChangeState(MatchState.Warmup);
+                }
+            }
+        }
+
+        private void SpawnBots()
+        {
+            int blue = 0, red = 0;
+            foreach(var entry in _lobbyManager.AllPlayers)
+            {
+                if(!LobbyManager.IsBot(entry.Key)) continue;
+                Team team    = (Team)entry.Value.teamID;
+                int  ordinal = team == Team.Blue ? blue++ : red++;
+                var  lane    = (ordinal % 3) switch { 0 => LaneType.Mid, 1 => LaneType.Top, _ => LaneType.Bottom };
+                try
+                {
+                    SpawnPlayer(entry.Value.classID, team, entry.Key, lane, entry.Value.botDifficulty);
+                }
+                catch(Exception error)
+                {
+                    Debug.LogException(new InvalidOperationException(
+                        $"Bot spawn failed for {entry.Value.playerName} ({team}, class {entry.Value.classID}).", error), this);
+                }
+            }
         }
 
         private async UniTaskVoid SpawnBasesNetworkedAsync()
@@ -346,20 +405,16 @@ namespace Core.Managers
             var myPlayer = FindObjectsByType<CharacterCore>(FindObjectsSortMode.None);
             foreach(var player in myPlayer)
             {
-                if(player.RealtimeView.isOwnedLocallySelf)
+                if(player.IsLocalHuman)
                     player.StateMachine?.EnableInput();
             }
         }
 
         private int GetPlayerTeamIndex(Team team, uint clientId)
         {
-            if(_lobbyManager == null || _lobbyManager.AllPlayers == null) return 0;
-
-            int index = 0;
-            foreach(var kvp in _lobbyManager.AllPlayers)
-                if(kvp.Key < clientId && kvp.Value.teamID == (int)team)
-                    index++;
-            return index;
+            if(_lobbyManager == null) return 0;
+            int seat = Array.IndexOf(LobbyManager.Seats(_lobbyManager.AllPlayers), (uint?)clientId);
+            return seat < 0 ? 0 : seat % LobbyManager.TeamCapacity;
         }
 
         internal Transform GetTeamSpawn(Team team, uint clientId)

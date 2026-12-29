@@ -12,12 +12,101 @@ namespace Core.Managers
 {
     public class LobbyManager : RealtimeComponent<LobbyModel>
     {
-        public const int    TeamCapacity = 5;
-        public const int    RoomCapacity = TeamCapacity * 2;
+        public const int TeamCapacity = 5;
+        public const int RoomCapacity = TeamCapacity * 2;
+        internal void CycleBot(uint id, bool changeClass)
+        {
+            if(!_joined || _realtime.clientID != 0 || !IsBot(id) || model == null ||
+               !model.players.TryGetValue(id, out var bot)) return;
+            if(!changeClass)
+            {
+                bot.botDifficulty = (bot.botDifficulty + 1) % 3;
+                return;
+            }
+            var classes = _contentRegistry.AllClasses;
+            for(int step = 1; step <= classes.Length; step++)
+            {
+                int index = (bot.classID + step) % classes.Length;
+                if(!classes[index] || !classes[index].Prefab) continue;
+                bot.classID = index;
+                break;
+            }
+        }
+
         public event Action OnLobbyUpdated;
         public event Action RoomFull;
         public event Action LeaderLeft;
         private bool        _joined;
+        // Normcore dictionary keys are 28-bit. Reserve ten high keys away from client IDs.
+        internal const uint   FirstBotId = 250_000_000;
+        internal const string BotLoadout = "twr_scorch,twr_tesla,twr_cryo,unit_golem,unit_healerdrone,unit_commander";
+
+        internal static bool IsBot(uint id) => id >= FirstBotId && id < FirstBotId + RoomCapacity;
+
+        // Bots keep the clicked seat. Humans take the remaining seats in client ID order.
+        internal static uint?[] Seats(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players)
+        {
+            var seats = new uint?[RoomCapacity];
+            if(players == null) return seats;
+            var humans = new List<KeyValuePair<uint, LobbyPlayerModel>>();
+            foreach(var pair in players)
+            {
+                if(IsBot(pair.Key)) seats[pair.Key - FirstBotId] = pair.Key;
+                else humans.Add(pair);
+            }
+            humans.Sort((a, b) => a.Key.CompareTo(b.Key));
+            foreach(var pair in humans)
+            {
+                int start = pair.Value.teamID == (int)Team.Blue ? 0 : TeamCapacity;
+                if(pair.Value.teamID == (int)Team.Neutral) continue;
+                for(int i = start; i < start + TeamCapacity; i++)
+                    if(!seats[i].HasValue)
+                    {
+                        seats[i] = pair.Key;
+                        break;
+                    }
+            }
+            return seats;
+        }
+
+        internal static bool BotsOnly(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players, Team team)
+        {
+            bool found = false;
+            foreach(var pair in players)
+            {
+                if(pair.Value.teamID != (int)team) continue;
+                if(!IsBot(pair.Key)) return false;
+                found = true;
+            }
+            return found;
+        }
+
+        internal void SetBot(int seat, bool add)
+        {
+            if(!_joined || _realtime.clientID != 0 || model == null || seat < 0 || seat >= RoomCapacity) return;
+            uint id = FirstBotId + (uint)seat;
+            if(!add)
+            {
+                if(model.players.TryGetValue(id, out _)) model.players.Remove(id);
+                return;
+            }
+            if(Seats(model.players)[seat].HasValue || model.players.Count >= RoomCapacity) return;
+            string hero  = seat % TeamCapacity % 2 == 0 ? "class_warrior" : "class_archer";
+            int    index = Array.FindIndex(_contentRegistry.AllClasses, c => c && c.ClassID == hero);
+            if(index < 0) return;
+            var bot = new LobbyPlayerModel
+                      {
+                          playerName    = $"Bot {seat + 1}",
+                          teamID        = (int)(seat < TeamCapacity ? Team.Blue : Team.Red),
+                          classID       = index,
+                          loadoutData   = BotLoadout,
+                          botDifficulty = 1,
+                          isReady       = true
+                      };
+            model.players.Add(id, bot);
+            bot.RequestOwnership();
+            bot.destroyWhenOwnerLeaves = true;
+        }
 
         private Realtime            _realtime;
         private UserDataManager     _userDataManager;
@@ -163,19 +252,21 @@ namespace Core.Managers
             if(player == null) return;
             if(subscribe)
             {
-                player.teamIDDidChange      += Changed;
-                player.classIDDidChange     += Changed;
-                player.loadoutDataDidChange += Changed;
-                player.isReadyDidChange     += Changed;
-                player.playerNameDidChange  += Changed;
+                player.teamIDDidChange        += Changed;
+                player.classIDDidChange       += Changed;
+                player.botDifficultyDidChange += Changed;
+                player.loadoutDataDidChange   += Changed;
+                player.isReadyDidChange       += Changed;
+                player.playerNameDidChange    += Changed;
             }
             else
             {
-                player.teamIDDidChange      -= Changed;
-                player.classIDDidChange     -= Changed;
-                player.loadoutDataDidChange -= Changed;
-                player.isReadyDidChange     -= Changed;
-                player.playerNameDidChange  -= Changed;
+                player.teamIDDidChange        -= Changed;
+                player.classIDDidChange       -= Changed;
+                player.botDifficultyDidChange -= Changed;
+                player.loadoutDataDidChange   -= Changed;
+                player.isReadyDidChange       -= Changed;
+                player.playerNameDidChange    -= Changed;
             }
         }
 
@@ -188,7 +279,7 @@ namespace Core.Managers
             int earlier = 0, ahead = 0;
             foreach(var pair in players)
             {
-                if(pair.Key >= id) continue;
+                if(!IsBot(pair.Key) && pair.Key >= id) continue;
                 earlier++;
                 if(pair.Value.teamID == (int)preferred) ahead++;
             }

@@ -14,6 +14,11 @@
 .lobby #RoomName { font-size: 25px; color: #ffe1a4; max-width: 344px; margin: 0 19px 0 13px; }
 .lobby #Copy { width: 120px; height: 36px; font-size: 17px; color: #90ddce; border-color: #407771; background-color: #133338; }
 .lobby #Copy:hover { background-color: #21505b; }
+.lobby .unity-button.vacant { color: #95dacc; border-width: 1px; border-color: #416768; }
+.lobby .unity-button.vacant:hover { background-color: #184147; border-color: #90ddce; }
+.lobby .bot-choice { height: 27px; font-size: 14px; margin: 1px 5px 1px 0; color: #ffe4ae; }
+.lobby .remove-bot { width: 94px; height: 32px; font-size: 14px; color: #ffc7b3; background-color: #302128; border-color: #8b5147; }
+.lobby .remove-bot:hover { background-color: #583039; }
 .lobby #Btn_Back { width: 186px; height: 41px; background-color: #302128; border-color: #8b5147; color: #ffc7b3; }
 .lobby #Btn_Back:hover, .lobby #Btn_Back:focus { background-color: #583039; }
 .arena { height: 480px; justify-content: space-between; align-items: stretch; }
