@@ -44,4 +44,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bae8bfdee4553a22e75d3f067a955, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  matchXpReward: 250

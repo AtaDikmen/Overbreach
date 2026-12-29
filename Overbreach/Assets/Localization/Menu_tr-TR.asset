@@ -132,7 +132,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6197217713446912
-    m_Localized: Profil
+    m_Localized: "İstatistikler"
     m_Metadata:
       m_Items: []
   - m_Id: 6197217734418432
@@ -188,7 +188,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6615876294402208
-    m_Localized: Gölge mesafesi
+    m_Localized: Gölgeler
     m_Metadata:
       m_Items: []
   - m_Id: 6615876294402209

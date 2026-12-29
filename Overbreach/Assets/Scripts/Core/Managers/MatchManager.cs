@@ -102,7 +102,7 @@ namespace Core.Managers
                     // Karakter inputları açılır, WaveManager minion üretmeye başlar.
                     break;
                 case MatchState.EndGame:
-                    OnGameEnded?.Invoke((Team)currentModel.winningTeamID);
+                    PublishResultAsync(currentModel).Forget();
                     break;
             }
         }
@@ -161,6 +161,14 @@ namespace Core.Managers
 
             model.stateStartTime = _realtime.room.time;
             model.matchStateID   = (int)newState;
+        }
+
+        private async UniTaskVoid PublishResultAsync(MatchStateModel finished)
+        {
+            // Normcore can deliver state before winningTeamID in the same update.
+            await UniTask.NextFrame(cancellationToken: destroyCancellationToken);
+            if(model == finished && CurrentState == MatchState.EndGame)
+                OnGameEnded?.Invoke((Team)finished.winningTeamID);
         }
 
         public void EndGameNetworked(Team winningTeam)

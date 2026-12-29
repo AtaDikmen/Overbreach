@@ -127,10 +127,6 @@ MonoBehaviour:
     m_Localized: 'Team Gold: {0} G'
     m_Metadata:
       m_Items: []
-  - m_Id: 8046694044786688
-    m_Localized: 'Profile Level: {0}'
-    m_Metadata:
-      m_Items: []
   - m_Id: 8246694044786690
     m_Localized: "Scorch"
     m_Metadata:

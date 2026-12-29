@@ -1,42 +1,61 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="../../USS/MenuTheme.uss" />
-    <ui:VisualElement name="Root" class="fortress collection" style="display: none;">
-        <ui:VisualElement name="Board" class="sheet">
-            <ui:VisualElement class="profile-head">
-                <ui:Button name="Btn_Back" text="Back" class="back"/>
-                <ui:Label name="Lbl_Profile" text="Profile" class="title"/>
-            </ui:VisualElement>
-            <ui:VisualElement class="account">
-                <ui:VisualElement class="badge">
-                    <ui:VisualElement name="Avatar"/>
+    <Style src="../../USS/Page/UserProfile.uss" />
+    <ui:VisualElement name="Root" class="fortress career" style="display: none;">
+        <ui:VisualElement name="Shade" picking-mode="Ignore"/>
+        <ui:VisualElement name="Board">
+            <ui:VisualElement class="ledger">
+                <ui:VisualElement class="row header">
+                    <ui:VisualElement class="trophy"/>
+                    <ui:Label name="Lbl_Profile" text="Stats"/>
+                    <ui:VisualElement class="rule"/>
+                    <ui:VisualElement class="diamond"/>
                 </ui:VisualElement>
-                <ui:VisualElement class="player-stats">
-                    <ui:VisualElement class="player-line">
-                        <ui:Label name="Nickname" enable-rich-text="false"/>
-                        <ui:VisualElement class="coin"/>
-                        <ui:Label name="Balance"/>
+                <ui:VisualElement class="row results">
+                    <ui:VisualElement name="Ring">
+                        <ui:Label name="Rate"/>
+                        <ui:Label name="RateLabel" class="muted"/>
                     </ui:VisualElement>
-                    <ui:VisualElement class="xp-track"><ui:VisualElement name="Fill"/></ui:VisualElement>
-                    <ui:VisualElement class="player-line">
-                        <ui:Label name="Level"/>
-                        <ui:Label name="Progress"/>
+                    <ui:VisualElement class="record">
+                        <ui:VisualElement class="row total">
+                            <ui:Label name="MatchesLabel"/>
+                            <ui:Label name="Matches"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="row outcome">
+                            <ui:VisualElement class="mark win"/>
+                            <ui:Label name="WinsLabel"/>
+                            <ui:Label name="Wins" class="figure"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="row outcome">
+                            <ui:VisualElement class="mark loss"/>
+                            <ui:Label name="LossesLabel"/>
+                            <ui:Label name="Losses" class="figure"/>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement class="row section">
+                    <ui:Label name="Combat"/>
+                    <ui:VisualElement class="rule"/>
+                    <ui:VisualElement class="diamond"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="CombatRows"/>
+                <ui:VisualElement class="row footer">
+                    <ui:Button name="Btn_Back">
+                        <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                        <ui:Label name="BackText" text="Back" picking-mode="Ignore"/>
+                    </ui:Button>
+                    <ui:Label name="Notice"/>
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="profile-tabs">
-                <ui:VisualElement name="Tab_Classes" class="category">
-                    <ui:Button name="Btn_TabClasses" text="Classes" class="tab-button"/>
+            <ui:VisualElement class="portrait">
+                <ui:VisualElement name="Spin"/>
+                <ui:VisualElement class="row nameplate">
+                    <ui:VisualElement class="diamond"/>
+                    <ui:Label name="Nickname" enable-rich-text="false"/>
+                    <ui:VisualElement class="diamond"/>
                 </ui:VisualElement>
-                <ui:VisualElement name="Tab_Units" class="category">
-                    <ui:Button name="Btn_TabUnits" text="Units" class="tab-button"/>
-                </ui:VisualElement>
-                <ui:VisualElement name="Tab_Towers" class="category">
-                    <ui:Button name="Btn_TabTowers" text="Towers" class="tab-button"/>
-                </ui:VisualElement>
+                <ui:Label name="Hint" class="muted"/>
             </ui:VisualElement>
-            <ui:ScrollView name="Con_Classes" horizontal-scroller-visibility="Hidden" class="catalog"/>
-            <ui:ScrollView name="Con_Units" horizontal-scroller-visibility="Hidden" class="catalog"/>
-            <ui:ScrollView name="Con_Towers" horizontal-scroller-visibility="Hidden" class="catalog"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,13 +1,30 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="../../USS/MenuTheme.uss" />
-    <ui:VisualElement name="Root" class="fortress dialog" style="display: none;">
-        <ui:VisualElement name="ModalContainer" class="sheet form">
-            <ui:Label text="Connect To Room" name="Lbl_Title" class="title"/>
-            <ui:TextField label="Room ID" name="Input_RoomID"/>
-            <ui:Toggle label="Offline Test Mode" name="Toggle_OfflineMode" value="true"/>
-            <ui:VisualElement name="Buttons" class="actions">
-                <ui:Button text="Cancel" name="Btn_Cancel" class="secondary"/>
-                <ui:Button text="Connect" name="Btn_Connect" class="primary"/>
+    <Style src="../../USS/MenuTheme.uss"/>
+    <ui:VisualElement name="Root" class="fortress dialog sunset-dialog connect-dialog" style="display: none;">
+        <ui:VisualElement name="ModalContainer">
+            <ui:VisualElement name="Wash" picking-mode="Ignore"/>
+            <ui:VisualElement class="finial">
+                <ui:VisualElement class="hairline"/><ui:VisualElement class="gem"/>
+                <ui:VisualElement class="emblem castle"/>
+                <ui:VisualElement class="gem"/><ui:VisualElement class="hairline"/>
+            </ui:VisualElement>
+            <ui:Label name="Lbl_Title" text="Connect to room" class="dialog-title"/>
+            <ui:VisualElement class="dialog-buttons">
+                <ui:Button name="Online" class="mode" text="Online"/>
+                <ui:Button name="Practice" class="mode" text="Offline"/>
+            </ui:VisualElement>
+            <ui:Label name="RoomHint"/>
+            <ui:VisualElement name="RoomEntry">
+                <ui:TextField name="Input_RoomID" label="Room ID"/>
+                <ui:Button name="Generate" text="Generate ID"/>
+            </ui:VisualElement>
+            <ui:Label name="Notice"/>
+            <ui:VisualElement class="dialog-buttons">
+                <ui:Button name="Btn_Cancel" text="Cancel" class="dismiss"/>
+                <ui:Button name="Btn_Connect">
+                    <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                    <ui:Label name="ConnectText" text="Connect" picking-mode="Ignore"/>
+                </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

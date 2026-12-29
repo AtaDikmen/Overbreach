@@ -12,7 +12,12 @@ namespace Core.Managers
 {
     public class LobbyManager : RealtimeComponent<LobbyModel>
     {
+        public const int    TeamCapacity = 5;
+        public const int    RoomCapacity = TeamCapacity * 2;
         public event Action OnLobbyUpdated;
+        public event Action RoomFull;
+        public event Action LeaderLeft;
+        private bool        _joined;
 
         private Realtime            _realtime;
         private UserDataManager     _userDataManager;
@@ -42,6 +47,7 @@ namespace Core.Managers
 
         private void HandleConnectedToRoom(Realtime realtime)
         {
+            _joined        = false;
             _localClientID = (uint)realtime.clientID;
 
             string savedName = PlayerPrefs.GetString("PlayerName", "Guest_" + UnityEngine.Random.Range(100, 999));
@@ -50,16 +56,18 @@ namespace Core.Managers
 
         protected override void OnRealtimeModelReplaced(LobbyModel previousModel, LobbyModel currentModel)
         {
+            _joined = false;
             if(previousModel != null)
             {
-                previousModel.players.modelAdded   -= OnPlayerAddedOrRemoved;
-                previousModel.players.modelRemoved -= OnPlayerAddedOrRemoved;
+                previousModel.players.modelAdded   -= OnPlayerAdded;
+                previousModel.players.modelRemoved -= OnPlayerRemoved;
+                foreach(var item in previousModel.players) SubscribeToPlayer(item.Value, false);
             }
 
             if(currentModel != null)
             {
-                currentModel.players.modelAdded   += OnPlayerAddedOrRemoved;
-                currentModel.players.modelRemoved += OnPlayerAddedOrRemoved;
+                currentModel.players.modelAdded   += OnPlayerAdded;
+                currentModel.players.modelRemoved += OnPlayerRemoved;
 
                 foreach(var kvp in currentModel.players)
                 {
@@ -83,9 +91,14 @@ namespace Core.Managers
                 else if(kvp.Value.teamID == (int)Team.Red) redCount++;
             }
 
-            var assignedTeam = (blueCount <= redCount) ? Team.Blue : Team.Red;
+            if(model.players.Count >= RoomCapacity)
+            {
+                RoomFull?.Invoke();
+                return;
+            }
+            var assignedTeam = blueCount <= redCount ? Team.Blue : Team.Red;
 
-            int    defaultClassIndex = GetFirstUnlockedClassIndex();
+            int    defaultClassIndex = _contentRegistry?.AllClasses?.Length > 0 ? 0 : -1;
             string defaultLoadout    = GetActiveLoadoutDataString();
 
             var localPlayer = new LobbyPlayerModel
@@ -98,24 +111,14 @@ namespace Core.Managers
                               };
 
             model.players.Add(_localClientID, localPlayer);
+            localPlayer.RequestOwnership();
+            localPlayer.destroyWhenOwnerLeaves = true;
+            _joined                            = true;
+            NotifyLobbyUpdated();
         }
 
         // --- YARDIMCI VERİ METOTLARI ---
 
-        private int GetFirstUnlockedClassIndex()
-        {
-            if(_contentRegistry?.AllClasses != null && _userDataManager?.IsDataLoaded == true)
-            {
-                for(int i = 0; i < _contentRegistry.AllClasses.Length; i++)
-                {
-                    if(_userDataManager.IsItemUnlocked(_contentRegistry.AllClasses[i].ClassID))
-                    {
-                        return i;
-                    }
-                }
-            }
-            return -1;
-        }
 
         private string GetActiveLoadoutDataString()
         {
@@ -139,7 +142,7 @@ namespace Core.Managers
 
         // --- AĞ (NETWORK) EVENTLERİ ---
 
-        private void OnPlayerAddedOrRemoved(RealtimeDictionary<LobbyPlayerModel> dictionary, uint key, LobbyPlayerModel playerModel, bool isRemote)
+        private void OnPlayerAdded(RealtimeDictionary<LobbyPlayerModel> dictionary, uint key, LobbyPlayerModel playerModel, bool isRemote)
         {
             if(playerModel != null)
             {
@@ -148,30 +151,84 @@ namespace Core.Managers
             NotifyLobbyUpdated();
         }
 
-        private void SubscribeToPlayer(LobbyPlayerModel playerModel)
+        private void OnPlayerRemoved(RealtimeDictionary<LobbyPlayerModel> dictionary, uint key, LobbyPlayerModel player, bool remote)
         {
-            if(playerModel == null) return;
+            SubscribeToPlayer(player, false);
+            if(_joined && key == 0 && _localClientID != 0) LeaderLeft?.Invoke();
+            NotifyLobbyUpdated();
+        }
 
-            playerModel.teamIDDidChange      += (m, v) => NotifyLobbyUpdated();
-            playerModel.classIDDidChange     += (m, v) => NotifyLobbyUpdated();
-            playerModel.loadoutDataDidChange += (m, v) => NotifyLobbyUpdated();
-            playerModel.isReadyDidChange     += (m, v) => NotifyLobbyUpdated();
-            playerModel.playerNameDidChange  += (m, v) => NotifyLobbyUpdated();
+        private void SubscribeToPlayer(LobbyPlayerModel player, bool subscribe = true)
+        {
+            if(player == null) return;
+            if(subscribe)
+            {
+                player.teamIDDidChange      += Changed;
+                player.classIDDidChange     += Changed;
+                player.loadoutDataDidChange += Changed;
+                player.isReadyDidChange     += Changed;
+                player.playerNameDidChange  += Changed;
+            }
+            else
+            {
+                player.teamIDDidChange      -= Changed;
+                player.classIDDidChange     -= Changed;
+                player.loadoutDataDidChange -= Changed;
+                player.isReadyDidChange     -= Changed;
+                player.playerNameDidChange  -= Changed;
+            }
+        }
+
+        private void Changed<T>(LobbyPlayerModel player, T value) => NotifyLobbyUpdated();
+
+        // Concurrent joins can see the same last seat. Resolve in client ID order on
+        // every peer, with each client moving only its own player.
+        internal static Team ResolveSeat(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players, uint id, Team preferred)
+        {
+            int earlier = 0, ahead = 0;
+            foreach(var pair in players)
+            {
+                if(pair.Key >= id) continue;
+                earlier++;
+                if(pair.Value.teamID == (int)preferred) ahead++;
+            }
+            if(earlier >= RoomCapacity) return Team.Neutral;
+            if(ahead < TeamCapacity) return preferred;
+            return preferred == Team.Blue ? Team.Red : Team.Blue;
         }
 
         private void NotifyLobbyUpdated()
         {
+            if(_joined && model != null && model.players.TryGetValue(_localClientID, out var local))
+            {
+                var seat = ResolveSeat(model.players, _localClientID, (Team)local.teamID);
+                if(seat == Team.Neutral)
+                {
+                    _joined = false;
+                    model.players.Remove(_localClientID);
+                    RoomFull?.Invoke();
+                    return;
+                }
+                if(seat != (Team)local.teamID)
+                {
+                    local.teamID  = (int)seat;
+                    local.isReady = false;
+                    return;
+                }
+            }
             OnLobbyUpdated?.Invoke();
         }
 
-        // --- YEREL OYUNCU (LOCAL) KONTROLLERİ ---
-
         public void SetLocalTeam(Team newTeam)
         {
-            if(model != null && model.players.TryGetValue(_localClientID, out var localPlayer))
-            {
-                localPlayer.teamID = (int)newTeam;
-            }
+            if(newTeam != Team.Blue && newTeam != Team.Red) return;
+            if(model == null || !model.players.TryGetValue(_localClientID, out var local) || local.teamID == (int)newTeam) return;
+            int count = 0;
+            foreach(var pair in model.players)
+                if(pair.Value.teamID == (int)newTeam && ++count >= TeamCapacity)
+                    return;
+            local.isReady = false;
+            local.teamID  = (int)newTeam;
         }
 
         public void SetLocalClass(int classIndex)
@@ -199,29 +256,37 @@ namespace Core.Managers
         {
             if(model?.players == null || model.players.Count == 0) return false;
 
-            uint hostID = 0;
-
-            foreach(var kvp in model.players)
-            {
-                if((Team)kvp.Value.teamID == Team.Neutral)
-                    return false;
-                if(kvp.Value.classID == -1)
-                    return false;
-
-                if(kvp.Key != hostID && !kvp.Value.isReady)
-                    return false;
-            }
-
-            return true;
+            return CanStart(model.players);
         }
 
-        public void UpdateLocalSelection(int classIndex, string loadoutData)
+        internal static bool CanStart(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players)
+        {
+            int  blue = 0, red = 0;
+            bool host = false;
+
+            foreach(var kvp in players)
+            {
+                if(kvp.Value.teamID == (int)Team.Blue) blue++;
+                else if(kvp.Value.teamID == (int)Team.Red) red++;
+                else return false;
+                if(kvp.Value.classID < 0 || blue > TeamCapacity || red > TeamCapacity) return false;
+                if(kvp.Key == 0) host = true;
+                else if(!kvp.Value.isReady) return false;
+            }
+            return host;
+        }
+
+        public bool UpdateLocalSelection(int classIndex, string loadoutData)
         {
             if(model != null && model.players.TryGetValue(_localClientID, out var localPlayer))
             {
+                if(localPlayer.classID != classIndex || localPlayer.loadoutData != loadoutData)
+                    localPlayer.isReady = false;
                 localPlayer.classID     = classIndex;
                 localPlayer.loadoutData = loadoutData;
+                return true;
             }
+            return false;
         }
     }
 }

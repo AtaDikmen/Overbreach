@@ -1,14 +1,12 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="../../USS/Page/Settings.uss" />
     <Style src="../../USS/MenuTheme.uss" />
+    <Style src="../../USS/Page/Settings.uss" />
     <ui:VisualElement name="Root" class="fortress settings" style="display: none;">
-        <ui:VisualElement name="Board" class="settings-board">
-            <ui:VisualElement class="heading">
-                <ui:Button name="Btn_Back" class="back" text="Back" />
-                <ui:Label name="Txt_Settings" class="title" text="Settings" />
-                <ui:VisualElement class="crest" />
-            </ui:VisualElement>
-            <ui:VisualElement class="settings-frame">
+        <ui:VisualElement name="Shade" picking-mode="Ignore"/>
+        <ui:VisualElement name="Board">
+            <ui:VisualElement class="sidebar">
+                <ui:Label name="Txt_Settings" text="Settings"/>
+                <ui:VisualElement class="divider"/>
                 <ui:VisualElement class="tabs">
                     <ui:Button name="Tab_Audio" class="tab">
                         <ui:VisualElement class="tab-icon audio" picking-mode="Ignore" />
@@ -23,8 +21,20 @@
                         <ui:Label name="Controls" text="Controls" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
+                <ui:Button name="Btn_Back">
+                    <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                    <ui:Label name="BackText" text="Back" picking-mode="Ignore"/>
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="panel">
+                <ui:VisualElement class="heading">
+                    <ui:Label name="Section"/>
+                    <ui:VisualElement class="rule"/>
+                    <ui:VisualElement class="diamond"/>
+                    <ui:Button name="Reset" text="Reset"/>
+                </ui:VisualElement>
                 <ui:VisualElement name="AudioPanel" class="rows">
-                    <ui:VisualElement class="row">
+                    <ui:VisualElement class="row master">
                         <ui:Label name="Vol_Master" class="caption" text="Master" />
                         <ui:Slider name="Sld_MasterVol" low-value="0" high-value="1" value="1" />
                         <ui:Label name="MasterPercent" class="percent" text="100%" />
@@ -62,78 +72,83 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="VideoPanel" class="rows">
                     <ui:VisualElement name="ModeRow" class="row">
-                        <ui:Label name="Mode" class="caption" text="Mode" />
-                        <ui:Button name="ModePrev" class="arrow prev" />
-                        <ui:Label name="ModeValue" class="value" />
-                        <ui:Button name="ModeNext" class="arrow next" />
+                        <ui:Label name="Mode" class="caption" text="Mode"/>
+                        <ui:Button name="ModePrev" class="arrow" text="‹"/>
+                        <ui:Label name="ModeValue" class="value"/>
+                        <ui:Button name="ModeNext" class="arrow" text="›"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="ResolutionRow" class="row">
-                        <ui:Label name="Resolution" class="caption" text="Resolution" />
-                        <ui:Button name="ResolutionPrev" class="arrow prev" />
-                        <ui:Label name="ResolutionValue" class="value" />
-                        <ui:Button name="ResolutionNext" class="arrow next" />
+                        <ui:Label name="Resolution" class="caption" text="Resolution"/>
+                        <ui:Button name="ResolutionPrev" class="arrow" text="‹"/>
+                        <ui:Label name="ResolutionValue" class="value"/>
+                        <ui:Button name="ResolutionNext" class="arrow" text="›"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="VSyncRow" class="row">
-                        <ui:Label name="VSync" class="caption" text="VSync" />
-                        <ui:Button name="VSyncPrev" class="arrow prev" />
-                        <ui:Label name="VSyncValue" class="value" />
-                        <ui:Button name="VSyncNext" class="arrow next" />
+                        <ui:Label name="VSync" class="caption" text="VSync"/>
+                        <ui:Button name="VSyncOff" class="switch" text="Off"/>
+                        <ui:Button name="VSyncOn" class="switch" text="On"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="FrameRateRow" class="row">
-                        <ui:Label name="FrameRate" class="caption" text="FrameRate" />
-                        <ui:Button name="FrameRatePrev" class="arrow prev" />
-                        <ui:Label name="FrameRateValue" class="value" />
-                        <ui:Button name="FrameRateNext" class="arrow next" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="RenderScaleRow" class="row">
-                        <ui:Label name="RenderScale" class="caption" text="RenderScale" />
-                        <ui:Button name="RenderScalePrev" class="arrow prev" />
-                        <ui:Label name="RenderScaleValue" class="value" />
-                        <ui:Button name="RenderScaleNext" class="arrow next" />
+                        <ui:Label name="FrameRate" class="caption" text="FrameRate"/>
+                        <ui:Button name="FrameRatePrev" class="arrow" text="‹"/>
+                        <ui:Label name="FrameRateValue" class="value"/>
+                        <ui:Button name="FrameRateNext" class="arrow" text="›"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="ShadowsRow" class="row">
-                        <ui:Label name="Shadows" class="caption" text="Shadows" />
-                        <ui:Button name="ShadowsPrev" class="arrow prev" />
-                        <ui:Label name="ShadowsValue" class="value" />
-                        <ui:Button name="ShadowsNext" class="arrow next" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="TexturesRow" class="row">
-                        <ui:Label name="Textures" class="caption" text="Textures" />
-                        <ui:Button name="TexturesPrev" class="arrow prev" />
-                        <ui:Label name="TexturesValue" class="value" />
-                        <ui:Button name="TexturesNext" class="arrow next" />
+                        <ui:Label name="Shadows" class="caption" text="Shadows"/>
+                        <ui:Button name="ShadowsOff" class="switch" text="Off"/>
+                        <ui:Button name="ShadowsOn" class="switch" text="On"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="ControlsPanel" class="rows">
-                    <ui:VisualElement class="row key-row">
-                        <ui:Label name="Up" class="key-label" />
-                        <ui:Button name="Key_Up" class="key" />
-                        <ui:Label name="Jump" class="key-label" />
-                        <ui:Button name="Key_Jump" class="key" />
+                    <ui:VisualElement class="key-groups">
+                        <ui:VisualElement class="group">
+                            <ui:Label name="Movement" class="group-title"/>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="Up" class="caption"/>
+                                <ui:Button name="Key_Up" class="key"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="Down" class="caption"/>
+                                <ui:Button name="Key_Down" class="key"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="Left" class="caption"/>
+                                <ui:Button name="Key_Left" class="key"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="Right" class="caption"/>
+                                <ui:Button name="Key_Right" class="key"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="group">
+                            <ui:Label name="Actions" class="group-title"/>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="Jump" class="caption"/>
+                                <ui:Button name="Key_Jump" class="key"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="Interact" class="caption"/>
+                                <ui:Button name="Key_Interact" class="key"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="MobilitySkill" class="caption"/>
+                                <ui:Button name="Key_MobilitySkill" class="key"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="row">
+                                <ui:Label name="Ultimate" class="caption"/>
+                                <ui:Button name="Key_Ultimate" class="key"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement class="row key-row">
-                        <ui:Label name="Down" class="key-label" />
-                        <ui:Button name="Key_Down" class="key" />
-                        <ui:Label name="Interact" class="key-label" />
-                        <ui:Button name="Key_Interact" class="key" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="row key-row">
-                        <ui:Label name="Left" class="key-label" />
-                        <ui:Button name="Key_Left" class="key" />
-                        <ui:Label name="MobilitySkill" class="key-label" />
-                        <ui:Button name="Key_MobilitySkill" class="key" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="row key-row">
-                        <ui:Label name="Right" class="key-label" />
-                        <ui:Button name="Key_Right" class="key" />
-                        <ui:Label name="Ultimate" class="key-label" />
-                        <ui:Button name="Key_Ultimate" class="key" />
+                    <ui:VisualElement class="row">
+                        <ui:Label name="Recall" class="caption" text="Recall to base"/>
+                        <ui:Button name="Key_Recall" class="key"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="footer">
-                    <ui:Button name="Reset" class="reset" text="Reset" />
-                    <ui:Label name="Hint" class="hint" />
-                    <ui:Button name="Apply" class="apply" text="Apply" />
+                    <ui:Label name="Hint"/>
+                    <ui:Button name="Apply" text="Apply"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

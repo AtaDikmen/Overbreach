@@ -1,7 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
-using PrimeTween;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -22,11 +21,6 @@ namespace UI.Pages
         private Label _lblKDA;
         private Label _lblInGameLvl;
         private Label _lblTeamGold;
-
-        private Label         _lblEarnedNX;
-        private Label         _lblEarnedXP;
-        private Label         _txtProfileLevel;
-        private VisualElement _imgProgressFill;
 
         private Button   _btnReturnMenu;
         private Realtime _realtime;
@@ -51,11 +45,6 @@ namespace UI.Pages
             _lblInGameLvl = root.Q<Label>("Lbl_InGameLvl");
             _lblTeamGold  = root.Q<Label>("Lbl_TeamGold");
 
-            _lblEarnedNX     = root.Q<Label>("Lbl_EarnedNX");
-            _lblEarnedXP     = root.Q<Label>("Lbl_EarnedXP");
-            _txtProfileLevel = root.Q<Label>("Lbl_ProfileLevel");
-            _imgProgressFill = root.Q<VisualElement>("Img_ProgressFill");
-
             _btnReturnMenu = root.Q<Button>("Btn_ReturnMenu");
 
             _btnReturnMenu.clicked += OnReturnToMainMenuClicked;
@@ -76,9 +65,7 @@ namespace UI.Pages
             Team   winningTeam, Team   playerTeam,
             string playerName,  Sprite classSprite,
             int    kills,       int    deaths, int assists,
-            int    inGameLevel, int    teamGold,
-            int    earnedNX,    int    earnedXP,
-            int    oldLevel,    int    newLevel, float oldXpPercentage, float newXpPercentage)
+            int    inGameLevel, int    teamGold)
         {
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible   = true;
@@ -91,71 +78,18 @@ namespace UI.Pages
             if(classSprite != null)
                 _imgClassIcon.style.backgroundImage = new StyleBackground(classSprite);
 
-            _lblEarnedNX.text            = "+0 NX";
-            _lblEarnedXP.text            = "+0 XP";
-            _imgProgressFill.style.width = new Length(oldXpPercentage, LengthUnit.Percent);
-
-            _btnReturnMenu.style.opacity = 0f;
-            _btnReturnMenu.style.display = DisplayStyle.None;
-
             Show();
 
-            LoadLocalizedDataAndAnimateAsync(isVictory, kills, deaths, assists, inGameLevel, teamGold, earnedNX, earnedXP, oldLevel, newLevel, oldXpPercentage, newXpPercentage).Forget();
+            LoadLocalizedDataAsync(isVictory, kills, deaths, assists, inGameLevel, teamGold).Forget();
         }
 
-        private async UniTaskVoid LoadLocalizedDataAndAnimateAsync(
-            bool isVictory,
-            int  kills,       int deaths, int assists,
-            int  inGameLevel, int teamGold,
-            int  targetNX,    int targetXP,
-            int  oldLevel,    int newLevel, float oldXpPercentage, float newXpPercentage)
+        private async UniTaskVoid LoadLocalizedDataAsync(bool isVictory, int kills, int deaths, int assists, int inGameLevel, int teamGold)
         {
             string titleKey = isVictory ? "Victory" : "Defeat";
             _lblResultTitle.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, titleKey, TextCase.Upper);
             _lblKDA.text         = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_KDA", TextCase.AsIs, kills, deaths, assists);
             _lblInGameLvl.text   = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_InGameLevel", TextCase.AsIs, inGameLevel);
             _lblTeamGold.text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_TeamGold", TextCase.AsIs, teamGold);
-
-            if(_txtProfileLevel != null)
-                _txtProfileLevel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_ProfileLevel", TextCase.AsIs, oldLevel);
-
-            await UniTask.Delay(500);
-
-            Tween.Custom(0, targetNX, duration: 1.5f, onValueChange: val => _lblEarnedNX.text = $"+{Mathf.RoundToInt(val)} NX");
-            Tween.Custom(0, targetXP, duration: 1.5f, onValueChange: val => _lblEarnedXP.text = $"+{Mathf.RoundToInt(val)} XP");
-
-            if(oldLevel == newLevel)
-            {
-                Tween.Custom(oldXpPercentage, newXpPercentage, duration: 2.0f, ease: Ease.OutQuad, onValueChange: val => { _imgProgressFill.style.width = new Length(val, LengthUnit.Percent); });
-            }
-            else
-            {
-                int levelsGained = newLevel - oldLevel;
-
-                for(int i = 0; i < levelsGained; i++)
-                {
-                    float startPercentage = (i == 0) ? oldXpPercentage : 0f;
-
-                    await Tween.Custom(startPercentage, 100f, duration: 1.0f, ease: Ease.InQuad, onValueChange: val => { _imgProgressFill.style.width = new Length(val, LengthUnit.Percent); }).ToUniTask();
-
-                    if(_txtProfileLevel != null)
-                    {
-                        int currentDisplayLevel = oldLevel + i + 1;
-                        _txtProfileLevel.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.InGame, "Stats_ProfileLevel", TextCase.AsIs, currentDisplayLevel);
-                    }
-
-                    _imgProgressFill.style.width = new Length(0, LengthUnit.Percent);
-                }
-
-                if(newXpPercentage > 0)
-                {
-                    Tween.Custom(0f, newXpPercentage, duration: 1.0f, ease: Ease.OutQuad, onValueChange: val => { _imgProgressFill.style.width = new Length(val, LengthUnit.Percent); });
-                }
-            }
-
-            await UniTask.Delay(3000);
-            _btnReturnMenu.style.display = DisplayStyle.Flex;
-            Tween.Custom(0f, 1f, duration: 0.5f, onValueChange: val => _btnReturnMenu.style.opacity = val);
         }
 
         private void OnReturnToMainMenuClicked() => ReturnToMainMenuAsync().Forget();

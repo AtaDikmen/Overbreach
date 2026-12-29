@@ -8,12 +8,12 @@ namespace UI.Pages
 {
     internal sealed class KeyboardSettings : IDisposable
     {
-        private readonly InputActions _actions = new();
-        private readonly Action<string> _hint;
-        private readonly VisualElement _root;
-        private InputActionRebindingExtensions.RebindingOperation _operation;
-        private int _cancelFrame = -1;
-        public bool IsRebinding => _operation != null || _cancelFrame == Time.frameCount;
+        private readonly InputActions                                      _actions = new();
+        private readonly Action<string>                                    _hint;
+        private readonly VisualElement                                     _root;
+        private          InputActionRebindingExtensions.RebindingOperation _operation;
+        private          int                                               _cancelFrame = -1;
+        public           bool                                              IsRebinding => _operation != null || _cancelFrame == Time.frameCount;
 
         public KeyboardSettings(VisualElement root, Action<string> hint)
         {
@@ -29,6 +29,7 @@ namespace UI.Pages
             Bind("Interact", player.Interact);
             Bind("MobilitySkill", player.MobilitySkill);
             Bind("Ultimate", player.Ultimate);
+            Bind("Recall", player.Recall);
         }
 
         private void Bind(string name, InputAction action, int index = 0)
@@ -45,27 +46,31 @@ namespace UI.Pages
                 button.text = "...";
                 bool conflict = false;
                 _operation = action.PerformInteractiveRebinding(index)
-                    .WithControlsHavingToMatchPath("<Keyboard>/*")
-                    .WithCancelingThrough("<Keyboard>/escape")
-                    .WithTimeout(10)
-                    .OnApplyBinding((operation, path) =>
-                    {
-                        foreach(var other in _actions.Player.Get().actions)
-                        {
-                            foreach(var binding in other.bindings)
-                            {
-                                if(binding.id == action.bindings[index].id ||
-                                   !string.Equals(binding.effectivePath, path, StringComparison.OrdinalIgnoreCase)) continue;
-                                conflict = true;
-                                return;
-                            }
-                        }
-                        action.ApplyBindingOverride(index, path);
-                        PlayerPrefs.SetString(InputManager.BindingsKey, _actions.asset.SaveBindingOverridesAsJson());
-                    })
-                    .OnCancel(op => { _cancelFrame = Time.frameCount; Finish(); })
-                    .OnComplete(op => Finish())
-                    .Start();
+                                   .WithControlsHavingToMatchPath("<Keyboard>/*")
+                                   .WithCancelingThrough("<Keyboard>/escape")
+                                   .WithTimeout(10)
+                                   .OnApplyBinding((operation, path) =>
+                                   {
+                                       foreach(var other in _actions.Player.Get().actions)
+                                       {
+                                           foreach(var binding in other.bindings)
+                                           {
+                                               if(binding.id == action.bindings[index].id ||
+                                                  !string.Equals(binding.effectivePath, path, StringComparison.OrdinalIgnoreCase)) continue;
+                                               conflict = true;
+                                               return;
+                                           }
+                                       }
+                                       action.ApplyBindingOverride(index, path);
+                                       PlayerPrefs.SetString(InputManager.BindingsKey, _actions.asset.SaveBindingOverridesAsJson());
+                                   })
+                                   .OnCancel(op =>
+                                   {
+                                       _cancelFrame = Time.frameCount;
+                                       Finish();
+                                   })
+                                   .OnComplete(op => Finish())
+                                   .Start();
 
                 void Finish()
                 {

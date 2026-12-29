@@ -1,144 +1,80 @@
-.lobby {
-    flex-grow: 1;
-    justify-content: center;
-    align-items: center;
-    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/bg/bg_2.png");
-    -unity-font-definition: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Font/Kurale-Regular.ttf");
-    color: #ffedcc;
-    font-size: 20px;
-}
-.lobby .unity-button {
-    padding: 0 0 4px 0;
-    margin: 0;
-    background-color: transparent;
-    border-width: 0;
-    border-radius: 0;
-    color: #ffedc9;
-    font-size: 20px;
-    -unity-font-style: normal;
-    transition-property: scale, color;
-    transition-duration: 120ms;
-}
-.lobby .unity-button:hover { scale: 1.035 1.035; color: white; }
-.lobby .unity-button:active { scale: 0.97 0.97; }
+.fortress.lobby { align-items: center; justify-content: center; }
+#Board { width: 1280px; height: 720px; flex-shrink: 0; padding: 0 26px; }
+#Curtain, #GoldPlate, #ReadyText { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .lobby .unity-label { margin: 0; padding: 0; }
-.lobby .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lobby .board { width: 1280px; height: 720px; flex-shrink: 0; align-items: center; }
-.lobby .heading { width: 1176px; height: 108px; align-items: center; }
-.lobby .leave {
-    position: absolute;
-    left: 0;
-    top: 28px;
-    width: 158px;
-    height: 48px;
-    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png");
-    -unity-background-image-tint-color: #be7962;
-}
-.lobby .title { font-size: 48px; color: #ffdf9c; text-shadow: 0 3px 4px black; }
-.lobby .crest { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/vs_progress_mid.png"); width: 162px; height: 38px; -unity-background-scale-mode: scale-to-fit; }
-.lobby .room, .lobby .teams, .lobby .team-head, .lobby .player, .lobby .line,
-.lobby .footer, .lobby .choices { flex-direction: row; align-items: center; }
-.lobby .room { position: absolute; right: 0; top: 21px; height: 64px; }
-.lobby .room-info { align-items: flex-end; margin-right: 16px; }
-.lobby .small { color: #d6ac74; font-size: 16px; }
-.lobby .room-name { max-width: 240px; font-size: 22px; }
-.lobby .copy, .lobby .join {
-    width: 130px;
-    height: 40px;
-    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png");
-    -unity-background-image-tint-color: #a88e72;
-    font-size: 18px;
-}
-.lobby .teams { width: 1176px; justify-content: space-between; }
-.lobby .frame {
-    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/store_item_frame_03.png");
-    border-width: 1px;
-    border-color: #987246;
-    border-radius: 5px;
-}
-.lobby .team { width: 576px; height: 416px; padding: 6px 7px 10px 7px; }
-.lobby .team-head { height: 72px; padding: 0 18px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/bg_layer_short_01.png"); }
-.lobby .blue .team-head { background-color: #213e5a; -unity-background-image-tint-color: #76c8ff; }
-.lobby .red .team-head { background-color: #672a2b; -unity-background-image-tint-color: #ff836e; }
-.lobby .shield { width: 43px; height: 43px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_shield.png"); -unity-background-scale-mode: scale-to-fit; }
-.lobby .team-name { margin-left: 12px; font-size: 29px; }
-.lobby .blue .team-name { color: #a2daff; }
-.lobby .red .team-name { color: #ffac99; }
-.lobby .count {
-    width: 32px;
-    height: 32px;
-    border-radius: 16px;
-    margin-left: 12px;
-    -unity-text-align: middle-center;
-    background-color: rgba(0,0,0,0.45);
-}
-.lobby .join { position: absolute; right: 18px; width: 145px; }
-.lobby .blue .join { -unity-background-image-tint-color: #669ed8; }
-.lobby .red .join { -unity-background-image-tint-color: #de7360; }
-.lobby .join.current { background-image: none; color: #ffe0a0; -unity-text-align: middle-right; opacity: 1; }
-.lobby .roster { flex-grow: 1; flex-basis: 0; min-height: 0; margin: 0 7px; }
-.lobby .empty { flex-grow: 1; align-items: center; justify-content: center; color: #e0c19f; font-size: 23px; }
-.lobby .flag { width: 70px; height: 70px; margin-bottom: 14px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_flag_1.png"); opacity: 0.65; }
-.lobby .player {
-    flex-shrink: 0;
-    height: 99px;
-    margin-top: 8px;
-    padding: 0 12px;
-    border-width: 1px;
-    border-color: #654e39;
-    border-radius: 4px;
-    background-color: rgba(17,12,10,0.74);
-}
-.lobby .player.local { border-color: #e3b066; background-color: rgba(82,55,27,0.85); }
-.lobby .hero { width: 70px; height: 82px; -unity-background-scale-mode: scale-to-fit; }
-.lobby .identity { flex-grow: 1; flex-basis: 0; margin: 0 9px; min-width: 0; }
-.lobby .player-name { font-size: 22px; flex-shrink: 1; }
-.lobby .role-row { justify-content: space-between; height: 24px; margin-bottom: 3px; }
-.lobby .role { color: #ccb294; font-size: 18px; margin-top: 3px; }
-
-.lobby .status { font-size: 17px; color: #d4bc9e; margin-bottom: 0; }
-.lobby .leader { color: #ffcf71; }
-.lobby .ready { color: #86e2c0; }
-.lobby .status-icon { width: 18px; height: 18px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
-.lobby .leader .status-icon { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_crown 1.png"); }
-.lobby .ready .status-icon { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_check.png"); }
-.lobby .group { margin-right: 8px; }
-.lobby .slot { width: 30px; height: 30px; margin-left: 2px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/item_selected_slot.png"); padding: 3px; }
-.lobby .item { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
-.lobby .footer { margin-top: 18px; width: 1176px; height: 145px; padding: 0 24px; justify-content: space-between; }
-.lobby .portrait { width: 92px; height: 110px; -unity-background-scale-mode: scale-to-fit; }
-.lobby .hero-passive {
-    width: 1176px;
-    height: 28px;
-    background-color: rgba(10, 19, 34, .85);
-    font-size: 17px;
-    color: rgb(248, 231, 195);
-    -unity-text-align: middle-center;
-    text-shadow: 0 1px 3px black;
-}
-.lobby .hero-description {
-    position: absolute;
-    bottom: 112px;
-    left: 0;
-    width: 380px;
-    padding: 12px 16px;
-    background-color: rgba(16, 20, 34, 0.97);
-    color: white;
-    font-size: 17px;
-    white-space: normal;
-    display: none;
-}
-.lobby .portrait:hover .hero-description.has-description { display: flex; }
-.lobby .picker { width: 300px; align-items: center; }
-.lobby .caption { color: #e1ba83; margin-bottom: 6px; }
-.lobby .choices { width: 100%; height: 54px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/placeholder.png"); justify-content: center; }
-.lobby .value { width: 194px; font-size: 22px; -unity-text-align: middle-center; }
-.lobby .arrow { width: 32px; height: 36px; -unity-background-scale-mode: scale-to-fit; }
-.lobby .prev { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_prev.png"); }
-.lobby .next { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png"); }
-.lobby .action { width: 340px; align-items: center; }
-.lobby .hint { font-size: 17px; color: #f5d1a1; height: 38px; -unity-text-align: middle-center; white-space: normal; }
-.lobby .primary { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_01.png"); color: #291505; font-size: 25px; width: 284px; height: 57px; }
-.lobby .primary:disabled { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png"); color: #d5c6b4; opacity: 0.78; }
-.lobby .primary.cancel { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_3.png"); color: #fff0dc; -unity-background-image-tint-color: #ad6c5a; }
-.lobby .unity-base-slider__dragger { background-color: #c29353; border-width: 0; }
+.lobby .unity-button { background-image: none; border-radius: 0; background-color: rgba(20,36,54,.92); border-width: 1px; border-color: #4a6079; color: var(--ivory); font-size: 18px; margin: 0; padding: 0; transition-property: scale, color, background-color, border-color; transition-duration: 115ms; }
+.lobby .unity-button:hover, .lobby .unity-button:focus { background-color: #30465d; border-color: #f4cc84; color: #ffdf9b; }
+.lobby .unity-button:active { scale: .97 .97; }
+.line { flex-direction: row; align-items: center; }
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top { height: 76px; justify-content: space-between; border-bottom-width: 1px; border-color: #876d44; }
+#Title { width: 186px; font-size: 36px; -unity-font-style: bold; color: #ffe4ae; }
+.room-strip { justify-content: center; }
+#RoomID { font-size: 18px; color: #abbecf; }
+.lobby #RoomName { font-size: 25px; color: #ffe1a4; max-width: 344px; margin: 0 19px 0 13px; }
+.lobby #Copy { width: 120px; height: 36px; font-size: 17px; color: #90ddce; border-color: #407771; background-color: #133338; }
+.lobby #Copy:hover { background-color: #21505b; }
+.lobby #Btn_Back { width: 186px; height: 41px; background-color: #302128; border-color: #8b5147; color: #ffc7b3; }
+.lobby #Btn_Back:hover, .lobby #Btn_Back:focus { background-color: #583039; }
+.arena { height: 480px; justify-content: space-between; align-items: stretch; }
+.wing { width: 273px; }
+.team-head { height: 50px; font-size: 22px; justify-content: space-between; -unity-font-style: bold; }
+.blue .team-head, #BlueStrength { color: #8ed6ff; }
+.red .team-head, #RedStrength { color: #ffa391; }
+#BlueCount, #RedCount { font-size: 18px; }
+.seat, .lobby .vacant { height: 70px; margin-bottom: 6px; border-left-width: 3px; border-color: #508cca; background-color: rgba(22,45,73,.96); }
+.seat { flex-direction: row; padding: 2px 8px; align-items: center; }
+.red .seat { background-color: rgba(63,34,41,.96); border-color: #bc5f55; }
+.lobby .seat.local { background-color: #493721; border-width: 1px; border-left-width: 3px; border-color: #efba6f; }
+.lobby .vacant { -unity-text-align: middle-center; background-color: rgba(17,31,47,.7); border-color: #354963; color: #9eadc2; font-size: 15px; }
+.red .vacant { background-color: rgba(43,26,35,.68); border-color: #6a4647; }
+.face { width: 48px; height: 53px; margin-right: 9px; -unity-background-scale-mode: scale-to-fit; }
+.identity { flex-grow: 1; flex-basis: 0; }
+.player-name { flex-grow: 1; flex-basis: 0; font-size: 17px; -unity-font-style: bold; }
+.badge { font-size: 14px; color: #ced0d8; }
+.badge.leader { color: #ffd07e; }
+.badge.ready { color: #80e6c9; }
+.role { color: #c4cfe1; font-size: 14px; }
+.group { margin-right: 7px; }
+.slot { width: 25px; height: 21px; margin-right: 2px; background-color: rgba(4,10,22,.59); }
+.item { width: 100%; height: 100%; -unity-background-scale-mode: scale-to-fit; }
+.lobby .join-team { height: 37px; color: #a1d4ff; border-color: #537ea9; }
+.red .join-team { color: #ffac98; border-color: #a45754; background-color: #38232b; }
+.lobby .join-team:hover { border-color: var(--gold); background-color: #3a424f; }
+.lobby .join-team.current { background-color: transparent; color: var(--gold); border-color: #886d48; }
+.middle { width: 637px; align-items: center; }
+.score { margin-top: 11px; justify-content: center; font-size: 33px; -unity-font-style: bold; text-shadow: 1px 2px 5px #040916; }
+.lobby .vs { margin: 0 18px; color: var(--gold); font-size: 24px; }
+#ClassInfo { display: none; width: 590px; margin-top: 28px; background-color: rgba(8,18,32,.98); border-width: 1px; border-color: #b49360; padding: 20px; }
+#ClassInfo.open { display: flex; }
+#HeroDescription, #HeroPassive { white-space: normal; font-size: 18px; color: #ebe3d2; }
+.lobby #HeroPassive { margin-top: 15px; color: #89dacc; }
+.controls { height: 164px; justify-content: space-between; border-top-width: 1px; border-color: #927745; }
+.class-block { width: 552px; }
+.deck-block { width: 333px; }
+.selector { margin-bottom: 15px; justify-content: space-between; }
+.caption { font-size: 19px; color: #bdcce0; }
+#ClassValue, #LoadoutValue { font-size: 21px; -unity-text-align: middle-center; color: var(--gold); }
+#ClassValue { width: 250px; }
+#LoadoutValue { width: 162px; }
+.lobby .arrow { width: 31px; height: 33px; color: var(--gold); font-size: 23px; }
+.lobby #Info { border-radius: 17px; width: 32px; height: 32px; color: #8adccc; }
+#Heroes, #Items { height: 55px; justify-content: space-between; }
+.lobby .pick, .deck-item { width: 51px; height: 52px; -unity-background-scale-mode: scale-to-fit; border-width: 1px; border-color: #475b70; background-color: #152337; }
+.lobby .pick.chosen { border-width: 2px; border-color: #ffc669; background-color: #593d28; }
+.lobby .pick:hover, .lobby .pick:focus { scale: 1.07 1.07; border-color: #ffe3a1; }
+.deck-item { border-bottom-width: 2px; border-color: #b18957; }
+.deck-item.unit { border-color: #539e97; }
+.action { width: 283px; align-items: center; }
+#Hint { font-size: 17px; color: #d5dfeb; height: 48px; white-space: normal; -unity-text-align: middle-center; }
+.lobby #Btn_ReadyOrStart { height: 56px; width: 260px; background-color: transparent; border-width: 0; margin-top: 5px; }
+.lobby #Btn_ReadyOrStart:hover, .lobby #Btn_ReadyOrStart:focus { scale: 1.035 1.035; }
+#Btn_ReadyOrStart:disabled { opacity: .52; }
+.lobby #ReadyText { -unity-text-align: middle-center; color: #332012; -unity-font-style: bold; font-size: 22px; }
+.standard { width: 95px; height: 2px; margin: 0 17px; }
+.azure { background-color: #4a99cd; }
+.crimson { background-color: #c56555; }
+#SeatMarker { position: absolute; display: none; translate: -50% -100%; align-items: center; }
+.lobby #SeatName { background-color: #101827; color: #ffdc94; border-color: #f1bc68; border-width: 1px; max-width: 180px; padding: 2px 12px; font-size: 17px; }
+.lobby .pointer { width: 9px; height: 9px; rotate: 45deg; margin-top: -4px; background-color: #f1bc68; }
+.lobby .seat:hover { border-color: #ffd994; background-color: #493b2d; }

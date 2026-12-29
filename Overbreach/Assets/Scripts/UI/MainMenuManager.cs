@@ -14,12 +14,13 @@ namespace UI
     public class MainMenuManager : MonoBehaviour
     {
         private UIManager               _uiManager;
+        private LobbyPage               _lobby;
         private MainMenuPage            _mainMenuPage;
         private PlayFabAuthService      _authService;
         private PlayFabTitleDataService _titleDataService;
         private PlayFabFeedbackService  _feedbackService;
 
-        private UserDataManager _userDataManager; // YENİ
+        private UserDataManager _userDataManager;
 
         [Inject]
         public void Construct(UIManager uiManager, PlayFabAuthService authService, PlayFabTitleDataService titleDataService, PlayFabFeedbackService feedbackService, UserDataManager userDataManager)
@@ -28,56 +29,49 @@ namespace UI
             _authService      = authService;
             _titleDataService = titleDataService;
             _feedbackService  = feedbackService;
-            _userDataManager  = userDataManager; // YENİ
+            _userDataManager  = userDataManager;
         }
 
         private void Start()
         {
             _mainMenuPage = _uiManager.GetPage<MainMenuPage>(UIPageType.MainMenu);
 
+            _lobby          =  _uiManager.GetPage<LobbyPage>(UIPageType.Lobby);
+            _lobby.Rejected += ShowConnection;
             _uiManager.OpenPage(UIPageType.MainMenu);
 
+            _mainMenuPage.ConnectionFailed          += ShowConnection;
             _mainMenuPage.OnConnectButtonClicked    += OpenConnectModal;
             _mainMenuPage.OnLoadoutButtonClicked    += GoToLoadout;
             _mainMenuPage.OnLobbyJoinRequested      += GoToLobby;
             _mainMenuPage.OnSettingsButtonClicked   += GoToSettings;
             _mainMenuPage.OnLogoutButtonClicked     += HandleLogoutSequence;
             _mainMenuPage.OnSuggestionButtonClicked += HandleSuggestionSequence;
-            _mainMenuPage.OnProfileButtonClicked    += OpenProfilePage; // YENİ
+            _mainMenuPage.OnGuideButtonClicked      += OpenGuide;
+            _mainMenuPage.OnProfileButtonClicked    += OpenProfilePage;
 
             CheckVersionRequirementsAsync().Forget();
-            LoadUserDataAsync().Forget(); // YENİ: Verileri PlayFab'den çeker
+            _userDataManager.InitializeAsync().Forget();
         }
 
         private void OnDestroy()
         {
+            if(_lobby) _lobby.Rejected -= ShowConnection;
             if(_mainMenuPage != null)
             {
+                _mainMenuPage.ConnectionFailed          -= ShowConnection;
                 _mainMenuPage.OnConnectButtonClicked    -= OpenConnectModal;
                 _mainMenuPage.OnLoadoutButtonClicked    -= GoToLoadout;
                 _mainMenuPage.OnLobbyJoinRequested      -= GoToLobby;
                 _mainMenuPage.OnSettingsButtonClicked   -= GoToSettings;
                 _mainMenuPage.OnLogoutButtonClicked     -= HandleLogoutSequence;
                 _mainMenuPage.OnSuggestionButtonClicked -= HandleSuggestionSequence;
+                _mainMenuPage.OnGuideButtonClicked      -= OpenGuide;
                 _mainMenuPage.OnProfileButtonClicked    -= OpenProfilePage;
             }
         }
 
-        private async UniTaskVoid LoadUserDataAsync()
-        {
-            if(_userDataManager == null) return;
-
-            await _userDataManager.InitializeAsync();
-
-            if(_userDataManager.IsDataLoaded)
-            {
-                _mainMenuPage.UpdatePlayerHUD(
-                    _userDataManager.ProgressData.Level,
-                    _userDataManager.ProgressData.XP,
-                    _userDataManager.CurrentCoins
-                );
-            }
-        }
+        private void OpenGuide() => _uiManager.OpenPage(UIPageType.FieldGuide);
 
         private void OpenProfilePage()
         {
@@ -128,41 +122,30 @@ namespace UI
             }
         }
 
-        private async void OpenConnectModal()
+        private void OpenConnectModal() => ShowConnection("");
+        public async void ShowConnection(string notice)
         {
             var connectModal = _uiManager.GetModal<ConnectModal>(UIModalType.ConnectRoom);
 
             if(connectModal != null)
             {
-                var result = await connectModal.ShowAsync();
+                var result = await connectModal.ShowAsync(notice);
 
                 if(result.isConfirmed && !string.IsNullOrEmpty(result.roomId))
                     _mainMenuPage.ExecuteConnection(result.roomId, result.isOffline);
             }
         }
 
-        private async void HandleSuggestionSequence()
+        private void HandleSuggestionSequence()
         {
-            var suggestionModal = _uiManager.GetModal<SuggestionModal>(UIModalType.Suggestion);
+            var modal = _uiManager.GetModal<SuggestionModal>(UIModalType.Suggestion);
+            if(modal) modal.Open(SendFeedback);
+        }
 
-            if(suggestionModal != null)
-            {
-                var result = await suggestionModal.ShowAsync();
-
-                if(result.isSubmitted && !string.IsNullOrWhiteSpace(result.suggestionText))
-                {
-                    var response = await _feedbackService.SendFeedbackAsync(result.suggestionText);
-
-                    if(response.isSuccess)
-                    {
-                        Debug.Log("<color=green>[PlayFab]</color> Öneri başarıyla gönderildi!");
-                    }
-                    else
-                    {
-                        Debug.LogError($"<color=red>[PlayFab]</color> Öneri gönderilemedi: {response.errorMessage}");
-                    }
-                }
-            }
+        private async UniTask<bool> SendFeedback(string text)
+        {
+            var response = await _feedbackService.SendFeedbackAsync(text);
+            return response.isSuccess;
         }
 
         private void GoToLoadout()
@@ -201,6 +184,7 @@ namespace UI
 
                     case QuitAction.QuitAccount:
                         Debug.Log("<color=yellow>[MainMenuManager]</color> Hesaptan çıkılıyor...");
+                        _userDataManager.ResetSession();
                         _authService.Logout();
                         SceneManager.LoadSceneAsync("Login");
                         break;

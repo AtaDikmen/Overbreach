@@ -47,7 +47,7 @@ namespace Core.Managers
         private EconomyManager        _economyManager;
         private NarratorManager       _narrator;
         private UserDataManager       _userDataManager;
-        private GameplayRewardSystem  _rewardSystem;
+        private bool                  _resultHandled;
         private MatchStatisticManager _statisticManager;
         private GameContentRegistry   _contentRegistry;
 
@@ -61,10 +61,10 @@ namespace Core.Managers
 
         [Inject]
         public void Construct(
-            LobbyManager          lobbyManager,     MatchManager         matchManager,   Realtime        realtimeInstance,
-            UIManager             uiManager,        EconomyManager       economyManager, NarratorManager narrator,
-            UserDataManager       userDataManager,  GameplayRewardSystem rewardSystem,
-            MatchStatisticManager statisticManager, GameContentRegistry  contentRegistry)
+            LobbyManager          lobbyManager, MatchManager   matchManager,   Realtime        realtimeInstance,
+            UIManager             uiManager,    EconomyManager economyManager, NarratorManager narrator,
+            UserDataManager       userDataManager,
+            MatchStatisticManager statisticManager, GameContentRegistry contentRegistry)
         {
             _lobbyManager     = lobbyManager;
             _matchManager     = matchManager;
@@ -73,7 +73,6 @@ namespace Core.Managers
             _economyManager   = economyManager;
             _narrator         = narrator;
             _userDataManager  = userDataManager;
-            _rewardSystem     = rewardSystem;
             _statisticManager = statisticManager;
             _contentRegistry  = contentRegistry;
         }
@@ -177,25 +176,19 @@ namespace Core.Managers
 
         private void HandleGameEnded(Team winningTeam)
         {
+            if(_resultHandled) return;
+            _resultHandled = true;
             bool isVictory = winningTeam == LocalPlayerTeam;
             _narrator.QueueAnnouncement(isVictory ? SoundType.Narrator_OnVictory : SoundType.Narrator_OnDefeat, true);
 
-            int oldLevel = _userDataManager.ProgressData.Level;
-            int oldXP    = _userDataManager.ProgressData.XP;
-
-            // 1. Ödülleri PlayFab'e işle
-            if(_rewardSystem != null)
-                _rewardSystem.ProcessMatchEndRewards(winningTeam, LocalPlayerTeam);
-
-            int newLevel = _userDataManager.ProgressData.Level;
-            int newXP    = _userDataManager.ProgressData.XP;
+            uint localId = (uint)_realtime.clientID;
+            var  stats   = _statisticManager.GetStatsForPlayer(localId);
+            if(LocalPlayerTeam != Team.Neutral && winningTeam != Team.Neutral)
+                _userDataManager.RecordMatchAsync(isVictory, stats).Forget();
 
             var endPage = _uiManager.GetPage<EndGamePage>(UIPageType.EndGame);
             if(endPage != null)
             {
-                // 2. Dinamik İstatistikleri Çek
-                uint localId = (uint)_realtime.clientID;
-
                 // Oyuncu ismini Lobiden al
                 string pName   = "Bilinmeyen Oyuncu";
                 Sprite pSprite = null;
@@ -216,36 +209,12 @@ namespace Core.Managers
                     }
                 }
 
-                // KDA ve Altını StatisticManager'dan al (Eğer sahnede varsa)
-                int kills    = 0, deaths = 0, assists = 0;
-                int teamGold = 0;
-
-                if(_statisticManager != null)
-                {
-                    var stats = _statisticManager.GetStatsForPlayer(localId);
-                    kills   = stats.Kills;
-                    deaths  = stats.Deaths;
-                    assists = stats.Assists;
-
-                    teamGold = (LocalPlayerTeam == Team.Blue) ? _economyManager.TotalEarnedBlueGold : _economyManager.TotalEarnedRedGold;
-                }
-
-                // 3. UI İçin Gösterge Değerlerini Hesapla
-                // NX gösterimi CloudScript'teki formülle aynı olmalı (Kazanana 100, Kaybedene 50 girmiştik).
-                int displayNX = isVictory ? 100 : 50;
-                int displayXP = 250;
-
-                float oldXpPercentage = ((float)oldXP / (oldLevel * 1000)) * 100f;
-                float newXpPercentage = ((float)newXP / (newLevel * 1000)) * 100f;
-
-                // 4. Arayüzü Tetikle
+                int teamGold = LocalPlayerTeam == Team.Blue ? _economyManager.TotalEarnedBlueGold : _economyManager.TotalEarnedRedGold;
                 endPage.ShowResult(
                     winningTeam, LocalPlayerTeam,
                     pName, pSprite,
-                    kills, deaths, assists,
-                    _localCharacter != null ? _localCharacter.Perks?.Level ?? 1 : 1, teamGold,
-                    displayNX, displayXP,
-                    oldLevel, newLevel, oldXpPercentage, newXpPercentage
+                    stats.Kills, stats.Deaths, stats.Assists,
+                    _localCharacter != null ? _localCharacter.Perks?.Level ?? 1 : 1, teamGold
                 );
 
                 _uiManager.OpenPage(UIPageType.EndGame);
@@ -388,14 +357,9 @@ namespace Core.Managers
 
             int index = 0;
             foreach(var kvp in _lobbyManager.AllPlayers)
-            {
-                if(kvp.Value.teamID == (int)team)
-                {
-                    if(kvp.Key == clientId) return index;
+                if(kvp.Key < clientId && kvp.Value.teamID == (int)team)
                     index++;
-                }
-            }
-            return 0;
+            return index;
         }
 
         internal Transform GetTeamSpawn(Team team, uint clientId)

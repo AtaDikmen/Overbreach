@@ -10,33 +10,37 @@ namespace Services.PlayFab
     {
         public async UniTask<(bool isSuccess, string errorMessage)> SendFeedbackAsync(string feedbackText)
         {
-            if (string.IsNullOrWhiteSpace(feedbackText))
+            if(string.IsNullOrWhiteSpace(feedbackText))
                 return (false, "Suggestion text can not be NULL");
 
             var request = new ExecuteCloudScriptRequest
-            {
-                FunctionName = "SubmitFeedback",
-                FunctionParameter = new 
-                { 
-                    feedbackText = feedbackText,
-                    appVersion = Application.version,
-                    platform = Application.platform.ToString()
-                },
-                GeneratePlayStreamEvent = true 
-            };
+                          {
+                              FunctionName = "SubmitFeedback",
+                              FunctionParameter = new
+                                                  {
+                                                      feedbackText = feedbackText,
+                                                      appVersion   = Application.version,
+                                                      platform     = Application.platform.ToString()
+                                                  },
+                              GeneratePlayStreamEvent = true
+                          };
 
             var tcs = new UniTaskCompletionSource<(bool, string)>();
 
             PlayFabClientAPI.ExecuteCloudScript(request,
-                result => 
+                result =>
                 {
-                    // Sunucudan dönen sonuç boş değilse string olarak oku
-                    if (result.FunctionResult != null)
+                    if(result.Error != null)
+                    {
+                        tcs.TrySetResult((false, result.Error.Message));
+                        return;
+                    }
+                    if(result.FunctionResult != null)
                     {
                         string functionResult = result.FunctionResult.ToString();
-                        
+
                         // Eğer sunucu "ERROR|" etiketiyle bir metin döndürdüyse:
-                        if (functionResult.StartsWith("ERROR|"))
+                        if(functionResult.StartsWith("ERROR|"))
                         {
                             // "ERROR|" kısmını (ilk 6 karakteri) atıp sadece mesajı alıyoruz (Sıfır GC!)
                             string errorMsg = functionResult.Substring(6);

@@ -31,20 +31,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="Con_Bottom">
-                <ui:VisualElement name="Con_Labels">
-                    <ui:Label text="Profile Level: 15" name="Lbl_ProfileLevel" />
-                    <ui:VisualElement name="Con_NX">
-                        <ui:VisualElement class="medal crystal" />
-                        <ui:Label text="+50 NX" name="Lbl_EarnedNX" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="Con_XP">
-                        <ui:VisualElement class="medal flag" />
-                        <ui:Label text="+250 XP" name="Lbl_EarnedXP" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement name="Con_ProgressBar">
-                    <ui:VisualElement name="Img_ProgressFill" />
-                </ui:VisualElement>
                 <ui:VisualElement class="return-slot">
                     <ui:Button text="Return To Main Menu" name="Btn_ReturnMenu" class="primary" />
                 </ui:VisualElement>

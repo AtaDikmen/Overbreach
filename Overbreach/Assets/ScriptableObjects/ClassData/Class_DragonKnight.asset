@@ -17,6 +17,9 @@ MonoBehaviour:
   Prefab: {fileID: 6712750759391788080, guid: 1a6bd7efcaf7b8f49a92f851f6df9dce, type: 3}
   Icon: {fileID: 21300000, guid: 12f8516e7c9cf814eb2f8aa0452532b6, type: 3}
   Description: "\xD6fke biriktirip ejderhaya d\xF6n\xFC\u015F\xFCr. 4. seviyede evrimle\u015Fir."
+  EnglishDescription: "Build fury to transform into a dragon for 12 seconds. At level 4, choose between two evolved forms."
+  Passive: "İnsan formunda isabetlerin 15 öfke kazandırır. 100 öfkeye ulaştığında ejderhaya dönüşebilirsin."
+  EnglishPassive: "Hits in human form grant 15 fury. At 100 fury, you can transform into a dragon."
   Stats:
     MaxHealth: 875
     BaseDamage: 80

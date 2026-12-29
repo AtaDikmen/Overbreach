@@ -96,6 +96,15 @@ namespace Character
                 model.currentHealth = newMaxHealth;
         }
 
+        private MatchStatisticManager.DamageHistory _history;
+        internal static event System.Action<int, string> PlayerEliminated;
+
+        private void OnElimination(HealthModel source, string report)
+        {
+            if(TryGetComponent<CharacterCore>(out _) && realtimeView.ownerIDSelf >= 0)
+                PlayerEliminated?.Invoke(realtimeView.ownerIDSelf, report);
+        }
+
         private float _shield, _shieldUntil;
         public void Shield(float amount)
         {
@@ -103,7 +112,9 @@ namespace Character
             _shieldUntil = Time.time + 4f;
         }
 
-        public void TakeDamage(float rawDamage, bool isCritical = false)
+        public void TakeDamage(float rawDamage, bool isCritical = false) => TakeDamage(rawDamage, isCritical, 0);
+
+        internal void TakeDamage(float rawDamage, bool isCritical, int attackerId)
         {
             if(!realtimeView.isOwnedLocallySelf || model.isDead) return;
 
@@ -125,6 +136,18 @@ namespace Character
 
             if(model.currentHealth < oldHealth)
             {
+                if(TryGetComponent(out CharacterCore victim))
+                {
+                    _history ??= new MatchStatisticManager.DamageHistory();
+                    var source = EntityRegistry.GetTransform(attackerId);
+                    int killer = -1;
+                    if(source && victim.PlayerTeam != Enums.Team.Neutral && source.TryGetComponent(out CharacterCore attacker) &&
+                       attacker.PlayerTeam != Enums.Team.Neutral && attacker.PlayerTeam != victim.PlayerTeam)
+                        killer = attacker.RealtimeView.ownerIDSelf;
+                    _history.Hit(killer, Time.time);
+                    if(model.currentHealth <= 0)
+                        model.elimination = _history.Finish(killer, Time.time);
+                }
                 DamageReceived?.Invoke(oldHealth - model.currentHealth);
                 OnDamageTaken?.Invoke();
             }
@@ -154,6 +177,7 @@ namespace Character
         {
             if(previousModel != null)
             {
+                previousModel.eliminationDidChange -= OnElimination;
                 previousModel.currentHealthDidChange -= OnCurrentHealthChanged;
                 previousModel.maxHealthDidChange     -= OnMaxHealthChanged;
                 previousModel.isDeadDidChange        -= OnIsDeadChanged;
@@ -163,6 +187,8 @@ namespace Character
 
             if(currentModel != null)
             {
+                _history = null;
+                currentModel.eliminationDidChange += OnElimination;
                 _lastObservedHealth                 =  currentModel.currentHealth;
                 currentModel.currentHealthDidChange += OnCurrentHealthChanged;
                 currentModel.maxHealthDidChange     += OnMaxHealthChanged;

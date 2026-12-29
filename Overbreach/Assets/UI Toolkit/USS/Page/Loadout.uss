@@ -1,148 +1,107 @@
-.loadout { align-items: center; justify-content: center; }
+.fortress.loadout { align-items: center; justify-content: center; background-color: transparent; }
+#Curtain, #GoldPlate { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+.board { width: 1280px; height: 720px; padding: 22px 36px 0; flex-shrink: 0; }
+.loadout .unity-label { margin: 0; padding: 0; }
 .loadout .unity-button {
-    padding: 0;
-    margin: 0;
-    border-width: 0;
-    border-radius: 0;
-    background-color: transparent;
-    color: #ffedc9;
-    -unity-font-style: normal;
-    transition-property: scale, background-color, border-color, color;
-    transition-duration: 120ms;
+    border-width: 0; border-radius: 0; padding: 0; margin: 0;
+    background-color: transparent; background-image: none; color: var(--ivory);
+    transition-property: scale, translate, color, background-color, border-color;
+    transition-duration: 130ms;
 }
-.loadout .unity-button:active { scale: .97 .97; }
-.board { width: 1280px; height: 720px; flex-shrink: 0; align-items: center; }
-.masthead { width: 1210px; height: 88px; margin-top: 16px; align-items: center; justify-content: center; }
-.loadout .back { position: absolute; left: 0; top: 20px; width: 138px; height: 46px; }
-.title { font-size: 42px; margin: 0; padding: 0; -unity-font-style: bold; }
-.mast-rule { width: 224px; height: 9px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/header_box.png"); }
-.panels, .deck-picker, .markers, .category, .slots, .tabs {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
+.loadout .unity-button:active { scale: .98 .98; }
+.panels, .heading, .markers, .deck-picker, .category, .slots, .tabs, .stats, .ornament, .foot, #TurnModel {
+    flex-direction: row; align-items: center; justify-content: space-between;
 }
-.panels { width: 1210px; margin-top: 14px; justify-content: space-between; }
-.loadout .pane {
-    width: 490px;
-    height: 578px;
-    padding: 18px 20px;
-    border-width: 1px;
-    border-radius: 6px;
-}
-.deck-picker { height: 58px; justify-content: space-between; }
-.loadout .arrow { width: 38px; height: 38px; -unity-background-scale-mode: scale-to-fit; }
-.loadout .arrow:hover, .loadout .arrow:focus { scale: 1.12 1.12; }
-.prev { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_prev.png"); }
-.next { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_arrow_next.png"); }
-.nameplate { width: 342px; height: 54px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/slot_short_active.png"); justify-content: center; }
-.pen { position: absolute; right: 16px; width: 19px; height: 19px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_inkpen.png"); }
-#Input_DeckName { margin: 0 39px; }
+.panels { height: 610px; align-items: stretch; }
+.wing { width: 356px; }
+.heading { height: 62px; border-bottom-width: 1px; border-color: #a88854; }
+.heading-title { font-size: 35px; color: #ffe6b5; -unity-font-style: bold; text-shadow: 1px 2px 4px #040912; }
+.loadout .marker { width: 38px; height: 34px; margin-left: 5px; font-size: 18px; border-width: 1px; border-color: #505563; color: #c7c9d0; }
+.loadout .marker.current { color: #ffe2a3; border-color: #ecc17a; background-color: #463423; }
+.loadout .marker:hover, .loadout .marker:focus, .loadout #Undo:hover, .loadout #Undo:focus { background-color: #334761; border-color: var(--gold); }
+.deck-picker, .tabs { height: 82px; }
+.nameplate { width: 262px; justify-content: center; border-bottom-width: 1px; border-color: #645941; }
+.pen { position: absolute; right: 8px; width: 18px; height: 18px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_inkpen.png"); -unity-background-image-tint-color: #f6cf8b; }
+#Input_DeckName { margin: 0 30px 0 6px; height: 43px; }
 #Input_DeckName #unity-text-input {
-    background-color: transparent;
-    border-width: 0;
-    font-size: 25px;
-    color: #ffe1a0;
-    -unity-text-align: middle-center;
-    --unity-cursor-color: #fff4cd;
+    background-color: transparent; border-width: 0; font-size: 23px;
+    color: #ffdf9c; -unity-text-align: middle-center; --unity-cursor-color: #fff4cd;
 }
-#Input_DeckName #unity-text-input:focus { background-color: #0e1829; }
-.markers { height: 24px; }
-.marker { width: 21px; height: 4px; margin: 0 4px; border-radius: 2px; background-color: #455467; }
-.marker.current { background-color: #ffcd75; }
-.category { height: 56px; }
-.symbol { width: 27px; height: 27px; -unity-background-scale-mode: scale-to-fit; }
+#Input_DeckName #unity-text-input:focus { background-color: #1b2e40; }
+.loadout .arrow { width: 42px; height: 48px; font-size: 36px; color: #ffd38b; text-shadow: 0 2px 3px #000000; }
+.loadout .arrow:focus, .loadout .arrow:hover { scale: 1.18 1.18; color: white; }
+.category { height: 48px; }
+.symbol { width: 24px; height: 24px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #ffd995; }
+.loadout .category-title { font-size: 22px; margin: 0 12px; }
+.rule { flex-grow: 1; height: 1px; background-color: rgba(236, 195, 125, .43); }
+.loadout .count { font-size: 18px; color: #efc17d; margin-left: 14px; }
+.count.complete { color: var(--sea); }
+.slots { height: 156px; margin-bottom: 20px; }
+.loadout .slot {
+    width: 112px; height: 156px; background-color: #192636;
+    border-width: 1px; border-color: #ac8b54; border-top-width: 3px;
+    align-items: center; justify-content: center; overflow: hidden;
+}
+.loadout .slot.empty { border-width: 1px; background-color: rgba(15, 26, 41, .65); border-color: #425469; }
+.loadout .slot.empty .portrait, .slot.empty .caption, .slot.empty .art-back { display: none; }
+.plus { display: none; width: 25px; height: 25px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_plus.png"); -unity-background-image-tint-color: #9aaabc; opacity: .72; }
+.slot.empty .plus { display: flex; }
+.portrait { -unity-background-scale-mode: scale-to-fit; }
+.slot .portrait { width: 94px; height: 99px; margin: 3px 0; }
+.slot .caption { width: 100%; height: 45px; white-space: normal; font-size: 16px; -unity-text-align: middle-center; background-color: #0e1928; }
+.loadout .slot:hover, .loadout .slot:focus { translate: 0 -4px; background-color: #30455b; border-color: #ffdd93; }
+.loadout .slot.target { border-color: var(--sea); background-color: #144047; }
+.loadout .slot.target:hover, .loadout .slot.target:focus { background-color: #20605e; }
+#ItemCount { font-size: 19px; color: #f9cf87; }
+.loadout .tab { height: 44px; width: 49%; font-size: 21px; color: #b8c4d1; background-color: #152334; border-bottom-width: 2px; border-color: #36495f; }
+.loadout .tab.current { color: #ffdd9b; background-color: #342c26; border-color: #edbd73; }
+.loadout .tab:hover, .loadout .tab:focus { background-color: #30465a; color: white; }
+#Con_Inventory { flex-grow: 1; flex-basis: 0; min-height: 0; }
+#Con_Inventory .unity-scroll-view__content-container { padding: 0; }
+.loadout .card { height: 60px; margin: 0 0 6px; background-color: rgba(25,40,58,.87); flex-direction: row; flex-shrink: 0; align-items: center; justify-content: flex-start; border-width: 1px; border-left-width: 3px; border-color: #344456; padding: 0 10px; }
+.card .portrait { width: 51px; height: 54px; margin-right: 12px; }
+.card .caption { flex-grow: 1; font-size: 18px; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .price { width: 44px; font-size: 17px; -unity-text-align: middle-right; color: #ffdb94; }
+.cost-icon { width: 17px; height: 17px; margin-left: 4px; -unity-background-scale-mode: scale-to-fit; }
+.loadout .card.equipped { border-left-color: #72d6c6; background-color: #143039; }
+.card.equipped .caption { color: #a3e7da; }
+.loadout .card.inspected, .loadout .card:focus { background-color: #423427; border-color: #efbc67; }
+.loadout .card.pending { border-color: var(--sea); background-color: #215052; }
+.selection-mark { display: none; position: absolute; right: 5px; top: 5px; border-radius: 12px; width: 22px; height: 22px; background-color: #196351; border-width: 1px; border-color: #83f2cf; align-items: center; justify-content: center; }
+.card.equipped .selection-mark { display: flex; left: 3px; top: 3px; }
+.slot:hover .selection-mark, .slot:focus .selection-mark { display: flex; background-color: #873f32; border-color: #ffa797; }
+.slot.empty .selection-mark, .slot.target .selection-mark { display: none; }
 .tower { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_castle.png"); }
 .unit { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_helmet_1.png"); }
-.category-title { font-size: 24px; margin: 0 12px; }
-.rule { flex-grow: 1; height: 1px; background-color: #64543f; }
-.count { font-size: 18px; color: #efc17d; margin-left: 14px; }
-.count.complete { color: #82ddcb; }
-.slots { justify-content: space-between; height: 166px; }
-.loadout .slot, .loadout .card {
-    width: 140px;
-    height: 164px;
-    align-items: center;
-    justify-content: center;
-    background-color: #1f3045;
-    border-width: 2px;
-    border-color: #596477;
-    border-radius: 5px;
-    overflow: hidden;
-}
-.loadout .slot { border-color: #bf9253; background-color: #302a27; }
-.loadout .slot.empty { border-color: #34465b; background-color: #101c2e; }
-.loadout .plus {
-    display: none;
-    width: 26px;
-    height: 26px;
-    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_plus.png");
-    opacity: .46;
-}
-.slot.empty .portrait, .slot.empty .caption { display: none; }
-.loadout .slot.empty .plus { display: flex; }
-.slot.empty:hover .plus { opacity: 1; }
-.loadout .portrait { width: 100%; flex-grow: 1; margin: 6px 0; -unity-background-scale-mode: scale-to-fit; }
-.loadout .caption {
-    margin: 0;
-    padding: 0 2px;
-    width: 100%;
-    height: 34px;
-    background-color: rgba(4, 11, 21, .74);
-    font-size: 17px;
-    -unity-text-align: middle-center;
-    white-space: nowrap;
-}
-.inventory-title { height: 42px; font-size: 28px; -unity-text-align: middle-center; margin: 0; color: #ffe2aa; }
-.tabs { height: 54px; justify-content: space-between; }
-.loadout .tab {
-    width: 49%;
-    height: 42px;
-    background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/slot_short_inactive.png");
-    font-size: 21px;
-}
-.loadout .tab.current { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/button_01.png"); color: #281309; -unity-font-style: bold; }
-.loadout .tab:hover, .loadout .tab:focus { color: white; }
-#Con_Inventory { flex-grow: 1; flex-basis: 0; min-height: 0; }
-#Con_Inventory .unity-scroll-view__content-container { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 0; }
-.loadout .card { width: 134px; height: 130px; margin: 4px 5px; flex-shrink: 0; }
-.loadout .card.unavailable .portrait { opacity: .56; }
-.loadout .card.equipped { border-color: #64d6bf; background-color: #173b40; }
-.loadout .card.equipped .caption { color: #8cede1; }
-.loadout .card:hover, .loadout .slot:hover, .loadout .card:focus, .loadout .slot:focus { border-color: #ffcf73; scale: 1.025 1.025; }
-.selection-mark {
-    display: none;
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 23px;
-    height: 23px;
-    border-radius: 12px;
-    align-items: center;
-    justify-content: center;
-    background-color: #10634f;
-    border-width: 1px;
-    border-color: #7ce6c7;
-}
 .mark-icon { width: 14px; height: 14px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_check.png"); -unity-background-scale-mode: scale-to-fit; }
-.equipped .selection-mark { display: flex; }
-.slot:hover .selection-mark, .slot:focus .selection-mark { display: flex; background-color: #7c342d; border-color: #ffb294; }
 .slot .mark-icon { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_minus.png"); }
-.loadout .slot.empty .selection-mark { display: none; }
-.hint { font-size: 17px; height: 48px; padding: 2px 8px; border-top-width: 1px; border-top-color: #604f38; -unity-text-align: middle-center; color: #efc895; white-space: normal; margin: 0; }
-#Con_Inventory .unity-base-slider__dragger { background-color: #c29353; border-width: 0; }
-
-.loadout .card .caption { height: 29px; font-size: 16px; }
-.loadout .card .portrait { margin: 4px 0; }
-.loadout .card.inspected { border-color: #ffce79; }
-.item-details { height: 112px; flex-shrink: 0; padding: 8px 12px; margin: 5px 0 0; background-color: #18283d; border-radius: 4px; }
-.details-row { flex-direction: row; align-items: center; height: 32px; }
-#DetailName { flex-grow: 1; font-size: 22px; color: #ffdb96; }
-.stat-icon { width: 19px; height: 19px; margin-left: 12px; -unity-background-scale-mode: scale-to-fit; }
-.hp-icon { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_Heart.png"); -unity-background-image-tint-color: #ff9789; }
 .cost-icon { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_coin.png"); -unity-background-image-tint-color: #ffca61; }
-#DetailCost, #DetailHP { font-size: 17px; margin-left: 5px; }
-#DetailDescription { white-space: normal; margin-top: 2px; font-size: 16px; color: #dce7ed; }
-#Con_Inventory.single-row .card { height: 208px; margin-top: 24px; }
-#Con_Inventory.single-row .portrait { margin: 12px 0; }
-#Con_Inventory.single-row .caption { height: 38px; }
-#Con_Inventory.single-row .selection-mark { top: 7px; right: 7px; }
+#ItemDetails { width: 456px; align-items: center; }
+.ornament { height: 27px; width: 270px; }
+.diamond { width: 7px; height: 7px; rotate: 45deg; background-color: var(--gold); margin: 0 10px; }
+#DetailKind { font-size: 16px; letter-spacing: 3px; color: #ffdb99; text-shadow: 1px 1px 3px #050c15; }
+#DetailName { font-size: 39px; color: #fff1d2; -unity-font-style: bold; text-shadow: 1px 3px 5px #000000; height: 60px; -unity-text-align: middle-center; }
+#TurnModel { width: 100%; flex-grow: 1; }
+#TurnModel .arrow { background-color: rgba(7,16,30,.56); border-radius: 22px; height: 44px; width: 44px; font-size: 29px; }
+#SpinHint { font-size: 16px; color: #d9dee5; -unity-text-align: middle-center; text-shadow: 1px 1px 3px #030913; height: 30px; }
+.stats { width: 400px; height: 74px; border-top-width: 1px; border-color: rgba(232,191,120,.55); }
+.stat { width: 32%; align-items: center; color: #caced8; font-size: 16px; }
+.divider { width: 1px; height: 34px; background-color: #71604c; }
+.value { font-size: 26px; color: #ffdc9e; -unity-font-style: bold; }
+#DetailHP { color: #8fe1cf; }
+#DetailDescription { width: 440px; height: 66px; font-size: 17px; color: #ebe9e4; white-space: normal; -unity-text-align: upper-center; }
+.foot { height: 82px; border-top-width: 1px; border-color: #706043; }
+#Undo { width: 175px; height: 45px; font-size: 19px; border-width: 1px; border-color: #837254; }
+#Undo:disabled { opacity: .46; }
+#Hint { font-size: 18px; -unity-text-align: middle-center; color: #ffdea1; white-space: normal; width: 740px; }
+#Btn_Back { width: 222px; height: 50px; align-items: center; justify-content: center; }
+#SaveText { color: #291906; font-size: 21px; -unity-font-style: bold; }
+#Btn_Back:hover, #Btn_Back:focus { scale: 1.035 1.035; }
+
+.art-back { position: absolute; top: 0; left: 0; right: 0; bottom: 44px; }
+#Con_Inventory.towers .card { height: 83px; margin-bottom: 9px; }
+#Con_Inventory.towers .portrait { height: 76px; width: 62px; }
+#Con_Inventory.towers .caption { font-size: 20px; }
+#Con_UnitSlots .slot { border-top-color: #6dc6bc; }
+#Con_UnitSlots .slot.empty { border-top-color: #425469; }
+#TurnModel .arrow:disabled { opacity: .3; }

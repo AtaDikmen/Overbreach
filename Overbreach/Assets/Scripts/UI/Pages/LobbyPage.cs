@@ -18,13 +18,17 @@ namespace UI.Pages
         [SerializeField] private VisualTreeAsset playerEntryTemplate;
 
         private          VisualElement               _root;
-        private          ScrollView                  _blueTeamList,    _redTeamList;
+        private          VisualElement               _blueTeamList,    _redTeamList;
         private          Button                      _btnReadyOrStart, _btnBack, _copy;
         private          IVisualElementScheduledItem _resetCopy;
         private readonly Dictionary<string, string>  _strings = new();
         private readonly List<int>                   _classes = new();
         private          int                         _classIndex, _deckIndex;
-        private          bool                        _visible;
+        private          bool                        _visible,    _leaving, _needsSync;
+        private          int                         _hoveredSeat = -1;
+        private          VisualElement               _marker;
+        private static   bool                        Tr => Character.Combat.SkillReadout.Turkish;
+        public event System.Action<string>           Rejected;
 
         private LobbyManager        _lobbyManager;
         private MatchManager        _matchManager;
@@ -51,17 +55,19 @@ namespace UI.Pages
         private void Awake()
         {
             _root = uiDocument.rootVisualElement.Q("Root");
-            var board = _root.Q("Board");
-            _root.RegisterCallback<GeometryChangedEvent>(evt =>
+            MenuLayout.Fit(uiDocument.rootVisualElement, "Board", 1280, 720);
+            _root.Q("GoldPlate").generateVisualContent += MenuLayout.DrawPlate;
+            _root.Q("Curtain").generateVisualContent   += DrawCurtain;
+            _marker                                    =  _root.Q("SeatMarker");
+            _blueTeamList                              =  _root.Q("List_BluePlayers");
+            _redTeamList                               =  _root.Q("List_RedPlayers");
+            var info = _root.Q("ClassInfo");
+            _root.Q<Button>("Info").clicked += () =>
             {
-                var size = evt.newRect.size;
-                if(size.x <= 0 || size.y <= 0) return;
-                float scale = Mathf.Min(size.x / 1280f, size.y / 720f);
-                board.style.scale = new Scale(new Vector3(scale, scale, 1));
-            });
-
-            _blueTeamList    = _root.Q<ScrollView>("List_BluePlayers");
-            _redTeamList     = _root.Q<ScrollView>("List_RedPlayers");
+                bool show = !info.ClassListContains("open");
+                info.EnableInClassList("open", show);
+                _root.Q<Button>("Info").text = show ? "×" : "i";
+            };
             _btnReadyOrStart = _root.Q<Button>("Btn_ReadyOrStart");
             _btnBack         = _root.Q<Button>("Btn_Back");
             _copy            = _root.Q<Button>("Copy");
@@ -88,10 +94,28 @@ namespace UI.Pages
             base.Hide();
         }
 
+        private static void DrawCurtain(MeshGenerationContext ctx)
+        {
+            var   rect = ctx.visualElement.contentRect;
+            float w    = rect.width, h = rect.height, scale = Mathf.Min(w / 1280, h / 720);
+            float x    = w / 2,      y = h / 2;
+            Color32 Ink(byte a) => new Color32(5, 13, 25, a);
+            MenuLayout.Strip(ctx, 0, 0, w, y - 290 * scale, Ink(255), Ink(248), true);
+            MenuLayout.Strip(ctx, 0, y - 290 * scale, w, y - 150 * scale, Ink(248), Ink(0), true);
+            MenuLayout.Strip(ctx, 0, 0, x - 350 * scale, h, Ink(251), Ink(222), false);
+            MenuLayout.Strip(ctx, x - 350 * scale, 0, x - 245 * scale, h, Ink(222), Ink(0), false);
+            MenuLayout.Strip(ctx, x + 245 * scale, 0, x + 350 * scale, h, Ink(0), Ink(222), false);
+            MenuLayout.Strip(ctx, x + 350 * scale, 0, w, h, Ink(222), Ink(251), false);
+            MenuLayout.Strip(ctx, 0, y + 86 * scale, w, y + 200 * scale, Ink(0), Ink(248), true);
+            MenuLayout.Strip(ctx, 0, y + 200 * scale, w, h, Ink(248), Ink(255), true);
+        }
+
         protected override void Start()
         {
             base.Start();
             _lobbyManager.OnLobbyUpdated  += RefreshUI;
+            _lobbyManager.RoomFull        += OnRoomFull;
+            _lobbyManager.LeaderLeft      += OnLeaderLeft;
             _userDataManager.OnDataLoaded += OnDataLoaded;
         }
 
@@ -124,9 +148,9 @@ namespace UI.Pages
         {
             foreach(string key in new[] { "Title", "RoomID", "BlueTeam", "RedTeam", "Class", "Loadout" })
                 _root.Q<Label>(key).text = Text(key);
-            _root.Q<Label>("BlueMessage").text = _root.Q<Label>("RedMessage").text = Text("Empty");
-            _btnBack.text                      = Text("Leave");
-            _copy.text                         = Text("Copy");
+            _root.Q("Info").tooltip = Tr ? "Sınıf bilgisi" : "Class details";
+            _btnBack.text           = Text("Leave");
+            _copy.text              = Text("Copy");
         }
 
         public override void Show()
@@ -135,7 +159,13 @@ namespace UI.Pages
             _visible = true;
             _btnBack.SetEnabled(true);
             _root.Q<Label>("RoomName").text = _realtime.room?.name ?? "";
-            _blueTeamList.scrollOffset      = _redTeamList.scrollOffset = Vector2.zero;
+            _leaving                        = false;
+            _needsSync                      = false;
+            _root.Q("ClassInfo").RemoveFromClassList("open");
+            _root.Q<Button>("Info").text = "i";
+            _root.Q("Board").SetEnabled(true);
+            _root.Q<Label>("RoomName").tooltip = _root.Q<Label>("RoomName").text;
+            ApplyLabels();
             SetupSelection();
             RefreshUI();
         }
@@ -143,6 +173,7 @@ namespace UI.Pages
         public override void Hide()
         {
             _visible = false;
+            _resetCopy?.Pause();
             base.Hide();
         }
 
@@ -154,13 +185,24 @@ namespace UI.Pages
         private void SetupSelection()
         {
             _classes.Clear();
+            var portraits = _root.Q("Heroes");
+            portraits.Clear();
             _classIndex = 0;
             _deckIndex  = 0;
             if(_userDataManager.IsDataLoaded)
             {
+                var stage = _uiManager.Stage;
                 for(int i = 0; i < _contentRegistry.AllClasses.Length; i++)
-                    if(_userDataManager.IsItemUnlocked(_contentRegistry.AllClasses[i].ClassID))
-                        _classes.Add(i);
+                {
+                    int index = i;
+                    var hero  = _contentRegistry.AllClasses[i];
+                    _classes.Add(i);
+                    if(stage && stage.Heroes[stage.Index].key == hero.NameKey) _classIndex = i;
+                    var pick                                                               = new Button(() => ChangeSelection(true, index - _classIndex));
+                    pick.AddToClassList("pick");
+                    pick.style.backgroundImage = new StyleBackground(hero.Icon);
+                    portraits.Add(pick);
+                }
                 if(Decks?.Count > 0)
                     _deckIndex = Mathf.Clamp(_userDataManager.LoadoutData.ActiveDeckIndex, 0, Decks.Count - 1);
             }
@@ -180,8 +222,13 @@ namespace UI.Pages
 
         private void DrawSelection()
         {
-            var hero = ClassID >= 0 ? _contentRegistry.AllClasses[ClassID] : null;
-            _root.Q("Portrait").style.backgroundImage = new StyleBackground(hero?.Icon);
+            var hero      = ClassID >= 0 ? _contentRegistry.AllClasses[ClassID] : null;
+            var portraits = _root.Q("Heroes");
+            for(int i = 0; i < portraits.childCount; i++)
+            {
+                portraits[i].EnableInClassList("chosen", i == _classIndex);
+                portraits[i].tooltip = Text(_contentRegistry.AllClasses[_classes[i]].NameKey);
+            }
             bool   tr           = Character.Combat.SkillReadout.Turkish;
             string passive      = hero ? (tr ? hero.Passive : hero.EnglishPassive) : null;
             var    passiveLabel = _root.Q<Label>("HeroPassive");
@@ -198,6 +245,25 @@ namespace UI.Pages
             string name                              = count > 0 ? Decks[_deckIndex].DeckName : Text("NoDeck");
             if(string.IsNullOrWhiteSpace(name)) name = $"{Text("DeckName")} {_deckIndex + 1}";
             SetChoice("Loadout", name, count);
+            var items = _root.Q("Items");
+            items.Clear();
+            var deck = count > 0 ? Decks[_deckIndex] : null;
+            for(int i = 0; i < 6; i++)
+            {
+                bool towers = i < 3;
+                var  ids    = towers ? deck?.SelectedTowers : deck?.SelectedUnits;
+                var  slot   = new VisualElement();
+                slot.AddToClassList("deck-item");
+                slot.EnableInClassList("unit", !towers);
+                if(ids != null && ids.Count > i % 3)
+                {
+                    var id = ids[i % 3];
+                    var icon = towers ? System.Array.Find(_contentRegistry.AllTowers, t => t.TowerID == id)?.Icon
+                        : System.Array.Find(_contentRegistry.AllUnits, u => u.MinionID == id)?.Icon;
+                    slot.style.backgroundImage = new StyleBackground(icon);
+                }
+                items.Add(slot);
+            }
         }
 
         private void SetChoice(string key, string value, int count)
@@ -213,52 +279,61 @@ namespace UI.Pages
             var deck  = Decks[_deckIndex];
             var items = new List<string>(deck.SelectedTowers);
             items.AddRange(deck.SelectedUnits);
-            _lobbyManager.UpdateLocalSelection(ClassID, string.Join(",", items));
+            _needsSync = !_lobbyManager.UpdateLocalSelection(ClassID, string.Join(",", items));
         }
 
         private void RefreshUI()
         {
-            if(!_visible) return;
+            if(!_visible || _leaving) return;
+            if(_needsSync)
+            {
+                _needsSync = false;
+                SyncLocalSelection();
+            }
             DrawRoster(_lobbyManager.AllPlayers, _realtime.clientID, _lobbyManager.AreAllPlayersReady());
         }
 
         private void DrawRoster(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players, int localID, bool canStart)
         {
-            var blueOffset = _blueTeamList.scrollOffset;
-            var redOffset  = _redTeamList.scrollOffset;
+            _hoveredSeat          = -1;
+            _marker.style.display = DisplayStyle.None;
             _blueTeamList.Clear();
             _redTeamList.Clear();
+            var              blue  = new List<string>();
+            var              red   = new List<string>();
             LobbyPlayerModel local = null;
-            if(players != null)
+            var sorted = players == null ? new List<KeyValuePair<uint, LobbyPlayerModel>>() :
+                new List<KeyValuePair<uint, LobbyPlayerModel>>(players);
+            sorted.Sort((a, b) => a.Key.CompareTo(b.Key));
+            foreach(var pair in sorted)
             {
-                foreach(var pair in players)
+                var  player    = pair.Value;
+                bool mine      = pair.Key == localID;
+                if(mine) local = player;
+                var team       = (Team)player.teamID;
+                if(team == Team.Neutral) continue;
+                var group = team == Team.Blue ? blue : red;
+                if(group.Count >= LobbyManager.TeamCapacity) continue;
+                var list = team == Team.Blue ? _blueTeamList : _redTeamList;
+                var row  = CreateRow(player, mine, pair.Key == 0);
+                int seat = group.Count + (team == Team.Blue ? 0 : LobbyManager.TeamCapacity);
+                row.RegisterCallback<PointerEnterEvent>(_ =>
                 {
-                    var  player    = pair.Value;
-                    bool mine      = pair.Key == localID;
-                    if(mine) local = player;
-                    var team       = (Team)player.teamID;
-                    if(team == Team.Neutral) continue;
-                    var list = team == Team.Blue ? _blueTeamList : _redTeamList;
-                    list.Add(CreateRow(player, mine, pair.Key == 0));
-                }
+                    _hoveredSeat                      = seat;
+                    _marker.Q<Label>("SeatName").text = player.playerName;
+                });
+                row.RegisterCallback<PointerLeaveEvent>(_ =>
+                {
+                    if(_hoveredSeat != seat) return;
+                    _hoveredSeat          = -1;
+                    _marker.style.display = DisplayStyle.None;
+                });
+                list.Add(row);
+                int id = player.classID;
+                group.Add(id >= 0 && id < _contentRegistry.AllClasses.Length ? _contentRegistry.AllClasses[id].NameKey : null);
             }
-
-            _blueTeamList.scrollOffset = blueOffset;
-            _redTeamList.scrollOffset  = redOffset;
             Team myTeam = local != null ? (Team)local.teamID : Team.Neutral;
-            if(_uiManager.Stage && players != null)
-            {
-                var party = new List<string>();
-                foreach(var pair in players)
-                {
-                    int id = pair.Value.classID;
-                    if(pair.Key != localID && (myTeam == Team.Neutral || (Team)pair.Value.teamID != myTeam)) continue;
-                    if(id >= 0 && id < _contentRegistry.AllClasses.Length)
-                        party.Add(_contentRegistry.AllClasses[id].NameKey);
-                }
-                if(party.Count == 0 && ClassID >= 0) party.Add(_contentRegistry.AllClasses[ClassID].NameKey);
-                _uiManager.Stage.SetParty(party);
-            }
+            _uiManager.Stage?.SetParty(blue, red);
             DrawTeam("Blue", _blueTeamList, myTeam == Team.Blue, local != null);
             DrawTeam("Red", _redTeamList, myTeam == Team.Red, local != null);
 
@@ -266,9 +341,9 @@ namespace UI.Pages
             bool ready    = !host && local != null && local.isReady;
             bool hasTeam  = myTeam != Team.Neutral;
             bool hasClass = local != null && local.classID >= 0;
-            _btnReadyOrStart.text = Text(host ? "StartGame" : ready ? "CancelReady" : "Ready");
+            _root.Q<Label>("ReadyText").text = Text(host ? "StartGame" : ready ? "CancelReady" : "Ready");
             _btnReadyOrStart.EnableInClassList("cancel", ready);
-            _btnReadyOrStart.SetEnabled(hasTeam && (host ? canStart : hasClass || ready));
+            _btnReadyOrStart.SetEnabled(hasTeam && hasClass && (!host || canStart));
             string hint = local == null ? "Connecting" :
                 !hasTeam                ? "PickTeam" :
                 !hasClass               ? "PickClass" :
@@ -277,16 +352,38 @@ namespace UI.Pages
             _root.Q<Label>("Hint").text = Text(hint);
         }
 
-        private void DrawTeam(string key, ScrollView list, bool current, bool connected)
+        private void LateUpdate()
         {
-            int count = list.contentContainer.childCount;
-            _root.Q<Label>(key + "Count").text   = count.ToString();
-            list.style.display                   = count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
-            _root.Q(key + "Empty").style.display = count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if(!_visible || _hoveredSeat < 0) return;
+            var stage = _uiManager.Stage;
+            if(!stage || !stage.TryGetSeatPosition(_hoveredSeat, out var point) || _root.Q("ClassInfo").ClassListContains("open"))
+            {
+                _marker.style.display = DisplayStyle.None;
+                return;
+            }
+            var screen = _root.worldBound;
+            var pos    = _marker.parent.WorldToLocal(new Vector2(screen.x + screen.width * point.x, screen.y + screen.height * (1 - point.y)));
+            _marker.style.left    = pos.x;
+            _marker.style.top     = pos.y;
+            _marker.style.display = DisplayStyle.Flex;
+        }
+
+        private void DrawTeam(string key, VisualElement list, bool current, bool connected)
+        {
+            int  count = list.childCount;
+            bool full  = count >= LobbyManager.TeamCapacity;
+            _root.Q<Label>(key + "Count").text    = $"{count} / {LobbyManager.TeamCapacity}";
+            _root.Q<Label>(key + "Strength").text = count.ToString();
+            for(int i = count; i < LobbyManager.TeamCapacity; i++)
+            {
+                var empty = new Label(i == count ? Text("Empty") : "—");
+                empty.AddToClassList("vacant");
+                list.Add(empty);
+            }
             var join = _root.Q<Button>("Btn_Join" + key);
-            join.text = Text(current ? "YourTeam" : "Join");
+            join.text = current ? Text("YourTeam") : full ? (Tr ? "Takım dolu" : "Team full") : Text("Join");
             join.EnableInClassList("current", current);
-            join.SetEnabled(!current && connected);
+            join.SetEnabled(!current && connected && !full);
         }
 
         private VisualElement CreateRow(LobbyPlayerModel player, bool mine, bool leader)
@@ -297,7 +394,7 @@ namespace UI.Pages
             nickname.text                   = player.playerName;
             nickname.tooltip                = player.playerName;
             row.Q<Label>("Lbl_Status").text = Text(leader ? "Leader" : player.isReady ? "Ready" : "Waiting");
-            var status = row.Q(className: "status");
+            var status = row.Q("Lbl_Status");
             status.EnableInClassList("leader", leader);
             status.EnableInClassList("ready", !leader && player.isReady);
 
@@ -323,20 +420,35 @@ namespace UI.Pages
             return row;
         }
 
-        private async UniTaskVoid ReturnToMainMenuAsync()
+        private void OnRoomFull() => ReturnToMainMenuAsync(Tr ? "Oda dolu. Başka bir oda kimliği dene." : "Room full. Try another room ID.").Forget();
+
+        private void OnLeaderLeft()
         {
-            _btnBack.SetEnabled(false);
+            if(_visible) ReturnToMainMenuAsync(Tr ? "Lider lobiden ayrıldı." : "The leader left the lobby.").Forget();
+        }
+
+        private async UniTaskVoid ReturnToMainMenuAsync(string notice = null)
+        {
+            // Defer room events until all connection listeners have run and the roster update has finished.
+            if(notice != null) await UniTask.NextFrame();
+            if(!this || !_visible || _leaving) return;
+            _leaving = true;
+            _root.Q("Board").SetEnabled(false);
             if(_realtime != null && _realtime.connected)
             {
                 _realtime.Disconnect();
                 await UniTask.WaitUntil(() => _realtime.disconnected);
             }
+            if(!this) return;
             _uiManager.GoBack();
+            if(notice != null) Rejected?.Invoke(notice);
         }
 
         protected override void OnDestroy()
         {
             base.OnDestroy();
+            if(_lobbyManager != null) _lobbyManager.RoomFull           -= OnRoomFull;
+            if(_lobbyManager != null) _lobbyManager.LeaderLeft         -= OnLeaderLeft;
             if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated     -= RefreshUI;
             if(_userDataManager != null) _userDataManager.OnDataLoaded -= OnDataLoaded;
         }

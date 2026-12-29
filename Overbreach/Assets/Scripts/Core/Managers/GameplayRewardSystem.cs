@@ -12,23 +12,18 @@ namespace Core.Managers
         [Header("In-Match Economy")]
         private readonly float _rewardRangeSqr = 30f * 30f;
 
-        [Header("Match End Rewards (PlayFab)")]
-        [SerializeField] private int matchXpReward = 250;
-
         private EconomyManager      _economyManager;
         private NetworkAudioManager _networkAudio;
         private Realtime            _realtime;
-        private UserDataManager     _userDataManager;
 
         private bool IsHost => _realtime != null && _realtime.clientID == 0;
 
         [Inject]
-        public void Construct(EconomyManager economyManager, NetworkAudioManager networkAudio, Realtime realtime, UserDataManager userDataManager)
+        public void Construct(EconomyManager economyManager, NetworkAudioManager networkAudio, Realtime realtime)
         {
-            _economyManager  = economyManager;
-            _networkAudio    = networkAudio;
-            _realtime        = realtime;
-            _userDataManager = userDataManager;
+            _economyManager = economyManager;
+            _networkAudio   = networkAudio;
+            _realtime       = realtime;
         }
 
         private void OnEnable()
@@ -43,20 +38,6 @@ namespace Core.Managers
             GameplayEvents.OnMinionDied     -= HandleMinionDeathReward;
             GameplayEvents.OnTowerDestroyed -= HandleTowerDestroyReward;
             GameplayEvents.OnPlayerDied     -= HandlePlayerDeathReward;
-        }
-
-        public void ProcessMatchEndRewards(Team winningTeam, Team localPlayerTeam)
-        {
-            if(_userDataManager == null || !_userDataManager.IsDataLoaded) return;
-            if(localPlayerTeam == Team.Neutral) return;
-
-            bool isVictory = (winningTeam == localPlayerTeam);
-            int  finalXp   = matchXpReward;
-
-            Debug.Log($"<color=cyan>[PlayFab Rewards]</color> Maç Bitti! Zafer: {isVictory} | Kazanılan Profil XP: {finalXp}");
-
-            _userDataManager.AddXP(finalXp);
-            _userDataManager.GrantMatchRewardAsync(isVictory).Forget();
         }
 
         private void HandleMinionDeathReward(Team deadMinionTeam, Vector3 minionDeathPosition, int rewardGold, int rewardXP)

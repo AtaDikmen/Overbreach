@@ -16,16 +16,20 @@ namespace Core.Data
         public Vector2Int Size;
         public bool       VSync;
         public int        FrameRate;
-        public int        RenderScale;
-        public int        ShadowDistance;
-        public int        TextureLimit;
+        // Retain the v1 field so existing players who disabled shadows keep that choice.
+        private const int DefaultShadowDistance = 50;
+        public        int ShadowDistance;
+        public bool Shadows
+        {
+            get => ShadowDistance > 0;
+            set => ShadowDistance = value ? DefaultShadowDistance : 0;
+        }
 
         public static VideoSettings Defaults => new()
                                                 {
                                                     Size           = new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height),
                                                     FrameRate      = -1,
-                                                    RenderScale    = 100,
-                                                    ShadowDistance = 50
+                                                    ShadowDistance = DefaultShadowDistance
                                                 };
 
         public static List<Vector2Int> GetSizes()
@@ -53,6 +57,7 @@ namespace Core.Data
 
             var saved                                       = JsonUtility.FromJson<VideoSettings>(PlayerPrefs.GetString(PrefKey));
             if(!GetSizes().Contains(saved.Size)) saved.Size = Defaults.Size;
+            saved.Shadows = saved.ShadowDistance > 0;
             return saved;
         }
 
@@ -75,9 +80,8 @@ namespace Core.Data
             if(!Application.isEditor && (Screen.fullScreenMode != mode || Screen.width != Size.x || Screen.height != Size.y))
                 Screen.SetResolution(Size.x, Size.y, mode);
 
-            QualitySettings.vSyncCount               = VSync ? 1 : 0;
-            Application.targetFrameRate              = VSync ? -1 : FrameRate;
-            QualitySettings.globalTextureMipmapLimit = TextureLimit;
+            QualitySettings.vSyncCount  = VSync ? 1 : 0;
+            Application.targetFrameRate = VSync ? -1 : FrameRate;
 
             // Keep the project's shared render pipeline asset unchanged.
             if(!_runtimePipeline && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset source)
@@ -87,7 +91,6 @@ namespace Core.Data
                 QualitySettings.renderPipeline = _runtimePipeline;
             }
             if(!_runtimePipeline) return;
-            _runtimePipeline.renderScale    = RenderScale / 100f;
             _runtimePipeline.shadowDistance = ShadowDistance;
         }
     }

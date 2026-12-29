@@ -1,16 +1,33 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="../../USS/MenuTheme.uss" />
-    <ui:VisualElement name="Root" class="fortress dialog exit-dialog" style="display: none;">
-        <ui:VisualElement name="ModalContainer" class="sheet form">
-            <ui:VisualElement class="dialog-emblem power"/>
-            <ui:Label name="Txt_Title" text="Quit" class="title"/>
-            <ui:Button name="Btn_QuitAccount" text="Log out" class="secondary">
-                <ui:VisualElement class="choice-icon account-icon" picking-mode="Ignore"/>
+    <ui:VisualElement name="Root" class="fortress dialog sunset-dialog exit-dialog" style="display: none;">
+        <ui:VisualElement name="ModalContainer">
+            <ui:VisualElement name="Wash" picking-mode="Ignore"/>
+            <ui:VisualElement class="finial">
+                <ui:VisualElement class="hairline"/>
+                <ui:VisualElement class="gem"/>
+                <ui:VisualElement class="emblem castle"/>
+                <ui:VisualElement class="gem"/>
+                <ui:VisualElement class="hairline"/>
+            </ui:VisualElement>
+            <ui:Label name="Txt_Title" text="Quit" class="dialog-title"/>
+            <ui:Button name="Btn_QuitAccount" class="option account">
+                <ui:VisualElement class="choice-icon" picking-mode="Ignore"/>
+                <ui:VisualElement class="option-copy" picking-mode="Ignore">
+                    <ui:Label name="AccountTitle" text="Log out" picking-mode="Ignore"/>
+                    <ui:Label name="AccountDetail" text="Return to the sign-in screen." class="detail" picking-mode="Ignore"/>
+                </ui:VisualElement>
+                <ui:Label class="chevron" text="›" picking-mode="Ignore"/>
             </ui:Button>
-            <ui:Button name="Btn_QuitGame" text="Quit game" class="secondary danger">
-                <ui:VisualElement class="choice-icon exit-icon" picking-mode="Ignore"/>
+            <ui:Button name="Btn_QuitGame" class="option leave-game">
+                <ui:VisualElement class="choice-icon" picking-mode="Ignore"/>
+                <ui:VisualElement class="option-copy" picking-mode="Ignore">
+                    <ui:Label name="GameTitle" text="Quit game" picking-mode="Ignore"/>
+                    <ui:Label name="GameDetail" text="Close Overbreach." class="detail" picking-mode="Ignore"/>
+                </ui:VisualElement>
+                <ui:Label class="chevron" text="›" picking-mode="Ignore"/>
             </ui:Button>
-            <ui:Button name="Btn_Cancel" text="Cancel" class="secondary dismiss"/>
+            <ui:Button name="Btn_Cancel" text="Cancel" class="dismiss"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

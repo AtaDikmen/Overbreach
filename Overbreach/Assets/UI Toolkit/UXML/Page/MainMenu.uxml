@@ -2,35 +2,38 @@
     <Style src="project://database/Assets/UI%20Toolkit/USS/Page/MainMenu.uss?fileID=7433441132597879392&amp;guid=28220fd1e22978b47a28cd32c43ad342&amp;type=3#MainMenu" />
     <Style src="../../USS/MenuTheme.uss" />
     <ui:VisualElement name="Root" class="fortress menu">
+        <ui:VisualElement name="SunsetShade" picking-mode="Ignore"/>
         <ui:VisualElement name="TurnHero"/>
         <ui:VisualElement name="HeroPicker">
             <ui:VisualElement class="hero-line">
-                <ui:Button name="PreviousHero" text="&lt;" class="arrow"/>
+                <ui:Button name="PreviousHero" text="‹" class="arrow"/>
                 <ui:Label name="HeroName" text="Warrior"/>
-                <ui:Button name="NextHero" text="&gt;" class="arrow"/>
+                <ui:Button name="NextHero" text="›" class="arrow"/>
             </ui:VisualElement>
             <ui:VisualElement name="Portraits"/>
         </ui:VisualElement>
-        <ui:VisualElement class="rail">
+        <ui:VisualElement class="sunset-nav">
             <ui:Label name="Title" text="OVERBREACH"/>
             <ui:VisualElement class="rule"/>
             <ui:VisualElement class="identity">
-                <ui:Label name="Lbl_Username" text="Username"/>
-                <ui:Label name="Lbl_Level" text="Lv. 1"/>
-                <ui:Label name="Lbl_Coins"/>
+                <ui:Label name="Lbl_Username" enable-rich-text="false"/>
             </ui:VisualElement>
-            <ui:ProgressBar name="Bar_XP" title="0 / 1000"/>
             <ui:VisualElement class="choices">
-                <ui:Button name="Btn_ConnectToRoom" text="PLAY"/>
+                <ui:Button name="Btn_ConnectToRoom">
+                    <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                    <ui:Label name="PlayText" text="PLAY" picking-mode="Ignore"/>
+                </ui:Button>
                 <ui:Button name="Btn_Loadout" text="Loadout" class="item"><ui:VisualElement class="icon sword" picking-mode="Ignore"/></ui:Button>
-                <ui:Button name="Btn_Profile" text="Profile" class="item"><ui:VisualElement class="icon profile" picking-mode="Ignore"/></ui:Button>
+                <ui:Button name="Btn_Guide" text="Field Guide" class="item"><ui:VisualElement class="icon guide" picking-mode="Ignore"/></ui:Button>
+                <ui:Button name="Btn_Profile" text="Stats" class="item"><ui:VisualElement class="icon profile" picking-mode="Ignore"/></ui:Button>
                 <ui:Button name="Btn_Settings" text="Settings" class="item"><ui:VisualElement class="icon gear" picking-mode="Ignore"/></ui:Button>
                 <ui:Button name="Btn_Logout" text="Quit" class="item"><ui:VisualElement class="icon quit" picking-mode="Ignore"/></ui:Button>
             </ui:VisualElement>
             <ui:VisualElement class="footer">
-                <ui:Label name="Lbl_Version" text="v0.2.0"/>
-                <ui:Button name="Btn_Suggestion"/>
                 <ui:Button name="Btn_ChangeLanguage" text="EN"/>
+                <ui:VisualElement class="separator"/>
+                <ui:Button name="Btn_Suggestion" text="Feedback"/>
+                <ui:Label name="Lbl_Version"/>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

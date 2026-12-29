@@ -6,40 +6,20 @@ namespace Core.Data
     [Serializable]
     public class PlayerProgress
     {
-        public int Level;
-        public int XP;
+        public int Wins;
+        public int Losses;
+        public int Kills;
+        public int Deaths;
+        public int Assists;
+        public int Matches => Wins + Losses;
 
-        public PlayerProgress()
+        public void RecordMatch(bool won, int kills, int deaths, int assists)
         {
-            Level = 1;
-            XP    = 0;
-        }
-    }
-
-    [Serializable]
-    public class PlayerInventory
-    {
-        // Tüm kilitli/açık eşyaların ID'leri
-        public List<string> UnlockedItems;
-
-        // Keep old saves playable without modifying deck selections.
-        public void IncludeStarterContent()
-        {
-            UnlockedItems ??= new List<string>();
-            foreach(string id in new[]
-                                 {
-                                     "twr_prism", "class_engineer", "class_necromancer", "class_druid", "class_paladin",
-                                     "class_assassin", "class_riftwalker", "class_dragonknight",
-                                     "unit_commander", "unit_sharpshooter", "unit_assassin", "unit_berserker"
-                                 })
-                if(!UnlockedItems.Contains(id))
-                    UnlockedItems.Add(id);
-        }
-
-        public PlayerInventory()
-        {
-            UnlockedItems = new List<string> { "twr_scorch", "twr_tesla", "twr_cryo", "twr_hawk", "unit_golem", "unit_healerdrone", "unit_caraxes", "class_warrior" };
-            IncludeStarterContent();
+            if(won) Wins++;
+            else Losses++;
+            Kills   += kills;
+            Deaths  += deaths;
+            Assists += assists;
         }
     }
 

@@ -1,74 +1,79 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="../../USS/Page/Lobby.uss" />
-    <Style src="../../USS/MenuTheme.uss" />
+    <Style src="../../USS/MenuTheme.uss"/>
+    <Style src="../../USS/Page/Lobby.uss"/>
     <ui:VisualElement name="Root" class="fortress lobby" style="display: none;">
-        <ui:VisualElement name="Board" class="board">
-            <ui:VisualElement class="heading">
-                <ui:Button name="Btn_Back" text="Leave lobby" class="leave" />
-                <ui:Label name="Title" text="Lobby" class="title" />
-                <ui:VisualElement class="crest" />
-                <ui:VisualElement name="Room" class="room">
-                    <ui:VisualElement class="room-info">
-                        <ui:Label name="RoomID" text="Room ID" class="small" />
-                        <ui:Label name="RoomName" enable-rich-text="false" class="room-name truncate" />
-                    </ui:VisualElement>
-                    <ui:Button name="Copy" text="Copy" class="copy" />
+        <ui:VisualElement name="Curtain" picking-mode="Ignore"/>
+        <ui:VisualElement name="Board">
+            <ui:VisualElement class="top line">
+                <ui:Label name="Title" text="Lobby"/>
+                <ui:VisualElement class="room-strip line">
+                    <ui:Label name="RoomID" text="Room ID"/>
+                    <ui:Label name="RoomName" enable-rich-text="false" class="truncate"/>
+                    <ui:Button name="Copy"/>
+                </ui:VisualElement>
+                <ui:Button name="Btn_Back" text="Leave lobby"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="line arena">
+            <ui:VisualElement class="wing blue">
+                <ui:VisualElement class="team-head line">
+                    <ui:Label name="BlueTeam"/>
+                    <ui:Label name="BlueCount"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="List_BluePlayers" class="roster"/>
+                <ui:Button name="Btn_JoinBlue" class="join-team"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="middle">
+                <ui:VisualElement class="score line">
+                    <ui:VisualElement class="standard azure"/><ui:Label name="BlueStrength"/>
+                    <ui:Label class="vs" text="VS"/>
+                    <ui:Label name="RedStrength"/><ui:VisualElement class="standard crimson"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="ClassInfo">
+                    <ui:Label name="HeroDescription"/>
+                    <ui:Label name="HeroPassive"/>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="teams">
-                <ui:VisualElement class="frame team blue">
-                    <ui:VisualElement class="team-head">
-                        <ui:VisualElement class="shield" />
-                        <ui:Label name="BlueTeam" text="Blue team" class="team-name" />
-                        <ui:Label name="BlueCount" text="0" class="count" />
-                        <ui:Button name="Btn_JoinBlue" text="Join team" class="join" />
-                    </ui:VisualElement>
-                    <ui:ScrollView name="List_BluePlayers" class="roster" horizontal-scroller-visibility="Hidden" />
-                    <ui:VisualElement name="BlueEmpty" class="empty">
-                        <ui:VisualElement class="flag" />
-                        <ui:Label name="BlueMessage" text="Waiting for players" />
-                    </ui:VisualElement>
+            <ui:VisualElement class="wing red">
+                <ui:VisualElement class="team-head line">
+                    <ui:Label name="RedTeam"/>
+                    <ui:Label name="RedCount"/>
                 </ui:VisualElement>
-                <ui:VisualElement class="frame team red">
-                    <ui:VisualElement class="team-head">
-                        <ui:VisualElement class="shield" />
-                        <ui:Label name="RedTeam" text="Red team" class="team-name" />
-                        <ui:Label name="RedCount" text="0" class="count" />
-                        <ui:Button name="Btn_JoinRed" text="Join team" class="join" />
-                    </ui:VisualElement>
-                    <ui:ScrollView name="List_RedPlayers" class="roster" horizontal-scroller-visibility="Hidden" />
-                    <ui:VisualElement name="RedEmpty" class="empty">
-                        <ui:VisualElement class="flag" />
-                        <ui:Label name="RedMessage" text="Waiting for players" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
+                <ui:VisualElement name="List_RedPlayers" class="roster"/>
+                <ui:Button name="Btn_JoinRed" class="join-team"/>
             </ui:VisualElement>
-            <ui:VisualElement class="frame footer">
-                <ui:VisualElement name="Portrait" class="portrait">
-                    <ui:Label name="HeroDescription" picking-mode="Ignore" class="hero-description" />
-                </ui:VisualElement>
-                <ui:VisualElement class="picker">
-                    <ui:Label name="Class" text="Class" class="caption" />
-                    <ui:VisualElement class="choices">
-                        <ui:Button name="ClassPrev" class="arrow prev" />
-                        <ui:Label name="ClassValue" enable-rich-text="false" class="value truncate" />
-                        <ui:Button name="ClassNext" class="arrow next" />
+            </ui:VisualElement>
+            <ui:VisualElement name="SeatMarker" picking-mode="Ignore">
+                <ui:Label name="SeatName" picking-mode="Ignore" enable-rich-text="false" class="truncate"/>
+                <ui:VisualElement class="pointer" picking-mode="Ignore"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="controls line">
+                <ui:VisualElement class="class-block">
+                    <ui:VisualElement class="line selector">
+                        <ui:Label name="Class" class="caption"/>
+                        <ui:Button name="ClassPrev" text="‹" class="arrow"/>
+                        <ui:Label name="ClassValue"/>
+                        <ui:Button name="ClassNext" text="›" class="arrow"/>
+                        <ui:Button name="Info" text="i"/>
                     </ui:VisualElement>
+                    <ui:VisualElement name="Heroes" class="line"/>
                 </ui:VisualElement>
-                <ui:VisualElement class="picker">
-                    <ui:Label name="Loadout" text="Loadout" class="caption" />
-                    <ui:VisualElement class="choices">
-                        <ui:Button name="LoadoutPrev" class="arrow prev" />
-                        <ui:Label name="LoadoutValue" enable-rich-text="false" class="value truncate" />
-                        <ui:Button name="LoadoutNext" class="arrow next" />
+                <ui:VisualElement class="deck-block">
+                    <ui:VisualElement class="line selector">
+                        <ui:Label name="Loadout" class="caption"/>
+                        <ui:Button name="LoadoutPrev" text="‹" class="arrow"/>
+                        <ui:Label name="LoadoutValue" class="truncate" enable-rich-text="false"/>
+                        <ui:Button name="LoadoutNext" text="›" class="arrow"/>
                     </ui:VisualElement>
+                    <ui:VisualElement name="Items" class="line"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="action">
-                    <ui:Label name="Hint" class="hint" />
-                    <ui:Button name="Btn_ReadyOrStart" text="Ready" class="primary" />
+                    <ui:Label name="Hint"/>
+                    <ui:Button name="Btn_ReadyOrStart">
+                        <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                        <ui:Label name="ReadyText" text="Ready" picking-mode="Ignore"/>
+                    </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="HeroPassive" picking-mode="Ignore" class="hero-passive" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

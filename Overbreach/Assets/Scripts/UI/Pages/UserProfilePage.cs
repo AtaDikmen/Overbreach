@@ -1,3 +1,4 @@
+using Character.Combat;
 using Core.Data;
 using Core.Managers;
 using Cysharp.Threading.Tasks;
@@ -10,52 +11,40 @@ namespace UI.Pages
 {
     public class UserProfilePage : UIPage
     {
-        public override UIPageType PageType => UIPageType.UserProfile;
-
-        private GameContentRegistry _content;
-        private UserDataManager _user;
-        private UIManager _ui;
-        private MainMenuPage _menu;
-        private VisualElement _root;
-        private readonly Button[] _tabs = new Button[3];
-        private readonly ScrollView[] _lists = new ScrollView[3];
-        private static readonly string[] Categories = { "Classes", "Units", "Towers" };
-        private int _active;
+        public override         UIPageType      PageType => UIPageType.UserProfile;
+        private                 UserDataManager _user;
+        private                 UIManager       _ui;
+        private                 MainMenuPage    _menu;
+        private                 VisualElement   _root;
+        private                 float           _winShare;
+        private                 bool            _hasMatches;
+        private readonly static Color32         WinColor  = new(114, 215, 197, 255);
+        private readonly static Color32         LossColor = new(229, 130, 106, 255);
 
         [Inject]
-        public void Construct(GameContentRegistry contentRegistry, UserDataManager userDataManager, UIManager uiManager)
+        public void Construct(UserDataManager user, UIManager ui)
         {
-            _content = contentRegistry;
-            _user = userDataManager;
-            _ui = uiManager;
+            _user = user;
+            _ui   = ui;
         }
 
         private void Awake()
         {
-            var document = uiDocument.rootVisualElement;
-            MenuLayout.Fit(document, "Board", 1200, 700);
-            _root = document.Q("Root");
-            _root.Q<Button>("Btn_Back").clicked += () => _ui.GoBack();
-            for (int i = 0; i < Categories.Length; i++)
-            {
-                int tab = i;
-                _tabs[i] = _root.Q<Button>("Btn_Tab" + Categories[i]);
-                _tabs[i].clicked += () => SwitchTab(tab);
-                _lists[i] = _root.Q<ScrollView>("Con_" + Categories[i]);
-                _lists[i].contentContainer.style.paddingTop = 0;
-                _lists[i].contentContainer.style.paddingBottom = 0;
-            }
-            SwitchTab(0);
-            base.Hide();
+            MenuLayout.Fit(uiDocument.rootVisualElement, "Board", 1280, 720);
+            _root                                      =  uiDocument.rootVisualElement.Q("Root");
+            _root.Q<Button>("Btn_Back").clicked        += () => _ui.GoBack();
+            _root.Q("Shade").generateVisualContent     += DrawShade;
+            _root.Q("Ring").generateVisualContent      += DrawRing;
+            _root.Q("GoldPlate").generateVisualContent += MenuLayout.DrawPlate;
+            MenuLayout.BindRotation(_root.Q("Spin"), degrees => _ui.Stage?.Rotate(degrees));
+            Hide();
         }
 
         protected override void Start()
         {
-            _menu = _ui.GetPage<MainMenuPage>(UIPageType.MainMenu);
+            _menu                    =  _ui.GetPage<MainMenuPage>(UIPageType.MainMenu);
             _menu.DisplayNameChanged += SetName;
-            _user.OnDataLoaded += DataReady;
-            _user.OnItemUnlocked += ItemUnlocked;
-            if (_ui.Stage) _ui.Stage.Changed += HighlightHero;
+            _user.OnDataLoaded       += DrawStats;
             base.Start();
         }
 
@@ -63,130 +52,133 @@ namespace UI.Pages
         {
             base.Show();
             SetName(_menu.DisplayName);
-            DrawStats();
-            DrawCards();
-            SwitchTab(_active);
+            DrawStats(_user.ProgressData);
         }
 
         private void SetName(string value)
         {
             var label = _root.Q<Label>("Nickname");
-            label.text = value;
+            label.text    = value;
             label.tooltip = value;
         }
 
-        private void DrawStats()
+        private static void DrawShade(MeshGenerationContext ctx)
         {
-            var progress = _user.ProgressData;
-            int level = Mathf.Max(1, progress?.Level ?? 1);
-            int xp = progress?.XP ?? 0;
-            int required = level * 1000;
-            _root.Q<Label>("Level").text = $"Lv. {level}";
-            _root.Q<Label>("Balance").text = _user.IsDataLoaded ? $"{_user.CurrentCoins:N0} NX" : "— NX";
-            _root.Q<Label>("Progress").text = $"{xp:N0} / {required:N0} XP";
-            _root.Q("Fill").style.width = Length.Percent(Mathf.Clamp01((float)xp / required) * 100);
+            var   size  = ctx.visualElement.contentRect.size;
+            float scale = Mathf.Min(size.x / 1280, size.y / 720);
+            float mid   = size.x / 2;
+            Color32 Ink(byte alpha) => new(5, 13, 26, alpha);
+            MenuLayout.Strip(ctx, 0, 0, mid, size.y, Ink(254), Ink(248), false);
+            MenuLayout.Strip(ctx, mid, 0, mid + 245 * scale, size.y, Ink(248), Ink(0), false);
+            MenuLayout.Strip(ctx, 0, size.y / 2 + 96 * scale, size.x, size.y / 2 + 265 * scale, Ink(0), Ink(246), true);
+            MenuLayout.Strip(ctx, 0, size.y / 2 + 265 * scale, size.x, size.y, Ink(246), Ink(255), true);
         }
 
-        private void SwitchTab(int tab)
+        private void DrawRing(MeshGenerationContext ctx)
         {
-            _active = tab;
-            for (int i = 0; i < _tabs.Length; i++)
+            var pen    = ctx.painter2D;
+            var center = ctx.visualElement.contentRect.center;
+
+            void Arc(float radius, float width, Color color, float start, float end)
             {
-                _tabs[i].EnableInClassList("selected", i == tab);
-                _lists[i].style.display = i == tab ? DisplayStyle.Flex : DisplayStyle.None;
+                pen.lineWidth   = width;
+                pen.strokeColor = color;
+                pen.BeginPath();
+                pen.Arc(center, radius, Angle.Degrees(start), Angle.Degrees(end));
+                pen.Stroke();
             }
+
+            Arc(101, 1, new Color32(189, 155, 92, 210), 0, 360);
+            Arc(86, 12, new Color32(42, 56, 74, 255), 0, 360);
+            Arc(74, 1, new Color32(192, 165, 111, 128), 0, 360);
+            if(!_hasMatches) return;
+            float split = -90 + 360 * _winShare;
+            float gap   = Mathf.Min(1.4f, Mathf.Min(_winShare, 1 - _winShare) * 80);
+            if(_winShare > 0) Arc(86, 12, WinColor, -90 + gap, split - gap);
+            if(_winShare < 1) Arc(86, 12, LossColor, split + gap, 270 - gap);
         }
 
-        private void DataReady(PlayerProgress progress)
-        {
-            if (_root.style.display.value != DisplayStyle.Flex) return;
-            DrawStats();
-            DrawCards();
-        }
+        private void DrawStats(PlayerProgress stats) => RenderStats(stats, SkillReadout.Turkish);
 
-        private void ItemUnlocked(string id)
+        private void RenderStats(PlayerProgress stats, bool tr)
         {
-            if (_root.style.display.value == DisplayStyle.Flex) DrawCards();
-        }
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(tr ? "tr-TR" : "en-US");
+            int matches = stats?.Matches ?? 0;
+            _hasMatches = matches > 0;
+            _winShare   = _hasMatches ? (float)stats.Wins / matches : 0;
+            _root.Q("Ring").MarkDirtyRepaint();
+            void Set(string name, string text) => _root.Q<Label>(name).text = text;
+            Set("Rate", _hasMatches ? _winShare.ToString("P1", culture).Replace(" ", "") : "—");
+            Set("RateLabel", tr ? "Kazanma oranı" : "Win rate");
+            Set("MatchesLabel", tr ? "Toplam maç" : "Matches");
+            Set("WinsLabel", tr ? "Galibiyet" : "Wins");
+            Set("LossesLabel", tr ? "Mağlubiyet" : "Losses");
+            Set("Matches", stats?.Matches.ToString("N0", culture) ?? "—");
+            Set("Wins", stats?.Wins.ToString("N0", culture) ?? "—");
+            Set("Losses", stats?.Losses.ToString("N0", culture) ?? "—");
+            Set("Combat", tr ? "Savaş istatistikleri" : "Combat stats");
+            Set("Hint", tr ? "Döndürmek için sürükle" : "Drag to rotate");
+            Set("Notice", stats == null ? (tr ? "İstatistikler henüz yüklenmedi." : "Stats have not loaded yet.") :
+                !_hasMatches            ? (tr ? "Henüz tamamlanmış maç yok." : "No completed matches yet.") : "");
 
-        private void DrawCards()
-        {
-            foreach (var list in _lists) list.Clear();
-            foreach (var hero in _content.AllClasses)
-                AddCard(0, hero.ClassID, hero.NameKey, hero.Icon);
-            foreach (var unit in _content.AllUnits)
-                AddCard(1, unit.MinionID, unit.NameKey, unit.Icon);
-            foreach (var tower in _content.AllTowers)
-                AddCard(2, tower.TowerID, tower.NameKey.Replace("Twr_", ""), tower.Icon);
-            HighlightHero();
-        }
+            var rows = _root.Q("CombatRows");
+            rows.Clear();
 
-        private void AddCard(int tab, string id, string key, Sprite icon)
-        {
-            bool unlocked = _user.IsItemUnlocked(id);
-            var card = new Button { name = key, focusable = tab == 0 };
-            card.AddToClassList("portrait-card");
-            var image = new VisualElement { pickingMode = PickingMode.Ignore };
-            image.AddToClassList("art");
-            if (icon) image.style.backgroundImage = new StyleBackground(icon);
-            card.Add(image);
-            var label = new Label(key.Replace('_', ' ')) { pickingMode = PickingMode.Ignore };
-            card.Add(label);
-            if (!unlocked)
+            void Row(string icon, string name, string total, string average)
             {
-                card.AddToClassList("locked");
-                var padlock = new VisualElement { pickingMode = PickingMode.Ignore };
-                padlock.AddToClassList("padlock");
-                card.Add(padlock);
+                var row = new VisualElement();
+                row.AddToClassList("row");
+                row.AddToClassList(icon == null ? "columns" : "combat-row");
+                var image = new VisualElement();
+                image.AddToClassList("symbol");
+                if(icon != null) image.AddToClassList(icon);
+                row.Add(image);
+                row.Add(new Label(name));
+                var sum = new Label(total);
+                sum.AddToClassList("sum");
+                row.Add(sum);
+                var mean = new Label(average);
+                mean.AddToClassList("mean");
+                row.Add(mean);
+                rows.Add(row);
             }
-            if (tab == 0)
-            {
-                TranslateClass(label, key).Forget();
-                card.clicked += () =>
-                {
-                    var stage = _ui.Stage;
-                    if (!stage) return;
-                    for (int i = 0; i < stage.Heroes.Count; i++)
-                        if (stage.Heroes[i].key == key) stage.Select(i);
-                };
-            }
-            else card.pickingMode = PickingMode.Ignore;
-            _lists[tab].Add(card);
-        }
 
-        private void HighlightHero()
-        {
-            if (!_ui.Stage) return;
-            var selected = _ui.Stage.Heroes[_ui.Stage.Index];
-            _root.Q("Avatar").style.backgroundImage = new StyleBackground(selected.portrait);
-            foreach (var card in _lists[0].contentContainer.Children())
-                card.EnableInClassList("chosen", card.name == selected.key);
-        }
+            void Metric(string icon, string title, int? value) =>
+                Row(icon, title, value?.ToString("N0", culture) ?? "—",
+                    _hasMatches ? (value.Value / (double)matches).ToString("N2", culture) : "—");
 
-        private async UniTaskVoid TranslateClass(Label label, string key)
-        {
-            label.text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, key);
+            Row(null, "", tr ? "Toplam" : "Total", tr ? "Maç başına" : "Per match");
+            Metric("kills", tr ? "Öldürme" : "Kills", stats?.Kills);
+            Metric("deaths", tr ? "Ölüm" : "Deaths", stats?.Deaths);
+            Metric("assists", tr ? "Asist" : "Assists", stats?.Assists);
         }
 
         protected override async UniTask TranslateUIAsync()
         {
             _root.Q<Label>("Lbl_Profile").text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Profile");
-            _root.Q<Button>("Btn_Back").text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
-            for (int i = 0; i < _tabs.Length; i++)
-                _tabs[i].text = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, Categories[i]);
-            if (_root.style.display.value == DisplayStyle.Flex) DrawCards();
+            _root.Q<Label>("BackText").text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
+            DrawStats(_user.ProgressData);
         }
 
         protected override void OnDestroy()
         {
-            if (_menu) _menu.DisplayNameChanged -= SetName;
-            if (_user)
-            {
-                _user.OnDataLoaded -= DataReady;
-                _user.OnItemUnlocked -= ItemUnlocked;
-            }
-            if (_ui && _ui.Stage) _ui.Stage.Changed -= HighlightHero;
+            if(_menu) _menu.DisplayNameChanged -= SetName;
+            if(_user) _user.OnDataLoaded       -= DrawStats;
             base.OnDestroy();
+        }
+    }
+
+    internal static class StatLine
+    {
+        public static VisualElement Create(string caption, object value)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("stat-line");
+            row.Add(new Label(caption));
+            var label = new Label(value.ToString());
+            label.AddToClassList("stat-value");
+            row.Add(label);
+            return row;
         }
     }
 }

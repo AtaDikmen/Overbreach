@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../USS/MenuTheme.uss" />
+    <Style src="../../USS/Page/FieldGuide.uss" />
+    <ui:VisualElement name="Root" class="fortress guide" style="display: none;">
+        <ui:VisualElement name="Curtain" picking-mode="Ignore"/>
+        <ui:VisualElement name="Board">
+            <ui:VisualElement class="library">
+                <ui:VisualElement class="row heading">
+                    <ui:Label name="GuideTitle" text="Field Guide"/>
+                    <ui:Label name="Count"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="row tabs">
+                    <ui:Button name="Classes" text="Classes"/>
+                    <ui:Button name="Units" text="Units"/>
+                    <ui:Button name="Towers" text="Towers"/>
+                </ui:VisualElement>
+                <ui:ScrollView name="Catalog" horizontal-scroller-visibility="Hidden"/>
+                <ui:Button name="Btn_Back">
+                    <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                    <ui:Label name="BackText" text="Back" picking-mode="Ignore"/>
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="showcase">
+                <ui:VisualElement class="row ornament">
+                    <ui:VisualElement class="rule"/><ui:VisualElement class="jewel"/>
+                    <ui:Label name="Index"/><ui:VisualElement class="jewel"/><ui:VisualElement class="rule"/>
+                </ui:VisualElement>
+                <ui:Label name="SelectedName"/>
+                <ui:VisualElement name="TurnModel" class="row">
+                    <ui:Button name="Previous" text="‹"/>
+                    <ui:Button name="Next" text="›"/>
+                </ui:VisualElement>
+                <ui:Label name="SpinHint"/>
+                <ui:VisualElement name="Vitals" class="row"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="folio">
+                <ui:Label name="Section" class="heading"/>
+                <ui:ScrollView name="Details" horizontal-scroller-visibility="Hidden"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

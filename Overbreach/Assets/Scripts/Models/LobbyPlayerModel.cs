@@ -1,7 +1,6 @@
 namespace Models
 {
-    // Tek bir oyuncunun lobi verisi
-    [RealtimeModel]
+    [RealtimeModel(createMetaModel: true)]
     public partial class LobbyPlayerModel
     {
         [RealtimeProperty(1, true, true)]
@@ -14,7 +13,7 @@ namespace Models
         private int _classID;
 
         [RealtimeProperty(4, true, true)]
-        private string _loadoutData; //Virgülle ayrılmış kule ve birlik ID'leri
+        private string _loadoutData;
 
         [RealtimeProperty(5, true, true)]
         private bool _isReady;

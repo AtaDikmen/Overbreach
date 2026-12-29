@@ -20,5 +20,8 @@ namespace Models
 
         [RealtimeProperty(6, true, true)]
         private int _entityID;
+
+        [RealtimeProperty(7, true, true)]
+        private string _elimination;
     }
 }

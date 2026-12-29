@@ -1,24 +1,23 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="../../USS/Page/Loadout.uss" />
     <Style src="../../USS/MenuTheme.uss" />
+    <Style src="../../USS/Page/Loadout.uss" />
     <ui:VisualElement name="Root" class="fortress loadout" style="display: none;">
+        <ui:VisualElement name="Curtain" picking-mode="Ignore"/>
         <ui:VisualElement name="Board" class="board">
-            <ui:VisualElement class="masthead">
-                <ui:Button name="Btn_Back" text="Back" class="back" />
-                <ui:Label name="Title" text="Loadout" class="title" />
-                <ui:VisualElement class="mast-rule" />
-            </ui:VisualElement>
             <ui:VisualElement class="panels" name="DeckPanels">
-                <ui:VisualElement name="Section_ActiveSlots" class="pane">
-                    <ui:VisualElement class="deck-picker">
-                        <ui:Button name="Btn_PrevDeck" class="arrow prev" />
-                        <ui:VisualElement class="nameplate">
-                            <ui:TextField name="Input_DeckName" placeholder-text="Loadout" />
-                            <ui:VisualElement class="pen" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                        <ui:Button name="Btn_NextDeck" class="arrow next" />
+                <ui:VisualElement name="Section_ActiveSlots" class="wing">
+                    <ui:VisualElement class="heading">
+                        <ui:Label name="Title" text="Loadout" class="heading-title"/>
+                        <ui:VisualElement name="DeckMarkers" class="markers"/>
                     </ui:VisualElement>
-                    <ui:VisualElement name="DeckMarkers" class="markers" />
+                    <ui:VisualElement class="deck-picker">
+                        <ui:Button name="Btn_PrevDeck" text="‹" class="arrow"/>
+                        <ui:VisualElement class="nameplate">
+                            <ui:TextField name="Input_DeckName" placeholder-text="Loadout"/>
+                            <ui:VisualElement class="pen" picking-mode="Ignore"/>
+                        </ui:VisualElement>
+                        <ui:Button name="Btn_NextDeck" text="›" class="arrow"/>
+                    </ui:VisualElement>
                     <ui:VisualElement class="category">
                         <ui:VisualElement class="symbol tower" />
                         <ui:Label name="Lbl_TowerSlots" text="Towers" class="category-title" />
@@ -42,25 +41,46 @@
                         <ui:Button name="Slot_Unit_2" class="slot empty" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="Section_Inventory" class="pane inventory">
-                    <ui:Label name="Lbl_Inventory" text="Inventory" class="inventory-title" />
-                    <ui:VisualElement class="tabs">
-                        <ui:Button text="Towers" name="Btn_TabTowers" class="tab" />
-                        <ui:Button text="Units" name="Btn_TabUnits" class="tab" />
+                <ui:VisualElement name="ItemDetails">
+                    <ui:VisualElement class="ornament">
+                        <ui:VisualElement class="rule"/><ui:VisualElement class="diamond"/>
+                        <ui:Label name="DetailKind"/>
+                        <ui:VisualElement class="diamond"/><ui:VisualElement class="rule"/>
                     </ui:VisualElement>
-                    <ui:ScrollView name="Con_Inventory" horizontal-scroller-visibility="Hidden" />
-                    <ui:VisualElement name="ItemDetails" class="item-details">
-                        <ui:VisualElement class="details-row">
-                            <ui:Label name="DetailName"/>
-                            <ui:VisualElement class="stat-icon hp-icon"/>
-                            <ui:Label name="DetailHP"/>
-                            <ui:VisualElement class="stat-icon cost-icon"/>
-                            <ui:Label name="DetailCost"/>
-                        </ui:VisualElement>
-                        <ui:Label name="DetailDescription"/>
+                    <ui:Label name="DetailName"/>
+                    <ui:VisualElement name="TurnModel">
+                        <ui:Button name="PrevModel" class="arrow" text="‹"/>
+                        <ui:Button name="NextModel" class="arrow" text="›"/>
                     </ui:VisualElement>
-                    <ui:Label name="Hint" class="hint" />
+                    <ui:Label name="SpinHint"/>
+                    <ui:VisualElement class="stats">
+                        <ui:VisualElement class="stat"><ui:Label name="HealthTitle"/><ui:Label name="DetailHP" class="value"/></ui:VisualElement>
+                        <ui:VisualElement class="divider"/>
+                        <ui:VisualElement class="stat"><ui:Label name="RangeTitle"/><ui:Label name="DetailRange" class="value"/></ui:VisualElement>
+                        <ui:VisualElement class="divider"/>
+                        <ui:VisualElement class="stat"><ui:Label name="CostTitle"/><ui:Label name="DetailCost" class="value"/></ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label name="DetailDescription"/>
                 </ui:VisualElement>
+                <ui:VisualElement name="Section_Inventory" class="wing">
+                    <ui:VisualElement class="heading">
+                        <ui:Label name="Lbl_Inventory" text="Inventory" class="heading-title"/>
+                        <ui:Label name="ItemCount"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="tabs">
+                        <ui:Button text="Towers" name="Btn_TabTowers" class="tab"/>
+                        <ui:Button text="Units" name="Btn_TabUnits" class="tab"/>
+                    </ui:VisualElement>
+                    <ui:ScrollView name="Con_Inventory" horizontal-scroller-visibility="Hidden"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="foot">
+                <ui:Button name="Undo" text="Undo"/>
+                <ui:Label name="Hint"/>
+                <ui:Button name="Btn_Back">
+                    <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                    <ui:Label name="SaveText" text="Save &amp; return" picking-mode="Ignore"/>
+                </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

@@ -132,7 +132,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6197217713446912
-    m_Localized: Profile
+    m_Localized: Stats
     m_Metadata:
       m_Items: []
   - m_Id: 6197217734418432
@@ -188,7 +188,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6615876294402208
-    m_Localized: Shadow distance
+    m_Localized: Shadows
     m_Metadata:
       m_Items: []
   - m_Id: 6615876294402209

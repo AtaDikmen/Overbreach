@@ -10,6 +10,7 @@ namespace Enums
         Login,
         UserProfile,
         Loadout,
+        FieldGuide,
     }
 
     public enum UIModalType
@@ -32,14 +33,14 @@ namespace Enums
 
     public enum NotificationType
     {
-        None               = 0,
-        TowerDestroyed     = 1,
-        GolemSpawned       = 2,
-        HealerDroneSpawned = 3,
-        CaraxesSpawned     = 4,
-        CommanderSpawned   = 5,
+        None                = 0,
+        TowerDestroyed      = 1,
+        GolemSpawned        = 2,
+        HealerDroneSpawned  = 3,
+        CaraxesSpawned      = 4,
+        CommanderSpawned    = 5,
         SharpshooterSpawned = 6,
-        AssassinSpawned    = 7,
-        BerserkerSpawned   = 8,
+        AssassinSpawned     = 7,
+        BerserkerSpawned    = 8,
     }
 }

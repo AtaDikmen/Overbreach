@@ -43,14 +43,9 @@ namespace UI.Pages
         private void Awake()
         {
             _root = uiDocument.rootVisualElement.Q("Root");
-            var board = _root.Q("Board");
-            _root.RegisterCallback<GeometryChangedEvent>(evt =>
-            {
-                var size = evt.newRect.size;
-                if(size.x <= 0 || size.y <= 0) return;
-                float scale = Mathf.Min(size.x / 1280f, size.y / 720f);
-                board.style.scale = new Scale(new Vector3(scale, scale, 1));
-            });
+            MenuLayout.Fit(uiDocument.rootVisualElement, "Board", 1280, 720);
+            _root.Q("GoldPlate").generateVisualContent += MenuLayout.DrawPlate;
+            _root.Q("Shade").generateVisualContent     += DrawShade;
             foreach(string tab in _tabs)
                 _root.Q<Button>("Tab_" + tab).clicked += () => SelectTab(tab);
             _root.Q<Button>("Btn_Back").clicked += () => _uiManager.GoBack();
@@ -70,15 +65,25 @@ namespace UI.Pages
             BindVolume("AmbienceVol", s => s.AmbienceVol, (s,   v) => s.AmbienceVol  = v);
             BindVolume("NarratorVol", s => s.NarratorVol, (s,   v) => s.NarratorVol  = v);
             BindVolume("VoiceChatVol", s => s.VoiceChatVol, (s, v) => s.VoiceChatVol = v);
-            BindChoice("Mode", _ => _video.Windowed           = !_video.Windowed);
-            BindChoice("Resolution", d => _video.Size         = Cycle(_sizes, _video.Size, d));
-            BindChoice("VSync", _ => _video.VSync             = !_video.VSync);
-            BindChoice("FrameRate", d => _video.FrameRate     = Cycle(new[] { -1, 30, 60, 75, 90, 120, 144, 165, 240 }, _video.FrameRate, d));
-            BindChoice("RenderScale", d => _video.RenderScale = Cycle(new[] { 50, 67, 75, 85, 100, 125, 150 }, _video.RenderScale, d));
-            BindChoice("Shadows", d => _video.ShadowDistance  = Cycle(new[] { 0, 25, 50, 75, 100 }, _video.ShadowDistance, d));
-            BindChoice("Textures", d => _video.TextureLimit   = Cycle(new[] { 2, 1, 0 }, _video.TextureLimit, d));
+            BindChoice("Mode", _ => _video.Windowed       = !_video.Windowed);
+            BindChoice("Resolution", d => _video.Size     = Cycle(_sizes, _video.Size, d));
+            BindSwitch("VSync", on => _video.VSync        = on);
+            BindChoice("FrameRate", d => _video.FrameRate = Cycle(new[] { -1, 30, 60, 75, 90, 120, 144, 165, 240 }, _video.FrameRate, d));
+            BindSwitch("Shadows", on => _video.Shadows    = on);
             _keyboard = new KeyboardSettings(_root, Hint);
             base.Hide();
+        }
+
+        private static void DrawShade(MeshGenerationContext ctx)
+        {
+            var   size  = ctx.visualElement.contentRect.size;
+            float scale = Mathf.Min(size.x / 1280, size.y / 720);
+            float edge  = size.x / 2 - 240 * scale;
+            Color32 Ink(byte alpha) => new(6, 14, 27, alpha);
+            MenuLayout.Strip(ctx, 0, 0, edge, size.y, Ink(95), Ink(45), false);
+            MenuLayout.Strip(ctx, edge, 0, size.x, size.y, Ink(245), Ink(255), false);
+            MenuLayout.Strip(ctx, 0, 0, edge, size.y / 2 - 98 * scale, Ink(233), Ink(0), true);
+            MenuLayout.Strip(ctx, 0, size.y / 2, edge, size.y, Ink(0), Ink(247), true);
         }
 
         public override void Show()
@@ -113,7 +118,8 @@ namespace UI.Pages
                 _root.Q<Button>("Tab_" + tab).EnableInClassList("current", active);
                 _root.Q(tab + "Panel").style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
             }
-            _root.Q("Apply").style.visibility = selected == "Video" ? Visibility.Visible : Visibility.Hidden;
+            _root.Q<Label>("Section").text = _root.Q<Label>(selected).text;
+            _root.Q("Apply").style.display = selected == "Video" ? DisplayStyle.Flex : DisplayStyle.None;
             _root.Q("Reset").SetEnabled(selected != "Audio" || _root.Q("AudioPanel").enabledSelf);
             if(selected == "Video") RefreshVideo();
             else Hint(selected == "Audio" ? "Auto" : "Rebind");
@@ -197,16 +203,38 @@ namespace UI.Pages
             };
         }
 
+        private void BindSwitch(string key, Action<bool> set)
+        {
+            _root.Q<Button>(key + "On").clicked += () =>
+            {
+                set(true);
+                RefreshVideo();
+            };
+            _root.Q<Button>(key + "Off").clicked += () =>
+            {
+                set(false);
+                RefreshVideo();
+            };
+        }
+
+        private void ShowSwitch(string key, bool enabled)
+        {
+            var on  = _root.Q<Button>(key + "On");
+            var off = _root.Q<Button>(key + "Off");
+            on.text  = Text("On");
+            off.text = Text("Off");
+            on.EnableInClassList("chosen", enabled);
+            off.EnableInClassList("chosen", !enabled);
+        }
+
         private void RefreshVideo()
         {
             void Set(string name, string value) => _root.Q<Label>(name + "Value").text = value;
             Set("Mode", Text(_video.Windowed ? "Windowed" : "Borderless"));
             Set("Resolution", $"{_video.Size.x} × {_video.Size.y}");
-            Set("VSync", Text(_video.VSync ? "On" : "Off"));
+            ShowSwitch("VSync", _video.VSync);
             Set("FrameRate", _video.VSync ? Text("Synced") : _video.FrameRate < 0 ? Text("Unlimited") : _video.FrameRate + " FPS");
-            Set("RenderScale", _video.RenderScale + "%");
-            Set("Shadows", _video.ShadowDistance == 0 ? Text("Off") : _video.ShadowDistance + " m");
-            Set("Textures", Text(_video.TextureLimit == 0 ? "High" : _video.TextureLimit == 1 ? "Medium" : "Low"));
+            ShowSwitch("Shadows", _video.Shadows);
             _root.Q("FrameRateRow").SetEnabled(!_video.VSync);
             _root.Q("ResolutionRow").SetEnabled(_sizes.Count > 1);
             bool dirty = !_video.Equals(_saved);
@@ -221,7 +249,7 @@ namespace UI.Pages
         {
             var menu = LocalizationTable.Menu;
             _root.Q<Label>("Txt_Settings").text = await LocalizationService.GetLocalizedStringAsync(menu, "Settings");
-            _root.Q<Button>("Btn_Back").text    = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
+            _root.Q<Label>("BackText").text     = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, "Back");
             foreach(string key in new[]
                                   {
                                       "Audio", "Controls", "Reset", "Vol_Master", "Vol_Music", "Vol_SFX",
@@ -232,8 +260,7 @@ namespace UI.Pages
             foreach(string key in new[]
                                   {
                                       "Video", "Mode", "Resolution", "Windowed", "Borderless", "VSync",
-                                      "FrameRate", "RenderScale", "Shadows", "Textures", "High", "Medium",
-                                      "Low", "On", "Off", "Unlimited", "Apply", "Applied",
+                                      "FrameRate", "Shadows", "On", "Off", "Unlimited", "Apply", "Applied",
                                       "Pending", "Auto", "Up", "Down", "Left", "Right",
                                       "Jump", "Interact", "MobilitySkill", "Ultimate", "Rebind", "Waiting",
                                       "Conflict", "Synced",
@@ -243,6 +270,10 @@ namespace UI.Pages
                 var label                    = _root.Q<TextElement>(key);
                 if(label != null) label.text = _text[key];
             }
+            bool tr = Character.Combat.SkillReadout.Turkish;
+            _root.Q<Label>("Movement").text = tr ? "Hareket" : "Movement";
+            _root.Q<Label>("Actions").text  = tr ? "Eylemler" : "Actions";
+            _root.Q<Label>("Recall").text   = tr ? "Üsse dön" : "Recall to base";
             if(IsOpen && !IsRebinding) SelectTab(_tab);
         }
 

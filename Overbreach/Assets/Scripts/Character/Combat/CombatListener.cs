@@ -40,7 +40,7 @@ namespace Character.Combat
             if(_healthController.EntityID == targetID)
             {
                 //Debug.Log($"<color=red>[HIT]</color> Entity {targetID} hasar aldı. Vuran: {attackerID}, Miktar: {damage}");
-                _healthController.TakeDamage(damage, isCritical);
+                _healthController.TakeDamage(damage, isCritical, attackerID);
 
                 ProcessStatusEffects(damageType);
             }

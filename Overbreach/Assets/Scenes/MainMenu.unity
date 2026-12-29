@@ -15,11 +15,11 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.85, g: 0.55, b: 0.45, a: 1}
+  m_FogColor: {r: 0.94, g: 0.57, b: 0.43, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 170
-  m_LinearFogEnd: 720
+  m_LinearFogStart: 115
+  m_LinearFogEnd: 680
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
@@ -4751,6 +4751,7 @@ Transform:
   - {fileID: 2103242260}
   - {fileID: 818472572}
   - {fileID: 1897395883}
+  - {fileID: 1897395893}
   - {fileID: 521164502}
   m_Father: {fileID: 1683564791}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7296,7 +7297,7 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: 10fc4df2da32a41aaa32d77bc913491c, type: 2}
+  sharedProfile: {fileID: 11400000, guid: da67e892c06d55c41838ffd0e3d8b2ae, type: 2}
 --- !u!4 &832575519
 Transform:
   m_ObjectHideFlags: 0
@@ -12920,6 +12921,7 @@ MonoBehaviour:
   - {fileID: 2103242261}
   - {fileID: 818472570}
   - {fileID: 1897395884}
+  - {fileID: 1897395894}
   - {fileID: 521164503}
   registeredModals:
   - {fileID: 1479644667}
@@ -12962,7 +12964,7 @@ MonoBehaviour:
   - key: Druid
     model: {fileID: 4055194789826381382, guid: 5b9d0ac29d64a0340ad0dd0166f12049, type: 3}
     portrait: {fileID: 21300000, guid: 981906d297c16004bb8a03e5562fe496, type: 3}
-    gesture: {fileID: 3094330708855449807, guid: ba910604ba8bc7941bbd1905f1dcc09e, type: 3}
+    gesture: {fileID: 3094330708855449807, guid: e3e6bf58062e7b142a3ac6cda8eda124, type: 3}
   - key: Engineer
     model: {fileID: 1998251740837734788, guid: 5ac2265cc1cd53c45b44922a9c98d957, type: 3}
     portrait: {fileID: 21300000, guid: 2305caa7af0193542869acacf945aeae, type: 3}
@@ -12978,12 +12980,15 @@ MonoBehaviour:
   - key: Riftwalker
     model: {fileID: 6097045559600478726, guid: 17d19b8dc8e7d8c49b55de555f0ab3b1, type: 3}
     portrait: {fileID: 21300000, guid: d68f7c879416e0940bd7971c6f0bc593, type: 3}
-    gesture: {fileID: 3094330708855449807, guid: e3e6bf58062e7b142a3ac6cda8eda124, type: 3}
+    gesture: {fileID: 3094330708855449807, guid: ce335e3672a166b4294bc9de4004a190, type: 3}
   - key: DragonKnight
     model: {fileID: 98389104986496077, guid: 84529366295c9f74a96a8003dcf20f50, type: 3}
     portrait: {fileID: 21300000, guid: 12f8516e7c9cf814eb2f8aa0452532b6, type: 3}
     gesture: {fileID: 3094330708855449807, guid: ce335e3672a166b4294bc9de4004a190, type: 3}
   displayStage: {fileID: 1494457172}
+  torch: {fileID: 4325591870355834021, guid: 2b992a80f3717ab4c93585c380d85baa, type: 3}
+  sunsetVolume: {fileID: 832575518}
+  moteShader: {fileID: 4800000, guid: 5d0da339f55e4046975b49d61411256e, type: 3}
 --- !u!1 &1708456696
 GameObject:
   m_ObjectHideFlags: 0
@@ -16257,6 +16262,71 @@ MonoBehaviour:
   m_PanelSettings: {fileID: 11400000, guid: cc458ba43a5937c4c8246214143948cb, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: 97375ccb3f2084943b99f5a4e289a1a2, type: 3}
+  m_SortingOrder: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+--- !u!1 &1897395892
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1897395893}
+  - component: {fileID: 1897395895}
+  - component: {fileID: 1897395894}
+  m_Layer: 0
+  m_Name: FieldGuide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1897395893
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1897395892}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 516691128}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1897395894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1897395892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3d759d5a8bb4ac7bcefd13082dbf6fa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  uiDocument: {fileID: 1897395895}
+--- !u!114 &1897395895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1897395892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_PanelSettings: {fileID: 11400000, guid: cc458ba43a5937c4c8246214143948cb, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: a21114a9c6f544e19dc061141b5b19f3, type: 3}
   m_SortingOrder: 0
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920

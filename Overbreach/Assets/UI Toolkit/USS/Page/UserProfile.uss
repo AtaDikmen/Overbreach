@@ -1,0 +1,45 @@
+.fortress.career { align-items: center; justify-content: center; }
+#Shade, #GoldPlate, #BackText { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+#Board { width: 1280px; height: 720px; flex-shrink: 0; flex-direction: row; }
+.career .unity-label { margin: 0; padding: 0; -unity-text-align: middle-left; }
+.ledger { width: 690px; padding: 23px 14px 22px 52px; }
+.row { flex-direction: row; align-items: center; }
+.header { height: 72px; }
+.trophy, .symbol { -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #f5cb85; width: 38px; height: 38px; margin-right: 15px; }
+.trophy { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_trophy.png"); }
+#Lbl_Profile { font-size: 43px; color: #ffe6b5; -unity-font-style: bold; }
+.rule { height: 1px; background-color: #93784c; flex-grow: 1; margin: 0 10px 0 19px; }
+.diamond { width: 8px; height: 8px; background-color: var(--gold); rotate: 45deg; margin: 0 2px; }
+.results { height: 244px; justify-content: space-between; }
+#Ring { width: 210px; height: 210px; align-items: center; justify-content: center; }
+#Rate { font-size: 32px; -unity-font-style: bold; color: #fff1ce; }
+.muted, .columns, #Notice { font-size: 17px; color: #becbd9; }
+.record { width: 360px; padding-right: 16px; }
+.total { height: 77px; border-bottom-width: 1px; border-color: #675e4b; font-size: 27px; color: #ffe6b5; }
+#Matches, .career .figure { margin-left: auto; font-size: 30px; -unity-font-style: bold; }
+#Matches { font-size: 41px; }
+.outcome { height: 57px; font-size: 22px; }
+.mark { width: 11px; height: 11px; rotate: 45deg; margin: 0 14px 0 3px; }
+.win { background-color: #72d7c5; }
+.loss { background-color: #e5826a; }
+#Wins { color: #72d7c5; }
+#Losses { color: #e5826a; }
+.section { height: 49px; font-size: 27px; color: var(--gold); }
+.columns, .combat-row { height: 35px; padding: 0 20px; }
+.combat-row { height: 57px; background-color: rgba(28,46,66,.82); border-left-width: 2px; border-color: #947a4d; margin-bottom: 6px; font-size: 21px; }
+.symbol { width: 29px; height: 29px; }
+.kills { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_sword_1.png"); }
+.deaths { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_skull.png"); }
+.assists { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_shield.png"); }
+.career .sum, .career .mean { width: 162px; -unity-text-align: middle-right; }
+.career .sum { margin-left: auto; }
+.combat-row .sum { font-size: 24px; -unity-font-style: bold; color: #ffdfa6; }
+.combat-row .mean { font-size: 22px; color: #a8dedd; }
+.footer { flex-grow: 1; padding-top: 14px; }
+.career #Btn_Back { height: 49px; width: 207px; margin: 0 24px 0 0; padding: 0; border-width: 0; background-image: none; background-color: transparent; transition-property: scale; transition-duration: 130ms; }
+.career #Btn_Back:hover, .career #Btn_Back:focus { scale: 1.04 1.04; }
+.career #BackText { -unity-text-align: middle-center; color: #342018; font-size: 21px; -unity-font-style: bold; }
+.portrait { flex-grow: 1; align-items: center; padding-bottom: 32px; }
+#Spin { width: 100%; flex-grow: 1; }
+.nameplate { justify-content: center; height: 62px; }
+.career #Nickname { font-size: 34px; -unity-font-style: bold; color: #ffe6b5; text-shadow: 1px 2px 4px #040912; margin: 0 20px; max-width: 495px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

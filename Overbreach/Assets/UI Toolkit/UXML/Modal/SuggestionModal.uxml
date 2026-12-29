@@ -1,13 +1,31 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="../../USS/MenuTheme.uss" />
-    <ui:VisualElement name="Root" class="fortress dialog feedback-dialog" style="display: none;">
-        <ui:VisualElement name="ModalContainer" class="sheet form">
-            <ui:VisualElement class="dialog-emblem envelope"/>
-            <ui:Label name="Lbl_Title" text="Feedback" class="title"/>
-            <ui:TextField name="Input_Suggestion" multiline="true" vertical-scroller-visibility="Auto"/>
-            <ui:VisualElement name="Buttons" class="actions">
-                <ui:Button name="Btn_Cancel" text="Cancel" class="secondary"/>
-                <ui:Button name="Btn_Submit" text="Submit" class="primary"/>
+    <ui:VisualElement name="Root" class="fortress dialog sunset-dialog feedback-dialog" style="display: none;">
+        <ui:VisualElement name="ModalContainer">
+            <ui:VisualElement name="Wash" picking-mode="Ignore"/>
+            <ui:VisualElement class="finial">
+                <ui:VisualElement class="hairline"/>
+                <ui:VisualElement class="gem"/>
+                <ui:VisualElement class="emblem quill"/>
+                <ui:VisualElement class="gem"/>
+                <ui:VisualElement class="hairline"/>
+            </ui:VisualElement>
+            <ui:Label name="Lbl_Title" text="Feedback" class="dialog-title"/>
+            <ui:VisualElement name="Editor">
+                <ui:Label name="Prompt" text="What would you change about Overbreach?"/>
+                <ui:TextField name="Input_Suggestion" multiline="true" vertical-scroller-visibility="Auto"/>
+                <ui:VisualElement class="meta">
+                    <ui:Label name="Status"/>
+                    <ui:Label name="Count"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="Thanks"/>
+            <ui:VisualElement class="dialog-buttons">
+                <ui:Button name="Btn_Cancel" text="Cancel" class="dismiss"/>
+                <ui:Button name="Btn_Submit">
+                    <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
+                    <ui:Label name="SendLabel" text="Submit" picking-mode="Ignore"/>
+                </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
