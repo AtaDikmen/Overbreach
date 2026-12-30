@@ -23,9 +23,13 @@ namespace Audio
         private Transform                                 _rootContainer;
         private Dictionary<(SoundType, int), AudioSource> _activeLoopingSounds;
 
+        public MusicPlayer Music { get; private set; }
+
         [Inject]
         public void Construct()
         {
+            // Scene scopes can inject the same persistent pool more than once.
+            if(_poolDictionary != null) return;
             _poolDictionary      = new Dictionary<SoundType, Queue<AudioSource>>();
             _activeLoopingSounds = new Dictionary<(SoundType, int), AudioSource>();
 
@@ -34,6 +38,8 @@ namespace Audio
             DontDestroyOnLoad(rootGo);
 
             soundDatabase.Initialize();
+            Music = gameObject.AddComponent<MusicPlayer>();
+            Music.Initialize(soundDatabase);
         }
 
         private void Start()

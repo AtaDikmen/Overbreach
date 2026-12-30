@@ -156,6 +156,7 @@ namespace UI.Pages
         public override void Show()
         {
             base.Show();
+            AudioPool?.Music?.SetLobby(true);
             _visible = true;
             _btnBack.SetEnabled(true);
             _root.Q<Label>("RoomName").text = _realtime.room?.name ?? "";
@@ -172,6 +173,7 @@ namespace UI.Pages
 
         public override void Hide()
         {
+            AudioPool?.Music?.SetLobby(false);
             _visible = false;
             _resetCopy?.Pause();
             base.Hide();

@@ -41,6 +41,7 @@ namespace Core.Managers
         [SerializeField] private Color nexusSpawnColor = new Color(1f, 0.5f, 0.2f, 0.9f);
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
+        [Inject] private AudioPoolManager  _audioPool;
 
         private MinionPool                         _minions;
         private IWaypointService                   _routes;
@@ -188,6 +189,7 @@ namespace Core.Managers
             if(_resultHandled) return;
             _resultHandled = true;
             bool isVictory = winningTeam == LocalPlayerTeam;
+            _audioPool.Music.PlayResult(isVictory);
             _narrator.QueueAnnouncement(isVictory ? SoundType.Narrator_OnVictory : SoundType.Narrator_OnDefeat, true);
 
             uint localId = (uint)_realtime.clientID;

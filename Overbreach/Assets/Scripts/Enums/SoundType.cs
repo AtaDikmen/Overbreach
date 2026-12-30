@@ -58,6 +58,13 @@ namespace Enums
         // --- Music & Ambience (300 - 399) ---
         Music_MainMenu  = 300,
         Amb_Battlefield = 301,
+        Music_Lobby     = 302,
+        Music_Lanes     = 303,
+        Music_Combat    = 304,
+        Music_Guardian  = 305,
+        Music_Nexus     = 306,
+        Music_Victory   = 307,
+        Music_Defeat    = 308,
 
         // --- Narrator (400 - 499) ---
         Narrator_OnStart          = 400,
