@@ -20,6 +20,12 @@ namespace AI.Navigation
             _step   = RecoveryStep.None;
         }
 
+        internal RecoveryStep BeginSidestep(float distance)
+        {
+            _distanceAtDetour = distance;
+            return _step = RecoveryStep.Sidestep;
+        }
+
         public RecoveryStep Check(Vector3 position, float now, int target, bool shouldMove, float distance)
         {
             // A lateral detour alone is not progress towards the original goal.
@@ -39,10 +45,7 @@ namespace AI.Navigation
                 return RecoveryStep.Abandon;
             }
             if(elapsed >= 3f && _step != RecoveryStep.Sidestep)
-            {
-                _distanceAtDetour = distance;
-                return _step = RecoveryStep.Sidestep;
-            }
+                return BeginSidestep(distance);
             if(elapsed >= 1.5f && _step == RecoveryStep.None) return _step = RecoveryStep.Repath;
             return RecoveryStep.None;
         }

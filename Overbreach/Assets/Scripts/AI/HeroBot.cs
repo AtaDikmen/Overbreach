@@ -43,7 +43,7 @@ namespace AI
         private          bool                               _retreating,   _kiting,    _defending;
         private          Vector3                            _threat;
         private          int                                _nearbyEnemies;
-        private          bool                               _ranged, _attacking;
+        private          bool                               _ranged;
         private          float                              _nextThink;
         private          Vector3                            _destination, _velocity;
         private          Core.Systems.GameplayActionManager _actions;
@@ -284,9 +284,10 @@ namespace AI
                 _holdingRange = false;
             }
             if(!_target && !waitingForPartner) _mechIntent = null;
-            if(_hero.BotRecall || action == BotTactics.Action.Wait)
+            if(_hero.BotRecall)
             {
-                if(_hero.BotRecall && recallToDefend && _hero.CombatSystem is RiftwalkerCombat rift)
+                _progress.Reset(position, Time.time, 0);
+                if(recallToDefend && _hero.CombatSystem is RiftwalkerCombat rift)
                     rift.TryDefenseGate(_threat);
                 _destination = position;
                 return;
@@ -318,7 +319,7 @@ namespace AI
             }
             float distance = Vector3.Distance(position, goal);
             var step = _progress.Check(position, Time.time, _target ? _target.GetComponentInParent<HealthController>().EntityID : 0,
-                !_attacking && distance > 1f, distance);
+                !_hero.CombatSystem.MainAttackPressed && !_hero.CombatSystem.IsCasting && distance > 1f, distance);
             if(step == RecoveryStep.Abandon && _target)
             {
                 _ignored     = _target;
@@ -326,21 +327,42 @@ namespace AI
                 _target      = null;
                 goal         = _retreating ? Home : _rotating ? _threat : LaneGoal(position);
             }
-            if(step == RecoveryStep.Sidestep)
-            {
-                var side                                = Vector3.Cross(Vector3.up, goal - position).normalized * 2f;
-                if((_hero.ParticipantId & 1) != 0) side = -side;
-                if(NavMesh.SamplePosition(position + side, out var hit, 1f, NavMesh.AllAreas) ||
-                   NavMesh.SamplePosition(position - side, out hit, 1f, NavMesh.AllAreas))
-                {
-                    _target      = null;
-                    _destination = hit.position;
-                    _detourUntil = Time.time + 0.6f;
-                    return;
-                }
-            }
+            if(step == RecoveryStep.Repath && _tactics.MovementLimit(position, _destination) < 1f)
+                step = _progress.BeginSidestep(distance);
+            if((step == RecoveryStep.Sidestep || step == RecoveryStep.Abandon) &&
+               TryDetour(position, goal, step == RecoveryStep.Abandon)) return;
             // Refuge has already calculated the complete path for its reserved point.
             _destination = _member.Refuge.HasValue ? PathCorner(position, goal) : NextCorner(position, goal);
+        }
+
+        private bool TryDetour(Vector3 position, Vector3 goal, bool regroup)
+        {
+            if(!NavMesh.SamplePosition(position, out var start, 1f, NavMesh.AllAreas)) return false;
+            var forward                             = Vector3.ProjectOnPlane(goal - position, Vector3.up).normalized;
+            var side                                = Vector3.Cross(Vector3.up, forward);
+            if((_hero.ParticipantId & 1) != 0) side = -side;
+            // Back off from a blocked lane even when there is no combat target to abandon.
+            var back = regroup ? Vector3.ProjectOnPlane(Home - position, Vector3.up).normalized : -forward;
+            for(int i = 0; i < 4; i++)
+            {
+                var offset = i switch
+                             {
+                                 0 => regroup ? back * 5f : side * 2f,
+                                 1 => regroup ? back * 3f + side * 2f : -side * 2f,
+                                 2 => back * 3f - side * 2f,
+                                 _ => -forward * 3f
+                             };
+                if(!NavMesh.SamplePosition(position + offset, out var hit, 1f, NavMesh.AllAreas) ||
+                   (hit.position - position).sqrMagnitude < 1f ||
+                   !float.IsPositiveInfinity(_tactics.SafeDistance(position, hit.position)) ||
+                   NavMesh.Raycast(start.position, hit.position, out _, NavMesh.AllAreas)) continue;
+                _target       = null;
+                _holdingRange = _kiting = false;
+                _destination  = hit.position;
+                _detourUntil  = Time.time + (regroup ? 0.95f : 0.6f);
+                return true;
+            }
+            return false;
         }
 
         private void Support(Vector3 position)
@@ -535,7 +557,6 @@ namespace AI
                 speed = Mathf.Min(speed, Mathf.Max(0f, remaining) * 4f);
             }
             float clearance = _escaping ? float.PositiveInfinity : _tactics.MovementLimit(position, _destination);
-            if(clearance < 1f) _progress.Reset(position, Time.time, 0);
             speed = Mathf.Min(speed, clearance * 3f);
             if((_holdingRange && !_kiting) || _hero.BotRecall || _hero.CombatSystem.IsCasting) speed = 0f;
             if(dt > 0f && facing.sqrMagnitude > 0.001f && (aiming || (speed > 0.5f && distance > 0.45f)))
@@ -561,8 +582,7 @@ namespace AI
 
         private void Attack(bool pressed)
         {
-            if(_attacking == pressed) return;
-            _attacking = pressed;
+            if(_hero.CombatSystem.MainAttackPressed == pressed) return;
             _hero.CombatSystem.SetMainAttackInput(pressed);
         }
 

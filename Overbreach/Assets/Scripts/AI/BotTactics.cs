@@ -13,7 +13,8 @@ namespace AI
     // is a hard constraint applied to all destinations, including opening moves and dashes.
     internal sealed class BotTactics
     {
-        internal enum Action { Advance, Fight, Siege, Withdraw, Recall, Wait }
+        internal enum Action { Advance, Fight, Siege, Withdraw, Recall }
+        private          float           _recallDeadline, _retryRecallAt;
         private const    float           Buffer = 3f;
         private readonly CharacterCore   _hero;
         private readonly bool            _ranged;
@@ -37,10 +38,11 @@ namespace AI
 
         internal void Reset()
         {
-            _damage     = _avoidUntil = _recoverUntil = _waitForHeal = 0f;
-            _lastDamage = float.NegativeInfinity;
-            _siege      = null;
-            _healer     = null;
+            _damage         = _avoidUntil    = _recoverUntil = _waitForHeal = 0f;
+            _recallDeadline = _retryRecallAt = 0f;
+            _lastDamage     = float.NegativeInfinity;
+            _siege          = null;
+            _healer         = null;
         }
 
         internal void DamageTaken(float amount)
@@ -220,10 +222,28 @@ namespace AI
                 _profile.Caution(_enemies > allies + 1));
             if(_hero.RecoveringAtBase && hp.CurrentHealth < max * 0.95f && safe) choice = Action.Recall;
             else if(safe && recallToDefend) choice                                      = Action.Recall;
-            if(choice == Action.Withdraw) _recoverUntil  = Time.time + 2f;
-            if(tower && choice == Action.Advance) choice = Action.Wait;
+            choice = ResolveFallback(choice, tower, _hero.RecoveringAtBase || _hero.Sync.State?.recallEnd > 0,
+                Time.time, ref _recallDeadline, ref _retryRecallAt);
+            if(choice == Action.Withdraw) _recoverUntil = Time.time + 2f;
             _siege = choice == Action.Siege ? tower : null;
             return choice;
+        }
+
+        internal static Action ResolveFallback(Action choice,   bool      tower, bool recallingOrHealing, float now,
+            ref float                                 deadline, ref float retryAt)
+        {
+            // Never time out a real channel or base healing. Only bound the wait for a channel to start.
+            if(choice != Action.Recall || recallingOrHealing)
+            {
+                deadline = 0f;
+                return tower && choice == Action.Advance ? Action.Withdraw : choice;
+            }
+            if(now < retryAt) return Action.Withdraw;
+            if(deadline == 0f) deadline = now + 2f;
+            if(now < deadline) return Action.Recall;
+            deadline = 0f;
+            retryAt  = now + 3f;
+            return Action.Withdraw;
         }
 
         private bool NearEnemyTower(Vector3 point, float extra)

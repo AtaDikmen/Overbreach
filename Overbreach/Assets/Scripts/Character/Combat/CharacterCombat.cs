@@ -46,6 +46,7 @@ namespace Character.Combat
 
         protected         int        AnimIDAttackSpeedMult;
         private           bool       _isMainAttackPressed;
+        internal          bool       MainAttackPressed => _isMainAttackPressed;
         private           SkillType? _pending;
         private           SkillType? _buffered;
         private           float      _bufferUntil;
