@@ -21,7 +21,7 @@ namespace AI
         [Header("Minion Data")]
         [SerializeField] private MinionData meleeMinionData;
         [SerializeField] private MinionData rangedMinionData;
-        [Inject] private MinionDB _minionDB;
+        [Inject]         private MinionDB   _minionDB;
 
         private MinionPool                 _minionPool;
         private Realtime                   _realtime;
@@ -174,6 +174,14 @@ namespace AI
             }
         }
 
+        internal bool HasQueuedSpecial(Team team)
+        {
+            foreach(var order in _orders)
+                if(order.Team == team)
+                    return true;
+            return false;
+        }
+
         private MinionData SpecialData(MinionType type)
         {
             var data = _minionDB?.GetMinionData(type);
@@ -228,14 +236,14 @@ namespace AI
         {
             return type switch
                    {
-                       MinionType.Golem   => NotificationType.GolemSpawned,
-                       MinionType.Healer  => NotificationType.HealerDroneSpawned,
-                       MinionType.Caraxes => NotificationType.CaraxesSpawned,
-                       MinionType.Commander => NotificationType.CommanderSpawned,
+                       MinionType.Golem        => NotificationType.GolemSpawned,
+                       MinionType.Healer       => NotificationType.HealerDroneSpawned,
+                       MinionType.Caraxes      => NotificationType.CaraxesSpawned,
+                       MinionType.Commander    => NotificationType.CommanderSpawned,
                        MinionType.Sharpshooter => NotificationType.SharpshooterSpawned,
-                       MinionType.Assassin => NotificationType.AssassinSpawned,
-                       MinionType.Berserker => NotificationType.BerserkerSpawned,
-                       _                  => NotificationType.None
+                       MinionType.Assassin     => NotificationType.AssassinSpawned,
+                       MinionType.Berserker    => NotificationType.BerserkerSpawned,
+                       _                       => NotificationType.None
                    };
         }
     }

@@ -42,6 +42,7 @@ namespace Core.Managers
 
         public event Action<CharacterCore> OnLocalPlayerSpawned;
 
+        private MinionPool                         _minions;
         private IWaypointService                   _routes;
         private Core.Systems.GameplayActionManager _actions;
         private Realtime                           _realtime;
@@ -69,8 +70,9 @@ namespace Core.Managers
             UIManager                          uiManager,    EconomyManager economyManager, NarratorManager narrator,
             UserDataManager                    userDataManager,
             MatchStatisticManager              statisticManager, GameContentRegistry contentRegistry, IWaypointService routes,
-            Core.Systems.GameplayActionManager actions)
+            Core.Systems.GameplayActionManager actions,          MinionPool          minions)
         {
+            _minions          = minions;
             _routes           = routes;
             _actions          = actions;
             _lobbyManager     = lobbyManager;
@@ -261,7 +263,8 @@ namespace Core.Managers
             }
         }
 
-        private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId, LaneType? botLane = null, int difficulty = 1)
+        private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId, LaneType? botLane = null, int difficulty = 1,
+            BotTeamPlan              plan = null)
         {
             if(classIndex < 0 || classIndex >= availableClasses.Count)
             {
@@ -306,7 +309,7 @@ namespace Core.Managers
                     netData.State.botId = (int)clientId;
                     core.Initialize(selectedClass);
                     playerObj.AddComponent<HeroBot>().Initialize(core, _routes, botLane.Value, _matchManager, _economyManager,
-                        teamToAssign == Team.Blue ? blueNexusSpawnPoint : redNexusSpawnPoint, difficulty, _actions);
+                        teamToAssign == Team.Blue ? blueNexusSpawnPoint : redNexusSpawnPoint, difficulty, _actions, plan);
                     return;
                 }
             }
@@ -355,6 +358,10 @@ namespace Core.Managers
 
         private void SpawnBots()
         {
+            var bluePlan = new BotTeamPlan(Team.Blue, _routes, _minions);
+            var redPlan  = new BotTeamPlan(Team.Red, _routes, _minions);
+            _actions.RegisterBotPlan(Team.Blue, bluePlan);
+            _actions.RegisterBotPlan(Team.Red, redPlan);
             int blue = 0, red = 0;
             foreach(var entry in _lobbyManager.AllPlayers)
             {
@@ -364,7 +371,8 @@ namespace Core.Managers
                 var  lane    = (ordinal % 3) switch { 0 => LaneType.Mid, 1 => LaneType.Top, _ => LaneType.Bottom };
                 try
                 {
-                    SpawnPlayer(entry.Value.classID, team, entry.Key, lane, entry.Value.botDifficulty);
+                    SpawnPlayer(entry.Value.classID, team, entry.Key, lane, entry.Value.botDifficulty,
+                        team == Team.Blue ? bluePlan : redPlan);
                 }
                 catch(Exception error)
                 {

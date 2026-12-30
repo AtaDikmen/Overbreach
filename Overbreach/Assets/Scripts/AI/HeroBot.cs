@@ -14,11 +14,19 @@ namespace AI
     // Only the host attaches this component. Replicas use normal hero transform and combat sync.
     public sealed class HeroBot : MonoBehaviour
     {
-        private CharacterCore   _hero;
-        private BotTactics      _tactics;
-        private TowerController _towerTarget;
-        private bool            _escaping;
-        private float           _nextEscape;
+        private          CharacterCore                                     _hero;
+        private          BotTeamPlan                                       _plan;
+        private          BotTeamPlan.Member                                _member;
+        private          bool                                              _rotating;
+        private          GuardianMech                                      _mechIntent, _engagedMech;
+        private          BotTactics                                        _tactics;
+        private          BotProfile                                        _profile;
+        private          BotDuel                                           _duel;
+        private readonly System.Collections.Generic.List<HealthController> _visible = new(32);
+        private          float                                             AttackRange => _ranged ? 15f : 2.2f;
+        private          TowerController                                   _towerTarget;
+        private          bool                                              _escaping;
+        private          float                                             _nextEscape;
 
         private Vector3 Home => _home ? _home.position :
             _routes.GetWaypoint(_assignedLane, _hero.PlayerTeam == Team.Blue ? 1 :
@@ -51,10 +59,16 @@ namespace AI
         private readonly Vector3[]                          _corners = new Vector3[32];
 
         internal void Initialize(CharacterCore hero,    IWaypointService routes, LaneType lane,       MatchManager                       match,
-            EconomyManager                     economy, Transform        home,   int      difficulty, Core.Systems.GameplayActionManager actions)
+            EconomyManager                     economy, Transform        home,   int      difficulty, Core.Systems.GameplayActionManager actions,
+            BotTeamPlan                        plan)
         {
             // NavMeshPath allocates native state and cannot run in a MonoBehaviour constructor.
-            _path      = new NavMeshPath();
+            _path = new NavMeshPath();
+            _plan = plan;
+            int seat = hero.ParticipantId - (int)LobbyManager.FirstBotId;
+            _profile   = new BotProfile(seat, hero.ClassData.ClassID);
+            _duel      = new BotDuel(_profile);
+            _member    = plan.Register(hero, lane, _profile);
             _routes    = routes;
             _lane      = _assignedLane = lane;
             _home      = home;
@@ -63,14 +77,14 @@ namespace AI
             _economy   = economy;
             _match     = match;
             _ranged    = hero.CombatSystem is ArcherCombat or CasterCombat or MageCombat;
-            int slot = (hero.ParticipantId - (int)LobbyManager.FirstBotId) % LobbyManager.TeamCapacity;
+            int slot = seat % LobbyManager.TeamCapacity;
             _sideOffset   = (slot % 2 == 0 ? 1f : -1f) * (2.1f + slot * 0.17f);
             _actions      = actions;
             _opening      = LaneRoute.TryMeetingPoint(routes, lane, hero.PlayerTeam, out _centre, out _advance, out float travel);
             _openingLimit = travel / 5f + 6f; // Fallback if the first wave is intercepted.
             _destination  = transform.position;
             _progress.Reset(transform.position, Time.time, 0);
-            _tactics                             =  new BotTactics(hero, _ranged);
+            _tactics                             =  new BotTactics(hero, _ranged, _profile);
             hero.HealthController.DamageReceived += _tactics.DamageTaken;
             _hero                                =  hero;
         }
@@ -93,6 +107,11 @@ namespace AI
                 _escaping    = false;
                 _towerTarget = null;
                 _tactics.Reset();
+                _duel.Reset();
+                _mechIntent          = _engagedMech = null;
+                _member.Refuge       = null;
+                _member.Focus        = null;
+                _hero.BotAimVelocity = Vector3.zero;
                 if(_hero.HealthController.IsDead) _opening = false;
                 _watch        = null;
                 _holdingRange = false;
@@ -106,16 +125,29 @@ namespace AI
 
             Vector3 position = transform.position;
             Vector3 chest    = position + Vector3.up * (_hero.CharacterController.height * 0.7f);
-            if(_tactics.MustExit(position, _escaping))
+            if(_engagedMech && (_engagedMech.State == GuardianMech.Phase.Dead || !_engagedMech.InArena(position)))
+            {
+                _engagedMech = _mechIntent = null;
+                _target      = null;
+                _nextThink   = 0f;
+            }
+            bool towerDanger = _tactics.MustExit(position, _escaping);
+            bool leaveArena  = _engagedMech && !HasMechPartner(_engagedMech, false);
+            if(towerDanger || leaveArena)
             {
                 if(!_escaping)
                 {
-                    _escaping   = true;
+                    _escaping     = true;
+                    _member.Focus = null;
+                    _member.Busy  = true;
+                    _duel.EndFocus();
                     _velocity   = Vector3.zero;
                     _nextEscape = 0f;
                     Attack(false);
                     _hero.CombatSystem.CancelAllActions();
                 }
+                _member.Refuge  = null;
+                _mechIntent     = null;
                 _target         = null;
                 _towerTarget    = null;
                 _watch          = null;
@@ -124,7 +156,7 @@ namespace AI
                 _detourUntil    = 0f;
                 if(Time.time >= _nextEscape)
                 {
-                    _destination = _tactics.Escape(position, Home);
+                    _destination = towerDanger ? _tactics.Escape(position, Home) : NextCorner(position, Home);
                     _nextEscape  = Time.time + 0.2f;
                 }
                 _nextThink = Time.time + 0.25f;
@@ -138,10 +170,15 @@ namespace AI
                 if(Time.time >= _detourUntil)
                 {
                     Think(position, chest);
+                    if(_mechIntent && _target) _engagedMech = _mechIntent;
+                    else if(_engagedMech && !_engagedMech.IsAttacker(_hero.HealthController.EntityID))
+                        _engagedMech = null;
+                    _member.Focus = _target ? _target.GetComponentInParent<CharacterCore>() : null;
                     if(!_target)
                     {
                         _towerTarget = null;
                         _tactics.EndSiege();
+                        _duel.EndFocus();
                     }
                 }
             }
@@ -150,11 +187,12 @@ namespace AI
             Vector3 move           = Vector3.ProjectOnPlane(_destination - position, Vector3.up);
             float   targetDistance = float.PositiveInfinity;
             bool    inRange        = false;
+            _hero.BotAimVelocity = _target ? _duel.Velocity : Vector3.zero;
             if(_target && _target.enabled && _target.gameObject.activeInHierarchy)
             {
                 var point = _target.ClosestPoint(chest);
                 _hero.BotAimPoint = Vector3.Lerp(point, _target.bounds.center, 0.65f) + transform.right * _aimError;
-                float range = _ranged ? 15f : 2.2f;
+                float range = AttackRange;
                 targetDistance = Vector3.Distance(point, chest);
                 if(_towerTarget && _ranged)
                 {
@@ -166,6 +204,8 @@ namespace AI
             }
             else _holdingRange = false;
 
+            if(!_hero.BotRecall && (!_holdingRange || _kiting) && move.sqrMagnitude > 0.25f)
+                move = AvoidAllies(position, move);
             Vector3 facing    = inRange ? Vector3.ProjectOnPlane(_hero.BotAimPoint - position, Vector3.up) : move;
             if(_watch) facing = Vector3.ProjectOnPlane(_watch.transform.position - position, Vector3.up);
             Steer(position, move, facing, inRange || _watch, targetDistance);
@@ -183,22 +223,21 @@ namespace AI
                    !NavMesh.Raycast(start.position, end.position, out _, NavMesh.AllAreas))
                     combat.OnMobilityInput();
             }
-            bool aligned = inRange && Vector3.Angle(transform.forward, facing) < 18f;
-            if(!inRange && _target && _hero.CombatSystem is AssassinCombat assassin &&
-               Time.time >= _nextSkill && _target.GetComponentInParent<CharacterCore>())
+            if(_mechIntent && _target && !MayHitMech(_mechIntent))
             {
-                _nextSkill = Time.time + _reaction;
-                assassin.TryBotSkill(SkillType.Secondary);
+                Attack(false);
+                return;
             }
-            if(aligned && !_towerTarget && Time.time >= _nextSkill)
+            bool aligned = inRange && Vector3.Angle(transform.forward, facing) < 18f;
+            if(_target && !_towerTarget && Time.time >= _nextSkill &&
+               (aligned || (!inRange && _hero.CombatSystem is AssassinCombat && move.sqrMagnitude > 0.1f &&
+                            Vector3.Angle(transform.forward, move) < 18f)))
             {
                 _nextSkill = Time.time + _reaction;
-                bool priority = _nearbyEnemies >= 3 || _target.GetComponentInParent<CharacterCore>() ||
-                                _target.GetComponentInParent<GuardianMech>();
-                var combat                                             = _hero.CombatSystem;
-                if(combat is DruidCombat or RiftwalkerCombat) priority = false;
-                if(!priority || !combat.TryBotSkill(SkillType.Ultimate))
-                    combat.TryBotSkill(SkillType.Secondary);
+                var hp = _target.GetComponentInParent<HealthController>();
+                if(hp && !hp.IsDead && targetDistance < float.PositiveInfinity)
+                    _duel.TrySkill(_hero, hp, hp.GetComponent<CharacterCore>(), hp.GetComponent<GuardianMech>(),
+                        _nearbyEnemies, aligned, targetDistance);
             }
             Attack(aligned);
         }
@@ -208,25 +247,45 @@ namespace AI
             if(Time.time >= _nextStrategy)
             {
                 _nextStrategy = Time.time + 2f;
-                Strategy();
+                ChoosePerks();
             }
+            _member.Opening = _opening;
+            _member.Busy    = _retreating || _escaping || _hero.BotRecall;
+            _plan.Refresh(Home);
+            _lane      = _member.Lane;
+            _threat    = _member.Goal;
+            _defending = _member.Order is BotTeamPlan.Task.Base or BotTeamPlan.Task.Guard or BotTeamPlan.Task.Assist;
+            _rotating  = _member.Order != BotTeamPlan.Task.Lane;
             var previous = _target;
             _target = FindEnemy(chest);
+            // Advertise interest for one decision interval so two bots can agree before either hits.
+            _mechIntent = _target ? _target.GetComponentInParent<GuardianMech>() : null;
+            bool waitingForPartner        = _mechIntent && !HasMechPartner(_mechIntent, false);
+            if(waitingForPartner) _target = null;
+            if(previous && _target && previous != _target &&
+               previous.GetComponentInParent<HealthController>() != _target.GetComponentInParent<HealthController>())
+                _duel.EndFocus();
+            var opponent = _target ? _target.GetComponentInParent<CharacterCore>() : null;
+            if(!_duel.Track(opponent, position, opponent &&
+                                                Vector3.Distance(chest, _target.ClosestPoint(chest)) <= AttackRange, _defending))
+                _target = null;
             if(previous != _target) _holdingRange = _kiting = false;
             bool wasKiting                        = _kiting;
             _kiting = false;
             _watch  = null;
-            bool recallToDefend = _defending && _home && (_home.position - _threat).sqrMagnitude <= 35f * 35f &&
+            bool recallToDefend = _member.Order == BotTeamPlan.Task.Base && _home && (_home.position - _threat).sqrMagnitude <= 35f * 35f &&
                                   (position - _threat).sqrMagnitude > 80f * 80f;
             var action = _tactics.Decide(position, _target, _defending, recallToDefend);
-            _towerTarget    = action == BotTactics.Action.Siege ? _target.GetComponentInParent<TowerController>() : null;
-            _retreating     = action == BotTactics.Action.Withdraw;
+            _towerTarget = action == BotTactics.Action.Siege ? _target.GetComponentInParent<TowerController>() : null;
+            _retreating  = action == BotTactics.Action.Withdraw;
+            if(!_retreating) _member.Refuge = null;
             _hero.BotRecall = action == BotTactics.Action.Recall;
             if(action is not (BotTactics.Action.Fight or BotTactics.Action.Siege))
             {
                 _target       = null;
                 _holdingRange = false;
             }
+            if(!_target && !waitingForPartner) _mechIntent = null;
             if(_hero.BotRecall || action == BotTactics.Action.Wait)
             {
                 if(_hero.BotRecall && recallToDefend && _hero.CombatSystem is RiftwalkerCombat rift)
@@ -235,20 +294,22 @@ namespace AI
                 return;
             }
             if(!_retreating && !_towerTarget) Support(position);
-            if(_opening && !_retreating && !_defending && OpeningMove(position))
+            if(_opening && !_retreating && !_rotating && OpeningMove(position))
             {
                 _target       = null;
                 _holdingRange = false;
                 _progress.Reset(position, Time.time, 0);
                 return;
             }
-            var goal = _target ? _target.ClosestPoint(chest) : _defending ? _threat : LaneGoal(position);
+            var goal = _target ? _target.ClosestPoint(chest) : _rotating ? _threat : LaneGoal(position);
+            if(!_opening && !_target && !_retreating && !_rotating && _actions &&
+               _actions.TryBotConstruction(_hero, out var site)) goal = site;
             if(_retreating)
             {
                 _target = null;
-                goal    = _tactics.Refuge(position, Home);
+                goal    = _tactics.Refuge(position, Home, _plan, _member, _path);
             }
-            else if(_target && !_towerTarget && _ranged && (goal - chest).sqrMagnitude < (wasKiting ? 64f : 25f))
+            else if(_target && !_towerTarget && _ranged && Vector3.Distance(goal, chest) < _profile.KiteDistance + (wasKiting ? 3f : 0f))
             {
                 var back = Vector3.ProjectOnPlane(chest - goal, Vector3.up).normalized;
                 if(NavMesh.SamplePosition(position + back * 4f, out var retreat, 1.5f, NavMesh.AllAreas))
@@ -265,7 +326,7 @@ namespace AI
                 _ignored     = _target;
                 _ignoreUntil = Time.time + 3f;
                 _target      = null;
-                goal         = LaneGoal(position);
+                goal         = _retreating ? Home : _rotating ? _threat : LaneGoal(position);
             }
             if(step == RecoveryStep.Sidestep)
             {
@@ -280,7 +341,8 @@ namespace AI
                     return;
                 }
             }
-            _destination = NextCorner(position, goal);
+            // Refuge has already calculated the complete path for its reserved point.
+            _destination = _member.Refuge.HasValue ? PathCorner(position, goal) : NextCorner(position, goal);
         }
 
         private void Support(Vector3 position)
@@ -291,7 +353,7 @@ namespace AI
             float            range  = combat is PaladinCombat ? 8f : 16f;
             int              count  = Physics.OverlapSphereNonAlloc(position, range, _hits, ~0, QueryTriggerInteraction.Ignore);
             HealthController ally   = null;
-            float            lowest = repair ? 0.9f : 0.65f;
+            float            lowest = repair ? 0.9f : _profile.HealThreshold;
             for(int i = 0; i < count; i++)
             {
                 var shape = _hits[i];
@@ -307,54 +369,15 @@ namespace AI
             if(ally) combat.TryBotSkill(repair ? SkillType.Secondary : SkillType.Ultimate, ally.transform.position);
         }
 
-        private void Strategy()
+        private void ChoosePerks()
         {
             var perks = _hero.Perks;
             if(!perks.AtCap) perks.SetTotalXp(_economy.GetMatchXp(_hero));
             while(perks.Pending)
-                if(!perks.TryChoose(perks.PendingLevel, (_hero.ParticipantId + perks.PendingLevel) % 2))
-                    break;
-
-            _defending = false;
-            _lane      = _assignedLane;
-            // Side-lane bots rotate to help a nearby teammate facing multiple heroes.
-            if(!_opening && _assignedLane != LaneType.Mid)
             {
-                foreach(var ally in PlayerRegistry.Players)
-                {
-                    if(!ally || ally == _hero || ally.PlayerTeam != _hero.PlayerTeam || ally.HealthController.IsDead ||
-                       (ally.transform.position - transform.position).sqrMagnitude > 65f * 65f) continue;
-                    int attackers = 0;
-                    foreach(var enemy in PlayerRegistry.Players)
-                    {
-                        if(!enemy || enemy.PlayerTeam == Team.Neutral || enemy.PlayerTeam == _hero.PlayerTeam ||
-                           enemy.HealthController.IsDead || enemy.CombatSystem is AssassinCombat { Hidden: true }) continue;
-                        if((ally.transform.position - enemy.transform.position).sqrMagnitude < 16f * 16f) attackers++;
-                    }
-                    if(attackers < 2) continue;
-                    _defending = true;
-                    _threat    = ally.transform.position;
-                    break;
-                }
-            }
-            if(!_home) return;
-            int   n    = Physics.OverlapSphereNonAlloc(_home.position, 35f, _hits, ~0, QueryTriggerInteraction.Ignore);
-            float best = float.MaxValue;
-            for(int i = 0; i < n; i++)
-            {
-                var shape = _hits[i];
-                var team  = shape.GetComponentInParent<ITeamable>()?.Team ?? Team.Neutral;
-                if(team == Team.Neutral || team == _hero.PlayerTeam) continue;
-                var health = shape.GetComponentInParent<HealthController>();
-                if(!health || health.IsDead || health.TryGetComponent<AssassinCombat>(out var stealth) && stealth.Hidden) continue;
-                var minion = health.GetComponent<MinionSync>();
-                if(minion ? !minion.IsActive : !health.GetComponent<CharacterCore>()) continue;
-                float d = (shape.transform.position - _home.position).sqrMagnitude;
-                if(d >= best) continue;
-                best       = d;
-                _defending = true;
-                _threat    = shape.transform.position;
-                _lane      = minion ? minion.CurrentLane : _assignedLane;
+                int fallback = (_hero.ParticipantId + perks.PendingLevel) % 2;
+                int slot     = _profile.Choose(perks.Option(0), perks.Option(1), fallback);
+                if(!perks.TryChoose(perks.PendingLevel, slot)) break;
             }
         }
 
@@ -385,7 +408,7 @@ namespace AI
                     if(d < 22f) allies++;
                     continue;
                 }
-                if(d > 32f || player.CombatSystem is AssassinCombat { Hidden: true } ||
+                if(d > 32f || _duel.Avoid(player, d, AttackRange) || player.CombatSystem is AssassinCombat { Hidden: true } ||
                    ProjectileAim.WorldHit(new Ray(position, delta), d, 0f, transform, _hero.PlayerTeam, out _)) continue;
                 enemies++;
                 if(d >= nearest) continue;
@@ -409,8 +432,8 @@ namespace AI
                 bool  outmatched = enemies > allies + 1 || hp < 0.50f;
                 if(Time.time >= _observeUntil && Time.time >= _engageUntil)
                 {
-                    bool trade = !outmatched && (allies + 1 > enemies || hp > theirHp + 0.15f ||
-                                                 Random.value < (_ranged ? 0.65f : 0.48f));
+                    bool trade = !outmatched &&
+                                 Random.value < _profile.TradeChance(_ranged, hp - theirHp, allies + 1 > enemies);
                     _engageUntil  = Time.time + (trade ? Random.Range(2.4f, 4.2f) : 0f);
                     _observeUntil = _engageUntil + Random.Range(2.5f, 5f);
                 }
@@ -424,7 +447,7 @@ namespace AI
                     return true;
                 }
                 _watch = opponent;
-                float spacing = outmatched ? 20f : _ranged ? 17f : 12f;
+                float spacing = outmatched ? 20f : (_ranged ? 17f : 12f) + _profile.Spacing;
                 var   toward  = Vector3.ProjectOnPlane(opponent.transform.position - position, Vector3.up).normalized;
                 if(nearest < spacing - 1.5f)
                     station                              = position - toward * Mathf.Min(5f, (spacing - nearest) * 0.6f);
@@ -453,6 +476,49 @@ namespace AI
                 if(unit && unit.IsActive && unit.CurrentLane == _assignedLane) return true;
             }
             return false;
+        }
+
+        // For head-on encounters both heroes pass on their own right.
+        internal static int PassingSide(float forward, float lateral, float clearance, float travel)
+        {
+            if(forward <= 0f || forward > travel + clearance || forward > clearance + 1.4f ||
+               Mathf.Abs(lateral) >= clearance) return 0;
+            return lateral > 0.05f ? -1 : 1;
+        }
+
+        private Vector3 AvoidAllies(Vector3 position, Vector3 move)
+        {
+            var   forward = move.normalized;
+            var   right   = Vector3.Cross(Vector3.up, forward);
+            float travel  = move.magnitude;
+            float nearest = float.PositiveInfinity;
+            int   side    = 0;
+            var   players = PlayerRegistry.Players;
+            for(int i = 0; i < players.Count; i++)
+            {
+                var other = players[i];
+                if(!other || other == _hero || !other.IsInitialized || other.PlayerTeam != _hero.PlayerTeam ||
+                   other.HealthController.IsDead || !other.CharacterController.enabled) continue;
+                var delta = other.transform.position - position;
+                if(Mathf.Abs(delta.y) > 1.5f || delta.sqrMagnitude > 12f) continue;
+                float along = Vector3.Dot(delta, forward);
+                if(along >= nearest) continue;
+                float radius = _hero.CharacterController.radius + other.CharacterController.radius + 0.25f;
+                int   pass   = PassingSide(along, Vector3.Dot(delta, right), radius, travel);
+                if(pass == 0) continue;
+                nearest = along;
+                side    = pass;
+            }
+            if(side == 0 || !NavMesh.SamplePosition(position, out var start, 1f, NavMesh.AllAreas)) return move;
+            for(int i = 0; i < 2; i++)
+            {
+                var direction = (forward * Mathf.Max(0f, nearest - 1f) + right * (i == 0 ? side : -side) * 1.5f).normalized;
+                var end       = position + direction * 1.6f;
+                if(!float.IsPositiveInfinity(_tactics.MovementLimit(position, end)) ||
+                   NavMesh.Raycast(start.position, end, out _, NavMesh.AllAreas)) continue;
+                return direction * travel;
+            }
+            return move;
         }
 
         private void Steer(Vector3 position, Vector3 move, Vector3 facing, bool aiming, float targetDistance)
@@ -498,6 +564,43 @@ namespace AI
             _hero.CombatSystem.SetMainAttackInput(pressed);
         }
 
+        private static bool MechReady(float elapsed, float health, float maxHealth, bool busy) =>
+            elapsed >= 90f && !busy && maxHealth > 0f && health >= maxHealth * 0.65f;
+
+        private bool CanConsiderMech(GuardianMech mech) =>
+            mech && mech.State != GuardianMech.Phase.Dead && mech.InArena(transform.position) &&
+            MechReady(_match.StateElapsed, _hero.HealthController.CurrentHealth, _hero.HealthController.MaxHealth,
+                _opening || _member.Order != BotTeamPlan.Task.Lane || _escaping || _retreating || _hero.BotRecall);
+
+        private static bool MechSupport(float distanceSquared, bool fighting, bool planning, bool requireTarget) =>
+            distanceSquared <= 18f * 18f && (fighting || (planning && !requireTarget));
+
+        private bool HasMechPartner(GuardianMech mech, bool requireTarget)
+        {
+            if(_mechIntent != mech || !CanConsiderMech(mech)) return false;
+            foreach(var ally in PlayerRegistry.Players)
+            {
+                if(!ally || ally == _hero || !ally.isActiveAndEnabled || !ally.IsInitialized ||
+                   ally.PlayerTeam != _hero.PlayerTeam || !ally.HealthController || ally.HealthController.IsDead ||
+                   ally.HealthController.CurrentHealth <= 0f || ally.Sync.State?.recallEnd > 0 ||
+                   !mech.InArena(ally.transform.position)) continue;
+                float distanceSquared = (ally.transform.position - transform.position).sqrMagnitude;
+                if(!ally.IsBot)
+                {
+                    if(MechSupport(distanceSquared, mech.RecentlyAttacked(ally.HealthController.EntityID), false, requireTarget))
+                        return true;
+                    continue;
+                }
+                if(ally.TryGetComponent<HeroBot>(out var partner) && partner.isActiveAndEnabled &&
+                   partner._mechIntent == mech && partner.CanConsiderMech(mech) &&
+                   MechSupport(distanceSquared, partner._target, true, requireTarget)) return true;
+            }
+            return false;
+        }
+
+        internal bool MayHitMech(GuardianMech mech) =>
+            _target && _engagedMech == mech && HasMechPartner(mech, true);
+
         private Collider FindEnemy(Vector3 chest)
         {
             float range = _ranged ? 18f : 11f;
@@ -507,6 +610,7 @@ namespace AI
 
             Collider best    = null;
             float    nearest = float.MaxValue;
+            _visible.Clear();
             _nearbyEnemies = 0;
             for(int i = 0; i < count; i++)
             {
@@ -514,16 +618,18 @@ namespace AI
                 if(shape == _ignored && Time.time < _ignoreUntil) continue;
                 var team = shape.GetComponentInParent<ITeamable>()?.Team ?? Team.Neutral;
                 if(team == _hero.PlayerTeam) continue;
-                if(team == Team.Neutral && (!shape.GetComponentInParent<GuardianMech>() ||
-                                            _defending || _hero.HealthController.CurrentHealth < _hero.HealthController.MaxHealth * 0.65f)) continue;
+                if(team == Team.Neutral && !CanConsiderMech(shape.GetComponentInParent<GuardianMech>())) continue;
                 var health = shape.GetComponentInParent<HealthController>();
                 if(!health || !health.isActiveAndEnabled || health.IsDead || health.EntityID == 0) continue;
                 if(health.TryGetComponent<AssassinCombat>(out var assassin) && assassin.Hidden) continue;
                 if(health.TryGetComponent<MinionAICore>(out var unit) &&
                    (!unit.MinionSync.IsActive || (!_ranged && unit.IsFlying))) continue;
-                var   delta    = shape.ClosestPoint(chest) - chest;
-                float distance = delta.magnitude;
-                var   tower    = health.GetComponent<TowerController>();
+                var   delta         = shape.ClosestPoint(chest) - chest;
+                float distance      = delta.magnitude;
+                var   tower         = health.GetComponent<TowerController>();
+                bool  attackingSelf = unit && unit.CurrentTarget && unit.CurrentTarget.IsChildOf(transform);
+                if(_rotating && (transform.position - _threat).sqrMagnitude > 20f * 20f &&
+                   (tower || (unit && !attackingSelf) || distance > Mathf.Min(AttackRange, 6f))) continue;
                 if(tower)
                 {
                     if(!_tactics.CanSiege(tower) || !float.IsPositiveInfinity(
@@ -532,16 +638,44 @@ namespace AI
                 else if(distance > range || !_tactics.SafeToFight(transform.position, health.transform.position)) continue;
                 if(ProjectileAim.WorldHit(new Ray(chest, delta), distance, 0f,
                        transform, _hero.PlayerTeam, out _)) continue;
-                _nearbyEnemies++;
-                float score                                                                          = distance;
-                if(tower && health.CurrentHealth <= _hero.StatsController.Damage.Value * 0.7f) score -= 12f;
-                if(health.GetComponent<CharacterCore>()) score                                       -= 3f;
-                if(health.CurrentHealth < health.MaxHealth * 0.3f) score                             -= 2f;
-                if(shape == _target) score                                                           -= 2.5f;
-                if(team == Team.Neutral) score                                                       += 8f;
+                var enemy = health.GetComponent<CharacterCore>();
+                if(enemy && (enemy.CombatSystem.IsInvulnerable || _duel.Avoid(enemy, distance, AttackRange))) continue;
+                if(!tower && !_visible.Contains(health)) _visible.Add(health);
+                float score = distance;
+                if(enemy)
+                    score = BotDuel.Priority(distance, health.CurrentHealth / Mathf.Max(1f, health.MaxHealth),
+                        shape == _target, enemy.CombatSystem.IsCasting,
+                        health.CurrentHealth <= _hero.StatsController.Damage.Value, _ranged);
+                else if(unit)
+                    score = BotDuel.MinionPriority(distance, AttackRange, unit.MinionCombat.MinionType == MinionType.Fighter,
+                        attackingSelf, shape == _target, health.CurrentHealth <= _hero.StatsController.Damage.Value,
+                        health.CurrentHealth < health.MaxHealth * 0.3f);
+                else
+                {
+                    if(tower && health.CurrentHealth <= _hero.StatsController.Damage.Value * 0.7f) score -= 12f;
+                    if(health.CurrentHealth < health.MaxHealth * 0.3f) score                             -= 2f;
+                    if(shape == _target) score                                                           -= 2.5f;
+                    if(team == Team.Neutral) score                                                       += 8f;
+                }
+                if(_defending && unit && (unit.transform.position - _threat).sqrMagnitude < 18f * 18f)
+                    score -= BotTeamPlan.WaveWeight(unit.MinionCombat.MinionType);
+                if(enemy)
+                {
+                    bool protecting = _member.Order == BotTeamPlan.Task.Assist &&
+                                      (enemy.transform.position - _threat).sqrMagnitude < 10f * 10f;
+                    score -= _profile.TargetBonus(health.CurrentHealth / Mathf.Max(1f, health.MaxHealth),
+                        enemy.CombatSystem.IsCasting, _plan.FocusedByAlly(_member, enemy), protecting);
+                }
                 if(score >= nearest) continue;
                 nearest = score;
                 best    = shape;
+            }
+            if(best)
+            {
+                var centre = best.GetComponentInParent<HealthController>().transform.position;
+                foreach(var unit in _visible)
+                    if((unit.transform.position - centre).sqrMagnitude <= 16f)
+                        _nearbyEnemies++;
             }
             return best;
         }
@@ -563,6 +697,11 @@ namespace AI
             if(!NavMesh.SamplePosition(position, out var start, 3f, NavMesh.AllAreas) ||
                !NavMesh.SamplePosition(goal, out var end, 5f, NavMesh.AllAreas) ||
                !NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, _path)) return goal;
+            return PathCorner(position, goal);
+        }
+
+        private Vector3 PathCorner(Vector3 position, Vector3 goal)
+        {
             int count = _path.GetCornersNonAlloc(_corners);
             for(int i = 1; i < count; i++)
                 if(Vector3.ProjectOnPlane(_corners[i] - position, Vector3.up).sqrMagnitude > 0.36f)

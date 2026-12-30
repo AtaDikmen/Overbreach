@@ -71,7 +71,8 @@ namespace Character.Combat
             var  projectile = firing ? _queued : _preview;
             var  socket     = firing ? _queuedSocket : _previewSocket;
             var  chest      = transform.position + Vector3.up * (_core.CharacterController.height * 0.7f);
-            var ray = _core.IsBot ? new Ray(chest, _core.BotAimPoint - chest)
+            var ray = _core.IsBot ? new Ray(chest, _core.BotAimPoint - chest +
+                                                   AI.BotDuel.Lead(_core.BotAimVelocity, Vector3.Distance(chest, _core.BotAimPoint), projectile.FlightSpeed))
                 : _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             var shot = projectile is WarriorSlashProjectile
                 ? SolveSlash(ray.direction, transform, _core.PlayerTeam, projectile.TravelRange, projectile.WorldRadius)

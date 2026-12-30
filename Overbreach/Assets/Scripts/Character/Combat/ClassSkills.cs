@@ -22,7 +22,9 @@ namespace Character.Combat
                 var other = target.GetComponent<ITeamable>()?.Team ?? Team.Neutral;
                 if(other == Team.Neutral)
                 {
-                    if(!allies && target.TryGetComponent<Boss.GuardianMech>(out _)) yield return target;
+                    if(!allies && target.TryGetComponent<Boss.GuardianMech>(out var mech) &&
+                       (!caster.IsBot || caster.TryGetComponent<AI.HeroBot>(out var bot) && bot.MayHitMech(mech)))
+                        yield return target;
                     continue;
                 }
                 if((team == other) != allies) continue;

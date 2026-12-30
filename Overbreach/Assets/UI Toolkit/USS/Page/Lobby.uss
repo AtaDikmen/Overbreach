@@ -18,6 +18,7 @@
 .lobby .unity-button.vacant:hover { background-color: #184147; border-color: #90ddce; }
 .lobby .bot-choice { height: 27px; font-size: 14px; margin: 1px 5px 1px 0; color: #ffe4ae; }
 .lobby .remove-bot { width: 94px; height: 32px; font-size: 14px; color: #ffc7b3; background-color: #302128; border-color: #8b5147; }
+.lobby .bot-style { width: 94px; height: 23px; font-size: 13px; color: #ced0d8; -unity-text-align: middle-center; }
 .lobby .remove-bot:hover { background-color: #583039; }
 .lobby #Btn_Back { width: 186px; height: 41px; background-color: #302128; border-color: #8b5147; color: #ffc7b3; }
 .lobby #Btn_Back:hover, .lobby #Btn_Back:focus { background-color: #583039; }
@@ -66,6 +67,7 @@
 .lobby #Info { border-radius: 17px; width: 32px; height: 32px; color: #8adccc; }
 #Heroes, #Items { height: 55px; justify-content: space-between; }
 .lobby .pick, .deck-item { width: 51px; height: 52px; -unity-background-scale-mode: scale-to-fit; border-width: 1px; border-color: #475b70; background-color: #152337; }
+.lobby .pick:disabled { opacity: 0.32; }
 .lobby .pick.chosen { border-width: 2px; border-color: #ffc669; background-color: #593d28; }
 .lobby .pick:hover, .lobby .pick:focus { scale: 1.07 1.07; border-color: #ffe3a1; }
 .deck-item { border-bottom-width: 2px; border-color: #b18957; }

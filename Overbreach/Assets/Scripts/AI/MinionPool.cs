@@ -42,10 +42,17 @@ namespace AI
         private readonly HashSet<MinionAICore> _active = new();
 
         private readonly HashSet<MinionAICore> _inCommand = new();
-        private readonly HashSet<MinionAICore> _covered = new();
-        private readonly StatModifier _march = new(0.10f, StatModType.PercentAdd);
-        private readonly StatModifier _rally = new(0.20f, StatModType.PercentAdd);
-        private float _nextAuraCheck;
+        private readonly HashSet<MinionAICore> _covered   = new();
+        private readonly StatModifier          _march     = new(0.10f, StatModType.PercentAdd);
+        private readonly StatModifier          _rally     = new(0.20f, StatModType.PercentAdd);
+        private          float                 _nextAuraCheck;
+
+        internal void CollectLiving(List<MinionAICore> result)
+        {
+            foreach(var unit in _active)
+                if(Alive(unit) && unit.MinionSync.Team != Team.Neutral)
+                    result.Add(unit);
+        }
 
         private static bool Alive(MinionAICore unit) =>
             unit && unit.MinionSync.IsActive && unit.MinionSync.CurrentStateEnum != MinionStateEnum.Dead;

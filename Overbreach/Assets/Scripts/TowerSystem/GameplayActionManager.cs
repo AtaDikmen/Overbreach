@@ -52,7 +52,7 @@ namespace Core.Systems
             if(!data || !data.CanBuildLevel(1)) return false;
             int cost = data.GetLevelData(1).Cost;
             int gold = _economyManager.GetTeamGold(team);
-            if(gold < cost || (cost > gold / 5 && !LobbyManager.BotsOnly(_lobbyManager.AllPlayers, team)))
+            if(!BotEconomy.OpeningAllowed(gold, cost, LobbyManager.BotsOnly(_lobbyManager.AllPlayers, team)))
                 return false;
 
             if(!_builders.TryGetValue(team, out var order) || !order.hero || order.hero.HealthController.IsDead ||
@@ -88,78 +88,109 @@ namespace Core.Systems
             return (hero.transform.position - socket.transform.position).sqrMagnitude <= range * range;
         }
 
-        private float _nextBotOrder;
-        private int   _orders, _waves;
+        private                 float                        _nextBotOrder;
+        private readonly        Dictionary<Team, BotEconomy> _budgets = new();
+        private static readonly MinionType[]                 BotUnits = { MinionType.Golem, MinionType.Healer, MinionType.Commander };
+
+        internal void RegisterBotPlan(Team team, BotTeamPlan plan) => _budgets[team] = new BotEconomy(plan);
 
         private void Update()
         {
             if(!_realtime || !IsHost || !_economyManager.IsPlaying || Time.time < _nextBotOrder) return;
-            _nextBotOrder = Time.time + 10f;
+            _nextBotOrder = Time.time + 2f;
             var roster = _lobbyManager.AllPlayers;
             if(roster == null) return;
-            // Only all-bot teams can keep spending after the opening tower.
-            if(LobbyManager.BotsOnly(roster, Team.Blue)) OrderForBots(Team.Blue);
-            if(LobbyManager.BotsOnly(roster, Team.Red)) OrderForBots(Team.Red);
+            foreach(var pair in _budgets)
+            {
+                if(!LobbyManager.BotsOnly(roster, pair.Key))
+                {
+                    pair.Value.Pending = default;
+                    continue;
+                }
+                OrderForBots(pair.Key, pair.Value);
+            }
         }
 
-        private void OrderForBots(Team team)
+        private void OrderForBots(Team team, BotEconomy budget)
         {
+            float now = Time.time;
+            if(now < budget.NextPurchase || _economyManager.MatchSeconds < 48f) return;
+            if(budget.Pending.Builder)
+            {
+                if(!budget.Pending.Builder.HealthController.IsDead && now < budget.Deadline) return;
+                budget.CancelConstruction(now);
+            }
             bool alive = false;
             foreach(var hero in PlayerRegistry.Players)
-            {
-                if(!hero || !hero.IsBot || hero.PlayerTeam != team || hero.HealthController.IsDead) continue;
-                alive = true;
-                break;
-            }
-            if(!alive || (!_firstTower.Contains(team) && _economyManager.MatchSeconds < 48f)) return;
-            int         gold    = _economyManager.GetTeamGold(team);
-            TowerSocket site    = null;
-            float       nearest = float.MaxValue;
-            int         built   = 0;
+                if(hero && hero.IsInitialized && hero.IsBot && hero.PlayerTeam == team && !hero.HealthController.IsDead)
+                {
+                    alive = true;
+                    break;
+                }
+            if(!alive) return;
+
+            int gold  = _economyManager.GetTeamGold(team);
+            var basic = _towerDB.GetTowerData(TowerType.Scorch);
+            if(!basic || !basic.CanBuildLevel(1)) return;
+            int reserve = basic.GetLevelData(1).Cost;
+            if(gold < reserve) return;
+            budget.Scan(team);
+            BotEconomy.Order best = default;
             foreach(var socket in _sockets.Values)
             {
-                if(!socket || !socket.isActiveAndEnabled) continue;
-                if(socket.Occupant == team) built++;
-                if(!socket.AllowsGate(team) || !socket.CanInteract(team)) continue;
-                foreach(var hero in PlayerRegistry.Players)
-                {
-                    if(!hero || !hero.IsBot || hero.PlayerTeam != team || hero.HealthController.IsDead ||
-                       !WithinBuildRange(hero, socket)) continue;
-                    float distance = (hero.transform.position - socket.transform.position).sqrMagnitude;
-                    if(distance >= nearest) continue;
-                    nearest = distance;
-                    site    = socket;
-                }
+                if(!socket || !socket.isActiveAndEnabled || !socket.AllowsGate(team) || !socket.CanInteract(team)) continue;
+                budget.ConsiderTower(ref best, _towerDB, socket, null, gold, reserve);
             }
+            foreach(var tower in TowerController.Active)
+                if(tower && tower.Operational && tower.OwnerTeam == team && tower.CanManage(team))
+                    budget.ConsiderTower(ref best, _towerDB, null, tower, gold, reserve);
 
-            if(site && (built < 2 || _orders % 3 == 0))
-            {
-                var type = built % 2 == 0 ? TowerType.Scorch : TowerType.Tesla;
-                var data = _towerDB.GetTowerData(type);
-                if(!data || !data.CanBuildLevel(1) || gold < data.GetLevelData(1).Cost) return;
-                HandleBuildTower(team, site.SocketID, type, LobbyManager.BotLoadout);
-            }
-            else
-            {
-                if(_orders % 3 == 1 && built > 0)
+            if(!_waveManager.HasQueuedSpecial(team))
+                foreach(var type in BotUnits)
                 {
-                    foreach(var tower in FindObjectsByType<TowerController>())
-                    {
-                        if(!tower.CanManage(team) || !tower.TryGetComponent<TowerSync>(out var sync) ||
-                           sync.Level >= tower.Data.MaxLevel || !tower.TryGetComponent<HealthController>(out var hp)) continue;
-                        if(gold < tower.Data.GetLevelData(sync.Level + 1).Cost) return;
-                        HandleUpgradeTower(team, hp.EntityID, sync.Level);
-                        break;
-                    }
+                    int cost = _waveManager.GetSpecialMinionCost(type, LobbyManager.BotLoadout);
+                    budget.ConsiderUnit(ref best, type, cost, gold, reserve, now);
                 }
-                if(_economyManager.GetTeamGold(team) == gold)
-                {
-                    var lane = (_waves % 3) switch { 0 => LaneType.Mid, 1 => LaneType.Top, _ => LaneType.Bottom };
-                    HandleSpawnSpecialMinion(team, MinionType.Golem, lane, true, LobbyManager.BotLoadout);
-                    if(_economyManager.GetTeamGold(team) < gold) _waves++;
-                }
+            if(best.Score <= 0) return;
+            if(best.Builder)
+            {
+                budget.Pending  = best;
+                budget.Deadline = now + 7f;
+                return;
             }
-            if(_economyManager.GetTeamGold(team) < gold) _orders++;
+            HandleSpawnSpecialMinion(team, best.Unit, best.Lane, true, LobbyManager.BotLoadout);
+            if(_economyManager.GetTeamGold(team) < gold) budget.Record(best.Lane, now);
+        }
+
+        internal bool TryBotConstruction(CharacterCore hero, out Vector3 goal)
+        {
+            goal = default;
+            Team team = hero.PlayerTeam;
+            if(!IsHost || !_economyManager.IsPlaying || !hero.IsBot || !_budgets.TryGetValue(team, out var budget) ||
+               budget.Pending.Builder != hero) return false;
+            var order  = budget.Pending;
+            var roster = _lobbyManager.AllPlayers;
+            int gold   = _economyManager.GetTeamGold(team);
+            if(roster == null || !LobbyManager.BotsOnly(roster, team) || Time.time >= budget.Deadline ||
+               !hero.Interaction || hero.HealthController.IsDead || gold < order.Cost ||
+               !BotTactics.SafeAbility(hero, order.Goal) ||
+               (order.Site ? !order.Site.CanInteract(team) : !order.Upgrade || !order.Upgrade.CanManage(team)))
+            {
+                budget.CancelConstruction(Time.time);
+                return false;
+            }
+            goal = order.Goal;
+            if(Vector3.Distance(hero.transform.position, goal) > hero.Interaction.Range) return true;
+            if(order.Site) HandleBuildTower(team, order.Site.SocketID, order.Type, LobbyManager.BotLoadout);
+            else if(order.Upgrade.TryGetComponent<HealthController>(out var hp))
+                HandleUpgradeTower(team, hp.EntityID, order.Level);
+            if(_economyManager.GetTeamGold(team) < gold)
+            {
+                budget.Pending = default;
+                budget.Record(order.Lane, Time.time);
+            }
+            else budget.CancelConstruction(Time.time);
+            return false;
         }
 
         // BÜTÜN İŞLEMLER BURADA KONTROL EDİLİR

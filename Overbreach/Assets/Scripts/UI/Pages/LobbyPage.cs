@@ -206,6 +206,8 @@ namespace UI.Pages
                 if(Decks?.Count > 0)
                     _deckIndex = Mathf.Clamp(_userDataManager.LoadoutData.ActiveDeckIndex, 0, Decks.Count - 1);
             }
+            if(!_lobbyManager.CanPick(ClassID))
+                _classIndex = Mathf.Max(0, _classes.FindIndex(_lobbyManager.CanPick));
             DrawSelection();
             SyncLocalSelection();
         }
@@ -214,8 +216,15 @@ namespace UI.Pages
         {
             int count = changeClass ? _classes.Count : Decks?.Count ?? 0;
             if(count < 2) return;
-            if(changeClass) _classIndex = (_classIndex + direction + count) % count;
-            else _deckIndex             = (_deckIndex + direction + count) % count;
+            if(changeClass)
+            {
+                int next = (_classIndex + direction + count) % count;
+                for(int i = 0; i < count && !_lobbyManager.CanPick(_classes[next]); i++)
+                    next = (next + (direction < 0 ? -1 : 1) + count) % count;
+                if(!_lobbyManager.CanPick(_classes[next])) return;
+                _classIndex = next;
+            }
+            else _deckIndex = (_deckIndex + direction + count) % count;
             DrawSelection();
             SyncLocalSelection();
         }
@@ -227,7 +236,10 @@ namespace UI.Pages
             for(int i = 0; i < portraits.childCount; i++)
             {
                 portraits[i].EnableInClassList("chosen", i == _classIndex);
-                portraits[i].tooltip = Text(_contentRegistry.AllClasses[_classes[i]].NameKey);
+                bool available = _lobbyManager.CanPick(_classes[i]);
+                portraits[i].SetEnabled(available);
+                portraits[i].tooltip = available ? Text(_contentRegistry.AllClasses[_classes[i]].NameKey)
+                    : Tr                         ? "Takımında seçildi" : "Taken by teammate";
             }
             bool   tr           = Character.Combat.SkillReadout.Turkish;
             string passive      = hero ? (tr ? hero.Passive : hero.EnglishPassive) : null;
@@ -285,6 +297,8 @@ namespace UI.Pages
         private void RefreshUI()
         {
             if(!_visible || _leaving) return;
+            if(_classes.Count > 0 && !_lobbyManager.CanPick(ClassID))
+                _classIndex = Mathf.Max(0, _classes.FindIndex(_lobbyManager.CanPick));
             if(_needsSync)
             {
                 _needsSync = false;
@@ -354,6 +368,12 @@ namespace UI.Pages
                 group.Add(id >= 0 && id < _contentRegistry.AllClasses.Length ? _contentRegistry.AllClasses[id].NameKey : null);
             }
             Team myTeam = local != null ? (Team)local.teamID : Team.Neutral;
+            if(local != null && _classes.Count > 0)
+            {
+                int selected                  = _classes.IndexOf(local.classID);
+                if(selected >= 0) _classIndex = selected;
+                DrawSelection();
+            }
             _uiManager.Stage?.SetParty(blue, red);
             DrawTeam("Blue", blue.Count, myTeam == Team.Blue, local != null);
             DrawTeam("Red", red.Count, myTeam == Team.Red, local != null);
@@ -361,7 +381,7 @@ namespace UI.Pages
             bool host     = localID == 0;
             bool ready    = !host && local != null && local.isReady;
             bool hasTeam  = myTeam != Team.Neutral;
-            bool hasClass = local != null && local.classID >= 0;
+            bool hasClass = local != null && _lobbyManager.CanPick(local.classID);
             _root.Q<Label>("ReadyText").text = Text(host ? "StartGame" : ready ? "CancelReady" : "Ready");
             _btnReadyOrStart.EnableInClassList("cancel", ready);
             _btnReadyOrStart.SetEnabled(hasTeam && hasClass && (!host || canStart));
@@ -405,7 +425,14 @@ namespace UI.Pages
             var row = new VisualElement();
             row.AddToClassList("seat");
             var hero = _contentRegistry.AllClasses[player.classID];
-            var icon = new VisualElement();
+            string personality = AI.BotProfile.ForSeat((int)(key - LobbyManager.FirstBotId)) switch
+                                 {
+                                     AI.BotProfile.Style.Aggressive => Tr ? "Agresif" : "Aggressive",
+                                     AI.BotProfile.Style.Cautious   => Tr ? "Temkinli" : "Cautious",
+                                     AI.BotProfile.Style.Supportive => Tr ? "Destekleyici" : "Supportive",
+                                     _                              => Tr ? "Fırsatçı" : "Opportunist"
+                                 };
+            var icon = new VisualElement { tooltip = player.playerName + " · " + personality };
             icon.AddToClassList("face");
             icon.style.backgroundImage = new StyleBackground(hero.Icon);
             row.Add(icon);
@@ -421,7 +448,7 @@ namespace UI.Pages
             if(!host)
             {
                 info.Add(new Label(player.playerName + " · " + Text(hero.NameKey)));
-                info.Add(new Label(difficulty));
+                info.Add(new Label(difficulty + " · " + personality));
                 return row;
             }
             var role = new Button(() => _lobbyManager.CycleBot(key, true))
@@ -435,7 +462,12 @@ namespace UI.Pages
             var remove = new Button(() => _lobbyManager.SetBot(seat, false))
                          { text = Tr ? "Botu kaldır" : "Remove bot" };
             remove.AddToClassList("remove-bot");
-            row.Add(remove);
+            var controls   = new VisualElement();
+            var styleLabel = new Label(personality);
+            styleLabel.AddToClassList("bot-style");
+            controls.Add(styleLabel);
+            controls.Add(remove);
+            row.Add(controls);
             return row;
         }
 

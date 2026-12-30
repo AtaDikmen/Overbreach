@@ -30,13 +30,14 @@ namespace Boss
         [SerializeField, Min(1)]      private float slamRadius      = 10;
         [SerializeField, Min(1)]      private float overloadRadius  = 3.5f;
 
-        private readonly List<int>         _attackers = new();
-        private          HealthController  _health;
-        private          CombatBroadcaster _combat;
-        private          GuardianVisuals   _visuals;
-        private          Collider          _body;
-        private          int               _sequence;
-        private          bool              _ready;
+        private readonly List<int>              _attackers = new();
+        private readonly Dictionary<int, float> _lastHit   = new();
+        private          HealthController       _health;
+        private          CombatBroadcaster      _combat;
+        private          GuardianVisuals        _visuals;
+        private          Collider               _body;
+        private          int                    _sequence;
+        private          bool                   _ready;
 
         public Team  Team            => Team.Neutral;
         public Phase State           => (Phase)(model?.phase ?? 0);
@@ -70,10 +71,16 @@ namespace Boss
         {
             _ready = false;
             _attackers.Clear();
+            _lastHit.Clear();
             _sequence = 0;
         }
 
-        private bool InArena(Vector3 point)
+        internal bool IsAttacker(int id) => _attackers.Contains(id);
+
+        internal bool RecentlyAttacked(int id) =>
+            _lastHit.TryGetValue(id, out float time) && Time.time - time <= 5f;
+
+        internal bool InArena(Vector3 point)
         {
             var delta = point - transform.position;
             return Mathf.Abs(delta.y) <= heightTolerance &&
@@ -93,13 +100,17 @@ namespace Boss
         private void ReceiveHit(int attacker, int victim, float amount, bool critical, DamageType type)
         {
             if(!_ready || !realtimeView.isOwnedLocallySelf || victim == 0 || victim != _health.EntityID ||
-               _health.IsDead || !float.IsFinite(amount) || amount <= 0 || !Player(attacker)) return;
+               _health.IsDead || !float.IsFinite(amount) || amount <= 0) return;
+            var source = Player(attacker);
+            if(!source || (source.TryGetComponent<AI.HeroBot>(out var bot) && !bot.MayHitMech(this))) return;
 
             if(!_attackers.Contains(attacker)) _attackers.Add(attacker);
+            _lastHit[attacker] = Time.time;
             _health.TakeDamage(amount, critical);
             if(_health.IsDead)
             {
                 _attackers.Clear();
+                _lastHit.Clear();
                 model.target = 0;
                 SetPhase(Phase.Dead, realtime.room.time + respawnSeconds);
             }
@@ -140,7 +151,10 @@ namespace Boss
 
             for(int i = _attackers.Count - 1; i >= 0; --i)
                 if(!Player(_attackers[i]))
+                {
+                    _lastHit.Remove(_attackers[i]);
                     _attackers.RemoveAt(i);
+                }
 
             if(_attackers.Count == 0)
             {

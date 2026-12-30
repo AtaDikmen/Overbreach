@@ -23,7 +23,8 @@ namespace Character.Combat.Projectile
 
         [SerializeField] protected DamageType damageType = DamageType.Default;
 
-        public float TravelRange => speed * lifeTime;
+        internal float FlightSpeed => speed;
+        public   float TravelRange => speed * lifeTime;
 
         // The broad slash volume hits enemies. Only its central path collides with scenery.
         public virtual float   WorldRadius => 0.09f;

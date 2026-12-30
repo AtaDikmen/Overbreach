@@ -56,6 +56,7 @@ namespace Character
         public   bool    IsBot            => Sync != null && Sync.State != null && Sync.State.botId != 0;
         public   int     ParticipantId    => IsBot ? Sync.State.botId : RealtimeView.ownerIDSelf;
         public   bool    IsLocalHuman     => !IsBot && RealtimeView.isOwnedLocallySelf;
+        internal Vector3 BotAimVelocity   { get; set; }
         internal Vector3 BotAimPoint      { get; set; }
         internal bool    BotRecall        { get; set; }
         internal bool    RecoveringAtBase => _recall?.Healing == true;

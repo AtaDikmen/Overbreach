@@ -23,10 +23,13 @@ namespace AI
         private          Vector3         _danger;
         private          int             _enemies;
 
-        internal BotTactics(CharacterCore hero, bool ranged)
+        private readonly BotProfile _profile;
+
+        internal BotTactics(CharacterCore hero, bool ranged, BotProfile profile)
         {
-            _hero   = hero;
-            _ranged = ranged;
+            _profile = profile;
+            _hero    = hero;
+            _ranged  = ranged;
         }
 
         internal void Reset()
@@ -159,14 +162,15 @@ namespace AI
         }
 
         internal static Action Score(float hp,    float burst, int  foes,       int  allies, bool inCombat,
-            bool                           siege, bool  safe,  bool recovering, bool healer, bool defend)
+            bool                           siege, bool  safe,  bool recovering, bool healer, bool defend, float caution)
         {
-            float pressure = Mathf.Clamp(foes - allies, 0, 3);
-            float retreat  = 105f * (1f - hp) + 90f * burst + 12f * pressure + (recovering ? 22f : 0f);
-            float advance  = defend ? 66f : 52f;
-            float fight    = inCombat ? 46f + 34f * hp + 5f * Mathf.Min(2, allies) : 0f;
-            float push     = siege && hp > 0.42f ? 50f + 35f * hp - 10f * pressure : 0f;
-            float best     = Mathf.Max(advance, Mathf.Max(fight, push));
+            float pressure                                       = Mathf.Clamp(foes - allies, 0, 3);
+            float retreat                                        = 105f * (1f - hp) + 90f * burst + 12f * pressure + (recovering ? 22f : 0f);
+            if(inCombat && hp >= 0.35f && burst < 0.25f) retreat += caution;
+            float advance                                        = defend ? 66f : 52f;
+            float fight                                          = inCombat ? 46f + 34f * hp + 5f * Mathf.Min(2, allies) : 0f;
+            float push                                           = siege && hp > 0.42f ? 50f + 35f * hp - 10f * pressure : 0f;
+            float best                                           = Mathf.Max(advance, Mathf.Max(fight, push));
             if(retreat > best || hp < 0.23f)
                 return safe && (!healer || hp < 0.25f) ? Action.Recall : Action.Withdraw;
             if(push >= best) return Action.Siege;
@@ -207,7 +211,8 @@ namespace AI
             bool safe  = !target && _enemies == 0 && Time.time - _lastDamage > 2.5f && !NearEnemyTower(position, 7f);
             var  tower = target ? target.GetComponentInParent<TowerController>() : null;
             var choice = Score(hp.CurrentHealth / max, RecentDamage / max, _enemies, allies,
-                target && !tower, tower && CanSiege(tower), safe, Time.time < _recoverUntil, _healer && Time.time < _waitForHeal, defending);
+                target && !tower, tower && CanSiege(tower), safe, Time.time < _recoverUntil, _healer && Time.time < _waitForHeal, defending,
+                _profile.Caution(_enemies > allies + 1));
             if(_hero.RecoveringAtBase && hp.CurrentHealth < max * 0.95f && safe) choice = Action.Recall;
             else if(safe && recallToDefend) choice                                      = Action.Recall;
             if(choice == Action.Withdraw) _recoverUntil  = Time.time + 2f;
@@ -225,7 +230,14 @@ namespace AI
             return false;
         }
 
-        internal Vector3 Refuge(Vector3 position, Vector3 home)
+        internal static Vector3 RefugePoint(Vector3 anchor, Vector3 back, int index)
+        {
+            // Centre, left, right, then two more rows further behind cover.
+            float lateral = (index % 3) switch { 1 => -2f, 2 => 2f, _ => 0f };
+            return anchor + Vector3.Cross(Vector3.up, back) * lateral + back * (2f * (index / 3));
+        }
+
+        internal Vector3 Refuge(Vector3 position, Vector3 home, BotTeamPlan plan, BotTeamPlan.Member member, NavMeshPath path)
         {
             Vector3 best  = home;
             float   score = float.PositiveInfinity;
@@ -249,7 +261,36 @@ namespace AI
                 Consider(point + (home - point).normalized * 4f, 0f);
             }
             if(_healer && Time.time < _waitForHeal) Consider(_healer.transform.position, 6f);
-            return best;
+            // Reserve only reachable ground. Keep the same spot while other bots arrive or leave.
+            var previous = member.Refuge;
+            member.Refuge = null;
+            if(!NavMesh.SamplePosition(position, out var start, 3f, NavMesh.AllAreas)) return home;
+
+            bool Reserve(Vector3 candidate)
+            {
+                if(!NavMesh.SamplePosition(candidate, out var hit, 1.5f, NavMesh.AllAreas)) return false;
+                var point = hit.position;
+                if(!plan.RefugeFree(member, point) ||
+                   (_enemies > 0 && (point - _danger).sqrMagnitude < (position - _danger).sqrMagnitude) ||
+                   !float.IsPositiveInfinity(SafeDistance(position, point)) ||
+                   !NavMesh.CalculatePath(start.position, point, NavMesh.AllAreas, path) ||
+                   path.status != NavMeshPathStatus.PathComplete) return false;
+                member.Refuge = point;
+                return true;
+            }
+
+            if(previous is Vector3 spot && (spot - best).sqrMagnitude <= 16f && Reserve(spot))
+                return member.Refuge.Value;
+            var back                           = Vector3.ProjectOnPlane(home - best, Vector3.up).normalized;
+            if(back.sqrMagnitude < 0.01f) back = Vector3.forward;
+            for(int i = 0; i < 9; i++)
+                if(Reserve(RefugePoint(best, back, i)))
+                    return member.Refuge.Value;
+            if(best != home)
+                for(int i = 0; i < 9; i++)
+                    if(Reserve(RefugePoint(home, back, i)))
+                        return member.Refuge.Value;
+            return home;
         }
 
         internal float MovementLimit(Vector3 position, Vector3 goal)

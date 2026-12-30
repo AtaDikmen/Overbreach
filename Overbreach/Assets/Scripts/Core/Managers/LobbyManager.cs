@@ -27,7 +27,8 @@ namespace Core.Managers
             for(int step = 1; step <= classes.Length; step++)
             {
                 int index = (bot.classID + step) % classes.Length;
-                if(!classes[index] || !classes[index].Prefab) continue;
+                if(!classes[index] || !classes[index].Prefab ||
+                   !Available(model.players, id, (Team)bot.teamID, index)) continue;
                 bot.classID = index;
                 break;
             }
@@ -36,7 +37,7 @@ namespace Core.Managers
         public event Action OnLobbyUpdated;
         public event Action RoomFull;
         public event Action LeaderLeft;
-        private bool        _joined;
+        private bool        _joined, _movingTeam;
         // Normcore dictionary keys are 28-bit. Reserve ten high keys away from client IDs.
         internal const uint   FirstBotId = 250_000_000;
         internal const string BotLoadout = "twr_scorch,twr_tesla,twr_cryo,unit_golem,unit_healerdrone,unit_commander";
@@ -81,6 +82,67 @@ namespace Core.Managers
             return found;
         }
 
+        // In a simultaneous pick, fixed bot seats and then lower client IDs have priority.
+        // Each peer repairs only its own selection.
+        internal static bool Available(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players, uint self,
+            Team                                                                         team,    int  index, bool earlierOnly = false)
+        {
+            if(index < 0) return false;
+            foreach(var pair in players)
+            {
+                if(pair.Key == self || pair.Value.teamID != (int)team || pair.Value.classID != index) continue;
+                if(!earlierOnly || IsBot(pair.Key) || pair.Key < self) return false;
+            }
+            return true;
+        }
+
+        private bool Playable(int index) => _contentRegistry && index >= 0 &&
+                                            index < _contentRegistry.AllClasses.Length && _contentRegistry.AllClasses[index] &&
+                                            _contentRegistry.AllClasses[index].Prefab;
+
+        internal bool CanPick(int index) => Playable(index) &&
+                                            (model == null || !model.players.TryGetValue(_localClientID, out var local) ||
+                                             Available(model.players, _localClientID, (Team)local.teamID, index));
+
+        private int FreeClass(Team team)
+        {
+            var classes = _contentRegistry?.AllClasses;
+            for(int i = 0; classes != null && i < classes.Length; i++)
+                if(Playable(i) && Available(model.players, _localClientID, team, i))
+                    return i;
+            return -1;
+        }
+
+        // Prefer an unfilled role without changing existing picks.
+        private int BotClass(Team team)
+        {
+            var classes = _contentRegistry.AllClasses;
+            if(classes == null || classes.Length == 0) return -1;
+            int start = UnityEngine.Random.Range(0, classes.Length);
+            int best  = -1, bestScore = int.MaxValue;
+            for(int offset = 0; offset < classes.Length; ++offset)
+            {
+                int index     = (start + offset) % classes.Length;
+                var candidate = classes[index];
+                if(!candidate || !candidate.Prefab || !Available(model.players, uint.MaxValue, team, index)) continue;
+                var role      = AI.BotProfile.RoleOf(candidate.ClassID);
+                int sameClass = 0, sameRole = 0;
+                foreach(var pair in model.players)
+                {
+                    if(pair.Value.teamID != (int)team) continue;
+                    int other = pair.Value.classID;
+                    if(other < 0 || other >= classes.Length || !classes[other]) continue;
+                    if(other == index) sameClass++;
+                    if(AI.BotProfile.RoleOf(classes[other].ClassID) == role) sameRole++;
+                }
+                int score = AI.BotProfile.DraftScore(role, sameClass, sameRole);
+                if(score >= bestScore) continue;
+                bestScore = score;
+                best      = index;
+            }
+            return best;
+        }
+
         internal void SetBot(int seat, bool add)
         {
             if(!_joined || _realtime.clientID != 0 || model == null || seat < 0 || seat >= RoomCapacity) return;
@@ -91,13 +153,13 @@ namespace Core.Managers
                 return;
             }
             if(Seats(model.players)[seat].HasValue || model.players.Count >= RoomCapacity) return;
-            string hero  = seat % TeamCapacity % 2 == 0 ? "class_warrior" : "class_archer";
-            int    index = Array.FindIndex(_contentRegistry.AllClasses, c => c && c.ClassID == hero);
+            Team team  = seat < TeamCapacity ? Team.Blue : Team.Red;
+            int  index = BotClass(team);
             if(index < 0) return;
             var bot = new LobbyPlayerModel
                       {
                           playerName    = $"Bot {seat + 1}",
-                          teamID        = (int)(seat < TeamCapacity ? Team.Blue : Team.Red),
+                          teamID        = (int)team,
                           classID       = index,
                           loadoutData   = BotLoadout,
                           botDifficulty = 1,
@@ -187,7 +249,7 @@ namespace Core.Managers
             }
             var assignedTeam = blueCount <= redCount ? Team.Blue : Team.Red;
 
-            int    defaultClassIndex = _contentRegistry?.AllClasses?.Length > 0 ? 0 : -1;
+            int    defaultClassIndex = FreeClass(assignedTeam);
             string defaultLoadout    = GetActiveLoadoutDataString();
 
             var localPlayer = new LobbyPlayerModel
@@ -290,6 +352,7 @@ namespace Core.Managers
 
         private void NotifyLobbyUpdated()
         {
+            if(_movingTeam) return;
             if(_joined && model != null && model.players.TryGetValue(_localClientID, out var local))
             {
                 var seat = ResolveSeat(model.players, _localClientID, (Team)local.teamID);
@@ -302,9 +365,18 @@ namespace Core.Managers
                 }
                 if(seat != (Team)local.teamID)
                 {
-                    local.teamID  = (int)seat;
-                    local.isReady = false;
+                    MoveTeam(local, seat);
                     return;
+                }
+                if(!Playable(local.classID) || !Available(model.players, _localClientID, seat, local.classID, true))
+                {
+                    int next = FreeClass(seat);
+                    if(next != local.classID)
+                    {
+                        local.classID = next;
+                        local.isReady = false;
+                        return;
+                    }
                 }
             }
             OnLobbyUpdated?.Invoke();
@@ -318,14 +390,32 @@ namespace Core.Managers
             foreach(var pair in model.players)
                 if(pair.Value.teamID == (int)newTeam && ++count >= TeamCapacity)
                     return;
-            local.isReady = false;
-            local.teamID  = (int)newTeam;
+            MoveTeam(local, newTeam);
+        }
+
+        private void MoveTeam(LobbyPlayerModel local, Team team)
+        {
+            int pick = Available(model.players, _localClientID, team, local.classID) ? local.classID : FreeClass(team);
+            _movingTeam = true;
+            try
+            {
+                local.isReady = false;
+                local.teamID  = (int)team;
+                local.classID = pick;
+            }
+            finally
+            {
+                _movingTeam = false;
+            }
+            NotifyLobbyUpdated();
         }
 
         public void SetLocalClass(int classIndex)
         {
             if(model != null && model.players.TryGetValue(_localClientID, out var localPlayer))
             {
+                if(!CanPick(classIndex) || localPlayer.classID == classIndex) return;
+                localPlayer.isReady = false;
                 localPlayer.classID = classIndex;
             }
         }
@@ -339,6 +429,7 @@ namespace Core.Managers
                     Debug.LogWarning("Takım seçmeden hazır olamazsınız!");
                     return;
                 }
+                if(!localPlayer.isReady && !CanPick(localPlayer.classID)) return;
                 localPlayer.isReady = !localPlayer.isReady;
             }
         }
@@ -347,13 +438,17 @@ namespace Core.Managers
         {
             if(model?.players == null || model.players.Count == 0) return false;
 
+            foreach(var pair in model.players)
+                if(!Playable(pair.Value.classID))
+                    return false;
             return CanStart(model.players);
         }
 
         internal static bool CanStart(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players)
         {
-            int  blue = 0, red = 0;
-            bool host = false;
+            int  blue  = 0, red = 0;
+            bool host  = false;
+            var  picks = new HashSet<(int team, int hero)>();
 
             foreach(var kvp in players)
             {
@@ -361,6 +456,7 @@ namespace Core.Managers
                 else if(kvp.Value.teamID == (int)Team.Red) red++;
                 else return false;
                 if(kvp.Value.classID < 0 || blue > TeamCapacity || red > TeamCapacity) return false;
+                if(!picks.Add((kvp.Value.teamID, kvp.Value.classID))) return false;
                 if(kvp.Key == 0) host = true;
                 else if(!kvp.Value.isReady) return false;
             }
@@ -371,6 +467,7 @@ namespace Core.Managers
         {
             if(model != null && model.players.TryGetValue(_localClientID, out var localPlayer))
             {
+                if(!CanPick(classIndex)) return false;
                 if(localPlayer.classID != classIndex || localPlayer.loadoutData != loadoutData)
                     localPlayer.isReady = false;
                 localPlayer.classID     = classIndex;
