@@ -14,15 +14,10 @@ namespace Core.Managers
     {
         public const int TeamCapacity = 5;
         public const int RoomCapacity = TeamCapacity * 2;
-        internal void CycleBot(uint id, bool changeClass)
+        internal void CycleBotClass(uint id)
         {
             if(!_joined || _realtime.clientID != 0 || !IsBot(id) || model == null ||
                !model.players.TryGetValue(id, out var bot)) return;
-            if(!changeClass)
-            {
-                bot.botDifficulty = (bot.botDifficulty + 1) % 3;
-                return;
-            }
             var classes = _contentRegistry.AllClasses;
             for(int step = 1; step <= classes.Length; step++)
             {
@@ -158,12 +153,11 @@ namespace Core.Managers
             if(index < 0) return;
             var bot = new LobbyPlayerModel
                       {
-                          playerName    = $"Bot {seat + 1}",
-                          teamID        = (int)team,
-                          classID       = index,
-                          loadoutData   = BotLoadout,
-                          botDifficulty = 1,
-                          isReady       = true
+                          playerName  = $"Bot {seat + 1}",
+                          teamID      = (int)team,
+                          classID     = index,
+                          loadoutData = BotLoadout,
+                          isReady     = true
                       };
             model.players.Add(id, bot);
             bot.RequestOwnership();
@@ -314,21 +308,19 @@ namespace Core.Managers
             if(player == null) return;
             if(subscribe)
             {
-                player.teamIDDidChange        += Changed;
-                player.classIDDidChange       += Changed;
-                player.botDifficultyDidChange += Changed;
-                player.loadoutDataDidChange   += Changed;
-                player.isReadyDidChange       += Changed;
-                player.playerNameDidChange    += Changed;
+                player.teamIDDidChange      += Changed;
+                player.classIDDidChange     += Changed;
+                player.loadoutDataDidChange += Changed;
+                player.isReadyDidChange     += Changed;
+                player.playerNameDidChange  += Changed;
             }
             else
             {
-                player.teamIDDidChange        -= Changed;
-                player.classIDDidChange       -= Changed;
-                player.botDifficultyDidChange -= Changed;
-                player.loadoutDataDidChange   -= Changed;
-                player.isReadyDidChange       -= Changed;
-                player.playerNameDidChange    -= Changed;
+                player.teamIDDidChange      -= Changed;
+                player.classIDDidChange     -= Changed;
+                player.loadoutDataDidChange -= Changed;
+                player.isReadyDidChange     -= Changed;
+                player.playerNameDidChange  -= Changed;
             }
         }
 

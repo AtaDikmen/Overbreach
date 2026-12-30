@@ -263,7 +263,7 @@ namespace Core.Managers
             }
         }
 
-        private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId, LaneType? botLane = null, int difficulty = 1,
+        private void SpawnPlayer(int classIndex, Team teamToAssign, uint clientId, LaneType? botLane = null,
             BotTeamPlan              plan = null)
         {
             if(classIndex < 0 || classIndex >= availableClasses.Count)
@@ -309,7 +309,7 @@ namespace Core.Managers
                     netData.State.botId = (int)clientId;
                     core.Initialize(selectedClass);
                     playerObj.AddComponent<HeroBot>().Initialize(core, _routes, botLane.Value, _matchManager, _economyManager,
-                        teamToAssign == Team.Blue ? blueNexusSpawnPoint : redNexusSpawnPoint, difficulty, _actions, plan);
+                        teamToAssign == Team.Blue ? blueNexusSpawnPoint : redNexusSpawnPoint, _actions, plan);
                     return;
                 }
             }
@@ -371,7 +371,7 @@ namespace Core.Managers
                 var  lane    = (ordinal % 3) switch { 0 => LaneType.Mid, 1 => LaneType.Top, _ => LaneType.Bottom };
                 try
                 {
-                    SpawnPlayer(entry.Value.classID, team, entry.Key, lane, entry.Value.botDifficulty,
+                    SpawnPlayer(entry.Value.classID, team, entry.Key, lane,
                         team == Team.Blue ? bluePlan : redPlan);
                 }
                 catch(Exception error)

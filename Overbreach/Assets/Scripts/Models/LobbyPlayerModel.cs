@@ -17,8 +17,5 @@ namespace Models
 
         [RealtimeProperty(5, true, true)]
         private bool _isReady;
-
-        [RealtimeProperty(6, true, true)]
-        private int _botDifficulty;
     }
 }

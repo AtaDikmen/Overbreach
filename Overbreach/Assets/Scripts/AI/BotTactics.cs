@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Character;
 using Character.Combat;
 using Core.Managers;
@@ -23,7 +24,9 @@ namespace AI
         private          Vector3         _danger;
         private          int             _enemies;
 
-        private readonly BotProfile _profile;
+        private readonly BotProfile                                                               _profile;
+        private readonly List<(TowerController Tower, Vector3 Centre, float Radius, bool Inside)> _threats = new(16);
+        private          bool                                                                     _insideTower;
 
         internal BotTactics(CharacterCore hero, bool ranged, BotProfile profile)
         {
@@ -91,39 +94,42 @@ namespace AI
 
         internal float SafeDistance(Vector3 from, Vector3 to, TowerController exception = null)
         {
-            float limit  = float.PositiveInfinity;
-            var   towers = TowerController.Active;
-            for(int i = 0; i < towers.Count; i++)
+            float limit = float.PositiveInfinity;
+            foreach(var threat in _threats)
             {
-                var tower = towers[i];
-                if(!Hostile(tower) || tower == exception) continue;
-                limit = Mathf.Min(limit, Clearance(from, to, tower.transform.position, tower.Radius + Buffer));
+                if(ReferenceEquals(threat.Tower, exception)) continue;
+                limit = Mathf.Min(limit, Clearance(from, to, threat.Centre, threat.Radius + Buffer));
+                if(limit == 0f) break;
             }
             return limit;
         }
 
-        internal bool SafeToFight(Vector3 position, Vector3 target)
-        {
-            if(!float.IsPositiveInfinity(SafeDistance(position, target))) return false;
-            var towers = TowerController.Active;
-            for(int i = 0; i < towers.Count; i++)
-                if(Hostile(towers[i]) && towers[i].InAttackRange(position))
-                    return false;
-            return true;
-        }
+        internal bool SafeToFight(Vector3 position, Vector3 target) =>
+            !_insideTower && float.IsPositiveInfinity(SafeDistance(position, target));
 
-        internal bool MustExit(Vector3 position, bool escaping)
+        // Called before any movement or target queries in this bot's Update.
+        // Collect every overlapping tower even if the first one already forces retreat.
+        internal bool RefreshTowerDanger(Vector3 position, bool escaping)
         {
-            var towers = TowerController.Active;
+            _threats.Clear();
+            _insideTower = false;
+            bool mustExit = false;
+            var  team     = _hero.PlayerTeam;
+            var  towers   = TowerController.Active;
             for(int i = 0; i < towers.Count; i++)
             {
                 var tower = towers[i];
-                if(!Hostile(tower)) continue;
-                if(escaping && Vector3.Distance(position, tower.transform.position) < tower.Radius + Buffer) return true;
-                if(!tower.InAttackRange(position)) continue;
-                if(tower != _siege || !CanSiege(tower)) return true;
+                if(!tower || tower.OwnerTeam == team || !tower.Operational) continue;
+                var   centre     = tower.transform.position;
+                float radius     = tower.Radius;
+                float distanceSq = (position - centre).sqrMagnitude;
+                bool  inside     = distanceSq <= radius * radius;
+                _threats.Add((tower, centre, radius, inside));
+                _insideTower |= inside;
+                if(escaping && distanceSq < (radius + Buffer) * (radius + Buffer)) mustExit = true;
+                if(!mustExit && inside && (tower != _siege || !CanSiege(tower))) mustExit   = true;
             }
-            return false;
+            return mustExit;
         }
 
         internal Vector3 Escape(Vector3 position, Vector3 home)
@@ -134,24 +140,21 @@ namespace AI
             Vector3 exit = position;
             if(!NavMesh.SamplePosition(position, out var start, 3f, NavMesh.AllAreas)) return home;
             // Compare escape directions against every overlapping radius, not just the nearest tower.
-            var towers = TowerController.Active;
+            var homeDirection = (home - position).normalized;
             for(int i = 0; i < 16; i++)
             {
                 var direction                                                                           = Quaternion.Euler(0f, 22.5f * i, 0f) * Vector3.forward;
                 var candidate                                                                           = start.position + direction * 9f;
                 if(NavMesh.Raycast(start.position, candidate, out var hit, NavMesh.AllAreas)) candidate = hit.position;
                 if((candidate - start.position).sqrMagnitude < 1f) continue;
-                float score = Vector3.Dot(direction, (home - position).normalized);
+                float score = Vector3.Dot(direction, homeDirection);
                 float worst = 10f;
-                for(int j = 0; j < towers.Count; j++)
+                foreach(var threat in _threats)
                 {
-                    var tower = towers[j];
-                    if(!Hostile(tower)) continue;
-                    var   centre = tower.transform.position;
-                    float margin = Vector3.Distance(candidate, centre) - tower.Radius;
+                    float margin = Vector3.Distance(candidate, threat.Centre) - threat.Radius;
                     worst = Mathf.Min(worst, margin);
-                    if(!tower.InAttackRange(position) &&
-                       Clearance(position, candidate, centre, tower.Radius) < float.PositiveInfinity) score -= 100f;
+                    if(!threat.Inside &&
+                       Clearance(position, candidate, threat.Centre, threat.Radius) < float.PositiveInfinity) score -= 100f;
                 }
                 score += worst * 4f;
                 if(score <= best) continue;
@@ -184,8 +187,10 @@ namespace AI
             _enemies = 0;
             int   allies  = 0;
             float nearest = 26f;
-            foreach(var other in PlayerRegistry.Players)
+            var   players = PlayerRegistry.Players;
+            for(int i = 0; i < players.Count; i++)
             {
+                var other = players[i];
                 if(!other || other == _hero || !other.IsInitialized || other.HealthController.IsDead ||
                    other.PlayerTeam == Team.Neutral) continue;
                 var   delta = other.transform.position - position;
@@ -223,9 +228,8 @@ namespace AI
 
         private bool NearEnemyTower(Vector3 point, float extra)
         {
-            var towers = TowerController.Active;
-            for(int i = 0; i < towers.Count; i++)
-                if(Hostile(towers[i]) && Vector3.Distance(point, towers[i].transform.position) < towers[i].Radius + extra)
+            foreach(var threat in _threats)
+                if((point - threat.Centre).sqrMagnitude < (threat.Radius + extra) * (threat.Radius + extra))
                     return true;
             return false;
         }

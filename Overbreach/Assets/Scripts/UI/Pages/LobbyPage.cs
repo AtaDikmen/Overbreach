@@ -439,26 +439,17 @@ namespace UI.Pages
             var info = new VisualElement();
             info.AddToClassList("identity");
             row.Add(info);
-            string difficulty = player.botDifficulty switch
-                                {
-                                    0 => Tr ? "Kolay" : "Easy",
-                                    2 => Tr ? "Zor" : "Hard",
-                                    _ => "Normal"
-                                };
             if(!host)
             {
                 info.Add(new Label(player.playerName + " · " + Text(hero.NameKey)));
-                info.Add(new Label(difficulty + " · " + personality));
+                info.Add(new Label(personality));
                 return row;
             }
-            var role = new Button(() => _lobbyManager.CycleBot(key, true))
+            var role = new Button(() => _lobbyManager.CycleBotClass(key))
                        { text = Text(hero.NameKey), tooltip = Tr ? "Sınıf değiştir" : "Change class" };
-            var level = new Button(() => _lobbyManager.CycleBot(key, false))
-                        { text = difficulty, tooltip = Tr ? "Zorluk değiştir" : "Change difficulty" };
             role.AddToClassList("bot-choice");
-            level.AddToClassList("bot-choice");
+            info.Add(new Label(player.playerName));
             info.Add(role);
-            info.Add(level);
             var remove = new Button(() => _lobbyManager.SetBot(seat, false))
                          { text = Tr ? "Botu kaldır" : "Remove bot" };
             remove.AddToClassList("remove-bot");
