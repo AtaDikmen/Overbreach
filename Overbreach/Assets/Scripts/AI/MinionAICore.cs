@@ -185,6 +185,19 @@ namespace AI
                 SwitchState(_states.Dead());
         }
 
+        internal void ResumeAuthority(AttackSlots slots, HealthController health)
+        {
+            var data = MinionCombat.Data;
+            if(!Stats.IsInitialized) Stats.Initialize(data.Stats);
+            MinionCombat.InitializeCombat(data);
+            InitializeStaticData(data);
+            health.Initialize(preserveHealth: true);
+            if(data.Type == MinionType.Berserker) UpdateRage(health.CurrentHealth, health.MaxHealth);
+            // Entering the move state computes the nearest waypoint from the replicated position.
+            ResetBrain(slots);
+            _isRouteInitialized = true;
+        }
+
         public void ResetBrain(AttackSlots slots)
         {
             _isRouteInitialized  =   false;

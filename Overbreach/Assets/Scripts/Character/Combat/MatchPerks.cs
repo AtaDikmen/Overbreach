@@ -156,11 +156,24 @@ namespace Character.Combat
             if(AtCap) Xp = _levelStart;
         }
 
+        internal int Choices { get; private set; }
+
+        internal void Restore(int xp, int bits)
+        {
+            SetTotalXp(xp);
+            while(Pending)
+            {
+                int choice = (bits >> (SelectedCount * 2)) & 3;
+                if(choice == 0 || !TryChoose(PendingLevel, choice - 1)) break;
+            }
+        }
+
         public bool TryChoose(int level, int slot)
         {
             var choice = Option(slot);
             if(choice == null || level != PendingLevel) return false;
-            _selected[SelectedCount++] = choice;
+            Choices                    |= (slot + 1) << (SelectedCount * 2);
+            _selected[SelectedCount++] =  choice;
             return true;
         }
 

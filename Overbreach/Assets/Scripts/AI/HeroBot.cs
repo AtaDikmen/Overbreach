@@ -67,7 +67,9 @@ namespace AI
             // NavMeshPath allocates native state and cannot run in a MonoBehaviour constructor.
             _path = new NavMeshPath();
             _plan = plan;
-            int seat = hero.ParticipantId - (int)LobbyManager.FirstBotId;
+            int seat = LobbyManager.IsBot((uint)hero.ParticipantId)
+                ? hero.ParticipantId - (int)LobbyManager.FirstBotId
+                : hero.ParticipantId % LobbyManager.TeamCapacity;
             _profile = new BotProfile(seat, hero.ClassData.ClassID);
             _duel    = new BotDuel(_profile);
             _member  = plan.Register(hero, lane, _profile);
@@ -91,12 +93,13 @@ namespace AI
 
         private void OnDestroy()
         {
+            _plan?.Unregister(_member);
             if(_hero && _hero.HealthController) _hero.HealthController.DamageReceived -= _tactics.DamageTaken;
         }
 
         private void Update()
         {
-            if(!_hero || !_hero.RealtimeView.isOwnedLocallySelf) return;
+            if(!_hero || !_hero.IsBot || !_hero.RealtimeView.isOwnedLocallySelf) return;
             if(!_match || _match.CurrentState != MatchState.InGame || _hero.HealthController.IsDead)
             {
                 _hero.StateMachine.SetBotMovement(Vector2.zero);

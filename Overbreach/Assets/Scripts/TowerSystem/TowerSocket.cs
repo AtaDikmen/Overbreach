@@ -138,7 +138,7 @@ namespace TowerSystem
 
         public bool TryOccupyByHost(Team team, TowerType type)
         {
-            if(realtime.clientID != 0 || model == null || !CanInteract(team)) return false;
+            if(!MatchAuthorityManager.IsHost(realtime) || model == null || !CanInteract(team)) return false;
 
             realtimeView.RequestOwnership();
             model.towerTypeID = (int)type;
@@ -150,7 +150,7 @@ namespace TowerSystem
         // Düşman tarafından kule yıkıldığında çağrılır
         public void MarkAsDestroyed()
         {
-            if(realtime.clientID != 0) return;
+            if(!MatchAuthorityManager.IsHost(realtime)) return;
 
             model.stateID = (int)SocketState.Destroyed;
         }
@@ -158,7 +158,7 @@ namespace TowerSystem
         // Oyuncu kuleyi kendisi bilerek yıktığında (Demolish) çağrılır
         public void MarkAsEmpty()
         {
-            if(realtime.clientID != 0) return;
+            if(!MatchAuthorityManager.IsHost(realtime)) return;
 
             // Kule yıkıldığında soket tekrar inşa edilebilir duruma gelsin
             model.stateID     = (int)SocketState.Empty;

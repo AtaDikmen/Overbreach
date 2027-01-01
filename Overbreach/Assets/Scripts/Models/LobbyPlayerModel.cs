@@ -17,5 +17,20 @@ namespace Models
 
         [RealtimeProperty(5, true, true)]
         private bool _isReady;
+
+        [RealtimeProperty(6, true)]
+        private bool _spawned;
+
+        [RealtimeProperty(7, true)]
+        private string _key;
+
+        [RealtimeProperty(8, true)]
+        private string _proof;
+
+        [RealtimeProperty(9, true)]
+        private int _participant;
+
+        [RealtimeProperty(10, true)]
+        private bool _loaded;
     }
 }

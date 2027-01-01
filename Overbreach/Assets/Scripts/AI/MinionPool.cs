@@ -90,7 +90,7 @@ namespace AI
 
         private void DefendAlly(int attackerId, int victimId, float damage, bool critical, DamageType type)
         {
-            if(_active.Count == 0 || damage <= 0 || _realtime == null || _realtime.clientID != 0) return;
+            if(_active.Count == 0 || damage <= 0 || _realtime == null || !Core.Managers.MatchAuthorityManager.IsHost(_realtime)) return;
             var attacker = EntityRegistry.GetTransform(attackerId);
             if(!attacker || !attacker.TryGetComponent<CharacterCore>(out _)) return;
             var victim = EntityRegistry.GetTransform(victimId);
@@ -144,7 +144,7 @@ namespace AI
 
         private void HandleConnected(Realtime realtime)
         {
-            if(realtime.clientID == 0 && _prewarm == null)
+            if(Core.Managers.MatchAuthorityManager.IsHost(realtime) && _prewarm == null)
                 _prewarm = StartCoroutine(PrewarmPools());
         }
 
@@ -162,9 +162,27 @@ namespace AI
             foreach(var pool in _pools.Values) pool.Clear();
         }
 
+        internal void Adopt(MinionAICore unit)
+        {
+            if(_active.Contains(unit)) return;
+            var data = unit.MinionCombat.Data;
+            if(!data || !_pools.TryGetValue(data.Type, out var pool) || pool.Contains(unit.gameObject)) return;
+            var hp = unit.GetComponent<HealthController>();
+            if(!Alive(unit) || hp.IsDead)
+            {
+                // Don't replay a dead minion's reward when its old return timer was lost.
+                unit.MinionSync.SetActiveStatus(false);
+                unit.Agent.enabled = false;
+                pool.Enqueue(unit.gameObject);
+                return;
+            }
+            unit.ResumeAuthority(_slots, hp);
+            _active.Add(unit);
+        }
+
         private IEnumerator PrewarmPools()
         {
-            var instantiateOptions = new Realtime.InstantiateOptions { ownedByClient = true, useInstance = _realtime };
+            var instantiateOptions = new Realtime.InstantiateOptions { ownedByClient = true, destroyWhenOwnerLeaves = false, preventOwnershipTakeover = true, useInstance = _realtime };
             int created            = 0;
             foreach(var config in poolConfigs)
             {
@@ -177,7 +195,7 @@ namespace AI
                         yield return null;
                         created = 0;
                     }
-                    if(!_realtime.connected || _realtime.clientID != 0) yield break;
+                    if(!_realtime.connected || !Core.Managers.MatchAuthorityManager.IsHost(_realtime)) yield break;
                     var minionObj = Realtime.Instantiate(resource, Vector3.zero, Quaternion.identity, instantiateOptions);
                     created++;
                     if(minionObj == null) continue;
@@ -199,7 +217,7 @@ namespace AI
                 return null;
             }
 
-            if(!_realtime.connected || _realtime.clientID != 0) return null;
+            if(!_realtime.connected || !Core.Managers.MatchAuthorityManager.IsHost(_realtime)) return null;
 
             if(!_pools.ContainsKey(type))
             {
@@ -216,7 +234,7 @@ namespace AI
             {
                 var prefab = poolConfigs.Find(c => c.Type == type)?.Prefab;
                 if(prefab == null) return null;
-                minionToSpawn = Realtime.Instantiate("Minions/" + prefab.name, spawnPosition, Quaternion.identity, new Realtime.InstantiateOptions { ownedByClient = true, useInstance = _realtime });
+                minionToSpawn = Realtime.Instantiate("Minions/" + prefab.name, spawnPosition, Quaternion.identity, new Realtime.InstantiateOptions { ownedByClient = true, destroyWhenOwnerLeaves = false, preventOwnershipTakeover = true, useInstance = _realtime });
             }
 
             if(minionToSpawn == null) return null;

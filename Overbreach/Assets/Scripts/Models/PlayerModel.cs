@@ -25,5 +25,9 @@ namespace Models
         [RealtimeProperty(18, true)]  private UnityEngine.Vector3 _recallFrom;
         [RealtimeProperty(19, true)]  private UnityEngine.Vector3 _recallTo;
         [RealtimeProperty(20, true)]  private int                 _botId;
+        [RealtimeProperty(21, true)]  private int                 _humanPlusOne;
+        [RealtimeProperty(22, true)]  private bool                _standIn;
+        [RealtimeProperty(23, true)]  private int                 _perkChoices;
+        [RealtimeProperty(24, true)]  private double              _reviveAt;
     }
 }

@@ -53,8 +53,14 @@ namespace Character
         public CombatBroadcaster     CombatBroadcaster { get; private set; }
 
         // Normcore ownership controls simulation. Each bot has a separate match identity.
-        public   bool    IsBot            => Sync != null && Sync.State != null && Sync.State.botId != 0;
-        public   int     ParticipantId    => IsBot ? Sync.State.botId : RealtimeView.ownerIDSelf;
+        public bool IsBot => Sync != null && Sync.State != null && (Sync.State.botId != 0 || Sync.State.standIn);
+
+        public int ParticipantId => Sync?.State is { humanPlusOne: > 0 } state
+            ? state.humanPlusOne - 1
+            : IsBot
+                ? Sync.State.botId
+                : RealtimeView.ownerIDSelf;
+
         public   bool    IsLocalHuman     => !IsBot && RealtimeView.isOwnedLocallySelf;
         internal Vector3 BotAimVelocity   { get; set; }
         internal Vector3 BotAimPoint      { get; set; }
@@ -164,13 +170,50 @@ namespace Character
             IsInitialized = true;
         }
 
-        private void LateUpdate() => _recall?.Tick();
+        private void LateUpdate()
+        {
+            _recall?.Tick();
+            if(Perks != null && RealtimeView.isOwnedLocallySelf && Sync.State != null)
+                Sync.State.perkChoices = Perks.Choices;
+        }
+
+        internal void RestorePerks(int xp)
+        {
+            Perks ??= new MatchPerks(ClassData.PerkTiers);
+            Perks.Restore(xp, Sync.State.perkChoices);
+        }
+
+        internal void ResumeHuman()
+        {
+            HandleLocalPlayerSetup(ClassData);
+            Interaction?.BindLocal();
+            if(HealthController.IsDead)
+            {
+                StateMachine.DisableInput();
+                SetPhysicsState(false);
+                if(!_isRespawning) RespawnRoutine(destroyCancellationToken).Forget();
+            }
+            else SetPhysicsState(true);
+        }
 
         private void OnDamageReceived(float amount) => _recall?.Stop();
 
+        internal void ResumeBot()
+        {
+            if(!IsBot || !RealtimeView.isOwnedLocallySelf) return;
+            Perks ??= new MatchPerks(ClassData.PerkTiers);
+            if(HealthController.IsDead)
+            {
+                if(!_isRespawning) RespawnRoutine(destroyCancellationToken).Forget();
+                return;
+            }
+            SetPhysicsState(true);
+            StateMachine.TriggerRespawn();
+        }
+
         private void HandleLocalPlayerSetup(CharacterClassData data)
         {
-            Perks = new MatchPerks(data.PerkTiers);
+            Perks ??= new MatchPerks(data.PerkTiers);
             //Spawn sırasında bazı durumlarda ownership tam olarak alınamayabiliyor, bu yüzden burada tekrar talep ediyoruz.
             RealtimeView.RequestOwnershipOfSelfAndChildren();
             gameObject.name = $"{data.NameKey} (Local)";
@@ -228,9 +271,17 @@ namespace Character
         {
             _isRespawning = true;
 
-            // İptal edilirse fonksiyonu güvenli bir şekilde terk et
-            bool isCanceled = await UniTask.Delay(3000, cancellationToken: token).SuppressCancellationThrow();
-            if(isCanceled) return;
+            var    state                           = Sync.State;
+            double now                             = RealtimeView.realtime.room.time;
+            if(state.reviveAt <= 0) state.reviveAt = now + 3;
+            int delay                              = Mathf.Clamp((int)((state.reviveAt - now) * 1000), 0, 3000);
+            if(await UniTask.Delay(delay, cancellationToken: token).SuppressCancellationThrow()) return;
+            if(!RealtimeView.isOwnedLocallySelf || Sync.State != state)
+            {
+                _isRespawning = false;
+                return;
+            }
+            state.reviveAt = 0;
 
             uint myClientId = (uint)ParticipantId;
 
@@ -243,7 +294,7 @@ namespace Character
 
             await UniTask.Yield(PlayerLoopTiming.FixedUpdate, cancellationToken: token);
 
-            if(HealthController != null)
+            if(HealthController != null && RealtimeView.isOwnedLocallySelf)
                 HealthController.Resurrect();
 
             _isRespawning = false;

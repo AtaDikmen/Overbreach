@@ -36,7 +36,6 @@ namespace Boss
         private          CombatBroadcaster      _combat;
         private          GuardianVisuals        _visuals;
         private          Collider               _body;
-        private          int                    _sequence;
         private          bool                   _ready;
 
         public Team  Team            => Team.Neutral;
@@ -50,9 +49,9 @@ namespace Boss
         // Spawn once from the match host. The root stays at the arena centre.
         public static GuardianMech Spawn(Realtime room, Vector3 centre, Quaternion facing)
         {
-            if(!room || !room.connected || room.clientID != 0) return null;
+            if(!room || !room.connected || !MatchAuthorityManager.IsHost(room)) return null;
             var root = Realtime.Instantiate("Boss/GuardianMech", centre, facing,
-                new Realtime.InstantiateOptions { ownedByClient = true, useInstance = room });
+                new Realtime.InstantiateOptions { ownedByClient = true, destroyWhenOwnerLeaves = false, preventOwnershipTakeover = true, useInstance = room });
             return root ? root.GetComponent<GuardianMech>() : null;
         }
 
@@ -72,7 +71,6 @@ namespace Boss
             _ready = false;
             _attackers.Clear();
             _lastHit.Clear();
-            _sequence = 0;
         }
 
         internal bool IsAttacker(int id) => _attackers.Contains(id);
@@ -141,6 +139,15 @@ namespace Boss
                 Radius(attack), (float)(model.until - now), model.windup, Enraged, model.until);
         }
 
+        internal void ResumeAuthority()
+        {
+            if(model != null && model.target != 0 && Player(model.target) && !_attackers.Contains(model.target))
+            {
+                _attackers.Add(model.target);
+                _lastHit[model.target] = Time.time;
+            }
+        }
+
         private void Tick(double now)
         {
             if(State == Phase.Dead)
@@ -177,8 +184,8 @@ namespace Boss
 
         private void ResetEncounter()
         {
-            _sequence    = 0;
-            model.target = 0;
+            model.sequence = 0;
+            model.target   = 0;
             _health.Resurrect();
             SetPhase(Phase.Idle, 0);
         }
@@ -187,7 +194,7 @@ namespace Boss
         {
             point.y = transform.position.y;
             bool close = (point - transform.position).sqrMagnitude <= slamRadius * slamRadius;
-            var attack = (_sequence++ % 3) switch
+            var attack = (model.sequence++ % 3) switch
                          {
                              1 when close => Attack.Slam,
                              2            => Attack.Overcharge,

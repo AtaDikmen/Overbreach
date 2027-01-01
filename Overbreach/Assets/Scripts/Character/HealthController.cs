@@ -35,7 +35,9 @@ namespace Character
             _combat = GetComponent<Combat.CharacterCombat>();
         }
 
-        public void Initialize()
+        public void Initialize() => Initialize(false);
+
+        internal void Initialize(bool preserveHealth)
         {
             if(_stats == null || !_stats.IsInitialized)
             {
@@ -45,7 +47,7 @@ namespace Character
 
             SubscribeToStats();
 
-            if(realtimeView.isOwnedLocallySelf)
+            if(!preserveHealth && realtimeView.isOwnedLocallySelf)
             {
                 // A pooled minion can respawn before its previous shield would expire.
                 _shield             = _shieldUntil = 0f;
@@ -138,7 +140,7 @@ namespace Character
             {
                 if(TryGetComponent(out CharacterCore victim))
                 {
-                    _history ??= new MatchStatisticManager.DamageHistory();
+                    _history ??= new MatchStatisticManager.DamageHistory(model.elimination);
                     var source = EntityRegistry.GetTransform(attackerId);
                     int killer = -1;
                     if(source && victim.PlayerTeam != Enums.Team.Neutral && source.TryGetComponent(out CharacterCore attacker) &&

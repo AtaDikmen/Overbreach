@@ -25,10 +25,13 @@ namespace Character
             _obstacles = LayerMask.GetMask("Default", "Ground", "Tower");
         }
 
-        private void Start()
+        private void Start() => BindLocal();
+
+        internal void BindLocal()
         {
-            if(_core.InputService != null && _core.IsLocalHuman)
-                _core.InputService.OnInteract += HandleInteraction;
+            if(_core.InputService == null || !_core.IsLocalHuman) return;
+            _core.InputService.OnInteract -= HandleInteraction;
+            _core.InputService.OnInteract += HandleInteraction;
         }
 
         private void OnDestroy()
@@ -38,6 +41,25 @@ namespace Character
         }
 
         private void Update() => DetectInteractable();
+
+        internal bool InReach(Behaviour target, bool summon = false)
+        {
+            if(!isActiveAndEnabled || !_core || !_core.CharacterController) return false;
+            Vector3 origin = _core.CharacterController.bounds.center;
+            int     count  = Physics.OverlapSphereNonAlloc(origin, interactRange, _nearby, interactLayer, QueryTriggerInteraction.Collide);
+            for(int i = 0; i < count; i++)
+            {
+                var hit       = _nearby[i];
+                var candidate = hit.GetComponentInParent<IInteractable>();
+                if(candidate is not Behaviour { isActiveAndEnabled: true } obj) continue;
+                if(summon ? obj is not WarLord.WarLord lord || !lord.Serves(_core.PlayerTeam) : obj != target) continue;
+                var point = hit.bounds.center;
+                point.y = Mathf.Clamp(origin.y, hit.bounds.min.y, hit.bounds.max.y);
+                if(!Physics.Linecast(origin, point, out var obstacle, _obstacles, QueryTriggerInteraction.Ignore) ||
+                   obstacle.collider.transform.IsChildOf(obj.transform) || obstacle.collider.transform.IsChildOf(transform)) return true;
+            }
+            return false;
+        }
 
         private void DetectInteractable()
         {

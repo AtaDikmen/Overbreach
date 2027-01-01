@@ -29,8 +29,17 @@ namespace UI.Pages
         private Button _btnProfile;
         private Button _btnGuide;
 
-        private Realtime            _realtime;
-        private bool                _connecting;
+        private Realtime                   _realtime;
+        private bool                       _connecting;
+        private Core.Managers.LobbyManager _lobby;
+        private float                      _started;
+
+        private void Update()
+        {
+            if(!_connecting || Time.unscaledTime - _started < 20f) return;
+            OnDisconnected(_realtime);
+            _realtime.Disconnect();
+        }
         public event Action<string> ConnectionFailed;
         private string              _playFabDisplayName = "Username";
         public  string              DisplayName => _playFabDisplayName;
@@ -46,9 +55,10 @@ namespace UI.Pages
         public event Action OnProfileButtonClicked; // YENİ: Profil Eventi
 
         [Inject]
-        public void Construct(Realtime realtime)
+        public void Construct(Realtime realtime, Core.Managers.LobbyManager lobby)
         {
             _realtime = realtime;
+            _lobby    = lobby;
         }
 
         private void Awake()
@@ -191,6 +201,7 @@ namespace UI.Pages
         private void SetConnecting(bool connecting)
         {
             _connecting = connecting;
+            if(connecting) _started = Time.unscaledTime;
             foreach(var button in new[] { _btnGuide, _btnLoadout, _btnLogout, _btnProfile, _btnSettings, _btnChangeLanguage, _btnSuggestion })
                 button.SetEnabled(!connecting);
             bool tr = Character.Combat.SkillReadout.Turkish;
@@ -200,7 +211,22 @@ namespace UI.Pages
         private void OnConnectedToRoom(Realtime realtime)
         {
             SetConnecting(false);
+            if(_lobby.ActiveMatch)
+            {
+                RejectLateJoin().Forget();
+                return;
+            }
             OnLobbyJoinRequested?.Invoke();
+        }
+
+        private async UniTaskVoid RejectLateJoin()
+        {
+            await UniTask.NextFrame(cancellationToken: destroyCancellationToken);
+            if(_lobby.Returning || !_realtime.connected) return;
+            _realtime.Disconnect();
+            ConnectionFailed?.Invoke(Character.Combat.SkillReadout.Turkish
+                ? "Bu maç başlamış. Yalnızca mevcut oyuncular geri dönebilir."
+                : "Match in progress. Only returning players can join.");
         }
 
         private void OnDisconnected(Realtime realtime)

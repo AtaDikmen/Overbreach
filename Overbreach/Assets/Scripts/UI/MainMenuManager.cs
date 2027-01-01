@@ -13,6 +13,14 @@ namespace UI
 {
     public class MainMenuManager : MonoBehaviour
     {
+        internal static bool   HandoffFailed;
+        internal static string RetryRoom;
+
+        private async UniTaskVoid RetryConnection(string room)
+        {
+            await UniTask.NextFrame(cancellationToken: destroyCancellationToken);
+            _mainMenuPage.ExecuteConnection(room, false);
+        }
         private UIManager               _uiManager;
         private LobbyPage               _lobby;
         private MainMenuPage            _mainMenuPage;
@@ -50,6 +58,18 @@ namespace UI
             _mainMenuPage.OnGuideButtonClicked      += OpenGuide;
             _mainMenuPage.OnProfileButtonClicked    += OpenProfilePage;
 
+            if(RetryRoom != null)
+            {
+                string room = RetryRoom;
+                RetryRoom = null;
+                RetryConnection(room).Forget();
+            }
+            else if(HandoffFailed)
+            {
+                HandoffFailed = false;
+                ShowConnection(Character.Combat.SkillReadout.Turkish
+                    ? "Maç bağlantısı yeniden kurulamadı." : "Could not restore the match connection.");
+            }
             CheckVersionRequirementsAsync().Forget();
             _userDataManager.InitializeAsync().Forget();
         }
@@ -183,6 +203,7 @@ namespace UI
                         break;
 
                     case QuitAction.QuitAccount:
+                        ReturnTicket.Clear();
                         Debug.Log("<color=yellow>[MainMenuManager]</color> Hesaptan çıkılıyor...");
                         _userDataManager.ResetSession();
                         _authService.Logout();

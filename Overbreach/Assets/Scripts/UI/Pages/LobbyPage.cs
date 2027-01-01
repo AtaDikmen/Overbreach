@@ -31,7 +31,6 @@ namespace UI.Pages
         public event System.Action<string>           Rejected;
 
         private LobbyManager        _lobbyManager;
-        private MatchManager        _matchManager;
         private Realtime            _realtime;
         private UIManager           _uiManager;
         private UserDataManager     _userDataManager;
@@ -42,10 +41,9 @@ namespace UI.Pages
         private string     Text(string key) => _strings.TryGetValue(key, out var value) ? value : key;
 
         [Inject]
-        public void Construct(LobbyManager lobbyManager, MatchManager matchManager, Realtime realtime, UIManager uiManager, UserDataManager userDataManager, GameContentRegistry contentRegistry)
+        public void Construct(LobbyManager lobbyManager, Realtime realtime, UIManager uiManager, UserDataManager userDataManager, GameContentRegistry contentRegistry)
         {
             _lobbyManager    = lobbyManager;
-            _matchManager    = matchManager;
             _realtime        = realtime;
             _uiManager       = uiManager;
             _userDataManager = userDataManager;
@@ -83,8 +81,8 @@ namespace UI.Pages
             _btnBack.clicked                        += () => ReturnToMainMenuAsync().Forget();
             _btnReadyOrStart.clicked += () =>
             {
-                if(_realtime.clientID != 0) _lobbyManager.ToggleLocalReady();
-                else if(_lobbyManager.AreAllPlayersReady()) _matchManager.ChangeState(MatchState.Loading);
+                if(!_lobbyManager.IsLeader) _lobbyManager.ToggleLocalReady();
+                else _lobbyManager.BeginMatch();
             };
 
             _root.Q<Button>("ClassPrev").clicked   += () => ChangeSelection(true, -1);
@@ -115,7 +113,7 @@ namespace UI.Pages
             base.Start();
             _lobbyManager.OnLobbyUpdated  += RefreshUI;
             _lobbyManager.RoomFull        += OnRoomFull;
-            _lobbyManager.LeaderLeft      += OnLeaderLeft;
+            _lobbyManager.ElectionFailed  += OnElectionFailed;
             _userDataManager.OnDataLoaded += OnDataLoaded;
         }
 
@@ -331,7 +329,7 @@ namespace UI.Pages
                 var  group = left ? blue : red;
                 if(!seats[i].HasValue)
                 {
-                    if(localID == 0)
+                    if(_lobbyManager.IsLeader)
                     {
                         var add = new Button(() => _lobbyManager.SetBot(seat, true))
                                   { text = Tr ? "+ Bot ekle" : "+ Add bot" };
@@ -351,8 +349,8 @@ namespace UI.Pages
                 bool mine      = key == localID;
                 if(mine) local = player;
                 var row = LobbyManager.IsBot(key)
-                    ? CreateBotRow(player, key, seat, localID == 0)
-                    : CreateRow(player, mine, key == 0);
+                    ? CreateBotRow(player, key, seat, _lobbyManager.IsLeader)
+                    : CreateRow(player, mine, key == _lobbyManager.LeaderId);
                 int previewSeat = group.Count + (left ? 0 : LobbyManager.TeamCapacity);
                 row.RegisterCallback<PointerEnterEvent>(_ =>
                 {
@@ -380,13 +378,13 @@ namespace UI.Pages
             DrawTeam("Blue", blue.Count, myTeam == Team.Blue, local != null);
             DrawTeam("Red", red.Count, myTeam == Team.Red, local != null);
 
-            bool host     = localID == 0;
+            bool host     = _lobbyManager.IsLeader;
             bool ready    = !host && local != null && local.isReady;
             bool hasTeam  = myTeam != Team.Neutral;
             bool hasClass = local != null && _lobbyManager.CanPick(local.classID);
             _root.Q<Label>("ReadyText").text = Text(host ? "StartGame" : ready ? "CancelReady" : "Ready");
             _btnReadyOrStart.EnableInClassList("cancel", ready);
-            _btnReadyOrStart.SetEnabled(hasTeam && hasClass && (!host || canStart));
+            _btnReadyOrStart.SetEnabled(_lobbyManager.LeaderId >= 0 && hasTeam && hasClass && (!host || canStart));
             string hint = local == null ? "Connecting" :
                 !hasTeam                ? "PickTeam" :
                 !hasClass               ? "PickClass" :
@@ -498,12 +496,9 @@ namespace UI.Pages
             return row;
         }
 
-        private void OnRoomFull() => ReturnToMainMenuAsync(Tr ? "Oda dolu. Başka bir oda kimliği dene." : "Room full. Try another room ID.").Forget();
+        private void OnElectionFailed() => ReturnToMainMenuAsync(Tr ? "Lobi lideri seçilemedi." : "Could not select a lobby leader.").Forget();
 
-        private void OnLeaderLeft()
-        {
-            if(_visible) ReturnToMainMenuAsync(Tr ? "Lider lobiden ayrıldı." : "The leader left the lobby.").Forget();
-        }
+        private void OnRoomFull() => ReturnToMainMenuAsync(Tr ? "Oda dolu. Başka bir oda kimliği dene." : "Room full. Try another room ID.").Forget();
 
         private async UniTaskVoid ReturnToMainMenuAsync(string notice = null)
         {
@@ -515,7 +510,9 @@ namespace UI.Pages
             if(_realtime != null && _realtime.connected)
             {
                 _realtime.Disconnect();
-                await UniTask.WaitUntil(() => _realtime.disconnected);
+                float deadline = Time.unscaledTime + 5f;
+                await UniTask.WaitUntil(() => _realtime.disconnected || Time.unscaledTime >= deadline,
+                    cancellationToken: destroyCancellationToken);
             }
             if(!this) return;
             _uiManager.GoBack();
@@ -525,8 +522,8 @@ namespace UI.Pages
         protected override void OnDestroy()
         {
             base.OnDestroy();
+            if(_lobbyManager != null) _lobbyManager.ElectionFailed     -= OnElectionFailed;
             if(_lobbyManager != null) _lobbyManager.RoomFull           -= OnRoomFull;
-            if(_lobbyManager != null) _lobbyManager.LeaderLeft         -= OnLeaderLeft;
             if(_lobbyManager != null) _lobbyManager.OnLobbyUpdated     -= RefreshUI;
             if(_userDataManager != null) _userDataManager.OnDataLoaded -= OnDataLoaded;
         }

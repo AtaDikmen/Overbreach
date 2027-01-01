@@ -13,6 +13,12 @@ namespace Models
 
         [RealtimeProperty(3, true)]
         private RealtimeDictionary<MatchXpModel> _bonusXp;
+
+        [RealtimeProperty(4, true)]
+        private int _paidSeconds;
+
+        [RealtimeProperty(5, true)]
+        private bool _funded;
     }
 
     [RealtimeModel]

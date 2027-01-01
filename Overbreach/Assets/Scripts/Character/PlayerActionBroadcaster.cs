@@ -1,3 +1,6 @@
+using Core.Managers;
+using Core.Systems;
+using VContainer;
 using Enums;
 using Models;
 using Normal.Realtime;
@@ -10,11 +13,11 @@ namespace Character
     [RequireComponent(typeof(RealtimeView))]
     public class PlayerActionBroadcaster : RealtimeComponent<PlayerActionModel>
     {
-        public delegate void PlayerActionHandler(uint requesterClientID, GameActionType actionType, int targetID, int extraData);
+        [Inject] private MatchManager          _match;
+        [Inject] private GameplayActionManager _actions;
+        private          CharacterCore         _hero;
 
-        public static event PlayerActionHandler OnGlobalActionRequested;
-
-        private int _lastTriggerValue = 0;
+        private void Awake() => _hero = GetComponent<CharacterCore>();
 
         public void RequestBuildTower(int socketID, TowerType type)
         {
@@ -38,32 +41,45 @@ namespace Character
 
         private void SendAction(GameActionType actionType, int targetNetworkID, int extraData)
         {
-            if(!realtimeView.isOwnedLocallySelf) return;
-
-            model.actionTypeID    = (int)actionType;
-            model.targetNetworkID = targetNetworkID;
-            model.extraData       = extraData;
-            model.actionTrigger++;
+            if(model == null || !_hero || !_hero.IsLocalHuman || !_match ||
+               _match.CurrentState != MatchState.InGame || _hero.HealthController.IsDead ||
+               model.pending.Count >= 8 || !realtime.connected) return;
+            uint id = (uint)++model.sequence;
+            model.pending.Add(id, new PlayerOrder
+                                  {
+                                      action = (int)actionType, target    = targetNetworkID, extra = extraData,
+                                      sentAt = realtime.room.time, client = realtime.clientID
+                                  });
         }
 
-        protected override void OnRealtimeModelReplaced(PlayerActionModel previousModel, PlayerActionModel currentModel)
+        private void Update()
         {
-            if(previousModel != null)
-                previousModel.actionTriggerDidChange -= OnTriggerChanged;
+            if(model == null || model.pending.Count == 0 || !_hero || !_match ||
+               _match.State == null || !_match.State.seats.TryGetValue((uint)_hero.ParticipantId, out var seat)) return;
 
-            if(currentModel != null)
+            // Keep unacknowledged orders on the avatar so the next host sees them too.
+            if(_match.CanSimulate && _actions && _actions.Ready)
             {
-                currentModel.actionTriggerDidChange += OnTriggerChanged;
-                _lastTriggerValue                   =  currentModel.actionTrigger;
+                uint next = (uint)seat.lastOrder + 1;
+                if(model.pending.TryGetValue(next, out var order))
+                {
+                    double age = realtime.room.time - order.sentAt;
+                    if(age >= -1 && age <= MatchAuthorityManager.TimeoutSeconds &&
+                       order.client == seat.controller && order.client == realtimeView.ownerIDSelf)
+                        _actions.HandleActionRequest(_hero, seat, (GameActionType)order.action, order.target, order.extra);
+                    seat.lastOrder = (int)next;
+                }
             }
-        }
 
-        private void OnTriggerChanged(PlayerActionModel model, int value)
-        {
-            if(value == _lastTriggerValue) return;
-            _lastTriggerValue = value;
-
-            OnGlobalActionRequested?.Invoke((uint)realtimeView.ownerIDSelf, (GameActionType)model.actionTypeID, model.targetNetworkID, model.extraData);
+            if(!realtimeView.isOwnedLocallySelf) return;
+            uint done = 0;
+            foreach(var pair in model.pending)
+                if(pair.Key <= seat.lastOrder)
+                {
+                    done = pair.Key;
+                    break;
+                }
+            if(done != 0) model.pending.Remove(done);
         }
     }
 }

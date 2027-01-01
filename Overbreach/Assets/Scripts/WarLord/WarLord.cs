@@ -160,9 +160,10 @@ namespace WarLord
             _gestureEnd = Time.time + 2.3f;
         }
 
-        public string    PromptKey                    => "SummonSpecialMinion";
-        public Transform GetTransform()               => transform;
-        public bool      CanInteract(Team playerTeam) => playerTeam == tableTeam && !_visitor;
+        public   string    PromptKey                    => "SummonSpecialMinion";
+        public   Transform GetTransform()               => transform;
+        internal bool      Serves(Team      team)       => team == tableTeam;
+        public   bool      CanInteract(Team playerTeam) => playerTeam == tableTeam && !_visitor;
 
         public void Interact(CharacterCore instigator)
         {

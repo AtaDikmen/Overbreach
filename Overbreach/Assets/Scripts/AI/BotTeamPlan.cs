@@ -46,6 +46,8 @@ namespace AI
                 LaneRoute.TryMeetingPoint(routes, (LaneType)i, team, out _centre[i], out _forward[i], out _);
         }
 
+        internal void Unregister(Member member) => _members.Remove(member);
+
         internal Member Register(CharacterCore hero, LaneType lane, BotProfile profile)
         {
             var member = new Member { Hero = hero, Assigned = lane, Lane = lane, Profile = profile };

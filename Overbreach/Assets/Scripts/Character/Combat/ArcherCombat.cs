@@ -261,7 +261,7 @@ namespace Character.Combat
             if(spineCorrection != null)
                 spineCorrection.SetAiming(false);
 
-            if(Core != null && Core.StatsController != null && _ultimateSlowModifier != null)
+            if(Core != null && Core.StatsController != null && Core.StatsController.IsInitialized && _ultimateSlowModifier != null)
                 Core.StatsController.MoveSpeed.RemoveModifier(_ultimateSlowModifier);
         }
     }

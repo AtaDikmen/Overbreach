@@ -114,6 +114,14 @@ namespace Nexus
             }
         }
 
+        internal void ResumeAuthority()
+        {
+            if(!_stats.IsInitialized) _stats.Initialize(nexusData.Stats);
+            _health.Initialize(preserveHealth: true);
+            _attackRange = nexusData.AttackRange;
+            if(_health.IsDead) HandleNexusDeath();
+        }
+
         private void Update()
         {
             if(!_realtimeView.isOwnedLocallySelf || _health.IsDead) return;

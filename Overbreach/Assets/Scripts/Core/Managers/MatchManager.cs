@@ -17,20 +17,45 @@ namespace Core.Managers
         public event Action<MatchState> OnMatchStateChanged;
         public event Action<Team>       OnGameEnded;
 
-        public MatchState CurrentState    => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
-        public int        WarmupDuration  => warmupDuration;
-        public float      StateElapsed    => Mathf.Max(0f, (float)(_realtime.room.time - model.stateStartTime));
-        public float      WarmupElapsed   => StateElapsed;
-        public float      WarmupRemaining => MapIntro.Duration + WarmupDuration - WarmupElapsed;
+        public   MatchState      CurrentState    => model != null ? (MatchState)model.matchStateID : MatchState.Offline;
+        internal MatchStateModel State           => model;
+        public   int             WarmupDuration  => warmupDuration;
+        public   float           StateElapsed    => Mathf.Max(0f, (float)(_realtime.room.time - model.stateStartTime));
+        public   float           WarmupElapsed   => StateElapsed;
+        public   float           WarmupRemaining => MapIntro.Duration + WarmupDuration - WarmupElapsed;
 
         private Realtime _realtime;
 
-        // Odayı kuran kişi Host kabul ediliyor (İleride Host Migration eklenecek).
-        private bool IsHost => _realtime != null && _realtime.clientID == 0;
+        private  bool         IsHost => MatchAuthorityManager.IsHost(_realtime);
+        private  bool         _sceneReady;
+        private  LobbyManager _lobby;
+        internal void         ResumeScene() => LoadGameSceneAsync().Forget();
+        internal bool SimulationReady(int leader) =>
+            leader >= 0 && model != null && model.simulationOwnerPlusOne == leader + 1;
+        internal bool CanSimulate => IsHost && SimulationReady(_realtime.clientID);
+
+        private void Update()
+        {
+            if(!IsHost || model == null) return;
+            switch(CurrentState)
+            {
+                case MatchState.Offline:
+                    model.winningTeamID = (int)Team.Neutral;
+                    ChangeState(MatchState.Lobby);
+                    break;
+                case MatchState.Loading when _sceneReady && (_lobby.AllReadyForSimulation(false) || StateElapsed > 30f):
+                    ChangeState(MatchState.Syncing);
+                    break;
+                case MatchState.Warmup when CanSimulate && WarmupRemaining <= 0f:
+                    ChangeState(MatchState.InGame);
+                    break;
+            }
+        }
 
         [Inject]
         public void Construct(Realtime realtime)
         {
+            if(_realtime) _realtime.didDisconnectFromRoom -= HandleDisconnected;
             _realtime                       =  realtime;
             _realtime.didDisconnectFromRoom += HandleDisconnected;
         }
@@ -62,16 +87,11 @@ namespace Core.Managers
 
             if(currentModel != null)
             {
-                // Odaya ilk giren kişi (Host) state'i Lobby yapar
-                if(currentModel.isFreshModel && IsHost)
-                {
-                    currentModel.matchStateID   = (int)MatchState.Lobby;
-                    currentModel.stateStartTime = _realtime.room.time;
-                    currentModel.winningTeamID  = (int)Team.Neutral;
-                }
+                _sceneReady = false;
 
-                // Modele bağlandığımızda güncel durumu hemen tetikleyelim (Geç katılanlar için)
-                HandleStateChangedNetworked(currentModel, currentModel.matchStateID);
+                // A snapshot of an active room is not permission to load it. LobbyManager admits returnees.
+                if(currentModel.matchStateID == (int)MatchState.Lobby)
+                    HandleStateChangedNetworked(currentModel, currentModel.matchStateID);
 
                 currentModel.matchStateIDDidChange += HandleStateChangedNetworked;
             }
@@ -96,7 +116,7 @@ namespace Core.Managers
                     // Sahne yüklendikten sonra herkes karakterini Instantiate eder.
                     break;
                 case MatchState.Warmup:
-                    ProcessWarmupAsync().Forget();
+                    // Update also advances a countdown inherited from another client.
                     break;
                 case MatchState.InGame:
                     // Karakter inputları açılır, WaveManager minion üretmeye başlar.
@@ -111,33 +131,16 @@ namespace Core.Managers
         {
             Debug.Log("<color=yellow>Oyun sahnesi yükleniyor...</color>");
 
+            _lobby = FindAnyObjectByType<LobbyManager>();
+            var loading   = model;
             var asyncLoad = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Game");
 
             // CancellationToken ile güvenli asenkron bekleyiş (Obje yok olursa task iptal olur)
             await UniTask.WaitUntil(() => asyncLoad.isDone, cancellationToken: this.GetCancellationTokenOnDestroy());
 
-            // Normcore'un odayı yeni sahneye bağlaması ve verileri senkronize etmesi için bekleme
-            await UniTask.Delay(3000, cancellationToken: this.GetCancellationTokenOnDestroy());
-
-            if(IsHost)
-            {
-                ChangeState(MatchState.Syncing);
-            }
-        }
-
-        private async UniTaskVoid ProcessWarmupAsync()
-        {
-            Debug.Log("<color=cyan>[Warmup]</color> Karakterler sahnede, geri sayım başladı...");
-
-            if(!IsHost) return;
-
-            await UniTask.WaitUntil(() => CurrentState != MatchState.Warmup || WarmupRemaining <= 0f,
-                cancellationToken: this.GetCancellationTokenOnDestroy());
-
-            if(CurrentState == MatchState.Warmup)
-            {
-                ChangeState(MatchState.InGame);
-            }
+            if(model != loading || !_realtime.connected) return;
+            _lobby.MarkLoaded();
+            _sceneReady = true;
         }
 
         // --- SADECE HOST'UN ÇAĞIRABİLECEĞİ METOTLAR ---
@@ -150,15 +153,7 @@ namespace Core.Managers
                 return;
             }
 
-            // Modelin ağ üzerinden yüklenmeme ihtimaline karşı asenkron güvenlik sarmalayıcısı çağırıyoruz.
-            ChangeStateSafeAsync(newState).Forget();
-        }
-
-        private async UniTaskVoid ChangeStateSafeAsync(MatchState newState)
-        {
-            // Edge Case: Lobiye yeniden dönüldüğünde modelin initialize olmasını frame dondurmadan bekliyoruz.
-            await UniTask.WaitUntil(() => model != null, cancellationToken: this.GetCancellationTokenOnDestroy());
-
+            if(model == null || CurrentState == newState) return;
             model.stateStartTime = _realtime.room.time;
             model.matchStateID   = (int)newState;
         }
@@ -173,16 +168,7 @@ namespace Core.Managers
 
         public void EndGameNetworked(Team winningTeam)
         {
-            if(!IsHost) return;
-            if(CurrentState == MatchState.EndGame) return;
-
-            EndGameSafeAsync(winningTeam).Forget();
-        }
-
-        private async UniTaskVoid EndGameSafeAsync(Team winningTeam)
-        {
-            await UniTask.WaitUntil(() => model != null, cancellationToken: this.GetCancellationTokenOnDestroy());
-
+            if(!IsHost || model == null || CurrentState == MatchState.EndGame) return;
             model.winningTeamID = (int)winningTeam;
             ChangeState(MatchState.EndGame);
         }

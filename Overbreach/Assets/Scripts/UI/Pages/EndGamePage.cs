@@ -101,7 +101,9 @@ namespace UI.Pages
             if(_realtime != null && _realtime.connected)
             {
                 _realtime.Disconnect();
-                await UniTask.WaitUntil(() => _realtime.disconnected);
+                float deadline = Time.unscaledTime + 5f;
+                await UniTask.WaitUntil(() => _realtime.disconnected || Time.unscaledTime >= deadline,
+                    cancellationToken: destroyCancellationToken);
             }
 
             await SceneManager.LoadSceneAsync("MainMenu").ToUniTask();

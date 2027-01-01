@@ -16,7 +16,7 @@ namespace Core.Managers
         public const int RoomCapacity = TeamCapacity * 2;
         internal void CycleBotClass(uint id)
         {
-            if(!_joined || _realtime.clientID != 0 || !IsBot(id) || model == null ||
+            if(!_joined || !IsLeader || !IsBot(id) || model == null ||
                !model.players.TryGetValue(id, out var bot)) return;
             var classes = _contentRegistry.AllClasses;
             for(int step = 1; step <= classes.Length; step++)
@@ -29,10 +29,128 @@ namespace Core.Managers
             }
         }
 
-        public event Action OnLobbyUpdated;
-        public event Action RoomFull;
-        public event Action LeaderLeft;
-        private bool        _joined, _movingTeam;
+        public event Action                    OnLobbyUpdated;
+        public event Action                    RoomFull;
+        private readonly MatchAuthorityManager _authority = new();
+        public           int                   LeaderId => _authority.Leader;
+        public           bool                  IsLeader => MatchAuthorityManager.IsHost(_realtime);
+
+        private MatchManager _match;
+        private float        _noLeaderSince = -1f;
+        public event Action  ElectionFailed;
+
+        internal bool Returning        { get; private set; }
+        internal uint LocalParticipant { get; private set; }
+        internal bool ActiveMatch      => _match && _match.CurrentState is not (MatchState.Offline or MatchState.Lobby);
+
+        internal bool Present(int client) => client >= 0 && model != null && model.players.TryGetValue((uint)client, out _);
+
+        internal bool AllReadyForSimulation(bool requireSpawn)
+        {
+            if(!_joined || model == null) return false;
+            foreach(var pair in model.players)
+                if(!IsBot(pair.Key) && !(requireSpawn ? pair.Value.spawned : pair.Value.loaded))
+                    return false;
+            return true;
+        }
+
+        internal void MarkLoaded()
+        {
+            if(_joined && model != null && model.players.TryGetValue(_localClientID, out var local))
+                local.loaded = true;
+        }
+
+        internal void BeginMatch()
+        {
+            if(!AreAllPlayersReady() || _match.CurrentState != MatchState.Lobby) return;
+            var state     = _match.State;
+            var positions = Seats(model.players);
+            state.matchToken = Guid.NewGuid().ToString("N");
+            foreach(var pair in model.players)
+            {
+                var p = pair.Value;
+                state.seats.Add(pair.Key, new MatchSeat
+                                          {
+                                              key      = p.key ?? "", name         = p.playerName, team = p.teamID, hero = p.classID,
+                                              loadout  = p.loadoutData, controller = (int)pair.Key,
+                                              position = Array.IndexOf(positions, (uint?)pair.Key) % TeamCapacity
+                                          });
+            }
+            _match.ChangeState(MatchState.Loading);
+        }
+
+        private bool TryReturn()
+        {
+            if(_match.CurrentState is not (MatchState.Warmup or MatchState.InGame) ||
+               ReturnTicket.Room != _realtime.room.name || string.IsNullOrEmpty(ReturnTicket.PublicKey)) return false;
+            foreach(var entry in _match.State.seats)
+            {
+                var seat = entry.Value;
+                if(IsBot(entry.Key) || seat.key != ReturnTicket.PublicKey || Present(seat.controller)) continue;
+                Returning        = true;
+                LocalParticipant = entry.Key;
+                var local = new LobbyPlayerModel
+                            {
+                                playerName  = seat.name, teamID     = seat.team, classID = seat.hero,
+                                loadoutData = seat.loadout, isReady = true, participant  = (int)entry.Key,
+                                proof       = ReturnTicket.Sign(_match.State.matchToken, _realtime.clientID)
+                            };
+                Join(local);
+                return true;
+            }
+            return false;
+        }
+
+        private readonly HashSet<uint> _checkedReturns = new();
+        private void AcceptReturns()
+        {
+            foreach(var pair in model.players)
+            {
+                var p = pair.Value;
+                if(IsBot(pair.Key) || !p.loaded || string.IsNullOrEmpty(p.proof) || _checkedReturns.Contains(pair.Key)) continue;
+                if(!_match.State.seats.TryGetValue((uint)p.participant, out var seat) ||
+                   seat.controller == pair.Key || Present(seat.controller)) continue;
+                _checkedReturns.Add(pair.Key);
+                if(ReturnTicket.Verify(seat.key, _match.State.matchToken, (int)pair.Key, p.proof))
+                    seat.controller = (int)pair.Key;
+            }
+        }
+
+        internal void MarkSpawned()
+        {
+            if(_joined && model != null && model.players.TryGetValue(_localClientID, out var local))
+            {
+                local.spawned = true;
+                Returning     = false;
+            }
+        }
+
+        private void Update()
+        {
+            if(!_joined || !_realtime || !_realtime.connected || model == null)
+            {
+                _authority.Reset(_realtime);
+                return;
+            }
+            var  state   = _match ? _match.CurrentState : MatchState.Offline;
+            bool changed = _authority.Tick(_realtime, model, state is MatchState.Warmup or MatchState.InGame);
+            if(LeaderId >= 0) _noLeaderSince           = -1f;
+            else if(_noLeaderSince < 0) _noLeaderSince = Time.unscaledTime;
+            else if(Time.unscaledTime - _noLeaderSince > MatchAuthorityManager.TimeoutSeconds)
+            {
+                _noLeaderSince = Time.unscaledTime;
+                ElectionFailed?.Invoke();
+            }
+            if(IsLeader && state is (MatchState.Warmup or MatchState.InGame)) AcceptReturns();
+            if(!changed) return;
+            if(IsLeader)
+                foreach(var pair in model.players)
+                    if(IsBot(pair.Key))
+                        pair.Value.RequestOwnership();
+            OnLobbyUpdated?.Invoke();
+        }
+
+        private bool _joined, _movingTeam;
         // Normcore dictionary keys are 28-bit. Reserve ten high keys away from client IDs.
         internal const uint   FirstBotId = 250_000_000;
         internal const string BotLoadout = "twr_scorch,twr_tesla,twr_cryo,unit_golem,unit_healerdrone,unit_commander";
@@ -140,7 +258,7 @@ namespace Core.Managers
 
         internal void SetBot(int seat, bool add)
         {
-            if(!_joined || _realtime.clientID != 0 || model == null || seat < 0 || seat >= RoomCapacity) return;
+            if(!_joined || !IsLeader || model == null || seat < 0 || seat >= RoomCapacity) return;
             uint id = FirstBotId + (uint)seat;
             if(!add)
             {
@@ -161,7 +279,7 @@ namespace Core.Managers
                       };
             model.players.Add(id, bot);
             bot.RequestOwnership();
-            bot.destroyWhenOwnerLeaves = true;
+            bot.destroyWhenOwnerLeaves = false;
         }
 
         private Realtime            _realtime;
@@ -172,11 +290,12 @@ namespace Core.Managers
         public IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> AllPlayers => model?.players;
 
         [Inject]
-        public void Construct(Realtime realtime, UserDataManager userDataManager, GameContentRegistry contentRegistry)
+        public void Construct(Realtime realtime, UserDataManager userDataManager, GameContentRegistry contentRegistry, MatchManager match)
         {
             _realtime        = realtime;
             _userDataManager = userDataManager;
             _contentRegistry = contentRegistry;
+            _match           = match;
         }
 
         private void Start()
@@ -186,6 +305,7 @@ namespace Core.Managers
 
         private void OnDestroy()
         {
+            _authority.Reset(_realtime);
             if(_realtime != null)
                 _realtime.didConnectToRoom -= HandleConnectedToRoom;
         }
@@ -194,6 +314,17 @@ namespace Core.Managers
         {
             _joined        = false;
             _localClientID = (uint)realtime.clientID;
+            _noLeaderSince = -1f;
+            _checkedReturns.Clear();
+            LocalParticipant = _localClientID;
+            Returning        = false;
+            if(ActiveMatch)
+            {
+                if(TryReturn()) _match.ResumeScene();
+                return;
+            }
+            if(realtime.room.offlineMode) ReturnTicket.Clear();
+            else ReturnTicket.Begin(realtime.room.name);
 
             string savedName = PlayerPrefs.GetString("PlayerName", "Guest_" + UnityEngine.Random.Range(100, 999));
             AddLocalPlayerToRoster(savedName);
@@ -201,6 +332,7 @@ namespace Core.Managers
 
         protected override void OnRealtimeModelReplaced(LobbyModel previousModel, LobbyModel currentModel)
         {
+            _authority.Reset(_realtime);
             _joined = false;
             if(previousModel != null)
             {
@@ -248,6 +380,8 @@ namespace Core.Managers
 
             var localPlayer = new LobbyPlayerModel
                               {
+                                  key         = ReturnTicket.PublicKey ?? "",
+                                  participant = (int)_localClientID,
                                   playerName  = pName,
                                   teamID      = (int)assignedTeam,
                                   classID     = defaultClassIndex,
@@ -255,6 +389,11 @@ namespace Core.Managers
                                   isReady     = false
                               };
 
+            Join(localPlayer);
+        }
+
+        private void Join(LobbyPlayerModel localPlayer)
+        {
             model.players.Add(_localClientID, localPlayer);
             localPlayer.RequestOwnership();
             localPlayer.destroyWhenOwnerLeaves = true;
@@ -299,7 +438,6 @@ namespace Core.Managers
         private void OnPlayerRemoved(RealtimeDictionary<LobbyPlayerModel> dictionary, uint key, LobbyPlayerModel player, bool remote)
         {
             SubscribeToPlayer(player, false);
-            if(_joined && key == 0 && _localClientID != 0) LeaderLeft?.Invoke();
             NotifyLobbyUpdated();
         }
 
@@ -344,7 +482,7 @@ namespace Core.Managers
 
         private void NotifyLobbyUpdated()
         {
-            if(_movingTeam) return;
+            if(_movingTeam || ActiveMatch) return;
             if(_joined && model != null && model.players.TryGetValue(_localClientID, out var local))
             {
                 var seat = ResolveSeat(model.players, _localClientID, (Team)local.teamID);
@@ -433,10 +571,10 @@ namespace Core.Managers
             foreach(var pair in model.players)
                 if(!Playable(pair.Value.classID))
                     return false;
-            return CanStart(model.players);
+            return IsLeader && CanStart(model.players, LeaderId);
         }
 
-        internal static bool CanStart(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players)
+        internal static bool CanStart(IEnumerable<KeyValuePair<uint, LobbyPlayerModel>> players, int leader)
         {
             int  blue  = 0, red = 0;
             bool host  = false;
@@ -449,7 +587,7 @@ namespace Core.Managers
                 else return false;
                 if(kvp.Value.classID < 0 || blue > TeamCapacity || red > TeamCapacity) return false;
                 if(!picks.Add((kvp.Value.teamID, kvp.Value.classID))) return false;
-                if(kvp.Key == 0) host = true;
+                if(kvp.Key == leader && !IsBot(kvp.Key)) host = true;
                 else if(!kvp.Value.isReady) return false;
             }
             return host;

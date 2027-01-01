@@ -27,6 +27,13 @@ namespace Core.Managers
             private readonly Dictionary<int, float> _hits        = new();
             private          int                    _sequence;
 
+            public DamageHistory(string previousReport = null)
+            {
+                // A migrated bot must keep emitting sequence numbers above the last observed kill.
+                if(!string.IsNullOrEmpty(previousReport))
+                    _sequence = JsonUtility.FromJson<Elimination>(previousReport)?.Sequence ?? 0;
+            }
+
             public void Hit(int attacker, float now)
             {
                 if(attacker >= 0) _hits[attacker] = now;

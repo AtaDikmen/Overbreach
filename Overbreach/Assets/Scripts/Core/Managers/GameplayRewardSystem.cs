@@ -16,7 +16,7 @@ namespace Core.Managers
         private NetworkAudioManager _networkAudio;
         private Realtime            _realtime;
 
-        private bool IsHost => _realtime != null && _realtime.clientID == 0;
+        private bool IsHost => _realtime != null && Core.Managers.MatchAuthorityManager.IsHost(_realtime);
 
         [Inject]
         public void Construct(EconomyManager economyManager, NetworkAudioManager networkAudio, Realtime realtime)

@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
+using Models;
 using Core.Data;
 using Core.Managers;
-using Cysharp.Threading.Tasks;
 using UnityEngine;
 using VContainer;
 using Enums;
@@ -29,9 +28,9 @@ namespace AI
         private MatchManager               _matchManager;
         private NetworkNotificationManager _notificationManager;
 
-        private          EconomyManager                                               _economyManager;
-        private readonly Queue<(Team Team, MinionType Type, LaneType Lane, int Cost)> _orders = new();
-        private          CancellationTokenSource                                      _waveCts;
+        private          EconomyManager _economyManager;
+        private const    int            StepsPerWave = 6;
+        private readonly List<uint>     _dispatch    = new();
 
         [Inject]
         public void Construct(MinionPool minionPool, Realtime realtime, IWaypointService waypointService, MatchManager matchManager, NetworkNotificationManager notificationManager, EconomyManager economyManager)
@@ -44,124 +43,52 @@ namespace AI
             _economyManager      = economyManager;
         }
 
-        private void OnEnable()
+        private void Update()
         {
-            if(_matchManager != null)
-                _matchManager.OnMatchStateChanged += HandleMatchStateChanged;
+            if(!_matchManager || _matchManager.CurrentState != MatchState.InGame ||
+               !_matchManager.CanSimulate) return;
+
+            // Each step spawns a pair per lane. A new owner resumes mid-wave from room time.
+            var   state = _matchManager.State;
+            int   index = state.waveStep;
+            int   step  = index % StepsPerWave;
+            float due   = (index / StepsPerWave) * waveInterval + step * spawnInterval;
+            if(_matchManager.StateElapsed < due) return;
+            if(step == 0) DispatchOrders(state);
+
+            var data = step < 3 ? meleeMinionData : rangedMinionData;
+            SpawnPair(LaneType.Top, data);
+            SpawnPair(LaneType.Mid, data);
+            SpawnPair(LaneType.Bottom, data);
+            state.waveStep = index + 1;
         }
 
-        private void OnDisable()
+        private void SpawnPair(LaneType lane, MinionData data)
         {
-            if(_matchManager != null)
-                _matchManager.OnMatchStateChanged -= HandleMatchStateChanged;
-
-            StopWaveSpawner();
+            int count = _waypointService.GetWaypointCount(lane);
+            if(count < 4) return;
+            var blue = _waypointService.GetWaypoint(lane, 1);
+            var red  = _waypointService.GetWaypoint(lane, count - 2);
+            if(blue.HasValue) _minionPool.SpawnMinion(data.Type, Team.Blue, lane, blue.Value, data);
+            if(red.HasValue) _minionPool.SpawnMinion(data.Type, Team.Red, lane, red.Value, data);
         }
 
-        private void HandleMatchStateChanged(MatchState newState)
+        private void DispatchOrders(MatchStateModel state)
         {
-            if(_realtime == null || _realtime.clientID != 0) return;
-
-            if(newState == MatchState.InGame)
+            _dispatch.Clear();
+            foreach(var pair in state.orders) _dispatch.Add(pair.Key);
+            _dispatch.Sort();
+            foreach(uint key in _dispatch)
             {
-                StartWaveSpawner();
-            }
-            else if(newState is MatchState.EndGame or MatchState.Offline)
-            {
-                StopWaveSpawner();
-            }
-        }
-
-        private void StartWaveSpawner()
-        {
-            StopWaveSpawner();
-            _waveCts = new CancellationTokenSource();
-
-            Debug.Log($"<color=green>[WaveManager]</color> Otomatik minyon dalgaları başlatıldı. Hedef süre: {waveInterval} saniye.");
-            WaveLoopAsync(_waveCts.Token).Forget();
-        }
-
-        private void StopWaveSpawner()
-        {
-            while(_orders.Count > 0)
-            {
-                var order = _orders.Dequeue();
-                if(_realtime != null && _realtime.connected && _economyManager != null)
-                    _economyManager.TryAddGoldHost(order.Team, order.Cost);
-            }
-
-            if(_waveCts != null)
-            {
-                _waveCts.Cancel();
-                _waveCts.Dispose();
-                _waveCts = null;
-                Debug.Log("<color=yellow>[WaveManager]</color> Minyon dalgaları durduruldu.");
-            }
-        }
-
-        private async UniTaskVoid WaveLoopAsync(CancellationToken token)
-        {
-            while(!token.IsCancellationRequested && _matchManager.CurrentState == MatchState.InGame)
-            {
-                DispatchOrders();
-                SpawnWaveForBothTeamsAsync(LaneType.Top, token).Forget();
-                SpawnWaveForBothTeamsAsync(LaneType.Mid, token).Forget();
-                SpawnWaveForBothTeamsAsync(LaneType.Bottom, token).Forget();
-                await UniTask.Delay(TimeSpan.FromSeconds(waveInterval), cancellationToken: token);
-            }
-        }
-
-        private async UniTaskVoid SpawnWaveForBothTeamsAsync(LaneType lane, CancellationToken token)
-        {
-            if(_minionPool == null || _waypointService == null) return;
-
-            int waypointCount = _waypointService.GetWaypointCount(lane);
-
-            if(waypointCount < 4)
-            {
-                Debug.LogError($"{lane} koridorunda yeterli Waypoint yok! En az 4 nokta gereklidir.");
-                return;
-            }
-
-            Vector3 blueSpawnPos = _waypointService.GetWaypoint(lane, 1) ?? Vector3.zero;
-            Vector3 redSpawnPos  = _waypointService.GetWaypoint(lane, waypointCount - 2) ?? Vector3.zero;
-
-            Debug.Log($"<color=cyan>[WaveManager]</color> {lane} koridorunda minyonlar spawnlanıyor...");
-
-            try
-            {
-                for(int i = 0; i < 3; i++)
-                {
-                    token.ThrowIfCancellationRequested();
-                    _minionPool.SpawnMinion(MinionType.Fighter, Team.Blue, lane, blueSpawnPos, meleeMinionData);
-                    _minionPool.SpawnMinion(MinionType.Fighter, Team.Red, lane, redSpawnPos, meleeMinionData);
-                    await UniTask.Delay(TimeSpan.FromSeconds(spawnInterval), cancellationToken: token);
-                }
-
-                for(int i = 0; i < 3; i++)
-                {
-                    token.ThrowIfCancellationRequested();
-                    _minionPool.SpawnMinion(MinionType.Mage, Team.Blue, lane, blueSpawnPos, rangedMinionData);
-                    _minionPool.SpawnMinion(MinionType.Mage, Team.Red, lane, redSpawnPos, rangedMinionData);
-                    await UniTask.Delay(TimeSpan.FromSeconds(spawnInterval), cancellationToken: token);
-                }
-            }
-            catch(OperationCanceledException)
-            {
-                Debug.Log("[WaveManager] Dalga spawn işlemi iptal edildi.");
-            }
-        }
-
-        private void DispatchOrders()
-        {
-            for(int remaining = _orders.Count; remaining > 0; remaining--)
-            {
-                var  order   = _orders.Dequeue();
+                if(!state.orders.TryGetValue(key, out var order)) continue;
+                var team = (Team)order.team;
+                var type = (MinionType)order.type;
+                state.orders.Remove(key);
                 bool spawned = false;
                 try
                 {
-                    spawned = TrySpawnSpecialMinionHost(order.Team, order.Type, order.Lane, false);
-                    if(spawned) NotifySpecialSpawn(order.Team, order.Type);
+                    spawned = TrySpawnSpecialMinionHost(team, type, (LaneType)order.lane, false);
+                    if(spawned) NotifySpecialSpawn(team, type);
                 }
                 catch(Exception exception)
                 {
@@ -169,15 +96,16 @@ namespace AI
                 }
                 finally
                 {
-                    if(!spawned) _economyManager.TryAddGoldHost(order.Team, order.Cost);
+                    if(!spawned) _economyManager.TryAddGoldHost(team, order.cost);
                 }
             }
         }
 
         internal bool HasQueuedSpecial(Team team)
         {
-            foreach(var order in _orders)
-                if(order.Team == team)
+            if(_matchManager.State == null) return false;
+            foreach(var pair in _matchManager.State.orders)
+                if(pair.Value.team == (int)team)
                     return true;
             return false;
         }
@@ -197,7 +125,7 @@ namespace AI
         public bool TrySpawnSpecialMinionHost(Team team, MinionType type, LaneType lane, bool nextWave)
         {
             if(_minionPool == null || _waypointService == null) return false;
-            if(_realtime == null || _realtime.clientID != 0 || team is not (Team.Blue or Team.Red)) return false;
+            if(_realtime == null || !Core.Managers.MatchAuthorityManager.IsHost(_realtime) || team is not (Team.Blue or Team.Red)) return false;
 
             var dataToSpawn = SpecialData(type);
 
@@ -212,8 +140,12 @@ namespace AI
 
             if(nextWave)
             {
-                if(_waveCts == null || _waveCts.IsCancellationRequested) return false;
-                _orders.Enqueue((team, type, lane, dataToSpawn.Cost));
+                if(_matchManager.CurrentState != MatchState.InGame) return false;
+                var state = _matchManager.State;
+                state.orders.Add(state.nextOrder++, new ReinforcementOrder
+                                                    {
+                                                        team = (int)team, type = (int)type, lane = (int)lane, cost = dataToSpawn.Cost
+                                                    });
                 return true;
             }
 

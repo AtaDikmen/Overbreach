@@ -21,10 +21,10 @@ namespace Core.Systems
         private TowerDB        _towerDB;
         private WaveManager    _waveManager;
 
-        private bool IsHost => _realtime.clientID == 0;
+        private bool IsHost => _economyManager && _economyManager.CanProcessOrders;
 
-        private readonly Dictionary<(Team, MinionType), float> _specialSpawnCooldowns = new Dictionary<(Team, MinionType), float>();
-        private const    float                                 SPECIAL_COOLDOWN_TIME  = 2.0f;
+        [Inject] private MatchManager _match;
+        private const    float        SPECIAL_COOLDOWN_TIME = 2.0f;
 
         [Inject]
         public void Construct(EconomyManager economyManager, LobbyManager lobbyManager, Realtime realtime, TowerDB towerDB, WaveManager waveManager)
@@ -36,8 +36,7 @@ namespace Core.Systems
             _waveManager    = waveManager;
         }
 
-        private void OnEnable()  => PlayerActionBroadcaster.OnGlobalActionRequested += HandleActionRequest;
-        private void OnDisable() => PlayerActionBroadcaster.OnGlobalActionRequested -= HandleActionRequest;
+        internal bool Ready => IsHost;
 
         private readonly HashSet<Team>                                                         _firstTower = new();
         private readonly Dictionary<Team, (CharacterCore hero, TowerSocket site, float until)> _builders   = new();
@@ -194,27 +193,32 @@ namespace Core.Systems
         }
 
         // BÜTÜN İŞLEMLER BURADA KONTROL EDİLİR
-        private void HandleActionRequest(uint requesterID, GameActionType actionType, int targetID, int extraData)
+        internal void HandleActionRequest(CharacterCore hero, Models.MatchSeat seat, GameActionType actionType, int targetID, int extraData)
         {
-            if(!IsHost) return;
-
-            if(_lobbyManager.AllPlayers == null) return;
-            Team playerTeam = GetPlayerTeam(requesterID, out string loadout);
-            if(playerTeam != Team.Blue && playerTeam != Team.Red) return;
+            if(!IsHost || !hero || !hero.IsInitialized || hero.IsBot || hero.HealthController.IsDead ||
+               hero.HealthController.CurrentHealth <= 0 || !hero.Interaction || hero.RealtimeView.realtime != _realtime ||
+               hero.RealtimeView.ownerIDSelf != seat.controller || !_lobbyManager.Present(seat.controller)) return;
+            Team   playerTeam = (Team)seat.team;
+            string loadout    = seat.loadout;
+            if(playerTeam != hero.PlayerTeam || playerTeam is not (Team.Blue or Team.Red)) return;
 
             switch(actionType)
             {
                 case GameActionType.BuildTower:
+                    if(!_sockets.TryGetValue(targetID, out var site) || !site || !hero.Interaction.InReach(site)) return;
                     HandleBuildTower(playerTeam, targetID, (TowerType)extraData, loadout);
                     break;
                 case GameActionType.UpgradeTower:
+                    if(!TryGetManagedTower(playerTeam, targetID, extraData, out var upgrade, out _) || !hero.Interaction.InReach(upgrade)) return;
                     HandleUpgradeTower(playerTeam, targetID, extraData);
                     break;
                 case GameActionType.DestroyTower:
+                    if(!TryGetManagedTower(playerTeam, targetID, extraData, out var sell, out _) || !hero.Interaction.InReach(sell)) return;
                     HandleDestroyTower(playerTeam, targetID, extraData);
                     break;
                 case GameActionType.SpawnSpecialMinion:
                 case GameActionType.QueueSpecialMinion:
+                    if(!hero.Interaction.InReach(null, true)) return;
                     HandleSpawnSpecialMinion(playerTeam, (MinionType)extraData, (LaneType)targetID,
                         actionType == GameActionType.QueueSpecialMinion, loadout);
                     break;
@@ -307,16 +311,10 @@ namespace Core.Systems
         private void HandleSpawnSpecialMinion(Team playerTeam, MinionType requestedType, LaneType lane, bool nextWave, string loadout)
         {
             if(!_economyManager.IsPlaying || lane is not (LaneType.Top or LaneType.Mid or LaneType.Bottom)) return;
-            var cooldownKey = (playerTeam, requestedType);
-
-            if(_specialSpawnCooldowns.TryGetValue(cooldownKey, out float lastSpawnTime))
-            {
-                if(Time.time - lastSpawnTime < SPECIAL_COOLDOWN_TIME)
-                {
-                    Debug.LogWarning($"[GameplayActionManager] {playerTeam} takımı için {requestedType} Cooldown beklemesinde!");
-                    return;
-                }
-            }
+            if(!System.Enum.IsDefined(typeof(MinionType), requestedType)) return;
+            uint cooldownKey = ((uint)playerTeam << 8) | (uint)requestedType;
+            var  timers      = _match.State.cooldowns;
+            if(timers.TryGetValue(cooldownKey, out var timer) && timer.until > _realtime.room.time) return;
 
             int cost = _waveManager.GetSpecialMinionCost(requestedType, loadout);
 
@@ -333,8 +331,24 @@ namespace Core.Systems
             }
 
             if(!accepted) return;
-            _specialSpawnCooldowns[cooldownKey] = Time.time;
+            if(timer == null)
+            {
+                timer = new Models.SummonTimer();
+                timers.Add(cooldownKey, timer);
+            }
+            timer.until = _realtime.room.time + SPECIAL_COOLDOWN_TIME;
             if(!nextWave) _waveManager.NotifySpecialSpawn(playerTeam, requestedType);
+        }
+
+        internal void AdoptTower(TowerController tower)
+        {
+            var sync = tower.GetComponent<TowerSync>();
+            if(sync && _sockets.TryGetValue(sync.SocketID, out var site))
+            {
+                MatchAuthorityManager.Claim(_realtime, site.GetComponent<RealtimeView>());
+                tower.SetSocket(site);
+                _firstTower.Add(tower.OwnerTeam);
+            }
         }
 
         public void RegisterSocket(TowerSocket socket)
@@ -351,18 +365,6 @@ namespace Core.Systems
         {
             if(_sockets.TryGetValue(socket.SocketID, out var current) && current == socket)
                 _sockets.Remove(socket.SocketID);
-        }
-
-        private Team GetPlayerTeam(uint clientID, out string loadout)
-        {
-            loadout = null;
-            foreach(var p in _lobbyManager.AllPlayers)
-            {
-                if(p.Key != clientID) continue;
-                loadout = p.Value.loadoutData;
-                return (Team)p.Value.teamID;
-            }
-            return Team.Neutral;
         }
     }
 }

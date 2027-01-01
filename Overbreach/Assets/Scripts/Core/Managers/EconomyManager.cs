@@ -1,7 +1,5 @@
 using System;
-using System.Threading;
 using Character;
-using Cysharp.Threading.Tasks;
 using Enums;
 using Models;
 using Normal.Realtime;
@@ -27,10 +25,10 @@ namespace Core.Managers
         private int _previousBlueGold = 0;
         private int _previousRedGold  = 0;
 
-        private MatchManager            _matchManager;
-        private CancellationTokenSource _passiveIncomeCts;
+        private  MatchManager _matchManager;
+        internal bool         CanProcessOrders => IsPlaying && _matchManager.CanSimulate && model != null && model.funded;
 
-        private bool IsHost => realtime.clientID == 0;
+        private bool IsHost => MatchAuthorityManager.IsHost(realtime);
 
         internal float MatchSeconds => IsPlaying ? _matchManager.StateElapsed : 0f;
         public   bool  IsPlaying    => _matchManager != null && _matchManager.CurrentState == MatchState.InGame;
@@ -66,28 +64,22 @@ namespace Core.Managers
             _matchManager = matchManager;
         }
 
-        private void OnEnable()
+        private void Update()
         {
-            PlayerActionBroadcaster.OnGlobalActionRequested += HandleSpendRequest;
-        }
-
-        private void OnDisable()
-        {
-            PlayerActionBroadcaster.OnGlobalActionRequested -= HandleSpendRequest;
-        }
-
-        private void Start()
-        {
-            if(_matchManager != null)
-                _matchManager.OnMatchStateChanged += HandleMatchStateChanged;
-        }
-
-        private void OnDestroy()
-        {
-            if(_matchManager != null)
-                _matchManager.OnMatchStateChanged -= HandleMatchStateChanged;
-
-            StopPassiveIncome();
+            if(model == null || !IsHost) return;
+            if(!model.funded)
+            {
+                model.blueTeamGold = startingGold;
+                model.redTeamGold  = startingGold;
+                model.funded       = true;
+            }
+            if(!IsPlaying || !_matchManager.CanSimulate) return;
+            int elapsed = Mathf.FloorToInt(MatchSeconds);
+            if(elapsed <= model.paidSeconds) return;
+            int income = (elapsed - model.paidSeconds) * passiveGoldPerSecond;
+            model.paidSeconds  =  elapsed;
+            model.blueTeamGold += income;
+            model.redTeamGold  += income;
         }
 
         protected override void OnRealtimeModelReplaced(EconomyModel previousModel, EconomyModel currentModel)
@@ -100,12 +92,6 @@ namespace Core.Managers
 
             if(currentModel != null)
             {
-                if(currentModel.isFreshModel && IsHost)
-                {
-                    currentModel.blueTeamGold = startingGold;
-                    currentModel.redTeamGold  = startingGold;
-                }
-
                 // Delta takibi için değerleri sıfırlıyoruz ki startingGold (+500) eklendiğinde Toplam'a yansısın!
                 _previousBlueGold   = 0;
                 _previousRedGold    = 0;
@@ -135,52 +121,6 @@ namespace Core.Managers
             _previousRedGold = value;
 
             OnRedTeamGoldChanged?.Invoke(value);
-        }
-
-        private void HandleMatchStateChanged(MatchState newState)
-        {
-            if(newState == MatchState.InGame && IsHost)
-                StartPassiveIncome();
-            else if(newState == MatchState.EndGame)
-                StopPassiveIncome();
-        }
-
-        // --- PASİF GELİR SİSTEMİ (SADECE HOST ÇALIŞTIRIR) ---
-        private void StartPassiveIncome()
-        {
-            StopPassiveIncome();
-            _passiveIncomeCts = new CancellationTokenSource();
-            PassiveIncomeRoutineAsync(_passiveIncomeCts.Token).Forget();
-        }
-
-        private void StopPassiveIncome()
-        {
-            _passiveIncomeCts?.Cancel();
-            _passiveIncomeCts?.Dispose();
-            _passiveIncomeCts = null;
-        }
-
-        private async UniTaskVoid PassiveIncomeRoutineAsync(CancellationToken token)
-        {
-            Debug.Log("<color=green>[EconomyManager]</color> Pasif altın döngüsü (Host) başlatıldı.");
-
-            while(!token.IsCancellationRequested)
-            {
-                await UniTask.Delay(1000, cancellationToken: token);
-
-                if(model != null)
-                {
-                    model.blueTeamGold += passiveGoldPerSecond;
-                    model.redTeamGold  += passiveGoldPerSecond;
-                }
-            }
-        }
-
-        // --- HARCAMA DİNLEYİCİSİ ---
-        private void HandleSpendRequest(uint requesterClientID, GameActionType actionType, int targetSocketID, int extraData)
-        {
-            // İleride buraya genel işlemler eklenebilir, şu an Kasa saf tutuluyor.
-            // İşlem onaylarını GameplayActionManager hallediyor.
         }
 
         // Host'un (GameplayActionManager'ın) çağırdığı Kasa fonksiyonu

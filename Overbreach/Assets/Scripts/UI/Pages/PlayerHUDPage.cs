@@ -16,6 +16,60 @@ namespace UI.Pages
         public override UIPageType PageType => UIPageType.PlayerHUD;
 
         private VisualElement _pageRoot;
+        private Label         _handoff, _ping;
+        private float         _nextPing;
+
+        private void UpdatePing()
+        {
+            if(Time.unscaledTime < _nextPing || !_connectedCore) return;
+            _nextPing = Time.unscaledTime + 1f;
+            var network = _connectedCore.RealtimeView.realtime;
+            if(!network || !network.connected || network.room.offlineMode)
+            {
+                if(_ping != null) _ping.style.display = DisplayStyle.None;
+                return;
+            }
+            if(network.room.GetConnectionStatistics() is not { } stats) return;
+            if(_ping == null)
+            {
+                _ping                       = new Label { pickingMode = PickingMode.Ignore };
+                _ping.style.position        = Position.Absolute;
+                _ping.style.right           = 14;
+                _ping.style.bottom          = 10;
+                _ping.style.fontSize        = 14;
+                _ping.style.backgroundColor = new Color(0.02f, 0.06f, 0.11f, 0.78f);
+                _ping.style.paddingLeft     = _ping.style.paddingRight = 6;
+                _pageRoot.Add(_ping);
+            }
+            var ms = stats.connection.ping;
+            _ping.style.display = DisplayStyle.Flex;
+            _ping.style.color   = ms >= 180 ? new Color(1f, 0.65f, 0.28f) : Color.white;
+            _ping.text = ms >= 180
+                ? (SkillReadout.Turkish ? "Yüksek gecikme · " : "High latency · ") + $"{ms:0} ms"
+                : $"{ms:0} ms";
+        }
+
+        internal void ShowHandoff(bool waiting)
+        {
+            if(_pageRoot == null) return;
+            if(_handoff == null)
+            {
+                if(!waiting) return;
+                _handoff                       = new Label { pickingMode = PickingMode.Ignore };
+                _handoff.style.position        = Position.Absolute;
+                _handoff.style.top             = Length.Percent(16);
+                _handoff.style.left            = Length.Percent(30);
+                _handoff.style.right           = Length.Percent(30);
+                _handoff.style.unityTextAlign  = TextAnchor.MiddleCenter;
+                _handoff.style.backgroundColor = new Color(0.02f, 0.06f, 0.11f, 0.92f);
+                _handoff.style.color           = Color.white;
+                _handoff.style.fontSize        = 19;
+                _handoff.style.height          = 42;
+                _pageRoot.Add(_handoff);
+            }
+            _handoff.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
+            _handoff.text          = SkillReadout.Turkish ? "Maç yönetimi devrediliyor…" : "Transferring match control…";
+        }
         private BattleMap     _battleMap;
         private Label         _swapMarker;
         private CharacterCore _swapTarget;
@@ -168,6 +222,7 @@ namespace UI.Pages
         private void LateUpdate()
         {
             if(_pageRoot?.panel == null) return;
+            UpdatePing();
             _perkPanel?.Tick();
             _battleMap?.Tick();
             if(_view == null || !_view.isActiveAndEnabled) _view = Camera.main;
