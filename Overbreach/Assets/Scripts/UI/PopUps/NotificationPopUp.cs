@@ -29,6 +29,19 @@ namespace UI.PopUps
             // Base Show()'u çağırmıyoruz, çünkü notificationlar tetiklendikçe çalışır.
         }
 
+        internal void ShowPresence(string player, Team team, bool returned)
+        {
+            if(_container == null || !notificationTemplate) return;
+            bool tr = Character.Combat.SkillReadout.Turkish;
+            string message = returned
+                ? (tr ? $"{player} maça döndü." : $"{player} rejoined the match.")
+                : (tr ? $"{player} ayrıldı. Bot devraldı." : $"{player} left. A bot took over.");
+            var item = GetFromPool();
+            SetupNotificationItem(item, message, team, false);
+            _container.Add(item);
+            AnimateNotificationAsync(item).Forget();
+        }
+
         public void TriggerNotification(NotificationType type, Team team)
         {
             if(_container == null || notificationTemplate == null) return;
@@ -57,7 +70,7 @@ namespace UI.PopUps
             await AnimateNotificationAsync(notificationItem);
         }
 
-        private void SetupNotificationItem(VisualElement item, string message, Team team)
+        private void SetupNotificationItem(VisualElement item, string message, Team team, bool richText = true)
         {
             item.RemoveFromClassList("notification-red");
             item.RemoveFromClassList("notification-blue");
@@ -68,7 +81,8 @@ namespace UI.PopUps
             var label = item.Q<Label>("Txt_Message");
             if(label != null)
             {
-                label.text = message;
+                label.enableRichText = richText;
+                label.text           = message;
             }
         }
 

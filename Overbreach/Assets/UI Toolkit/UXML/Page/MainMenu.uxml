@@ -19,6 +19,8 @@
                 <ui:Label name="Lbl_Username" enable-rich-text="false"/>
             </ui:VisualElement>
             <ui:VisualElement class="choices">
+                <ui:Button name="Btn_Rejoin" text="Return to Match" style="display: none;"/>
+                <ui:Label name="RejoinNotice" style="display: none;" picking-mode="Ignore"/>
                 <ui:Button name="Btn_ConnectToRoom">
                     <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
                     <ui:Label name="PlayText" text="PLAY" picking-mode="Ignore"/>

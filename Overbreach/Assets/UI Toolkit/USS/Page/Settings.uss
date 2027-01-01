@@ -7,7 +7,7 @@
     border-width: 0; border-radius: 0; font-size: 21px; transition-property: scale, color, background-color, border-color;
     transition-duration: 110ms;
 }
-.settings .unity-button:active { scale: .97 .97; }
+.settings .unity-button:active { scale: 0.97 0.97; }
 .sidebar { width: 400px; align-items: center; padding: 44px 0 40px; border-right-width: 1px; border-color: #ac874c; }
 #Txt_Settings { font-size: 46px; -unity-font-style: bold; color: #ffe4ab; text-shadow: 0 2px 5px #040912; }
 .divider { width: 287px; height: 16px; background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/components/splitt_divider.png"); -unity-background-image-tint-color: #e7ba76; }
@@ -21,6 +21,25 @@
 .settings .tab.current { border-color: #e8b96d; border-left-width: 4px; padding-left: 29px; background-color: rgba(67,48,29,.96); color: var(--gold); }
 .current .tab-icon { -unity-background-image-tint-color: #ffcf84; }
 .settings #Btn_Back { height: 49px; width: 212px; }
+.settings .danger {
+    height: 48px; width: 212px; background-color: #40202a; border-width: 1px;
+    border-color: #be6b59; color: #ffd5b7;
+}
+.settings .danger:hover, .settings .danger:focus { background-color: #732c2d; border-color: #ffb28a; }
+#LeaveMatch { margin-bottom: 16px; }
+#LeaveOverlay {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center; justify-content: center; background-color: rgba(3, 8, 15, .85);
+}
+#LeaveCard {
+    width: 552px; padding: 32px 40px; align-items: center; background-color: #101e30;
+    border-width: 1px; border-color: #c69756;
+}
+#LeaveTitle { color: #ffe4ab; font-size: 30px; -unity-font-style: bold; margin-bottom: 8px; white-space: normal; -unity-text-align: middle-center; }
+#LeaveBody { color: #ede8da; white-space: normal; width: 464px; -unity-text-align: middle-center; margin: 18px 0 28px; }
+#LeaveActions { flex-direction: row; }
+.settings #Stay { width: 212px; margin-right: 14px; background-color: #e8b96d; color: #342018; -unity-font-style: bold; }
+.settings #Stay:hover, .settings #Stay:focus { background-color: #ffdc96; }
 .settings #Btn_Back:hover, .settings #Btn_Back:focus { scale: 1.04 1.04; }
 .settings #BackText { -unity-text-align: middle-center; color: #342018; -unity-font-style: bold; }
 .panel { width: 880px; padding: 33px 50px 28px; }

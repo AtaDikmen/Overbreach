@@ -39,6 +39,22 @@ namespace Core.Managers
         private float        _noLeaderSince = -1f;
         public event Action  ElectionFailed;
 
+        internal bool ReturnOnly { get; set; }
+        internal bool HasOtherPlayer
+        {
+            get
+            {
+                if(model == null) return false;
+                foreach(var pair in model.players)
+                    if(pair.Key != _localClientID && !IsBot(pair.Key))
+                        return true;
+                return false;
+            }
+        }
+
+        internal bool HasControl(int client) => client >= 0 && model != null &&
+                                                model.players.TryGetValue((uint)client, out var player) && player.spawned;
+
         internal bool Returning        { get; private set; }
         internal uint LocalParticipant { get; private set; }
         internal bool ActiveMatch      => _match && _match.CurrentState is not (MatchState.Offline or MatchState.Lobby);
@@ -318,6 +334,14 @@ namespace Core.Managers
             _checkedReturns.Clear();
             LocalParticipant = _localClientID;
             Returning        = false;
+            bool resumeOnly = ReturnOnly;
+            ReturnOnly = false;
+            if(resumeOnly && (!ActiveMatch || _match.CurrentState == MatchState.EndGame ||
+                              _match.State.matchToken != ReturnTicket.MatchToken))
+            {
+                ReturnTicket.Clear();
+                return;
+            }
             if(ActiveMatch)
             {
                 if(TryReturn()) _match.ResumeScene();

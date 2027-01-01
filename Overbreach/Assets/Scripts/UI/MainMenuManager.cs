@@ -19,7 +19,7 @@ namespace UI
         private async UniTaskVoid RetryConnection(string room)
         {
             await UniTask.NextFrame(cancellationToken: destroyCancellationToken);
-            _mainMenuPage.ExecuteConnection(room, false);
+            _mainMenuPage.ExecuteConnection(room, false, true);
         }
         private UIManager               _uiManager;
         private LobbyPage               _lobby;
@@ -67,8 +67,10 @@ namespace UI
             else if(HandoffFailed)
             {
                 HandoffFailed = false;
-                ShowConnection(Character.Combat.SkillReadout.Turkish
-                    ? "Maç bağlantısı yeniden kurulamadı." : "Could not restore the match connection.");
+                if(ReturnTicket.Available) _mainMenuPage.ReturnFailed();
+                else
+                    ShowConnection(Character.Combat.SkillReadout.Turkish
+                        ? "Maç bağlantısı yeniden kurulamadı." : "Could not restore the match connection.");
             }
             CheckVersionRequirementsAsync().Forget();
             _userDataManager.InitializeAsync().Forget();

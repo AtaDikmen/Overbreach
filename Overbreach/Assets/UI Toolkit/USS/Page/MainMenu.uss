@@ -27,6 +27,12 @@
 .identity { width: 310px; margin-top: 19px; }
 #Lbl_Username { margin: 0 0 0 5px; font-size: 23px; color: #ffeac5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .choices { flex-grow: 1; justify-content: center; width: 310px; }
+#Btn_Rejoin {
+    height: 48px; margin-bottom: 10px; font-size: 22px; -unity-font-style: bold;
+    background-color: #12323d; border-width: 1px; border-color: #83c9c4; color: #c5fff1;
+}
+#Btn_Rejoin:hover, #Btn_Rejoin:focus { background-color: #20515a; border-color: #d0fff3; }
+#RejoinNotice { font-size: 16px; color: #ffdc9f; white-space: normal; margin-bottom: 6px; }
 .menu .unity-button {
     margin: 0; padding: 0; border-width: 0; border-radius: 0;
     background-color: transparent; background-image: none; color: #ffedcd;
@@ -45,7 +51,7 @@
 .quit { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_quit.png"); }
 .guide { background-image: url("../../../UnityPackage/Artsystack - Fantasy RPG GUI/ResourcesData/Sprites/flaticon/textured/btn_book_open.png"); }
 .menu .item:hover, .menu .item:focus { translate: 8px 0; color: #ffcf7e; background-color: rgba(246, 195, 117, .08); }
-.menu .unity-button:active { scale: .97 .97; }
+.menu .unity-button:active { scale: 0.97 0.97; }
 .menu .footer { width: 310px; flex-direction: row; align-items: center; }
 .menu .footer .unity-button { height: 40px; font-size: 17px; color: #e6dcc9; padding: 0 6px; }
 .menu .footer .unity-button:hover, .menu .footer .unity-button:focus { color: #ffcc73; }

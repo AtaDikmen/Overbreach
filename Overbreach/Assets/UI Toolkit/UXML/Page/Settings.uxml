@@ -21,6 +21,7 @@
                         <ui:Label name="Controls" text="Controls" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
+                <ui:Button name="LeaveMatch" class="danger" text="Leave Match" style="display: none;"/>
                 <ui:Button name="Btn_Back">
                     <ui:VisualElement name="GoldPlate" picking-mode="Ignore"/>
                     <ui:Label name="BackText" text="Back" picking-mode="Ignore"/>
@@ -149,6 +150,17 @@
                 <ui:VisualElement class="footer">
                     <ui:Label name="Hint"/>
                     <ui:Button name="Apply" text="Apply"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="LeaveOverlay" style="display: none;">
+                <ui:VisualElement name="LeaveCard">
+                    <ui:Label name="LeaveTitle"/>
+                    <ui:VisualElement class="divider"/>
+                    <ui:Label name="LeaveBody"/>
+                    <ui:VisualElement name="LeaveActions">
+                        <ui:Button name="Stay"/>
+                        <ui:Button name="ConfirmLeave" class="danger"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

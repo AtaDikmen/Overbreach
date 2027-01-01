@@ -1,4 +1,5 @@
 using System;
+using Core.Managers;
 using Cysharp.Threading.Tasks;
 using Enums;
 using Normal.Realtime;
@@ -20,7 +21,9 @@ namespace UI.Pages
         private HeroPicker _picker;
         private Label      _lblUsername;
 
-        private Button _btnConnect;
+        private Button _btnConnect, _rejoin;
+        private Label  _rejoinNotice;
+        private bool   _returnAttempt;
         private Button _btnLoadout;
         private Button _btnSettings;
         private Button _btnLogout;
@@ -69,6 +72,9 @@ namespace UI.Pages
 
             // YENİ: Referans Atamaları
 
+            _rejoin            =  root.Q<Button>("Btn_Rejoin");
+            _rejoinNotice      =  root.Q<Label>("RejoinNotice");
+            _rejoin.clicked    += () => ExecuteConnection(ReturnTicket.Room, false, true);
             _btnConnect        =  root.Q<Button>("Btn_ConnectToRoom");
             _btnLoadout        =  root.Q<Button>("Btn_Loadout");
             _btnSettings       =  root.Q<Button>("Btn_Settings");
@@ -84,6 +90,7 @@ namespace UI.Pages
                 if(!_connecting) OnConnectButtonClicked?.Invoke();
                 else
                 {
+                    _returnAttempt = _lobby.ReturnOnly = false;
                     SetConnecting(false);
                     _realtime.Disconnect();
                 }
@@ -128,6 +135,7 @@ namespace UI.Pages
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
 
+            RefreshRejoin();
             FetchPlayFabDisplayNameAsync().Forget();
         }
 
@@ -144,8 +152,9 @@ namespace UI.Pages
             _btnSuggestion.tooltip  = await LocalizationService.GetLocalizedStringAsync(LocalizationTable.Menu, "Suggestion_Title");
             _btnChangeLanguage.text = LocalizationSettings.SelectedLocale.Identifier.Code.Split('-')[0].ToUpperInvariant();
             bool turkish = _btnChangeLanguage.text == "TR";
-            _btnConnect.Q<Label>("PlayText").text = turkish ? "OYNA" : "PLAY";
-            _btnSuggestion.text                   = turkish ? "Geri bildirim" : "Feedback";
+            RefreshRejoin();
+            if(!_connecting) _btnConnect.Q<Label>("PlayText").text = turkish ? "OYNA" : "PLAY";
+            _btnSuggestion.text = turkish ? "Geri bildirim" : "Feedback";
             if(_picker != null)
                 for(int i = 0; i < _stage.Heroes.Count; i++)
                     _picker.SetName(i, await LocalizationService.GetLocalizedStringAsync(LocalizationTable.General, _stage.Heroes[i].key));
@@ -178,9 +187,30 @@ namespace UI.Pages
             DisplayNameChanged?.Invoke(_playFabDisplayName);
         }
 
-        public void ExecuteConnection(string roomID, bool isOffline)
+        private void RefreshRejoin()
         {
-            if(_connecting || string.IsNullOrWhiteSpace(roomID)) return;
+            _rejoin.style.display = ReturnTicket.Available ? DisplayStyle.Flex : DisplayStyle.None;
+            _rejoin.text          = Character.Combat.SkillReadout.Turkish ? "Maça Geri Dön" : "Return to Match";
+            _rejoin.SetEnabled(!_connecting);
+        }
+
+        internal void ReturnFailed()
+        {
+            _returnAttempt = _lobby.ReturnOnly = false;
+            bool tr                            = Character.Combat.SkillReadout.Turkish;
+            _rejoinNotice.text = ReturnTicket.Available
+                ? (tr ? "Bağlanılamadı. Tekrar deneyebilirsin." : "Connection failed. Try again.")
+                : (tr ? "Maç artık açık değil." : "This match is no longer available.");
+            _rejoinNotice.style.display = DisplayStyle.Flex;
+            RefreshRejoin();
+        }
+
+        public void ExecuteConnection(string roomID, bool isOffline, bool resumeOnly = false)
+        {
+            if(_connecting || _realtime.connected || string.IsNullOrWhiteSpace(roomID)) return;
+            if(resumeOnly && (!ReturnTicket.Available || roomID != ReturnTicket.Room)) return;
+            _returnAttempt              = _lobby.ReturnOnly = resumeOnly;
+            _rejoinNotice.style.display = DisplayStyle.None;
             SetConnecting(true);
 
             PlayerPrefs.SetString("PlayerName", _playFabDisplayName);
@@ -201,6 +231,7 @@ namespace UI.Pages
         private void SetConnecting(bool connecting)
         {
             _connecting = connecting;
+            RefreshRejoin();
             if(connecting) _started = Time.unscaledTime;
             foreach(var button in new[] { _btnGuide, _btnLoadout, _btnLogout, _btnProfile, _btnSettings, _btnChangeLanguage, _btnSuggestion })
                 button.SetEnabled(!connecting);
@@ -211,7 +242,7 @@ namespace UI.Pages
         private void OnConnectedToRoom(Realtime realtime)
         {
             SetConnecting(false);
-            if(_lobby.ActiveMatch)
+            if(_returnAttempt || _lobby.ActiveMatch)
             {
                 RejectLateJoin().Forget();
                 return;
@@ -222,7 +253,14 @@ namespace UI.Pages
         private async UniTaskVoid RejectLateJoin()
         {
             await UniTask.NextFrame(cancellationToken: destroyCancellationToken);
-            if(_lobby.Returning || !_realtime.connected) return;
+            if(_lobby.Returning) return;
+            if(_returnAttempt)
+            {
+                ReturnFailed();
+                if(_realtime.connected) _realtime.Disconnect();
+                return;
+            }
+            if(!_realtime.connected) return;
             _realtime.Disconnect();
             ConnectionFailed?.Invoke(Character.Combat.SkillReadout.Turkish
                 ? "Bu maç başlamış. Yalnızca mevcut oyuncular geri dönebilir."
@@ -233,6 +271,11 @@ namespace UI.Pages
         {
             if(!_connecting) return;
             SetConnecting(false);
+            if(_returnAttempt)
+            {
+                ReturnFailed();
+                return;
+            }
             ConnectionFailed?.Invoke(Character.Combat.SkillReadout.Turkish
                 ? "Bağlantı kurulamadı. Tekrar dene." : "Could not connect. Please try again.");
         }

@@ -168,6 +168,12 @@ namespace Core.Managers
             CheckAuthority();
             if(!_isCharacterSpawned && _lobbyManager.Returning && !_resultHandled) TryReclaim();
             if(_managing && !_resultHandled && _matchManager.CanSimulate) UpdateSeats();
+            if(_isCharacterSpawned && !_resultHandled && _realtime.connected &&
+               _matchManager.CurrentState is MatchState.Warmup or MatchState.InGame)
+            {
+                if(!IsPractice && !ReturnTicket.Available) ReturnTicket.Remember(_matchManager.State.matchToken);
+                ObservePresence();
+            }
             if(_countdownStarted) return;
             var state = _matchManager.CurrentState;
             if(state is MatchState.Loading or MatchState.Syncing)
@@ -198,7 +204,7 @@ namespace Core.Managers
 
         private void HandleGameEnded(Team winningTeam)
         {
-            if(_resultHandled) return;
+            if(_returning || _resultHandled) return;
             _resultHandled = true;
             ReturnTicket.Clear();
             bool isVictory = winningTeam == LocalPlayerTeam;
@@ -257,7 +263,7 @@ namespace Core.Managers
                 uint localId = _lobbyManager.LocalParticipant;
                 if(_matchManager.State.seats.TryGetValue(localId, out var seat))
                     SpawnPlayer(seat.hero, (Team)seat.team, localId);
-                else LeaveFailedMatch().Forget();
+                else ExitMatch().Forget();
             }
             finally
             {
@@ -363,7 +369,7 @@ namespace Core.Managers
             if(_reclaimStarted < 0f) _reclaimStarted = Time.unscaledTime;
             if(Time.unscaledTime - _reclaimStarted > MatchAuthorityManager.TimeoutSeconds)
             {
-                LeaveFailedMatch().Forget();
+                ExitMatch().Forget();
                 return;
             }
             var  state = _matchManager.State;
@@ -457,22 +463,65 @@ namespace Core.Managers
                 _uiManager.GetPage<PlayerHUDPage>(UIPageType.PlayerHUD)?.ShowHandoff(true);
             }
             if(!_realtime.connected || Time.unscaledTime - _waitingSince >= MatchAuthorityManager.TimeoutSeconds)
-                LeaveFailedMatch().Forget();
+                ExitMatch().Forget();
         }
 
-        private async UniTaskVoid LeaveFailedMatch()
+        internal bool IsPractice => _realtime && _realtime.connected && _realtime.room.offlineMode;
+
+        internal bool CanLeave => !_returning && !_resultHandled && _isCharacterSpawned &&
+                                  _matchManager.CurrentState is MatchState.Warmup or MatchState.InGame;
+
+        internal bool CanResume => !IsPractice && ReturnTicket.Available && _lobbyManager.HasOtherPlayer;
+
+        private readonly HashSet<int> _substitutes = new();
+        private          float        _nextPresenceCheck;
+        private          bool         _presenceReady;
+
+        private void ObservePresence()
+        {
+            if(IsPractice || Time.unscaledTime < _nextPresenceCheck) return;
+            _nextPresenceCheck = Time.unscaledTime + 0.2f;
+            foreach(var hero in PlayerRegistry.Players)
+            {
+                if(!hero || hero.RealtimeView.realtime != _realtime ||
+                   hero.Sync.State is not { humanPlusOne: > 0 } avatar ||
+                   hero.ParticipantId == _lobbyManager.LocalParticipant ||
+                   !_matchManager.State.seats.TryGetValue((uint)hero.ParticipantId, out var seat)) continue;
+
+                // During release there can be a gap with no owner. Wait for the returning player to be ready.
+                bool changed = avatar.standIn
+                    ? _substitutes.Add(hero.ParticipantId)
+                    : hero.RealtimeView.ownerIDSelf == seat.controller && _lobbyManager.HasControl(seat.controller) &&
+                      _substitutes.Remove(hero.ParticipantId);
+                if(changed && _presenceReady)
+                    _uiManager.GetPopUp<UI.PopUps.NotificationPopUp>(UIPopUpType.Notification)
+                              ?.ShowPresence(seat.name, (Team)seat.team, !avatar.standIn);
+            }
+            _presenceReady = true;
+        }
+
+        internal void LeaveMatch()
+        {
+            if(!CanLeave) return;
+            if(!CanResume) ReturnTicket.Clear();
+            MainMenuManager.RetryRoom     = null;
+            MainMenuManager.HandoffFailed = false;
+            ExitMatch(true).Forget();
+        }
+
+        private async UniTaskVoid ExitMatch(bool voluntary = false)
         {
             if(_returning) return;
             _returning = true;
-            bool retry = !_realtime.connected && !_lobbyManager.Returning && ReturnTicket.Room != null;
+            bool retry = !voluntary && !_realtime.connected && !_lobbyManager.Returning && ReturnTicket.Available;
             if(_realtime.connected) _realtime.Disconnect();
             float deadline = Time.unscaledTime + 5f;
             await UniTask.WaitUntil(() => _realtime.disconnected || Time.unscaledTime >= deadline,
                 cancellationToken: destroyCancellationToken);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
-            if(retry) MainMenuManager.RetryRoom = ReturnTicket.Room;
-            else MainMenuManager.HandoffFailed  = true;
+            if(retry) MainMenuManager.RetryRoom               = ReturnTicket.Room;
+            else if(!voluntary) MainMenuManager.HandoffFailed = true;
             await UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("MainMenu").ToUniTask();
         }
 

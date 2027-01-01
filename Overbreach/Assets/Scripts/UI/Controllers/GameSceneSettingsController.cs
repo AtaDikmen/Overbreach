@@ -1,4 +1,5 @@
 using System;
+using Core.Managers;
 using Enums;
 using Interfaces;
 using UI.Pages;
@@ -9,14 +10,16 @@ namespace UI.Controllers
 {
     public class GameSceneSettingsController : IStartable, IDisposable
     {
+        private readonly GameManager _game;
         private readonly IInputService  _inputService;
         private readonly UIManager      _uiManager;
         private          SettingsPage   _settings;
         private          CursorLockMode _previousLock;
         private          bool           _previousVisible;
 
-        public GameSceneSettingsController(IInputService inputService, UIManager uiManager)
+        public GameSceneSettingsController(IInputService inputService, UIManager uiManager, GameManager game)
         {
+            _game = game;
             _inputService = inputService;
             _uiManager    = uiManager;
         }
@@ -27,12 +30,14 @@ namespace UI.Controllers
             if(!_settings) return;
             _inputService.OnEscape += ToggleSettings;
             _settings.Closed       += OnClosed;
+            _settings.LeaveConfirmed += _game.LeaveMatch;
         }
 
         private void ToggleSettings()
         {
             if(_settings.IsOpen)
             {
+                if(_settings.CancelLeave()) return;
                 if(!_settings.IsRebinding) _uiManager.GoBack();
                 return;
             }
@@ -48,6 +53,7 @@ namespace UI.Controllers
             _previousLock    = Cursor.lockState;
             _previousVisible = Cursor.visible;
             _inputService.SetSettingsOpen(true);
+            _settings.ConfigureLeave(_game.CanLeave, _game.IsPractice, _game.CanResume);
             _uiManager.OpenPage(UIPageType.Settings);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible   = true;
@@ -63,7 +69,9 @@ namespace UI.Controllers
         public void Dispose()
         {
             _inputService.OnEscape -= ToggleSettings;
-            if(_settings) _settings.Closed -= OnClosed;
+            if(!_settings) return;
+            _settings.Closed -= OnClosed;
+            _settings.LeaveConfirmed -= _game.LeaveMatch;
         }
     }
 }

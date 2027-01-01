@@ -16,7 +16,44 @@ namespace UI.Pages
         public override UIPageType PageType    => UIPageType.Settings;
         public          bool       IsOpen      { get; private set; }
         public          bool       IsRebinding => _keyboard.IsRebinding;
-        public event Action        Closed;
+        public event   Action      Closed;
+        internal event Action      LeaveConfirmed;
+        private bool               _confirmingLeave;
+
+        internal void ConfigureLeave(bool available, bool practice, bool resumable)
+        {
+            bool tr    = Character.Combat.SkillReadout.Turkish;
+            var  leave = _root.Q<Button>("LeaveMatch");
+            leave.style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
+            leave.text          = practice ? (tr ? "Antrenmanı Bitir" : "End Practice") : (tr ? "Maçtan Ayrıl" : "Leave Match");
+            _root.Q<Label>("LeaveTitle").text = practice
+                ? (tr ? "Antrenman bitsin mi?" : "End practice?")
+                : (tr ? "Maçtan ayrılmak istiyor musun?" : "Leave this match?");
+            _root.Q<Label>("LeaveBody").text = practice
+                ? (tr ? "Antrenman sona erecek ve ana menüye döneceksin." : "Practice will end and you will return to the main menu.")
+                : resumable
+                    ? (tr ? "Karakterini bir bot devralacak. Oyun açıkken maç devam ediyorsa ana menüden geri dönebilirsin."
+                        : "A bot will take over your hero. Keep the game open to rejoin from the main menu while the match is active.")
+                    : (tr ? "Ana menüye döneceksin. Bu maça geri dönemeyebilirsin." : "You will return to the main menu. You may not be able to rejoin this match.");
+            _root.Q<Button>("Stay").text         = tr ? "Vazgeç" : "Cancel";
+            _root.Q<Button>("ConfirmLeave").text = leave.text;
+        }
+
+        private void ToggleLeave(bool open)
+        {
+            _confirmingLeave = open;
+            _root.Q(className: "sidebar").SetEnabled(!open);
+            _root.Q(className: "panel").SetEnabled(!open);
+            _root.Q("LeaveOverlay").style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if(IsOpen) _root.Q<Button>(open ? "Stay" : "LeaveMatch").Focus();
+        }
+
+        internal bool CancelLeave()
+        {
+            if(!_confirmingLeave) return false;
+            ToggleLeave(false);
+            return true;
+        }
 
         private          UIManager                    _uiManager;
         private          UserDataManager              _userDataManager;
@@ -48,6 +85,17 @@ namespace UI.Pages
             _root.Q("Shade").generateVisualContent     += DrawShade;
             foreach(string tab in _tabs)
                 _root.Q<Button>("Tab_" + tab).clicked += () => SelectTab(tab);
+            _root.Q<Button>("LeaveMatch").clicked += () =>
+            {
+                if(!IsRebinding && LeaveConfirmed != null) ToggleLeave(true);
+            };
+            _root.Q<Button>("Stay").clicked += () => CancelLeave();
+            _root.Q<Button>("ConfirmLeave").clicked += () =>
+            {
+                if(!_confirmingLeave || !IsOpen) return;
+                ToggleLeave(false);
+                LeaveConfirmed?.Invoke();
+            };
             _root.Q<Button>("Btn_Back").clicked += () => _uiManager.GoBack();
             _root.Q<Button>("Reset").clicked    += ResetTab;
             _root.Q<Button>("Apply").clicked += () =>
@@ -101,6 +149,7 @@ namespace UI.Pages
             base.Hide();
             if(!IsOpen) return;
             IsOpen = false;
+            CancelLeave();
             _keyboard.Cancel();
             if(_audioDirty) _userDataManager?.SaveSettings();
             _audioDirty = false;

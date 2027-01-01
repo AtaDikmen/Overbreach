@@ -10,6 +10,14 @@ namespace Core.Managers
     {
         private static  RSA    _key;
         private static  string _account, _room;
+        internal static string MatchToken { get; private set; }
+        internal static bool   Available  => !string.IsNullOrEmpty(Room) && !string.IsNullOrEmpty(MatchToken);
+
+        internal static void Remember(string token)
+        {
+            if(Room != null && _key != null) MatchToken = token;
+        }
+
         internal static string PublicKey { get; private set; }
         internal static string Room      => _account == PlayFabSettings.staticPlayer.PlayFabId ? _room : null;
 
@@ -33,8 +41,8 @@ namespace Core.Managers
         internal static void Clear()
         {
             _key?.Dispose();
-            _key      = null;
-            PublicKey = _room = _account = null;
+            _key       = null;
+            MatchToken = PublicKey = _room = _account = null;
         }
 
         private static byte[] Payload(string match, int client) =>
